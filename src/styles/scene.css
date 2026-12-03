@@ -94,6 +94,7 @@
 .scn-tablewrap { overflow-x: auto }
 .scn-table { margin: 0 auto; border-collapse: collapse; font: var(--fs-lg)/1.4 var(--font-read) }
 .scn-table th, .scn-table td { padding: 4px 16px; border: 1px solid var(--line); text-align: center }
+@media (max-width: 480px) { .scn-table th, .scn-table td { padding: 4px 10px } }
 .scn-table .on { background: var(--info-soft); outline: 2px dashed var(--ink); outline-offset: -3px }
 .scn-diffs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); margin: var(--sp-2) 0 0; color: var(--accent2) }
 
@@ -108,3 +109,7 @@
 @media (prefers-reduced-motion: reduce) {
   .scn *, .scn-svg * { animation: none !important; transition: none !important }
 }
+
+/* The reference drawer is a grid item, so without this a wide table figure (12.5) widens the whole page on a phone;
+   with it, the table scrolls inside its own wrapper. Lives here rather than in lesson.css, which the other engineer edits. */
+.refdrawer { min-width: 0 }

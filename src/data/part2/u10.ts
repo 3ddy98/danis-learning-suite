@@ -670,8 +670,8 @@ function factorAx2(rand: Rand = Math.random): Question {
 
 function factorSpecial(rand: Rand = Math.random): Question {
   const s = 'factor-special', p = [1, 1, 2, 3][int(rand, 0, 3)]
-  let k = 1
-  while ((p === 1 && k === 1) || gcd(p, k) !== 1) k = int(rand, 1, 9)
+  let k = 0
+  while (k === 0 || (p === 1 && k === 1) || gcd(p, k) !== 1) k = int(rand, 1, 9)
   const first = p === 1 ? 'x²' : `${p * p}x² = (${p}x)²`, lead = p === 1 ? 'x²' : `${p * p}x²`
   if (int(rand, 0, 1)) {
     const eq = `${lead} − ${k * k} = (${px(p)} + k)(${px(p)} − k)`

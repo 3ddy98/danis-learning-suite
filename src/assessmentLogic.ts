@@ -21,10 +21,13 @@ export function shuffle<T>(xs: readonly T[], rand: Rand = Math.random): T[] {
   return a
 }
 
-/** Reads a learner's number: spaces, "$", a leading "x =", Unicode minus, comma or point decimals and simple fractions. */
+/** Reads a learner's number: spaces, "$", a leading "x =", Unicode minus, comma or point decimals, grouped thousands and simple fractions. */
 export function parseNumber(s: string): number | null {
-  // shortcut: a comma is always a decimal mark ("1,000" reads as 1); upgrade if an answer ever reaches the thousands.
-  const t = s.replace(/[\s$]/g, '').replace(/[−–—]/g, '-').replace(/^x=/i, '').replace(',', '.')
+  let t = s.replace(/[\s$]/g, '').replace(/[−–—]/g, '-').replace(/^x=/i, '')
+  // Grouped thousands (8,000 or Spanish 8.000) read as thousands, any other comma as a decimal mark (2,5). Safe only while
+  // no answer has exactly three decimals: tests/assessment.test.mjs guards that.
+  if (/^-?[1-9]\d{0,2}([,.])\d{3}(\1\d{3})*$/.test(t)) t = t.replace(/[,.]/g, '')
+  t = t.replace(',', '.')
   const m = t.match(/^(-?(?:\d+\.?\d*|\.\d+))(?:\/(\d+(?:\.\d+)?))?$/)
   if (!m) return null
   const v = Number(m[1]) / (m[2] ? Number(m[2]) : 1)

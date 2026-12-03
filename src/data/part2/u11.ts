@@ -42,8 +42,8 @@ const EX111: Example[] = [
         alts: [no('Work out 3² as 6', 'Calcula 3² como 6', 'Squaring multiplies a number by itself: 3² = 3 · 3 = 9, not 3 · 2.', 'Elevar al cuadrado multiplica un número por sí mismo: 3² = 3 · 3 = 9, no 3 · 2.')],
       },
       {
-        op: 'factor', do: L('Factor to find the zeros', 'Factoriza para hallar los ceros'), math: 'y = (x − 1)(x − 5)',
-        why: L('−1 and −5 multiply to 5 and add to −6, so y = 0 at x = 1 and at x = 5.', '−1 y −5 multiplican 5 y suman −6, así que y = 0 en x = 1 y en x = 5.'),
+        op: 'factor', do: L('Back to the equation: factor to find the zeros', 'Vuelve a la ecuación: factoriza para hallar los ceros'), math: 'y = (x − 1)(x − 5)',
+        why: L('−1 and −5 multiply to 5 and add to −6, so y = 0 at x = 1 and at x = 5.', '−1 y −5 multiplicados dan 5 y sumados dan −6, así que y = 0 en x = 1 y en x = 5.'),
         scene: P111({ ...AXIS111, points: [{ x: 3, y: -4, label: '(3, −4)' }, { x: 1, y: 0, label: '1', tone: 'accent' }, { x: 5, y: 0, label: '5', tone: 'accent' }] }),
         alts: [no('Factor as (x + 1)(x + 5)', 'Factoriza como (x + 1)(x + 5)', 'That expands to x² + 6x + 5. The pair must add to −6, so both numbers are negative.', 'Eso da x² + 6x + 5. La pareja debe sumar −6, así que los dos números son negativos.')],
       },
@@ -106,7 +106,7 @@ const EX111: Example[] = [
         alts: [no('Say the vertex is (4, 0)', 'Di que el vértice es (4, 0)', 'x and y are swapped: the vertex is on the y-axis, at height 4.', 'x e y están al revés: el vértice está en el eje y, a altura 4.')],
       },
       {
-        op: 'substitute', do: L('Set y = 0 to find the zeros', 'Pon y = 0 para hallar los ceros'), math: '−x² + 4 = 0',
+        op: 'substitute', do: L('Back to the equation: set y = 0 to find the zeros', 'Vuelve a la ecuación: pon y = 0 para hallar los ceros'), math: '−x² + 4 = 0',
         why: L('The zeros are where the graph meets the x-axis, and there y = 0.', 'Los ceros están donde la gráfica corta el eje x, y ahí y = 0.'),
         alts: [no('Set x = 0', 'Pon x = 0', 'x = 0 gives the y-intercept, 4. Zeros need y = 0.', 'x = 0 da el corte con el eje y, 4. Los ceros necesitan y = 0.')],
       },
@@ -239,7 +239,7 @@ const EX113: Example[] = [
       },
       {
         op: 'factor', do: L('Factor the left side', 'Factoriza el lado izquierdo'), focus: 'x² − x − 12', math: '(x − 4)(x + 3) = 0',
-        why: L('−4 and 3 multiply to −12 and add to −1.', '−4 y 3 multiplican −12 y suman −1.'),
+        why: L('−4 and 3 multiply to −12 and add to −1.', '−4 y 3 multiplicados dan −12 y sumados dan −1.'),
         alts: [no('Factor as (x + 4)(x − 3)', 'Factoriza como (x + 4)(x − 3)', 'Those add to +1, which gives +x. The pair must add to −1: −4 and 3.', 'Esos suman +1, lo que da +x. La pareja debe sumar −1: −4 y 3.')],
       },
       {
@@ -300,7 +300,7 @@ const EX113: Example[] = [
       },
       {
         op: 'factor', do: L('Factor the left side', 'Factoriza el lado izquierdo'), focus: 'w² + 3w − 40', math: '(w + 8)(w − 5) = 0',
-        why: L('8 and −5 multiply to −40 and add to 3.', '8 y −5 multiplican −40 y suman 3.'),
+        why: L('8 and −5 multiply to −40 and add to 3.', '8 y −5 multiplicados dan −40 y sumados dan 3.'),
         alts: [no('Factor as (w − 8)(w + 5)', 'Factoriza como (w − 8)(w + 5)', 'Those add to −3, which gives −3w. You need +3: 8 and −5.', 'Esos suman −3, lo que da −3w. Necesitas +3: 8 y −5.')],
       },
       {
@@ -577,7 +577,7 @@ export const U11: Unit = {
       callout: L('The vertex answers two questions: its x says when or which, and its y says how much.', 'El vértice responde dos preguntas: su x dice cuándo o cuál, y su y dice cuánto.'),
       interactive: {
         kind: 'graph',
-        goal: L('40 m of fence makes a rectangle with area A = w(20 − w). Slide the point along the curve to find the width that gives the largest area.', 'Con 40 m de valla se forma un rectángulo de área A = w(20 − w). Desliza el punto por la curva hasta hallar el ancho que da el área máxima.'),
+        goal: L('40 m of fence makes a rectangle with area A = w(20 − w). On the graph, x is the width w and y is the area A. Slide the point along the curve to find the width that gives the largest area.', 'Con 40 m de valla se forma un rectángulo de área A = w(20 − w). En la gráfica, x es el ancho w e y es el área A. Desliza el punto por la curva hasta hallar el ancho que da el área máxima.'),
         hint: L('The curve is symmetric: its top is halfway between the zeros w = 0 and w = 20.', 'La curva es simétrica: su punto más alto está a medio camino entre los ceros w = 0 y w = 20.'),
         params: { mode: 'trace', f: { type: 'factored', a: -1, p: 0, q: 20 }, ask: 'max', panel: 'rectangle', x: [0, 20], y: [0, 110] },
       },

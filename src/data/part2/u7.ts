@@ -559,7 +559,7 @@ export const U7: Unit = {
         { q: ['Tickets cost $6 each and you can spend at most $30. What is the domain for t, the number of tickets?', 'Los boletos cuestan $6 cada uno y puedes gastar como mucho $30. ¿Cuál es el dominio de t, el número de boletos?'],
           choices: ['0 ≤ t ≤ 5', '{1, 2, 3, 4, 5}', '0 ≤ t ≤ 30', '{0, 1, 2, 3, 4, 5}'], answer: 3,
           why: ['6t ≤ 30 gives t ≤ 5, and tickets come in whole numbers, so t is 0, 1, 2, 3, 4 or 5. 0 ≤ t ≤ 5 would allow 2.5 tickets, and buying none is also possible.',
-            '6t ≤ 30 da t ≤ 5, y los boletos se compran enteros, así que t es 0, 1, 2, 3, 4 o 5. 0 ≤ t ≤ 5 admitiría 2.5 boletos, y no comprar ninguna también es posible.'] },
+            '6t ≤ 30 da t ≤ 5, y los boletos se compran enteros, así que t es 0, 1, 2, 3, 4 o 5. 0 ≤ t ≤ 5 admitiría 2.5 boletos, y no comprar ninguno también es posible.'] },
         { q: ['A function is increasing on an interval when…', 'Una función es creciente en un intervalo cuando…'],
           choices: [['y goes up as x goes down', 'y sube cuando x baja'], ['all its y-values are positive', 'todos sus valores de y son positivos'], ['y goes up as x goes up', 'y sube cuando x sube'], ['its graph gets steeper', 'su gráfica se vuelve más empinada']], answer: 2,
           why: ['Read left to right: if the outputs rise as the inputs rise, the function is increasing there. It can be increasing while its values are negative, and it does not have to get steeper.',

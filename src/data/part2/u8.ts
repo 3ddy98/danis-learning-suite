@@ -458,7 +458,7 @@ const FIT_EXAMPLES: Lesson['examples'] = [
       {
         op: 'substitute', do: L('Predict for a 22 °C day', 'Predice para un día de 22 °C'), focus: '−3x', math: 'y = −3(22) + 90',
         why: L('On a 22 °C day the café sold 18 hot drinks. First find what the line predicts.', 'Un día de 22 °C la cafetería vendió 18 bebidas calientes. Primero halla lo que predice la recta.'),
-        alts: [{ do: L('Put y = 15', 'Pon y = 15'), why: L('The temperature is x. y is the number of drinks the line predicts.', 'La temperatura es x. y es el número de bebidas que predice la recta.') }],
+        alts: [{ do: L('Put y = 22', 'Pon y = 22'), why: L('The temperature is x. y is the number of drinks the line predicts.', 'La temperatura es x. y es el número de bebidas que predice la recta.') }],
       },
       {
         op: 'evaluate', do: L('Work it out', 'Calcula'), focus: '−3(22) + 90', math: 'y = 24',

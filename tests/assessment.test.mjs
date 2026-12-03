@@ -60,8 +60,20 @@ test('prepare shuffles order and choices but answers keep their original index',
   assert.deepEqual([...firstCorrect].sort(), [0, 1, 2, 3], 'the right answer lands in every position')
 })
 
+test('no typed answer has exactly three decimals, so 8,000 can be read as thousands', async () => {
+  const { allLessons } = await import('../src/data/topics.ts')
+  const answers = allLessons().flatMap(({ lesson }) => lesson.quiz.map(q => q.choices[q.answer]))
+  let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (const gen of Object.values(PRACTICE)) for (let i = 0; i < 200; i++) { const q = gen(rand); answers.push(q.choices[q.answer]) }
+  for (const c of answers) for (const t of [c.en, c.es]) {
+    const v = parseNumber(t)
+    assert.ok(v === null || !/\.\d{3}$/.test(String(Math.abs(v))) || Math.abs(v) < 1, `${t}: three decimals would read as thousands`)
+  }
+})
+
 test('parseNumber normalises what learners type', () => {
-  for (const [s, v] of [['5', 5], [' 5 ', 5], ['x = 5', 5], ['X=5', 5], ['−3', -3], ['-3', -3], ['2,5', 2.5], ['2.5', 2.5], ['.5', 0.5], ['3/4', 0.75], ['−1/2', -0.5], ['$225', 225], ['1 2', 12]]) assert.equal(parseNumber(s), v, s)
+  for (const [s, v] of [['5', 5], [' 5 ', 5], ['x = 5', 5], ['X=5', 5], ['−3', -3], ['-3', -3], ['2,5', 2.5], ['2.5', 2.5], ['.5', 0.5], ['3/4', 0.75], ['−1/2', -0.5], ['$225', 225], ['1 2', 12],
+    ['8,000', 8000], ['8.000', 8000], ['−2,496', -2496], ['1,000,000', 1e6], ['$16,000', 16000], ['8 000', 8000], ['0,125', 0.125], ['12,5', 12.5], ['1,5', 1.5]]) assert.equal(parseNumber(s), v, s)
   for (const s of ['', 'x', 'y = 5', 'five', '3/0', '1/2/3', '(3, 2)']) assert.equal(parseNumber(s), null, s)
 })
 
