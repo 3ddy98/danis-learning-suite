@@ -240,25 +240,25 @@ function Diagram({ variant, lang }: { variant: Extract<LearnGraphic, { kind: 'di
         <text x="438" y="106" fontSize="14" fontWeight="700" fill={INK}>x</text>
         <text x="238" y="20" fontSize="14" fontWeight="700" fill={INK}>y</text>
         {/* Quadrant cards tucked neatly into corners */}
-        <rect x="30" y="18" width="118" height="44" rx="7" fill="var(--surface-2)" />
-        <text x="89" y="38" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={INK}>II  (−, +)</text>
-        <text x="89" y="54" textAnchor="middle" fontSize="11.5" fill={MUT}>{es ? 'izq, arriba' : 'left, up'}</text>
-        <rect x="312" y="18" width="118" height="44" rx="7" fill="var(--accent-soft)" />
-        <text x="371" y="38" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={ACC}>I  (+, +)</text>
-        <text x="371" y="54" textAnchor="middle" fontSize="11.5" fill={MUT}>{es ? 'der, arriba' : 'right, up'}</text>
-        <rect x="30" y="138" width="118" height="44" rx="7" fill="var(--surface-2)" />
-        <text x="89" y="158" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={INK}>III  (−, −)</text>
-        <text x="89" y="174" textAnchor="middle" fontSize="11.5" fill={MUT}>{es ? 'izq, abajo' : 'left, down'}</text>
-        <rect x="312" y="138" width="118" height="44" rx="7" fill="var(--surface-2)" />
-        <text x="371" y="158" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={INK}>IV  (+, −)</text>
-        <text x="371" y="174" textAnchor="middle" fontSize="11.5" fill={MUT}>{es ? 'der, abajo' : 'right, down'}</text>
+        <rect x="30" y="12" width="118" height="44" rx="7" fill="var(--surface-2)" />
+        <text x="89" y="32" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={INK}>II  (−, +)</text>
+        <text x="89" y="48" textAnchor="middle" fontSize="11.5" fill={MUT}>{es ? 'izq, arriba' : 'left, up'}</text>
+        <rect x="312" y="12" width="118" height="44" rx="7" fill="var(--accent-soft)" />
+        <text x="371" y="32" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={ACC}>I  (+, +)</text>
+        <text x="371" y="48" textAnchor="middle" fontSize="11.5" fill={MUT}>{es ? 'der, arriba' : 'right, up'}</text>
+        <rect x="30" y="142" width="118" height="44" rx="7" fill="var(--surface-2)" />
+        <text x="89" y="162" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={INK}>III  (−, −)</text>
+        <text x="89" y="178" textAnchor="middle" fontSize="11.5" fill={MUT}>{es ? 'izq, abajo' : 'left, down'}</text>
+        <rect x="312" y="142" width="118" height="44" rx="7" fill="var(--surface-2)" />
+        <text x="371" y="162" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={INK}>IV  (+, −)</text>
+        <text x="371" y="178" textAnchor="middle" fontSize="11.5" fill={MUT}>{es ? 'der, abajo' : 'right, down'}</text>
         {/* Highlighted axis points with clean space */}
         <circle cx="230" cy="102" r="4.5" fill={INK} />
         <text x="220" y="118" textAnchor="end" fontSize="11.5" fill={MUT}>(0, 0)</text>
         <circle cx="338" cy="102" r="6" fill={AMB} />
         <text x="338" y="88" textAnchor="middle" fontSize="12" fontWeight="700" fill={AMB}>(4, 0) · y = 0</text>
-        <circle cx="230" cy="54" r="6" fill={ACC} />
-        <text x="242" y="58" textAnchor="start" fontSize="12" fontWeight="700" fill={ACC}>(0, 3) · x = 0</text>
+        <circle cx="230" cy="72" r="6" fill={ACC} />
+        <text x="218" y="76" textAnchor="end" fontSize="12" fontWeight="700" fill={ACC}>(0, 3) · x = 0</text>
       </svg>
     case 'slopes':
       return <svg viewBox="0 0 460 128" className="lvis-svg" role="img" aria-label={es ? 'Cuatro tipos de pendiente: positiva, negativa, cero e indefinida' : 'Four slope types: positive, negative, zero, and undefined'}>
