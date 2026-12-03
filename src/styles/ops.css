@@ -175,3 +175,10 @@
 }
 .ops-prompt { margin: 0 0 var(--sp-2); text-align: left; padding-left: var(--sp-2) }
 .ops-did { margin-top: var(--sp-4) }
+
+/* Long lines: sides wrap only between tokens, never inside one; a narrow ladder steps down one type size; the
+   example player gives the ladder 60% beside its picture; anything still too wide scrolls inside the ladder box. */
+.ops-cl, .ops-cr2, .ops-cx { overflow-wrap: normal }
+.ops-stage-work { container-type: inline-size; overflow-x: auto }
+@container (max-width: 420px) { .ops-ladder { font-size: var(--fs-lg) } }
+@container (min-width: 600px) { .xp .ops-stage { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) } }
