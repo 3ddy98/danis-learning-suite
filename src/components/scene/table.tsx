@@ -3,7 +3,8 @@ import type { Lang, Scene, Txt } from '../../types'
 import Maths from '../ops/Maths'
 import { toneVar, txt } from './logic'
 
-/* Table, flow and mapping scenes. Wave 1 draws their main fields; the Number Line + Machine agent extends them. */
+/* Table, flow and mapping scenes: tables with differences or ratios between rows, steps with the current one lit,
+   and mappings with flagged inputs. */
 
 /** A picture label in HTML: maths for a plain string, words for {en, es}. */
 export function TxtNode({ t, lang }: { t: Txt | undefined; lang: Lang }) {
@@ -24,31 +25,46 @@ export function FlowScene({ scene, lang, alt }: { scene: Extract<Scene, { kind: 
 
 export function TableScene({ scene, lang, alt }: { scene: Extract<Scene, { kind: 'table' }>; lang: Lang; alt: string }) {
   const on = (r: number | null, c: number) => (r !== null && r === scene.focus?.row) || c === scene.focus?.col ? 'on' : undefined
+  const rows = scene.rows ?? []
+  // A difference or ratio per gap between rows sits beside the table, between the two rows it compares.
+  const beside = (scene.diffs ?? []).filter(d => rows.length > 1 && d.values?.length === rows.length - 1)
+  const under = (scene.diffs ?? []).filter(d => !beside.includes(d))
   return <div className="scn-tablewrap">
     <table className="scn-table" aria-label={alt}>
-      <thead><tr>{(scene.head ?? []).map((h, c) => <th key={c} scope="col" className={on(null, c)}><TxtNode t={h} lang={lang} /></th>)}</tr></thead>
-      <tbody>{(scene.rows ?? []).map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c} className={on(r, c)}><TxtNode t={cell} lang={lang} /></td>)}</tr>)}</tbody>
+      <thead><tr>
+        {(scene.head ?? []).map((h, c) => <th key={c} scope="col" className={on(null, c)}><TxtNode t={h} lang={lang} /></th>)}
+        {beside.map((d, i) => <th key={`d${i}`} scope="col" className="lm-diffhead"><TxtNode t={d.label} lang={lang} /></th>)}
+      </tr></thead>
+      <tbody>{rows.map((row, r) => <tr key={r}>
+        {row.map((cell, c) => <td key={c} className={on(r, c)}><TxtNode t={cell} lang={lang} /></td>)}
+        {beside.map((d, i) => <td key={`d${i}`} className="lm-diff">{r < rows.length - 1 && <span><TxtNode t={d.values[r]} lang={lang} /></span>}</td>)}
+      </tr>)}</tbody>
     </table>
-    {(scene.diffs ?? []).map((d, i) => <p key={i} className="scn-diffs"><strong><TxtNode t={d.label} lang={lang} /></strong>{d.values.map((v, j) => <span key={j}><TxtNode t={v} lang={lang} /></span>)}</p>)}
+    {under.map((d, i) => <p key={i} className="scn-diffs"><strong><TxtNode t={d.label} lang={lang} /></strong>{(d.values ?? []).map((v, j) => <span key={j}><TxtNode t={v} lang={lang} /></span>)}</p>)}
   </div>
 }
 
-/** Inputs on the left, outputs on the right, an arrow for each pair; flagged inputs (two outputs) are drawn in red. */
+/** Inputs on the left, outputs on the right, an arrow for each pair. A flagged input (one with two outputs) is red,
+ *  ringed and crossed, and its arrows are dashed red. */
 export function MappingScene({ scene, lang, alt }: { scene: Extract<Scene, { kind: 'mapping' }>; lang: Lang; alt: string }) {
   const mk = 'm' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  const ins = scene.inputs ?? [], outs = scene.outputs ?? []
+  const ins = scene.inputs ?? [], outs = scene.outputs ?? [], flag = scene.flag ?? []
   const n = Math.max(ins.length, outs.length, 1), H = 40 + n * 44
   const y = (i: number, len: number) => 20 + (H - 40) / 2 - ((len - 1) * 44) / 2 + i * 44 + 22
-  const col = (items: Txt[], x: number) => <g>
+  const col = (items: Txt[], x: number, flagged: number[] = []) => <g>
     <ellipse cx={x} cy={H / 2} rx="62" ry={H / 2 - 8} className="scn-oval" />
-    {items.map((t, i) => <text key={i} x={x} y={y(i, items.length) + 6} textAnchor="middle" className="scn-label">{txt(t, lang)}</text>)}
+    {items.map((t, i) => <g key={i} className={flagged.includes(i) ? 'lm-flagged' : undefined}>
+      {flagged.includes(i) && <><rect x={x - 34} y={y(i, items.length) - 17} width="68" height="34" rx="17" /><path d={`M${x - 52} ${y(i, items.length) - 6} l12 12 m0 -12 l-12 12`} /></>}
+      <text x={x} y={y(i, items.length) + 6} textAnchor="middle" className="scn-label">{txt(t, lang)}</text>
+    </g>)}
   </g>
-  return <svg viewBox={`0 0 400 ${H}`} className="figsvg scn-svg" role="img" aria-label={alt}>
+  const more = flag.filter(i => i < ins.length).map(i => lang === 'es' ? ` ${txt(ins[i], lang)} tiene más de una salida.` : ` ${txt(ins[i], lang)} has more than one output.`).join('')
+  return <svg viewBox={`0 0 400 ${H}`} className="figsvg scn-svg" role="img" aria-label={alt + more}>
     <defs><marker id={mk} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke" /></marker></defs>
-    {col(ins, 80)}{col(outs, 320)}
+    {col(ins, 80, flag)}{col(outs, 320)}
     {(scene.arrows ?? []).filter(([a, b]) => a < ins.length && b < outs.length).map(([a, b], i) =>
-      <line key={i} x1={120} y1={y(a, ins.length)} x2={278} y2={y(b, outs.length)} markerEnd={`url(#${mk})`}
-        className="scn-maparrow" stroke={scene.flag?.includes(a) ? 'var(--bad)' : 'var(--ink)'} strokeDasharray={scene.flag?.includes(a) ? '6 4' : undefined} />)}
+      <line key={i} x1={120} y1={y(a, ins.length)} x2={278} y2={y(b, outs.length)} markerEnd={`url(#${mk})`} className="scn-maparrow scn-pop"
+        stroke={flag.includes(a) ? 'var(--bad)' : 'var(--ink)'} strokeDasharray={flag.includes(a) ? '6 4' : undefined} />)}
   </svg>
 }
 

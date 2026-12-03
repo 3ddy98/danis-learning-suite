@@ -19,6 +19,7 @@ const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5
 function js(s) {
   let t = s.replace(/\$/g, '').replace(/(\d),(?=\d{3})/g, '$1').replace(/−/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/')
   t = t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ˣⁿᵗ]+/g, m => `^(${[...m].map(c => SUP[c]).join('')})`)
+  t = t.replace(/(^|[(\s])-(?=[\dx(√])/g, '$1-1*') // a leading minus before a power: −x² is −1·x²
   t = t.replace(/√\(/g, '§(').replace(/√(\d+(?:\.\d+)?)/g, '§($1)')
   t = t.replace(/([\d.a-z)])\s*(?=[a-z(§])/g, '$1*') // implicit products: 2x, 3(, x(, )(, k√2
   return t.replace(/\^/g, '**').replace(/§/g, 'Math.sqrt')
@@ -62,13 +63,28 @@ test('lessons match the spec: ids, units, skills, minutes, titles and games', ()
   for (const l of lessons) {
     assert.equal(l.teach.length, 2, `${l.id} teach is two paragraphs`)
     assert.deepEqual(l.quiz.map(q => q.difficulty), [1, 2, 3, 3, 3], l.id)
-    assert.ok(!l.examples && !l.figure, `${l.id}: examples and figure are phase 2`)
+    assert.equal(l.examples.length, 3, `${l.id} has three worked examples`)
+    assert.ok(l.figure.scene && l.figure.caption.en && l.figure.caption.es, `${l.id} has a figure`)
   }
 })
 
+/** Every string under `v`, and every {en, es} pair that is shown as prose (typeset by MathText). */
+function strings(v, out = [], prose = [], key = '') {
+  if (typeof v === 'string') out.push(v)
+  else if (Array.isArray(v)) v.forEach(x => strings(x, out, prose))
+  else if (v && typeof v === 'object') {
+    if (typeof v.en === 'string' && typeof v.es === 'string' && /^(title|do|why|answer|caption)$/.test(key)) prose.push(v.en, v.es)
+    for (const [k, x] of Object.entries(v)) if (typeof x !== 'number') strings(x, out, prose, k)
+  }
+  return { out, prose }
+}
+const pictures = l => [l.examples, l.figure, l.interactive.params.example, l.interactive.params.examples]
+
 test('writing: real maths symbols, and typed answers without thousands separators', () => {
-  const texts = lessons.flatMap(l => [l.title, l.objective, ...l.teach, l.callout, l.interactive.goal, l.interactive.hint,
-    ...l.quiz.flatMap(q => [q.prompt, q.explanation, ...q.choices])]).flatMap(t => [t.en, t.es])
+  const extra = strings(lessons.map(pictures))
+  const texts = [...lessons.flatMap(l => [l.title, l.objective, ...l.teach, l.callout, l.interactive.goal, l.interactive.hint,
+    ...l.quiz.flatMap(q => [q.prompt, q.explanation, ...q.choices])]).flatMap(t => [t.en, t.es]), ...extra.prose]
+  for (const s of extra.out) assert.doesNotMatch(s, /(^|[\s(=])-\s?[\dx(]|\^|\*|sqrt|\bu\d/, s)
   for (const s of texts) {
     assert.doesNotMatch(s, /(^|[\s(=])-\s?[\dx(]|\^|\*|sqrt|\bu\d/, s)
     // No word typeset as maths ("10th" would read as 10·t·h); 2ab, ax, bx and √(xy) are products.
@@ -101,7 +117,13 @@ test('9.2 square roots and radicals', () => {
   only(q4, value(ev(asked(q4))))
   only(q5, value(ev(q5.prompt.en.match(/^What is (.+)\?$/)[1])))
   assert.equal(ev('√(36 + 64)'), 10)
-  assert.ok(Math.sqrt(20) > 4 && Math.sqrt(20) < 5 && lesson('9.2').interactive.params.n === 20)
+  assert.deepEqual(lesson('9.2').interactive.params.n, [36, 20])
+  // The unit-square pictures: the largest square plus the leftovers make the number in the caption.
+  for (const sc of [lesson('9.2').figure.scene, lesson('9.2').examples[1].steps[0].scene]) {
+    const s = Number(sc.rows[0]), count = s * s + Number(sc.cells[0][1])
+    assert.deepEqual([sc.rows, sc.cols, sc.missing], [[`${s}`, '1'], [`${s}`, '1'], [[1, 0], [1, 1]]])
+    assert.ok(sc.label.en.startsWith(`${count} unit squares`) && s * s < count && count < (s + 1) ** 2, sc.label.en)
+  }
 })
 
 test('9.3 exponential growth and decay', () => {
@@ -117,6 +139,7 @@ test('9.3 exponential growth and decay', () => {
   assert.equal(a5 * (1 - p5 / 100) ** t5, 225)
   const { target } = lesson('9.3').interactive.params
   assert.deepEqual([0, 1, 2, 3].map(x => target.a * target.b ** x), [2, 3, 4.5, 6.75])
+  for (const [x, y] of lesson('9.3').interactive.params.points) assert.ok(close(fnAt(target, x), y), `data mark (${x}, ${y})`)
 })
 
 test('9.4 geometric sequences, linear vs exponential', () => {
@@ -130,6 +153,10 @@ test('9.4 geometric sequences, linear vs exponential', () => {
   only(q4, c => new Set(ratios(list(c))).size === 1)
   const A = 1000 + 100 * 10, B = 10 * 2 ** 10, $ = v => `$${v.toLocaleString('en-US')}`
   only(q5, c => c.startsWith(B > A ? 'Plan B' : 'Plan A') && c.includes($(A)) && c.includes($(B)))
+  assert.equal(lesson('9.4').interactive.params.classify, true)
+  // Figure: an arithmetic and a geometric sequence with the same first two terms
+  const pts = lesson('9.4').figure.scene.points, arith = pts.filter(p => p.tone === 'accent'), geom = pts.filter(p => p.tone === 'accent2')
+  assert.ok(arith.every(p => p.y === 3 * p.x) && geom.every(p => p.y === 3 * 2 ** (p.x - 1)) && arith.length === geom.length)
 })
 
 test('10.1 special products', () => {
@@ -163,16 +190,114 @@ test('10.4 factoring completely, and its game', () => {
   const [q1, ...rest] = lesson('10.4').quiz
   only(q1, c => /GCF/.test(c))
   for (const q of rest) only(q, c => same(c, asked(q)) && complete(c))
-  const ex = lesson('10.4').interactive.params.example
-  let prev = ex.start
-  for (const st of ex.steps) {
-    assert.ok(same(st.math, ex.start), `${st.math} equals ${ex.start}`)
-    if (st.focus) assert.ok(prev.includes(st.focus), st.focus)
-    if (st.parts) assert.ok(st.parts.includes(st.focus))
-    prev = st.math
+  const game = lesson('10.4').interactive.params.examples
+  assert.equal(game.length, 3)
+  // The game's polynomials are not the lesson's, and between them they need every method on the checklist.
+  assert.equal(new Set([...game, ...lesson('10.4').examples].map(e => e.start)).size, 6)
+  assert.ok(['difference of squares', 'perfect square', 'AC method'].every(m => game.some(e => e.steps.some(s => s.do.en.includes(m)))))
+  for (const ex of game) assert.ok(ex.steps.every(s => s.op !== 'check' && !s.parts), 'moves are picked from chips')
+})
+
+/* ---------- Worked examples: every line and check row re-derived ---------- */
+const REL = / (=|<|>|≤|≥|≈) /
+const fnAt = (f, x) => (f.type === 'line' ? f.m * x + f.b : f.type === 'exp' ? f.a * f.b ** x : NaN)
+// Letters other than x in an example's lines ("lesson/example"): a number, or the maths it stands for.
+const BIND = {
+  '9.3/1': { b: 0.85, t: 2, V: 14450 },
+  '9.3/2': { a: 300, b: 3, x: 3, y: 8100 },
+  '9.3/3': { x: 2, y: 45 },
+  '9.4/1': { r: 2, 'a₈': 640 },
+  '9.4/2': { 'a₁': 0.01, r: 2, 'a₃₀': 5368709.12 },
+  '10.1/1': { a: '2x', b: '3' },
+}
+// Lines that are lists of numbers (or one rule per list); the test below checks them against each other.
+const LISTS = ['5, 15, 45', '5, 10, 20, …', '2, 5, 8, 11 | 2, 6, 18, 54', '+3, +3, +3 | +4, +12, +36', '+3, +3, +3 | ×3, ×3, ×3', 'aₙ = 3n − 1 | aₙ = 2·3ⁿ⁻¹']
+
+/** Put the example's bindings in: maths and subscripted names as text, plain letters as variables. */
+function bind(s, vars) {
+  const num = {}
+  for (const [k, v] of Object.entries(vars).sort((a, b) => b[0].length - a[0].length)) {
+    if (typeof v === 'number' && /^[a-zA-Z]$/.test(k)) num[k] = v
+    else s = s.replace(new RegExp(`(?<![A-Za-z])${k}(?![A-Za-z₀-₉ₙ])`, 'g'), `(${v})`)
   }
-  for (const side of ex.check.math.split(' = ')) assert.ok(same(side, ex.start))
-  assert.ok(complete(ex.answer.en) && same(ex.answer.en, ex.start))
+  return [s, num]
+}
+/** A chain such as a = b = c, 5 < √30 < 6 or √30 ≈ 5.48 (to 2 decimal places) holds, for every sample x if x is free. */
+function holds(piece, vars = {}) {
+  const [t, num] = bind(piece, vars), bits = t.split(REL)
+  assert.ok(bits.length > 1, `"${piece}" has no relation`)
+  return ('x' in num ? [num.x] : XS).every(x => {
+    for (let i = 1; i < bits.length; i += 2) {
+      const l = ev(bits[i - 1], { ...num, x }), r = ev(bits[i + 1], { ...num, x })
+      const ok = { '=': close(l, r), '≈': Math.abs(l - r) < 0.005, '<': l < r, '>': l > r, '≤': l <= r, '≥': l >= r }[bits[i]]
+      if (!ok) return false
+    }
+    return true
+  })
+}
+const step = (v, y) => { const k = ev(v.slice(1)); return { '+': y + k, '−': y - k, '×': y * k, '÷': y / k }[v[0]] }
+/** A picture agrees with itself: area cells are row × column, table changes connect its rows, flow values hold, points sit on the curves. */
+function checkScene(sc, where) {
+  if (!sc) return
+  if (sc.kind === 'area' && sc.cells && ![...sc.rows, ...sc.cols].includes('?'))
+    sc.cells.forEach((row, r) => row.forEach((c, k) => assert.ok(same(c, `(${sc.rows[r]})(${sc.cols[k]})`), `${where}: cell ${c}`)))
+  if (sc.kind === 'table') {
+    const cols = sc.head.map((_, c) => sc.rows.map(row => ev(row[c])))
+    for (const d of sc.diffs ?? []) {
+      assert.equal(d.values.length, sc.rows.length - 1, where)
+      assert.ok(cols.some(col => d.values.every((v, i) => close(step(v, col[i]), col[i + 1]))), `${where}: ${d.values}`)
+    }
+  }
+  if (sc.kind === 'flow') for (const nd of sc.nodes) {
+    if (typeof nd.label === 'string') assert.ok(holds(`${nd.label} = ${nd.value}`), `${where}: ${nd.label} = ${nd.value}`)
+    else if (REL.test(nd.value ?? '')) assert.ok(holds(nd.value), `${where}: ${nd.value}`)
+  }
+  if (sc.kind === 'plane' && sc.fns) for (const p of sc.points ?? []) assert.ok(sc.fns.some(({ f }) => close(fnAt(f, p.x), p.y)), `${where}: (${p.x}, ${p.y}) is on a curve`)
+}
+/** Every line of an example: relations hold, and each expression line equals the one before it. Returns the list lines. */
+function checkExample(ex, key) {
+  const vars = BIND[key] ?? {}, lists = []
+  let expr = null
+  checkScene(ex.scene, `${key} start`)
+  ex.steps.forEach((st, i) => checkScene(st.scene, `${key} step ${i + 1}`))
+  for (const line of [ex.start, ...ex.steps.map(s => s.math), ex.check.math]) {
+    if (LISTS.includes(line)) { lists.push(line); continue }
+    for (const branch of line.split(' | ')) {
+      if (REL.test(branch)) for (const piece of branch.split(', ')) assert.ok(holds(piece, vars), `${key}: "${piece}" in "${line}"`)
+      else {
+        const [t, num] = bind(branch, vars)
+        if (expr) assert.ok(same(expr, t, num), `${key}: "${branch}" equals "${expr}"`)
+        expr = t
+      }
+    }
+  }
+  if (/x/.test(ex.check.math)) assert.ok(ex.check.math.split(' = ').some(side => same(side, ex.start)), `${key}: the check row returns to the start`)
+  const last = ex.steps.at(-1).math
+  if (!/[A-Za-z]{3}/.test(ex.answer.en)) assert.ok(ex.answer.en === last && ex.answer.es === last, `${key}: the answer is the last line`)
+  return lists
+}
+
+test('worked examples, game examples and figures: every line re-derived', () => {
+  const lists = []
+  for (const l of lessons) {
+    l.examples.forEach((ex, i) => lists.push(...checkExample(ex, `${l.id}/${i + 1}`)))
+    checkScene(l.figure.scene, `${l.id} figure`)
+    for (const ex of l.interactive.params.examples ?? []) lists.push(...checkExample(ex, `${l.id} game`))
+    if (l.id.startsWith('10.') && l.id !== '10.1')
+      for (const ex of [...l.examples, ...(l.interactive.params.examples ?? [])]) assert.ok(complete(ex.answer.en) && same(ex.answer.en, ex.start), `${l.id}: ${ex.answer.en} is ${ex.start}, fully factored`)
+  }
+  assert.deepEqual(lists.sort(), [...LISTS].sort(), 'every list line is checked below')
+  const nums = s => s.split(', ').map(v => ev(v.replace(/^[+×]/, '')))
+  const diffs = v => v.slice(1).map((y, i) => y - v[i])
+  // 9.3: the table 5, 15, 45 is y at x = 0, 1, 2 of its rule
+  assert.deepEqual(nums('5, 15, 45'), [0, 1, 2].map(x => 5 * 3 ** x))
+  // 9.4: 5, 10, 20 has ratio 2; the two lists, their differences, ratios and rules
+  assert.deepEqual(ratios(nums('5, 10, 20')), [2, 2])
+  const ex3 = lesson('9.4').examples[2], [A, B] = ex3.start.split(' | ').map(nums)
+  assert.deepEqual(ex3.steps[0].math.split(' | ').map(nums), [diffs(A), diffs(B)])
+  assert.deepEqual(ex3.steps[1].math.split(' | ').map(nums), [diffs(A), ratios(B)])
+  const rules = ex3.steps[2].math.split(' | ').map(r => r.split(' = ')[1])
+  assert.deepEqual(rules.map(r => [1, 2, 3, 4].map(n => ev(r, { n }))), [A, B])
 })
 
 /** Re-derive a generated question's answer from its prompt, independently of the generator. */

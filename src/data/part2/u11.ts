@@ -1,8 +1,435 @@
 // Unit 11: lessons 11.x. Spec: docs/NEXT-COURSE-PLAN.md section 5; format: docs/AUTHORING.md.
-import { L, type Question, type Unit } from '../../types'
+import { L, type Example, type Fn, type Lesson, type LText, type Question, type Scene, type Unit } from '../../types'
 import type { Rand } from '../../assessmentLogic'
 import { quiz } from './kit'
 import { int, nonZero, n, term, par, coef, make } from '../practiceKit'
+
+/* ---------- Shared pieces for the worked examples of units 11 and 12 ---------- */
+type PlaneScene = Extract<Scene, { kind: 'plane' }>
+/** A tempting wrong move and why it fails. */
+export const no = (doEn: string, doEs: string, whyEn: string, whyEs: string) => ({ do: L(doEn, doEs), why: L(whyEn, whyEs) })
+export const plane = (x: [number, number], y: [number, number], more: Omit<PlaneScene, 'kind' | 'x' | 'y'> = {}): Scene => ({ kind: 'plane', x, y, ...more })
+export const quad = (a: number, b: number, c: number): Fn => ({ type: 'quad', a, b, c })
+export const line = (m: number, b: number): Fn => ({ type: 'line', m, b })
+const PARENT = quad(1, 0, 0)
+const ZERO_RULE = L('If a product is 0, at least one of its factors is 0.', 'Si un producto es 0, al menos uno de sus factores es 0.')
+const EACH_FACTOR = L('Set each factor to 0', 'Iguala cada factor a 0')
+const READ_ABC = L('Read a, b and c', 'Lee a, b y c')
+
+/* 11.1: features of a parabola */
+const Q111 = quad(1, -6, 5)
+const P111 = (more: Omit<PlaneScene, 'kind' | 'x' | 'y' | 'fns'> = {}) => plane([-1, 7], [-5, 6], { fns: [{ f: Q111, label: 'y = x² − 6x + 5' }], ...more })
+const AXIS111 = { segments: [{ from: [3, -5] as [number, number], to: [3, 6] as [number, number], tone: 'muted' as const }] }
+const TABLE111 = (ys: string[], row?: number): Scene => ({ kind: 'table', head: ['x', 'f(x)'], rows: ['−3', '−2', '−1', '0', '1'].map((x, i) => [x, ys[i]]), focus: row === undefined ? undefined : { row } })
+const Q111c = quad(-1, 0, 4)
+const P111c = (more: Omit<PlaneScene, 'kind' | 'x' | 'y' | 'fns'> = {}) => plane([-4, 4], [-5, 5], { fns: [{ f: Q111c, label: 'y = −x² + 4' }], ...more })
+const EX111: Example[] = [
+  {
+    title: L('Features of y = x² − 6x + 5', 'Elementos de y = x² − 6x + 5'),
+    start: 'y = x² − 6x + 5',
+    scene: P111(),
+    steps: [
+      {
+        op: 'substitute', do: L('Find the axis: x = −b/(2a)', 'Halla el eje: x = −b/(2a)'), focus: '− 6x', math: 'x = −(−6)/2 = 3',
+        why: L('Here a = 1 and b = −6, and the axis of symmetry of y = ax² + bx + c is the line x = −b/(2a).', 'Aquí a = 1 y b = −6, y el eje de simetría de y = ax² + bx + c es la recta x = −b/(2a).'),
+        scene: P111(AXIS111),
+        alts: [no('Use x = −6/2 = −3', 'Usa x = −6/2 = −3', 'That drops the minus in −b. b is −6, so −b is +6 and the axis is x = 3.', 'Eso pierde el menos de −b. b es −6, así que −b es +6 y el eje es x = 3.')],
+      },
+      {
+        op: 'evaluate', do: L('Put x = 3 into the equation', 'Pon x = 3 en la ecuación'), focus: '3', math: 'y = 9 − 18 + 5 = −4',
+        why: L('The vertex sits on the axis, so its height is the value of y at x = 3.', 'El vértice está sobre el eje, así que su altura es el valor de y en x = 3.'),
+        scene: P111({ ...AXIS111, points: [{ x: 3, y: -4, label: '(3, −4)' }] }),
+        alts: [no('Work out 3² as 6', 'Calcula 3² como 6', 'Squaring multiplies a number by itself: 3² = 3 · 3 = 9, not 3 · 2.', 'Elevar al cuadrado multiplica un número por sí mismo: 3² = 3 · 3 = 9, no 3 · 2.')],
+      },
+      {
+        op: 'factor', do: L('Factor to find the zeros', 'Factoriza para hallar los ceros'), math: 'y = (x − 1)(x − 5)',
+        why: L('−1 and −5 multiply to 5 and add to −6, so y = 0 at x = 1 and at x = 5.', '−1 y −5 multiplican 5 y suman −6, así que y = 0 en x = 1 y en x = 5.'),
+        scene: P111({ ...AXIS111, points: [{ x: 3, y: -4, label: '(3, −4)' }, { x: 1, y: 0, label: '1', tone: 'accent' }, { x: 5, y: 0, label: '5', tone: 'accent' }] }),
+        alts: [no('Factor as (x + 1)(x + 5)', 'Factoriza como (x + 1)(x + 5)', 'That expands to x² + 6x + 5. The pair must add to −6, so both numbers are negative.', 'Eso da x² + 6x + 5. La pareja debe sumar −6, así que los dos números son negativos.')],
+      },
+      {
+        op: 'evaluate', do: L('Check: the axis is halfway between the zeros', 'Comprueba: el eje está a medio camino entre los ceros'), math: '(1 + 5)/2 = 3',
+        why: L('A parabola is symmetric, so its axis sits exactly halfway between its two zeros.', 'La parábola es simétrica, así que su eje está justo a medio camino entre sus dos ceros.'),
+        alts: [no('Take 5 − 1 = 4 as the axis', 'Toma 5 − 1 = 4 como eje', 'That is the distance between the zeros. Halfway is the average: (1 + 5)/2 = 3.', 'Esa es la distancia entre los ceros. El punto medio es el promedio: (1 + 5)/2 = 3.')],
+      },
+    ],
+    check: { math: '−4 = 3² − 6(3) + 5', why: L('Put x = 3 into the equation: 9 − 18 + 5 = −4, so the vertex (3, −4) is on the graph.', 'Pon x = 3 en la ecuación: 9 − 18 + 5 = −4, así que el vértice (3, −4) está en la gráfica.') },
+    answer: L('Axis x = 3, vertex (3, −4), zeros 1 and 5.', 'Eje x = 3, vértice (3, −4), ceros 1 y 5.'),
+  },
+  {
+    title: L('Spot the mirror in a table of values', 'Descubre el espejo en una tabla de valores'),
+    start: 'f(x) = x² + 2x − 3',
+    scene: TABLE111(['?', '?', '?', '?', '?']),
+    steps: [
+      {
+        op: 'evaluate', do: L('Work out f(0) and f(−2)', 'Calcula f(0) y f(−2)'), math: 'f(0) = −3, f(−2) = −3',
+        why: L('0 + 0 − 3 = −3 and 4 − 4 − 3 = −3: two inputs give the same output.', '0 + 0 − 3 = −3 y 4 − 4 − 3 = −3: dos entradas dan la misma salida.'),
+        scene: TABLE111(['?', '−3', '?', '−3', '?']),
+        alts: [no('Work out f(−2) as −4 − 4 − 3', 'Calcula f(−2) como −4 − 4 − 3', '(−2)² is +4: squaring a negative number gives a positive one.', '(−2)² es +4: un número negativo al cuadrado da positivo.')],
+      },
+      {
+        op: 'evaluate', do: L('Work out f(1) and f(−3)', 'Calcula f(1) y f(−3)'), math: 'f(1) = 0, f(−3) = 0',
+        why: L('1 + 2 − 3 = 0 and 9 − 6 − 3 = 0: another matching pair, so these are the zeros.', '1 + 2 − 3 = 0 y 9 − 6 − 3 = 0: otra pareja igual, y son los ceros.'),
+        scene: TABLE111(['0', '−3', '?', '−3', '0']),
+        alts: [no('Write (−3)² as −9', 'Escribe (−3)² como −9', '(−3)² = (−3)(−3) = 9: the square of a negative number is positive.', '(−3)² = (−3)(−3) = 9: el cuadrado de un número negativo es positivo.')],
+      },
+      {
+        op: 'evaluate', do: L('Find the middle of a matching pair', 'Halla el punto medio de una pareja'), math: 'x = (0 − 2)/2 = −1',
+        why: L('Equal outputs sit the same distance either side of the axis, so the axis is halfway; (1 − 3)/2 is −1 as well.', 'Las salidas iguales quedan a la misma distancia del eje, a cada lado, así que el eje está en medio; (1 − 3)/2 también es −1.'),
+        scene: TABLE111(['0', '−3', '?', '−3', '0'], 2),
+        alts: [no('Say the axis is x = 0', 'Di que el eje es x = 0', 'x = 0 is the y-axis. Here the equal values pair up around x = −1.', 'x = 0 es el eje y. Aquí los valores iguales se emparejan en torno a x = −1.')],
+      },
+      {
+        op: 'evaluate', do: L('Work out f(−1), the vertex', 'Calcula f(−1), el vértice'), math: 'f(−1) = 1 − 2 − 3 = −4',
+        why: L('The axis passes through the vertex, so the vertex is (−1, f(−1)), the lowest value in the table.', 'El eje pasa por el vértice, así que el vértice es (−1, f(−1)), el valor más bajo de la tabla.'),
+        scene: TABLE111(['0', '−3', '−4', '−3', '0'], 2),
+        alts: [no('Work out f(−1) as 1 + 2 − 3', 'Calcula f(−1) como 1 + 2 − 3', '2x at x = −1 is −2, so it is 1 − 2 − 3 = −4.', '2x en x = −1 vale −2, así que es 1 − 2 − 3 = −4.')],
+      },
+    ],
+    check: { math: '−4 = (−1)² + 2(−1) − 3', why: L('1 − 2 − 3 = −4: the vertex (−1, −4) is on the graph.', '1 − 2 − 3 = −4: el vértice (−1, −4) está en la gráfica.') },
+    answer: L('The values mirror around x = −1: axis x = −1, vertex (−1, −4).', 'Los valores se reflejan en torno a x = −1: eje x = −1, vértice (−1, −4).'),
+  },
+  {
+    title: L('Features of y = −x² + 4', 'Elementos de y = −x² + 4'),
+    start: 'y = −x² + 4',
+    scene: P111c(),
+    steps: [
+      {
+        op: 'rewrite', do: READ_ABC, focus: '−x² + 4', math: 'a = −1, b = 0, c = 4',
+        why: L('−x² is −1 times x², there is no x term, and 4 is the constant.', '−x² es −1 por x², no hay término en x, y 4 es la constante.'),
+        alts: [no('Read a = 1', 'Lee a = 1', 'The minus belongs to x²: a = −1, so the parabola opens down.', 'El menos pertenece a x²: a = −1, así que la parábola abre hacia abajo.')],
+      },
+      {
+        op: 'evaluate', do: L('Find the vertex: b = 0 puts the axis at x = 0', 'Halla el vértice: b = 0 pone el eje en x = 0'), focus: 'b = 0', math: 'x = 0, y = 4',
+        why: L('−b/(2a) = 0, so the vertex is the y-intercept (0, 4); as a < 0, it is the highest point.', '−b/(2a) = 0, así que el vértice es el corte con el eje y, (0, 4); como a < 0, es el punto más alto.'),
+        scene: P111c({ points: [{ x: 0, y: 4, label: '(0, 4)' }] }),
+        alts: [no('Say the vertex is (4, 0)', 'Di que el vértice es (4, 0)', 'x and y are swapped: the vertex is on the y-axis, at height 4.', 'x e y están al revés: el vértice está en el eje y, a altura 4.')],
+      },
+      {
+        op: 'substitute', do: L('Set y = 0 to find the zeros', 'Pon y = 0 para hallar los ceros'), math: '−x² + 4 = 0',
+        why: L('The zeros are where the graph meets the x-axis, and there y = 0.', 'Los ceros están donde la gráfica corta el eje x, y ahí y = 0.'),
+        alts: [no('Set x = 0', 'Pon x = 0', 'x = 0 gives the y-intercept, 4. Zeros need y = 0.', 'x = 0 da el corte con el eje y, 4. Los ceros necesitan y = 0.')],
+      },
+      {
+        op: 'split', do: L('Get x² = 4, then take both roots', 'Deja x² = 4 y saca las dos raíces'), math: 'x = 2 | x = −2',
+        why: L('Adding x² to both sides gives x² = 4, and both 2² and (−2)² are 4.', 'Sumar x² en ambos lados da x² = 4, y tanto 2² como (−2)² valen 4.'),
+        scene: P111c({ points: [{ x: 0, y: 4, label: '(0, 4)' }, { x: 2, y: 0, label: '2', tone: 'accent' }, { x: -2, y: 0, label: '−2', tone: 'accent' }] }),
+        alts: [no('Keep only x = 2', 'Quédate solo con x = 2', '(−2)² is 4 as well: the parabola crosses the x-axis on both sides of its axis.', '(−2)² también vale 4: la parábola corta el eje x a ambos lados de su eje.')],
+      },
+    ],
+    check: { math: '−(±2)² + 4 = 0', why: L('2² and (−2)² are both 4, and −4 + 4 = 0.', '2² y (−2)² valen 4, y −4 + 4 = 0.') },
+    answer: L('It opens down; the vertex (0, 4) is the maximum; the zeros are 2 and −2.', 'Abre hacia abajo; el vértice (0, 4) es el máximo; los ceros son 2 y −2.'),
+  },
+]
+const FIG111: Lesson['figure'] = {
+  scene: P111({ ...AXIS111, points: [{ x: 3, y: -4, label: '(3, −4)' }, { x: 1, y: 0, label: '1', tone: 'accent' }, { x: 5, y: 0, label: '5', tone: 'accent' }] }),
+  caption: L('The axis x = 3 splits the parabola into mirror halves. The vertex (3, −4) sits on it, halfway between the zeros 1 and 5.', 'El eje x = 3 divide la parábola en dos mitades simétricas. El vértice (3, −4) está sobre él, a medio camino entre los ceros 1 y 5.'),
+}
+
+/* 11.2: vertex form */
+const V112 = { type: 'vertex', a: -2, h: -1, k: 5 } as const
+const SHIFT112 = { segments: [{ from: [0, 0] as [number, number], to: [-1, 5] as [number, number], tone: 'muted' as const }] }
+const P112 = (more: Omit<PlaneScene, 'kind' | 'x' | 'y' | 'fns'> = {}, main = true) =>
+  plane([-4, 3], [-3, 7], { fns: [{ f: PARENT, ghost: true, label: 'y = x²' }, ...(main ? [{ f: V112 }] : [])], ...more })
+const P112b = (more: Omit<PlaneScene, 'kind' | 'x' | 'y'> = {}) => plane([-2, 5], [-4, 5], {
+  points: [{ x: 2, y: -3, label: '(2, −3)' }, { x: 3, y: -1, label: '(3, −1)', tone: 'accent' }], ...more,
+  fns: [{ f: PARENT, ghost: true }, ...(more.fns ?? [])] })
+const P112c = (more: Omit<PlaneScene, 'kind' | 'x' | 'y' | 'fns'> = {}) => plane([-5, 2], [-2, 5], { fns: [{ f: PARENT, ghost: true }, { f: { type: 'vertex', a: 1, h: -2, k: -1 } }], ...more })
+const EX112: Example[] = [
+  {
+    title: L('Describe y = −2(x + 1)² + 5', 'Describe y = −2(x + 1)² + 5'),
+    start: 'y = −2(x + 1)² + 5',
+    scene: P112(),
+    steps: [
+      {
+        op: 'rewrite', do: L('Read a: its sign and its size', 'Lee a: su signo y su tamaño'), focus: '−2', math: 'a = −2',
+        why: L('a is negative, so it opens down; 2 is more than 1, so it is narrower than y = x².', 'a es negativo, así que abre hacia abajo; 2 es mayor que 1, así que es más estrecha que y = x².'),
+        alts: [no('Call it wider, because −2 is less than 1', 'Di que es más ancha, porque −2 es menor que 1', 'The sign only flips it. The width depends on the size: 2 is more than 1, so it is narrower.', 'El signo solo la voltea. El ancho depende del tamaño: 2 es mayor que 1, así que es más estrecha.')],
+      },
+      {
+        op: 'rewrite', do: L('Read the vertex (h, k)', 'Lee el vértice (h, k)'), math: 'h = −1, k = 5',
+        why: L('Vertex form is a(x − h)² + k, and x + 1 is x − (−1): so h = −1 and k = 5.', 'La forma de vértice es a(x − h)² + k, y x + 1 es x − (−1): así que h = −1 y k = 5.'),
+        scene: P112({ ...SHIFT112, points: [{ x: 0, y: 0, hollow: true, tone: 'muted' }, { x: -1, y: 5, label: '(−1, 5)' }] }),
+        alts: [no('Read h = 1', 'Lee h = 1', 'The sign inside the bracket is the opposite of h: (x + 1) moves the graph 1 to the left.', 'El signo dentro del paréntesis es el contrario de h: (x + 1) mueve la gráfica 1 a la izquierda.')],
+      },
+      {
+        op: 'evaluate', do: L('Name the highest point', 'Nombra el punto más alto'), math: 'x = −1, y = 5',
+        why: L('It opens down, so the vertex is the top: y is at most 5, reached at x = −1.', 'Abre hacia abajo, así que el vértice es la cima: y vale como mucho 5, y lo alcanza en x = −1.'),
+        alts: [no('Call 5 the minimum', 'Di que 5 es el mínimo', 'A parabola that opens down has no lowest point; its vertex is the top, so 5 is the maximum.', 'Una parábola que abre hacia abajo no tiene punto más bajo; su vértice es la cima, así que 5 es el máximo.')],
+      },
+    ],
+    check: { math: '5 = −2(−1 + 1)² + 5', why: L('At x = −1 the bracket is 0, so y = 5: the vertex is on the graph.', 'En x = −1 el paréntesis vale 0, así que y = 5: el vértice está en la gráfica.') },
+    answer: L('Vertex (−1, 5); it opens down and is narrower than y = x²; maximum 5 at x = −1.', 'Vértice (−1, 5); abre hacia abajo y es más estrecha que y = x²; máximo 5 en x = −1.'),
+  },
+  {
+    title: L('Find a from the vertex (2, −3) and the point (3, −1)', 'Halla a con el vértice (2, −3) y el punto (3, −1)'),
+    start: 'y = a(x − 2)² − 3',
+    scene: P112b(),
+    steps: [
+      {
+        op: 'substitute', do: L('Put in the point (3, −1)', 'Sustituye el punto (3, −1)'), math: '−1 = a(3 − 2)² − 3',
+        why: L('A point on the graph makes the equation true, so x = 3 and y = −1 go in.', 'Un punto de la gráfica cumple la ecuación, así que se sustituyen x = 3 e y = −1.'),
+        alts: [
+          no('Put in x = −1 and y = 3', 'Sustituye x = −1 e y = 3', 'Swapped: in (3, −1) the x-value comes first.', 'Al revés: en (3, −1) el valor de x va primero.'),
+          no('Put in the vertex (2, −3)', 'Sustituye el vértice (2, −3)', 'At the vertex the bracket is 0, so −3 = −3 for every a: it tells you nothing about a.', 'En el vértice el paréntesis vale 0, así que −3 = −3 para cualquier a: no dice nada de a.'),
+        ],
+      },
+      {
+        op: 'evaluate', do: L('Work out the bracket', 'Calcula el paréntesis'), focus: '(3 − 2)²', math: '−1 = a − 3',
+        why: L('(3 − 2)² = 1² = 1, and a times 1 is a.', '(3 − 2)² = 1² = 1, y a por 1 es a.'),
+        alts: [no('Square each number first: 3² − 2² = 5', 'Eleva cada número primero: 3² − 2² = 5', 'Brackets come first: 3 − 2 = 1, then 1² = 1.', 'Primero el paréntesis: 3 − 2 = 1, y luego 1² = 1.')],
+      },
+      {
+        op: 'both', do: L('Add 3 to both sides', 'Suma 3 a ambos lados'), sym: '+3', focus: '− 3', math: '2 = a',
+        why: L('Adding 3 undoes the − 3 and keeps both sides equal.', 'Sumar 3 deshace el − 3 y mantiene la igualdad.'),
+        alts: [no('Subtract 3: −4 = a', 'Resta 3: −4 = a', 'The 3 is being subtracted, so add 3 to undo it: −1 + 3 = 2.', 'El 3 se está restando, así que suma 3 para deshacerlo: −1 + 3 = 2.')],
+      },
+      {
+        op: 'substitute', do: L('Write the equation with a = 2', 'Escribe la ecuación con a = 2'), math: 'y = 2(x − 2)² − 3',
+        why: L('Put a back into vertex form, with the same vertex.', 'Vuelve a poner a en la forma de vértice, con el mismo vértice.'),
+        scene: P112b({ fns: [{ f: { type: 'vertex', a: 2, h: 2, k: -3 }, label: 'y = 2(x − 2)² − 3' }] }),
+        alts: [no('Write y = 2(x + 2)² − 3', 'Escribe y = 2(x + 2)² − 3', 'The vertex is at x = 2, so the bracket is (x − 2): its sign is the opposite of h.', 'El vértice está en x = 2, así que el paréntesis es (x − 2): su signo es el contrario de h.')],
+      },
+    ],
+    check: { math: '−1 = 2(3 − 2)² − 3', why: L('At x = 3: 2 · 1 − 3 = −1, so the graph passes through (3, −1).', 'En x = 3: 2 · 1 − 3 = −1, así que la gráfica pasa por (3, −1).') },
+    answer: L('y = 2(x − 2)² − 3', 'y = 2(x − 2)² − 3'),
+  },
+  {
+    title: L('Write y = (x + 2)² − 1 in standard form', 'Escribe y = (x + 2)² − 1 en forma estándar'),
+    start: 'y = (x + 2)² − 1',
+    scene: P112c({ points: [{ x: -2, y: -1, label: '(−2, −1)' }] }),
+    steps: [
+      {
+        op: 'distribute', do: L('Expand the square', 'Desarrolla el cuadrado'), focus: '(x + 2)²', math: 'y = x² + 4x + 4 − 1',
+        why: L('(x + 2)² means (x + 2)(x + 2), which is x² + 2x + 2x + 4.', '(x + 2)² significa (x + 2)(x + 2), que es x² + 2x + 2x + 4.'),
+        alts: [no('Write (x + 2)² as x² + 4', 'Escribe (x + 2)² como x² + 4', 'That drops the middle term: (x + 2)(x + 2) gives 2x twice, which is 4x.', 'Eso pierde el término del medio: (x + 2)(x + 2) da 2x dos veces, es decir 4x.')],
+      },
+      {
+        op: 'combine', do: L('Combine the numbers', 'Junta los números'), focus: '+ 4 − 1', math: 'y = x² + 4x + 3',
+        why: L('Only like terms combine: 4 − 1 = 3, which is the y-intercept.', 'Solo se juntan términos semejantes: 4 − 1 = 3, que es el corte con el eje y.'),
+        scene: P112c({ points: [{ x: -2, y: -1, label: '(−2, −1)' }, { x: 0, y: 3, label: '(0, 3)', tone: 'accent' }] }),
+        alts: [no('Combine 4x and 4 into 8x', 'Junta 4x y 4 en 8x', '4x and 4 are not like terms; only the numbers 4 and −1 combine.', '4x y 4 no son términos semejantes; solo se juntan los números 4 y −1.')],
+      },
+    ],
+    check: { math: '1 + 4 + 3 = (1 + 2)² − 1', why: L('At x = 1 both forms give 8, as they should for the same parabola.', 'En x = 1 las dos formas dan 8, como debe ser para la misma parábola.') },
+    answer: L('y = x² + 4x + 3: the same parabola, with vertex (−2, −1) and y-intercept 3.', 'y = x² + 4x + 3: la misma parábola, con vértice (−2, −1) y corte con el eje y en 3.'),
+  },
+]
+const FIG112: Lesson['figure'] = {
+  scene: P112({ ...SHIFT112, points: [{ x: 0, y: 0, hollow: true, tone: 'muted' }, { x: -1, y: 5, label: '(−1, 5)' }] }),
+  caption: L('The faint curve is y = x². In y = −2(x + 1)² + 5 its vertex moves from (0, 0) to (h, k) = (−1, 5), and a = −2 flips it and makes it narrower.', 'La curva tenue es y = x². En y = −2(x + 1)² + 5 su vértice pasa de (0, 0) a (h, k) = (−1, 5), y a = −2 la voltea y la hace más estrecha.'),
+}
+
+/* 11.3: solving by factoring */
+const P113 = (more: Omit<PlaneScene, 'kind' | 'x' | 'y'> = {}) => plane([-5, 6], [-14, 14], more)
+const F113: Fn = { type: 'factored', a: 1, p: 4, q: -3 }
+const F113b: Fn = { type: 'factored', a: 2, p: -0.5, q: -3 }
+const RECT113 = (w: string, a: string, b: string): Scene => ({ kind: 'area', rows: [w], cols: [w, '3'], cells: [[a, b]] })
+const EX113: Example[] = [
+  {
+    title: L('Solve x² − x = 12', 'Resuelve x² − x = 12'),
+    start: 'x² − x = 12',
+    scene: P113({ fns: [{ f: quad(1, -1, 0), label: 'y = x² − x' }, { f: line(0, 12), tone: 'accent2', label: 'y = 12' }] }),
+    steps: [
+      {
+        op: 'both', do: L('Subtract 12 from both sides', 'Resta 12 a ambos lados'), sym: '−12', focus: '12', math: 'x² − x − 12 = 0',
+        why: L('The zero-product rule needs 0 on one side.', 'La regla del producto cero necesita un 0 en un lado.'),
+        scene: P113({ fns: [{ f: F113, label: 'y = x² − x − 12' }] }),
+        alts: [no('Factor now: x(x − 1) = 12', 'Factoriza ya: x(x − 1) = 12', 'A product equal to 12 tells you little (3 · 4 and 2 · 6 are both 12). Only a product equal to 0 forces a factor to be 0.', 'Un producto igual a 12 dice poco (3 · 4 y 2 · 6 dan 12). Solo un producto igual a 0 obliga a que un factor sea 0.')],
+      },
+      {
+        op: 'factor', do: L('Factor the left side', 'Factoriza el lado izquierdo'), focus: 'x² − x − 12', math: '(x − 4)(x + 3) = 0',
+        why: L('−4 and 3 multiply to −12 and add to −1.', '−4 y 3 multiplican −12 y suman −1.'),
+        alts: [no('Factor as (x + 4)(x − 3)', 'Factoriza como (x + 4)(x − 3)', 'Those add to +1, which gives +x. The pair must add to −1: −4 and 3.', 'Esos suman +1, lo que da +x. La pareja debe sumar −1: −4 y 3.')],
+      },
+      {
+        op: 'split', do: EACH_FACTOR, focus: '(x − 4)(x + 3)', math: 'x − 4 = 0 | x + 3 = 0', why: ZERO_RULE,
+        alts: [no('Divide both sides by x − 4', 'Divide ambos lados entre x − 4', 'That loses the solution x = 4, where x − 4 is 0 and dividing by it is not allowed.', 'Eso pierde la solución x = 4, donde x − 4 vale 0 y no se puede dividir entre él.')],
+      },
+      {
+        op: 'both', do: L('Solve each branch', 'Resuelve cada rama'), math: 'x = 4 | x = −3',
+        why: L('Add 4 in one branch and subtract 3 in the other.', 'Suma 4 en una rama y resta 3 en la otra.'),
+        scene: P113({ fns: [{ f: F113, label: 'y = x² − x − 12' }], points: [{ x: 4, y: 0, label: '4', tone: 'accent' }, { x: -3, y: 0, label: '−3', tone: 'accent' }] }),
+        alts: [no('Read the roots as −4 and 3', 'Lee las raíces como −4 y 3', 'x − 4 = 0 gives x = 4: the sign changes when the number moves across.', 'x − 4 = 0 da x = 4: el signo cambia al pasar el número al otro lado.')],
+      },
+    ],
+    check: { math: '4² − 4 = 12 | (−3)² + 3 = 12', why: L('16 − 4 = 12 and 9 + 3 = 12: both work.', '16 − 4 = 12 y 9 + 3 = 12: las dos sirven.') },
+    answer: L('x = 4 or x = −3', 'x = 4 o x = −3'),
+  },
+  {
+    title: L('Solve 2x² + 7x + 3 = 0', 'Resuelve 2x² + 7x + 3 = 0'),
+    start: '2x² + 7x + 3 = 0',
+    scene: plane([-5, 2], [-4, 6], { fns: [{ f: F113b, label: 'y = 2x² + 7x + 3' }] }),
+    steps: [
+      {
+        op: 'factor', do: L('Factor: a · c = 6, and 6 + 1 = 7', 'Factoriza: a · c = 6, y 6 + 1 = 7'), focus: '2x² + 7x + 3', math: '(2x + 1)(x + 3) = 0',
+        why: L('Split 7x into 6x + x: 2x² + 6x + x + 3 groups as 2x(x + 3) + 1(x + 3).', 'Separa 7x en 6x + x: 2x² + 6x + x + 3 se agrupa como 2x(x + 3) + 1(x + 3).'),
+        alts: [
+          no('Try (2x + 3)(x + 1)', 'Prueba (2x + 3)(x + 1)', 'That expands to 2x² + 5x + 3: the middle term must be 7x.', 'Eso da 2x² + 5x + 3: el término del medio debe ser 7x.'),
+          no('Divide everything by 2 first', 'Divide todo entre 2 primero', 'Allowed, but it gives x² + 3.5x + 1.5 = 0, with decimals to factor.', 'Se puede, pero da x² + 3.5x + 1.5 = 0, con decimales que factorizar.'),
+        ],
+      },
+      {
+        op: 'split', do: EACH_FACTOR, focus: '(2x + 1)(x + 3)', math: '2x + 1 = 0 | x + 3 = 0', why: ZERO_RULE,
+        alts: [no('Read the roots straight off as −1 and −3', 'Lee las raíces directamente como −1 y −3', 'The 2 matters: 2x + 1 = 0 needs x = −1/2, not −1.', 'El 2 importa: 2x + 1 = 0 pide x = −1/2, no −1.')],
+      },
+      {
+        op: 'both', do: L('Solve each branch', 'Resuelve cada rama'), math: 'x = −1/2 | x = −3',
+        why: L('2x = −1, so x = −1/2; and x + 3 = 0 gives x = −3.', '2x = −1, así que x = −1/2; y x + 3 = 0 da x = −3.'),
+        scene: plane([-5, 2], [-4, 6], { fns: [{ f: F113b, label: 'y = 2x² + 7x + 3' }], points: [{ x: -0.5, y: 0, label: '−1/2', tone: 'accent' }, { x: -3, y: 0, label: '−3', tone: 'accent' }] }),
+        alts: [no('Write x = 1/2', 'Escribe x = 1/2', '2x + 1 = 0 gives 2x = −1: the minus stays, so x = −1/2.', '2x + 1 = 0 da 2x = −1: el menos se queda, así que x = −1/2.')],
+      },
+    ],
+    check: { math: '1/2 − 7/2 + 3 = 0 | 18 − 21 + 3 = 0', why: L('x = −1/2: 2 · 1/4 − 7/2 + 3 = 0. x = −3: 18 − 21 + 3 = 0.', 'x = −1/2: 2 · 1/4 − 7/2 + 3 = 0. x = −3: 18 − 21 + 3 = 0.') },
+    answer: L('x = −1/2 or x = −3', 'x = −1/2 o x = −3'),
+  },
+  {
+    title: L('A rectangle is 3 m longer than it is wide and has area 40 m². How wide is it?', 'Un rectángulo mide 3 m más de largo que de ancho y su área es 40 m². ¿Cuánto mide de ancho?'),
+    start: 'w(w + 3) = 40',
+    scene: RECT113('w', 'w²', '3w'),
+    steps: [
+      {
+        op: 'distribute', do: L('Multiply out the bracket', 'Quita el paréntesis'), focus: 'w(w + 3)', math: 'w² + 3w = 40',
+        why: L('w times w is w², and w times 3 is 3w.', 'w por w es w², y w por 3 es 3w.'),
+        alts: [no('Split now: w = 40 or w + 3 = 40', 'Separa ya: w = 40 o w + 3 = 40', 'The zero-product rule only works when the product is 0, and here it is 40.', 'La regla del producto cero solo vale si el producto es 0, y aquí es 40.')],
+      },
+      {
+        op: 'both', do: L('Subtract 40 from both sides', 'Resta 40 a ambos lados'), sym: '−40', focus: '40', math: 'w² + 3w − 40 = 0',
+        why: L('Get 0 on one side, so the factors can be set to 0.', 'Deja 0 en un lado para poder igualar los factores a 0.'),
+        alts: [no('Divide both sides by w', 'Divide ambos lados entre w', 'That gives w + 3 = 40/w, with w still on both sides: no closer.', 'Eso da w + 3 = 40/w, con w aún en ambos lados: no te acerca.')],
+      },
+      {
+        op: 'factor', do: L('Factor the left side', 'Factoriza el lado izquierdo'), focus: 'w² + 3w − 40', math: '(w + 8)(w − 5) = 0',
+        why: L('8 and −5 multiply to −40 and add to 3.', '8 y −5 multiplican −40 y suman 3.'),
+        alts: [no('Factor as (w − 8)(w + 5)', 'Factoriza como (w − 8)(w + 5)', 'Those add to −3, which gives −3w. You need +3: 8 and −5.', 'Esos suman −3, lo que da −3w. Necesitas +3: 8 y −5.')],
+      },
+      {
+        op: 'split', do: EACH_FACTOR, focus: '(w + 8)(w − 5)', math: 'w = −8 | w = 5', why: ZERO_RULE,
+        alts: [no('Take w = 8 and w = −5', 'Toma w = 8 y w = −5', 'w + 8 = 0 gives w = −8, and w − 5 = 0 gives w = 5: each sign flips.', 'w + 8 = 0 da w = −8, y w − 5 = 0 da w = 5: cada signo cambia.')],
+      },
+      {
+        op: 'rewrite', do: L('Keep the answer that fits the problem', 'Quédate con la respuesta que encaja con el problema'), math: 'w = 5',
+        why: L('A width cannot be negative, so w = −8 is rejected.', 'Un ancho no puede ser negativo, así que w = −8 se descarta.'),
+        scene: RECT113('5', '25', '15'),
+        alts: [no('Keep w = −8 as well', 'Quédate también con w = −8', '−8 solves the equation, but no rectangle has a side of −8 m.', '−8 resuelve la ecuación, pero ningún rectángulo tiene un lado de −8 m.')],
+      },
+    ],
+    check: { math: '5(5 + 3) = 40', why: L('5 m wide and 8 m long: 5 · 8 = 40 m².', '5 m de ancho y 8 m de largo: 5 · 8 = 40 m².') },
+    answer: L('The width is 5 m, and the length 8 m.', 'El ancho es 5 m, y el largo 8 m.'),
+  },
+]
+const FIG113: Lesson['figure'] = {
+  scene: plane([-7, 4], [-14, 6], { fns: [{ f: { type: 'factored', a: 1, p: -5, q: 2 }, label: 'y = (x + 5)(x − 2)' }], points: [{ x: -5, y: 0, label: '−5', tone: 'accent' }, { x: 2, y: 0, label: '2', tone: 'accent' }] }),
+  caption: L('y = x² + 3x − 10 is (x + 5)(x − 2). It meets the x-axis where a factor is 0: at x = −5 and x = 2.', 'y = x² + 3x − 10 es (x + 5)(x − 2). Corta el eje x donde un factor vale 0: en x = −5 y x = 2.'),
+}
+
+/* 11.4: maximum and minimum problems */
+const H114 = quad(-5, 20, 1)
+const P114 = (more: Omit<PlaneScene, 'kind' | 'x' | 'y' | 'fns' | 'yScale'> = {}) => plane([0, 5], [0, 25], { yScale: 5, fns: [{ f: H114, from: 0, to: 4.05 }], ...more })
+const A114 = { type: 'factored', a: -1, p: 0, q: 20 } as const
+const P114b = (more: Omit<PlaneScene, 'kind' | 'x' | 'y' | 'yScale'> = {}) => plane([0, 20], [0, 110], { yScale: 20, ...more })
+const R114 = { type: 'factored', a: -10, p: 0, q: 20 } as const
+const P114c = (more: Omit<PlaneScene, 'kind' | 'x' | 'y' | 'fns' | 'yScale'> = {}) => plane([0, 20], [0, 1100], { yScale: 200, fns: [{ f: R114, label: 'R = p(200 − 10p)' }], ...more })
+const TOP: LText = L('Take the midpoint of the zeros', 'Toma el punto medio de los ceros')
+const EX114: Example[] = [
+  {
+    title: L('A ball is h = −5t² + 20t + 1 metres high after t seconds. When is it highest?', 'Una pelota está a h = −5t² + 20t + 1 metros de altura a los t segundos. ¿Cuándo está más alta?'),
+    start: 'h = −5t² + 20t + 1',
+    scene: P114(),
+    steps: [
+      {
+        op: 'substitute', do: L('Find the time of the top: t = −b/(2a)', 'Halla el momento de la cima: t = −b/(2a)'), focus: '−5t² + 20t', math: 't = −20/(−10) = 2',
+        why: L('a = −5 is negative, so the vertex is the highest point, and it is at t = −b/(2a).', 'a = −5 es negativo, así que el vértice es el punto más alto, y está en t = −b/(2a).'),
+        scene: P114({ trace: { f: H114, x: 2 }, segments: [{ from: [2, 0], to: [2, 21], tone: 'muted' }] }),
+        alts: [no('Use 2a = 10', 'Usa 2a = 10', 'a is −5, so 2a = −10. −20/10 = −2 would be a time before the throw.', 'a es −5, así que 2a = −10. −20/10 = −2 sería un momento antes del lanzamiento.')],
+      },
+      {
+        op: 'evaluate', do: L('Put t = 2 into h', 'Pon t = 2 en h'), focus: '2', math: 'h = −20 + 40 + 1 = 21',
+        why: L('−5 · 2² = −20 (square first, then multiply), and 20 · 2 = 40.', '−5 · 2² = −20 (primero el cuadrado, luego la multiplicación), y 20 · 2 = 40.'),
+        scene: P114({ trace: { f: H114, x: 2 }, segments: [{ from: [2, 0], to: [2, 21], tone: 'muted' }], points: [{ x: 2, y: 21, label: '(2, 21)' }] }),
+        alts: [no('Work out −5 · 2² as 100', 'Calcula −5 · 2² como 100', 'Only the 2 is squared: 2² = 4 and −5 · 4 = −20. (−5 · 2)² = 100 squares the −5 too.', 'Solo el 2 va al cuadrado: 2² = 4 y −5 · 4 = −20. (−5 · 2)² = 100 eleva también el −5.')],
+      },
+      {
+        op: 'rewrite', do: L('Answer the question', 'Responde a la pregunta'), math: 't = 2, h = 21',
+        why: L('The vertex (2, 21) says the ball is highest, 21 m up, after 2 s.', 'El vértice (2, 21) dice que la pelota está más alta, a 21 m, a los 2 s.'),
+        alts: [no('Answer 2 m', 'Responde 2 m', '2 is the time, in seconds; the height is the h-value, 21 m.', '2 es el tiempo, en segundos; la altura es el valor de h, 21 m.')],
+      },
+    ],
+    check: { math: '21 = −5(2)² + 20(2) + 1', why: L('−20 + 40 + 1 = 21: the point (2, 21) is on the curve.', '−20 + 40 + 1 = 21: el punto (2, 21) está en la curva.') },
+    answer: L('The ball is highest after 2 s, 21 m up.', 'La pelota está más alta a los 2 s, a 21 m.'),
+  },
+  {
+    title: L('40 m of fence goes round a rectangle. Which width gives the most area?', 'Con 40 m de valla se rodea un rectángulo. ¿Qué ancho da la mayor área?'),
+    start: '2w + 2l = 40',
+    scene: P114b(),
+    steps: [
+      {
+        op: 'both', do: L('Divide both sides by 2', 'Divide ambos lados entre 2'), sym: '÷2', math: 'w + l = 20',
+        why: L('Half of the fence is one width plus one length.', 'La mitad de la valla es un ancho más un largo.'),
+        alts: [no('Divide only 2w by 2', 'Divide solo 2w entre 2', 'Every term must be divided: 2w + 2l = 40 becomes w + l = 20.', 'Hay que dividir cada término: 2w + 2l = 40 pasa a w + l = 20.')],
+      },
+      {
+        op: 'both', do: L('Subtract w from both sides', 'Resta w a ambos lados'), sym: '−w', focus: 'w', math: 'l = 20 − w',
+        why: L('Writing the length in terms of w leaves one variable.', 'Escribir el largo en función de w deja una sola variable.'),
+        alts: [no('Write l = w − 20', 'Escribe l = w − 20', 'Taking w from both sides of w + l = 20 leaves 20 − w; with subtraction the order matters.', 'Quitar w a ambos lados de w + l = 20 deja 20 − w; en la resta el orden importa.')],
+      },
+      {
+        op: 'substitute', do: L('Write the area A = w · l', 'Escribe el área A = w · l'), focus: '20 − w', math: 'A = w(20 − w)',
+        why: L('Area is width times length, and the length is 20 − w.', 'El área es ancho por largo, y el largo es 20 − w.'),
+        scene: P114b({ fns: [{ f: A114, label: 'A = w(20 − w)' }], points: [{ x: 0, y: 0, tone: 'accent' }, { x: 20, y: 0, tone: 'accent' }] }),
+        alts: [no('Use A = 2w + 2l', 'Usa A = 2w + 2l', 'That is the perimeter, the fence. Area is width times length.', 'Ese es el perímetro, la valla. El área es ancho por largo.')],
+      },
+      {
+        op: 'evaluate', do: TOP, math: 'w = (0 + 20)/2 = 10',
+        why: L('A is 0 when w = 0 or w = 20, and the parabola peaks halfway between.', 'A vale 0 cuando w = 0 o w = 20, y la parábola tiene su cima a medio camino.'),
+        scene: P114b({ fns: [{ f: A114, label: 'A = w(20 − w)' }], points: [{ x: 0, y: 0, tone: 'accent' }, { x: 20, y: 0, tone: 'accent' }], trace: { f: A114, x: 10 } }),
+        alts: [no('Take w = 20, the biggest width', 'Toma w = 20, el mayor ancho', 'A width of 20 leaves a length of 0: no area at all.', 'Un ancho de 20 deja un largo de 0: nada de área.')],
+      },
+      {
+        op: 'evaluate', do: L('Work out the area at w = 10', 'Calcula el área en w = 10'), focus: '10', math: 'A = 10(20 − 10) = 100',
+        why: L('The best rectangle is a 10 m by 10 m square.', 'El mejor rectángulo es un cuadrado de 10 m por 10 m.'),
+        scene: P114b({ fns: [{ f: A114, label: 'A = w(20 − w)' }], trace: { f: A114, x: 10 }, points: [{ x: 10, y: 100, label: '(10, 100)' }] }),
+        alts: [no('Answer 10 m²', 'Responde 10 m²', '10 is the width; the area is 10 · 10 = 100 m².', '10 es el ancho; el área es 10 · 10 = 100 m².')],
+      },
+    ],
+    check: { math: '2(10) + 2(10) = 40', why: L('A 10 by 10 square uses exactly the 40 m of fence.', 'Un cuadrado de 10 por 10 usa justo los 40 m de valla.') },
+    answer: L('A width of 10 m: a 10 m square, with area 100 m².', 'Un ancho de 10 m: un cuadrado de 10 m, con 100 m² de área.'),
+  },
+  {
+    title: L('At price p, revenue is R = p(200 − 10p). Which price earns the most?', 'Con el precio p, los ingresos son R = p(200 − 10p). ¿Qué precio da más?'),
+    start: 'R = p(200 − 10p)',
+    scene: P114c(),
+    steps: [
+      {
+        op: 'split', do: L('Find the zeros, where R = 0', 'Halla los ceros, donde R = 0'), focus: 'p(200 − 10p)', math: 'p = 0 | p = 20',
+        why: L('R = 0 when p = 0 or when 200 − 10p = 0, which is p = 20.', 'R = 0 cuando p = 0 o cuando 200 − 10p = 0, es decir p = 20.'),
+        scene: P114c({ points: [{ x: 0, y: 0, tone: 'accent' }, { x: 20, y: 0, label: '20', tone: 'accent' }] }),
+        alts: [
+          no('Expand and use −b/(2a)', 'Desarrolla y usa −b/(2a)', 'That works too (−200/(−20) = 10), but the factored form already shows the zeros.', 'También sirve (−200/(−20) = 10), pero la forma factorizada ya muestra los ceros.'),
+          no('Take p = 200 as a zero', 'Toma p = 200 como cero', '200 − 10p = 0 means 10p = 200, so p = 20.', '200 − 10p = 0 significa 10p = 200, así que p = 20.'),
+        ],
+      },
+      {
+        op: 'evaluate', do: TOP, math: 'p = (0 + 20)/2 = 10',
+        why: L('The parabola opens down and peaks halfway between its zeros.', 'La parábola abre hacia abajo y tiene su cima a medio camino entre sus ceros.'),
+        scene: P114c({ points: [{ x: 0, y: 0, tone: 'accent' }, { x: 20, y: 0, label: '20', tone: 'accent' }], trace: { f: R114, x: 10 } }),
+        alts: [no('Take p = 100, half of 200', 'Toma p = 100, la mitad de 200', '200 is not a zero of R; the zeros are 0 and 20, so the middle is 10.', '200 no es un cero de R; los ceros son 0 y 20, así que el medio es 10.')],
+      },
+      {
+        op: 'evaluate', do: L('Work out R at p = 10', 'Calcula R en p = 10'), focus: '10', math: 'R = 10(200 − 100) = 1000',
+        why: L('10p is 10 · 10 = 100, so R = 10 · 100.', '10p es 10 · 10 = 100, así que R = 10 · 100.'),
+        scene: P114c({ trace: { f: R114, x: 10 }, points: [{ x: 10, y: 1000, label: '(10, 1000)' }] }),
+        alts: [no('Write R = 10(200 − 10)', 'Escribe R = 10(200 − 10)', '10p means 10 times p: 10 · 10 = 100, not 10.', '10p significa 10 por p: 10 · 10 = 100, no 10.')],
+      },
+    ],
+    check: { math: '1000 = 10(200 − 10 · 10)', why: L('200 − 100 = 100, and 10 · 100 = 1000.', '200 − 100 = 100, y 10 · 100 = 1000.') },
+    answer: L('A price of 10 earns the most: 1000.', 'Un precio de 10 da los mayores ingresos: 1000.'),
+  },
+]
+const FIG114: Lesson['figure'] = {
+  scene: P114b({ fns: [{ f: A114, label: 'A = w(20 − w)' }], trace: { f: A114, x: 10 }, points: [{ x: 10, y: 100, label: '(10, 100)' }] }),
+  caption: L('Each width w gives a rectangle of area w(20 − w). The curve peaks at w = 10: the 10 by 10 square, 100 m².', 'Cada ancho w da un rectángulo de área w(20 − w). La curva llega a su cima en w = 10: el cuadrado de 10 por 10, 100 m².'),
+}
 
 export const U11: Unit = {
   id: 'u11',
@@ -11,6 +438,7 @@ export const U11: Unit = {
   lessons: [
     {
       id: '11.1', unitId: 'u11', skill: 'quadratic-graphs', minutes: 14,
+      examples: EX111, figure: FIG111,
       title: L('Parabolas & Their Features', 'La parábola y sus elementos'),
       objective: L('Identify a parabola’s vertex, axis of symmetry, zeros, y-intercept and direction.', 'Identificar el vértice, el eje de simetría, los ceros, la intersección con el eje y y la dirección de una parábola.'),
       teach: [
@@ -53,6 +481,7 @@ export const U11: Unit = {
     },
     {
       id: '11.2', unitId: 'u11', skill: 'vertex-form', minutes: 14,
+      examples: EX112, figure: FIG112,
       title: L('Vertex Form & Transformations', 'Forma de vértice y transformaciones'),
       objective: L('Read and use y = a(x − h)² + k, and describe shifts, stretches and reflections.', 'Leer y usar y = a(x − h)² + k, y describir traslaciones, estiramientos y reflexiones.'),
       teach: [
@@ -93,6 +522,7 @@ export const U11: Unit = {
     },
     {
       id: '11.3', unitId: 'u11', skill: 'solve-by-factoring', minutes: 14,
+      examples: EX113, figure: FIG113,
       title: L('Zeros: Solving by Factoring', 'Ceros: resolver factorizando'),
       objective: L('Solve quadratic equations by factoring with the zero product property, and connect the solutions to x-intercepts.', 'Resolver ecuaciones cuadráticas factorizando con la propiedad del producto cero, y relacionar las soluciones con los cortes con el eje x.'),
       teach: [
@@ -135,6 +565,7 @@ export const U11: Unit = {
     },
     {
       id: '11.4', unitId: 'u11', skill: 'quadratic-optimization', minutes: 15,
+      examples: EX114, figure: FIG114,
       title: L('Maximum & Minimum Problems', 'Problemas de máximos y mínimos'),
       objective: L('Use the vertex to find the highest or lowest value in a situation.', 'Usar el vértice para hallar el valor más alto o más bajo en una situación.'),
       teach: [
@@ -148,7 +579,7 @@ export const U11: Unit = {
         kind: 'graph',
         goal: L('40 m of fence makes a rectangle with area A = w(20 − w). Slide the point along the curve to find the width that gives the largest area.', 'Con 40 m de valla se forma un rectángulo de área A = w(20 − w). Desliza el punto por la curva hasta hallar el ancho que da el área máxima.'),
         hint: L('The curve is symmetric: its top is halfway between the zeros w = 0 and w = 20.', 'La curva es simétrica: su punto más alto está a medio camino entre los ceros w = 0 y w = 20.'),
-        params: { mode: 'trace', f: { type: 'factored', a: -1, p: 0, q: 20 }, ask: 'max', panel: 'rectangle' },
+        params: { mode: 'trace', f: { type: 'factored', a: -1, p: 0, q: 20 }, ask: 'max', panel: 'rectangle', x: [0, 20], y: [0, 110] },
       },
       quiz: quiz('11.4', 'quadratic-optimization', [
         { q: ['For a parabola that opens down, what does the vertex give?', 'En una parábola que abre hacia abajo, ¿qué da el vértice?'],

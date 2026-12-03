@@ -1,1 +1,88 @@
-/* lab-line-machine: owned by one wave 2 engine agent (see docs/BUILD-PLAN.md section 9). */
+/* lab-line-machine: Number Line and Function Machine (interactive/NumberLine.tsx, Machine.tsx, line/, machine/) and the
+   number line, table and mapping scenes' additions (scene/numberline.tsx, table.tsx). Tokens only. */
+
+/* ---------- number line ---------- */
+.lm-live .lm-content { pointer-events: none }
+/* A move: the picture before was old = k·new + d, so the content animates from that transform (a mirror when k < 0). */
+.lm-move { transform-box: view-box; animation: lm-move 700ms var(--ease) var(--ops-d1) both }
+.lm-mirror { animation: scn-in 250ms var(--ease) both }
+.lm-mirror line { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4 }
+.lm-mirror path { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round }
+.lm-val { font-size: 15px; font-weight: 800; stroke: var(--paper); stroke-width: 5px; paint-order: stroke }
+.lm-span path { fill: none; stroke: var(--ink); stroke-width: 2 }
+.lm-aim { opacity: .85 }
+.lm-hit { cursor: pointer }
+.lm-caption { margin: var(--sp-1) auto 0; max-width: 40ch; text-align: center; font-size: var(--fs-sm); line-height: 1.45; color: var(--muted) }
+
+/* The ladder: lines here are often lopsided (aₙ = 5 + 3(n − 1)), so columns fit their content instead of two halves. */
+.lm-lab .ops-ladder { grid-template-columns: [c0] min-content [l] auto [rel] min-content [r] auto; justify-content: center }
+
+/* tools under the picture */
+.lm-center { justify-content: center }
+.lm-task { color: var(--ink) }
+.lm-nudge { display: inline-flex; align-items: center; gap: 4px }
+.lm-nudge .btn { min-width: 44px; min-height: 44px; justify-content: center }
+.lm-nudgev { min-width: 2.5ch; text-align: center; font: 700 var(--fs-lg) var(--font-read) }
+.lm-nudgelabel { margin-right: 4px; font: 600 var(--fs-sm) var(--font-ui); color: var(--muted) }
+.lm-lab .ia-seg { justify-content: center }
+.lm-lab .ia-seglabel { text-align: center }
+.lm-lab .ia-seg .btn { min-height: 44px }
+
+/* ---------- function machine: values travel through the boxes ---------- */
+.lm-label { margin: var(--sp-2) 0 0; text-align: center; font: 700 var(--fs-xs)/1.4 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.lm-label strong { text-transform: none; font: italic 700 var(--fs-md) var(--font-read); color: var(--accent) }
+.lm-pipe { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; row-gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3) }
+/* An arrow stays with the box or value after it, so a wrapped pipe starts its new line with → 14. */
+.lm-seg { display: inline-flex; align-items: center }
+.lm-v {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 40px; padding: 0 8px;
+  border: 2px solid var(--accent2); border-radius: var(--radius-pill); background: var(--accent2-soft); color: var(--ink);
+  font: 700 var(--fs-lg)/1 var(--font-read); animation: ops-in var(--dur) var(--ease) both; animation-delay: calc(var(--i) * 380ms);
+}
+.lm-v.out { border-width: 3px }
+.lm-v.bad { border-color: var(--bad); background: var(--bad-soft); text-decoration: line-through }
+.lm-v.bad .ico { color: var(--bad) }
+.lm-box {
+  display: inline-grid; place-items: center; min-width: 52px; min-height: 44px; padding: 0 8px; border: 2px solid var(--tutor-bg);
+  border-radius: var(--radius-sm); background: var(--tutor-bg); color: var(--tutor-ink); font: 700 var(--fs-lg)/1 var(--font-read);
+}
+.lm-box .ops-t { color: inherit }
+.lm-box.slot { border: 2px dashed var(--muted); background: var(--card); color: var(--muted) }
+.lm-box.mystery { min-width: 96px; font-style: italic; box-shadow: inset 0 0 0 3px var(--tutor-bg), inset 0 0 0 5px var(--tutor-ink) }
+button.lm-box { cursor: pointer }
+button.lm-box:hover, button.lm-box:focus-visible { outline: 2px dashed var(--ink); outline-offset: 2px }
+.lm-arrow { position: relative; width: 14px; height: 2px; margin: 0 7px 0 2px; background: var(--muted) }
+.lm-arrow::after { content: ''; position: absolute; right: -5px; top: -5px; border: 6px solid transparent; border-left: 7px solid var(--muted); border-right: 0 }
+
+.lm-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) }
+.lm-card { min-width: 64px; min-height: 48px; justify-content: center; border: 2px dashed var(--ink); font: 700 var(--fs-lg) var(--font-read); cursor: grab }
+.lm-card:disabled { opacity: .35; cursor: default }
+.lm-predict { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2) }
+.lm-predict label { font: 600 var(--fs-sm) var(--font-ui); color: var(--muted) }
+.lm-predict .input { width: 8em; min-height: 44px; font: 700 var(--fs-lg) var(--font-read); text-align: center }
+.lm-predict .btn { min-height: 44px }
+.lm-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) }
+.lm-tabs .btn { min-height: 44px }
+.lm-twotables { display: grid; gap: var(--sp-3) }
+.lm-twotables > div { min-width: 0; padding: var(--sp-2); border: 1px solid var(--line); border-radius: var(--radius-sm) }
+.lm-twotables > .lm-on { background: var(--info-soft); outline: 2px dashed var(--ink); outline-offset: 1px }
+.lm-twotables .scn-table { font-size: var(--fs-md) }
+.lm-twotables .scn-table th, .lm-twotables .scn-table td { padding: 2px 8px }
+
+/* ---------- table scene: a difference or ratio between two rows, beside them ---------- */
+.scn-table th.lm-diffhead, .scn-table td.lm-diff { position: relative; min-width: 4.8em; border: 0; padding: 4px 0 4px 6px; text-align: left; color: var(--accent2); background: none; outline: 0 }
+.scn-table th.lm-diffhead { font: 700 var(--fs-sm) var(--font-ui) }
+.lm-diff > span { position: absolute; left: 6px; top: 50%; height: 100%; display: flex; align-items: center; padding-left: 14px; font-weight: 700; white-space: nowrap }
+.lm-diff > span::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 8px; border: 2px solid currentColor; border-left: 0; border-radius: 0 8px 8px 0 }
+.lm-diff .ops-t { color: inherit }
+
+/* ---------- mapping scene: a flagged input ---------- */
+.lm-flagged rect { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 2; stroke-dasharray: 5 3 }
+.lm-flagged path { stroke: var(--bad); stroke-width: 3; stroke-linecap: round }
+.lm-flagged .scn-label { fill: var(--bad) }
+
+@keyframes lm-move { from { transform: var(--lm-from) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-move, .lm-mirror, .lm-v { animation: none !important }
+}

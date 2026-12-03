@@ -1,1 +1,124 @@
-/* lab-tiles-bar: owned by one wave 2 engine agent (see docs/BUILD-PLAN.md section 9). */
+/* lab-tiles-bar: Tile Lab, Bar Model and Phrase Builder, and their scenes (tiles, area, bar). Tokens only. */
+
+/* ---------- tiles ---------- */
+.scn-tile .scn-tt { font: 700 12px var(--font-read); fill: var(--ink); stroke: none }
+.scn-tile.x .scn-tt { font-style: italic }
+.scn-tile.neg .scn-tt { fill: var(--bad) }
+.scn-pair { opacity: .45; transform-box: fill-box; transform-origin: center; animation: tb-pop 420ms var(--ease) var(--ops-d1) both }
+.scn-pairstrike { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round }
+.scn-tgroup .scn-group { transition: fill var(--dur) var(--ease) }
+.scn-tgroup.focus .scn-group { fill: var(--info-soft); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 6 4 }
+.scn-tgroup.bad .scn-group { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 2 }
+.scn-tgroup.ghost { opacity: .35 }
+.scn-glabel { font-size: 17px }
+.scn-take { cursor: pointer; outline: none }
+.scn-tgroup.scn-take:hover .scn-group, .scn-tgroup.scn-take:focus-visible .scn-group { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 6 4 }
+.scn-tile.fresh { animation: tb-in 300ms var(--ease) both }
+
+/* ---------- area ---------- */
+.scn-cell > rect.scn-sub { fill: none; stroke-width: 1; opacity: .7 }
+.scn-cell.x .scn-sub { stroke: var(--accent) }
+.scn-cell.k .scn-sub { stroke: var(--accent2) }
+.scn-cell.neg > rect:first-child { fill: var(--bad-soft); stroke: var(--bad) }
+.scn-cell.neg .scn-sub { stroke: var(--bad) }
+.scn-cell.empty > rect:first-child { fill: var(--surface-2); stroke: var(--muted); stroke-dasharray: 5 4 }
+.scn-cell.empty .scn-sub { stroke: var(--muted); stroke-dasharray: 3 3; opacity: .5 }
+.scn-cell.empty .scn-ctext { fill: var(--muted); font-weight: 600 }
+.scn-cell.missing > rect:first-child { fill: var(--card); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 4 }
+.scn-cell.bad > rect:first-child { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 2.5; stroke-dasharray: 6 4 }
+.scn-cell.on > rect:first-child { fill: var(--info-soft); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 6 4 }
+.scn-cell.tiles:not(.neg) > rect:first-child { animation: tb-in 300ms var(--ease) both }
+.scn-cell.scn-take:hover > rect:first-child, .scn-cell.scn-take:focus-visible > rect:first-child { fill: var(--info-soft); stroke: var(--ink); stroke-width: 3; stroke-dasharray: 6 4 }
+.scn-ctext, .scn-tile .scn-ctext { font: 700 16px var(--font-read); fill: var(--ink); stroke: var(--paper); stroke-width: 4px; paint-order: stroke }
+.scn-ctext.small { font-size: 12px; stroke-width: 3px }
+.scn-side { fill: var(--accent) }
+.scn-brace { fill: none; stroke: var(--ink); stroke-width: 2 }
+
+/* ---------- bar ---------- */
+.scn-part.struck { opacity: .45 }
+.scn-part.struck rect { stroke-dasharray: 6 4 }
+.scn-part.ghost rect { stroke: var(--bad); stroke-dasharray: 6 4 }
+.scn-part.ghost text { fill: var(--bad) }
+.scn-part:not(.struck):not(.ghost) rect { animation: tb-in 300ms var(--ease) both }
+.scn-part.scn-take:hover rect:first-child, .scn-part.scn-take:focus-visible rect:first-child { stroke: var(--ink); stroke-width: 3.5; stroke-dasharray: 6 4 }
+.scn-below { font: 700 14px var(--font-ui); fill: var(--ink) }
+.scn-leader { stroke: var(--muted); stroke-width: 1.5 }
+.scn-barname { font-size: 16px }
+.scn-limitlabel { fill: var(--bad) }
+.scn-over { pointer-events: none }
+
+
+/* ---------- the games (.tb): trays, chips, drag ---------- */
+/* The check rows are whole identities like (2x + 1)(x + 3) = 2x² + 7x + 3: beside the picture the log gets a bit more room. */
+@container (min-width: 600px) { .ops-lab.tb .ops-stage { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) } }
+.tb-round { margin: var(--sp-2) 0 0 }
+.tb-tray .btn { min-width: 52px; min-height: 52px; justify-content: center }
+.tb-traybtn[aria-pressed='true'], .tb-chip[aria-pressed='true'] { background: var(--info-soft); outline: 2px dashed var(--ink); outline-offset: 2px }
+.tb-drag { touch-action: none; cursor: grab }
+.tb-tile {
+  display: inline-grid; place-items: center; flex: none; border: 2px solid var(--accent); border-radius: 4px; background: var(--accent-soft);
+  color: var(--ink); font: italic 700 13px/1 var(--font-read);
+}
+.tb-tile.x2 { width: 34px; height: 34px }
+.tb-tile.x { width: 18px; height: 34px; font-size: 12px }
+.tb-tile.u { width: 18px; height: 18px; border-color: var(--accent2); background: var(--accent2-soft); font: 700 11px/1 var(--font-ui) }
+.tb-tile.neg { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); font-style: normal }
+.tb-ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%) scale(1.15); opacity: .9; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .25)) }
+.tb-ghost .tb-tile { padding: 0 4px; width: auto; min-width: 18px }
+.tb-chips { gap: var(--sp-2) }
+.tb-chip { min-height: 44px; min-width: 52px; justify-content: center; font-size: var(--fs-lg) }
+
+/* drop zones and pieces drawn by the games */
+.tb-dropzone { fill: transparent; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4 }
+.tb-zone.on .tb-dropzone, [data-drop].on > rect:first-child { fill: var(--info-soft); stroke: var(--ink); stroke-width: 2.5 }
+.tb-zone.scn-take:hover .tb-dropzone, .tb-zone.scn-take:focus-visible .tb-dropzone { stroke: var(--ink); stroke-width: 3 }
+.tb-hole { fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 4 4; opacity: .6 }
+.tb-cut { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 7 5 }
+.tb-slide { transition: transform 500ms var(--ease) }
+.tb-corner > rect:first-child { stroke-dasharray: 6 4; stroke-width: 2.5 }
+.tb-unit, .scn-cell > rect.tb-unit { fill: var(--accent2-soft); stroke: var(--accent2); stroke-width: 1.5; stroke-dasharray: none; animation: tb-in 250ms var(--ease) both }
+.tb-missing { fill: var(--card); stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3 }
+.tb-square, .tb-diff, .tb-complete { max-width: 440px }
+
+/* bar model */
+.tb-fromBar { margin: var(--sp-2) 0 0; text-align: center; font-size: var(--fs-2xl) }
+.tb-graph { max-width: 360px; margin-top: var(--sp-3) }
+.tb-gA, .tb-gB { stroke-width: 3; stroke-linecap: round }
+.tb-gA { stroke: var(--accent) }
+.tb-gB { stroke: var(--accent2); stroke-dasharray: 9 6 }
+.tb-gA-dot { fill: var(--accent) }
+.tb-gB-dot { fill: var(--accent2) }
+.tb-glabel { font: 700 16px var(--font-ui); fill: var(--ink) }
+.tb-gnow { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4 }
+.tb-gtick { font: 600 14px var(--font-ui); fill: var(--muted) }
+.tb-cross circle { fill: var(--good-soft); stroke: var(--good); stroke-width: 3; animation: tb-in 300ms var(--ease) both }
+
+/* phrase builder */
+.tb-phrase { padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper) }
+.tb-say { margin: 0 0 var(--sp-2); font: 700 var(--fs-xs)/1.4 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.tb-sentence { margin: 0; font: var(--fs-lg)/1.6 var(--font-read) }
+.tb-unknown { margin: 0 0 var(--sp-3); padding: var(--sp-1) var(--sp-2); border-left: 3px solid var(--accent); background: var(--accent-soft); font: 600 var(--fs-md)/1.5 var(--font-read) }
+.tb-chips.tb-sentence { display: flex; flex-wrap: wrap; align-items: flex-start }
+.tb-phrasechip {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; padding: var(--sp-1) var(--sp-2);
+  border: 2px dotted var(--muted); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; text-align: center;
+}
+.tb-phrasechip:hover, .tb-phrasechip:focus-visible { border-style: dashed; border-color: var(--ink); background: var(--info-soft) }
+.tb-phrasechip.on { border: 2px solid var(--line); background: var(--surface-2) }
+.tb-phrasechip.on.lit, .tb-slot.lit { outline: 2px dashed var(--ink); outline-offset: 2px }
+.tb-phrasesym { font-size: var(--fs-xl); line-height: 1.2; animation: tb-in 250ms var(--ease) both }
+.tb-build { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em; margin: var(--sp-4) 0 0; font: var(--fs-2xl)/1.3 var(--font-read) }
+.tb-slot { display: inline-grid; place-items: center; min-width: 1.6em; min-height: 1.5em; padding: 0 .2em; border: 2px dashed var(--muted); border-radius: 6px; font-weight: 600 }
+.tb-slot:not(.on) { color: var(--muted) }
+.tb-slot.on { border: 2px solid transparent; animation: tb-drop 300ms var(--ease) both }
+@keyframes tb-drop { from { opacity: 0; transform: translateY(-14px) } }
+
+@media (max-width: 640px) {
+  .tb-fromBar, .tb-build { font-size: var(--fs-xl) }
+}
+
+@keyframes tb-pop { 0% { opacity: 1; transform: scale(1) } 45% { opacity: 1; transform: scale(1.18) } }
+@keyframes tb-in { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) {
+  .scn-pair, .scn-tile.fresh, .scn-cell > rect, .scn-part rect, .tb * { animation: none !important; transition: none !important }
+}

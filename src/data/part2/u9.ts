@@ -1,8 +1,403 @@
 // Unit 9: lessons 9.x. Spec: docs/NEXT-COURSE-PLAN.md section 5; format: docs/AUTHORING.md.
-import { L, type Question, type Unit } from '../../types'
+import { L, type Example, type LText, type Lesson, type Question, type Scene, type Unit } from '../../types'
 import type { Rand } from '../../assessmentLogic'
 import { quiz } from './kit'
 import { int, nonZero, n, par, make } from '../practiceKit'
+
+const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' }
+const SUB: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' }
+const sup = (v: number) => [...String(v)].map(c => SUP[c]).join('')
+const sub = (v: number) => [...String(v)].map(c => SUB[c]).join('')
+const range = (from: number, to: number) => Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => from + (to < from ? -i : i))
+const lit = (at?: number) => (at === undefined ? {} : { focus: { row: at } })
+
+/* ---------- Pictures for the worked examples ---------- */
+
+/** Powers of 2 from 2³ down to 2⁻³: each row halves. `at` lights a row. */
+const halving = (at?: number, label?: LText): Scene => ({
+  kind: 'table', head: ['n', '2ⁿ'], rows: range(3, -3).map(k => [n(k), k < 0 ? `1/${2 ** -k}` : String(2 ** k)]),
+  diffs: [{ label: L('each row down', 'cada fila hacia abajo'), values: Array(6).fill('÷2') }], ...lit(at), ...(label && { label }),
+})
+/** Powers of 10 from 10^from down to 10^to: each row divides by 10. */
+const tens = (from: number, to: number, at?: number, label?: LText): Scene => ({
+  kind: 'table', head: ['10ⁿ', L('value', 'valor')], rows: range(from, to).map(k => [`10${sup(k)}`, k < 0 ? `0.${'0'.repeat(-k - 1)}1` : String(10 ** k)]),
+  diffs: [{ label: L('each row down', 'cada fila hacia abajo'), values: Array(from - to).fill('÷10') }], ...lit(at), ...(label && { label }),
+})
+/** nn = s² + s unit squares: an s × s square plus a strip of s along its side (lit); the strip and corner that would make
+    an (s + 1) × (s + 1) square are missing. */
+function squares(nn: number, label: LText): Scene {
+  const s = Math.floor(Math.sqrt(nn)) // shortcut: draws exactly only when nn − s² = s (20 and 30 here)
+  return { kind: 'area', rows: [String(s), '1'], cols: [String(s), '1'], cells: [[String(s * s), String(s)], [String(s), '1']], focus: [[0, 1]], missing: [[1, 0], [1, 1]], label }
+}
+/** A table of x against y, with the ratio between consecutive y values. */
+const ratioTable = (head: LText[], xs: number[], ys: number[], ratio: string, at?: number, label?: LText): Scene => ({
+  kind: 'table', head, rows: xs.map((x, i) => [String(x), String(ys[i])]),
+  diffs: [{ label: L('ratio', 'cociente'), values: ys.slice(1).map(() => ratio) }], ...lit(at), ...(label && { label }),
+})
+const seqTable = (terms: number[], ratio: string, at?: number, label?: LText): Scene => ratioTable([L('term n', 'término n'), L('value aₙ', 'valor aₙ')], range(1, terms.length), terms, ratio, at, label)
+
+/* ---------- 9.1 ---------- */
+const EXPONENTS: Example[] = [
+  {
+    title: L('Simplify x⁵ · x⁻³', 'Simplifica x⁵ · x⁻³'),
+    start: 'x⁵ · x⁻³',
+    scene: halving(undefined, L('Powers of 2: each row down halves the value, and the pattern carries on below 2⁰ = 1.', 'Potencias de 2: cada fila hacia abajo divide el valor entre 2, y el patrón sigue por debajo de 2⁰ = 1.')),
+    steps: [
+      {
+        op: 'rewrite', do: L('Write x⁻³ as one over x³', 'Escribe x⁻³ como uno entre x³'), focus: 'x⁻³', math: 'x⁵ ÷ x³',
+        why: L('A negative exponent means one over: x⁻³ = 1/x³, and multiplying by 1/x³ is the same as dividing by x³.', 'Un exponente negativo significa «uno entre»: x⁻³ = 1/x³, y multiplicar por 1/x³ es lo mismo que dividir entre x³.'),
+        scene: halving(6, L('With x = 2: three rows below 2⁰ = 1 is 2⁻³ = 1/8, which is 1 over 2³.', 'Con x = 2: tres filas por debajo de 2⁰ = 1 está 2⁻³ = 1/8, que es 1 entre 2³.')),
+        alts: [{ do: L('Write x⁻³ as −x³', 'Escribe x⁻³ como −x³'), why: L('A minus sign in the exponent does not make the number negative: 2⁻³ is 1/8, a small positive number, not −8.', 'El signo menos del exponente no hace negativo el número: 2⁻³ es 1/8, un número positivo pequeño, no −8.') }],
+      },
+      {
+        op: 'evaluate', do: L('Cancel three factors of x: 5 − 3 = 2', 'Cancela tres factores x: 5 − 3 = 2'), focus: 'x⁵ ÷ x³', math: 'x²',
+        why: L('x⁵ is five factors of x, and dividing by x³ cancels three of them. It is the product rule at work: 5 + (−3) = 2.', 'x⁵ son cinco factores x, y dividir entre x³ cancela tres. Es la regla del producto: 5 + (−3) = 2.'),
+        alts: [
+          { do: L('Multiply the exponents: x⁻¹⁵', 'Multiplica los exponentes: x⁻¹⁵'), why: L('Multiplying exponents is the rule for a power of a power, such as (x⁵)⁻³. Here two powers are multiplied, so the exponents add.', 'Multiplicar los exponentes es la regla de una potencia de una potencia, como (x⁵)⁻³. Aquí se multiplican dos potencias, así que los exponentes se suman.') },
+          { do: L('Divide the exponents: 5 ÷ 3', 'Divide los exponentes: 5 ÷ 3'), why: L('Dividing powers of the same base subtracts the exponents: x⁵ ÷ x³ = x⁵⁻³.', 'Al dividir potencias de la misma base se restan los exponentes: x⁵ ÷ x³ = x⁵⁻³.') },
+        ],
+      },
+    ],
+    check: { math: '2⁵ · 2⁻³ = 32 ÷ 8 = 2²', why: L('Try x = 2: 2⁵ = 32 and 2⁻³ = 1/8, so the product is 32 ÷ 8 = 4, which is 2².', 'Prueba con x = 2: 2⁵ = 32 y 2⁻³ = 1/8, así que el producto es 32 ÷ 8 = 4, que es 2².') },
+    answer: L('x²', 'x²'),
+  },
+  {
+    title: L('Write 0.00072 in scientific notation', 'Escribe 0.00072 en notación científica'),
+    start: '0.00072',
+    scene: tens(0, -4),
+    steps: [
+      {
+        op: 'rewrite', do: L('Move the point 4 places right, to 7.2', 'Mueve el punto 4 lugares a la derecha, hasta 7.2'), focus: '0.00072', math: '7.2 ÷ 10⁴',
+        why: L('The front number must be from 1 up to 10. Moving the point 4 places right multiplies by 10⁴, so divide by 10⁴ to keep the value.', 'El número de delante debe estar entre 1 y 10. Mover el punto 4 lugares a la derecha multiplica por 10⁴, así que divide entre 10⁴ para conservar el valor.'),
+        alts: [
+          { do: L('Move the point 5 places right, to 72', 'Mueve el punto 5 lugares a la derecha, hasta 72'), why: L('72 ÷ 10⁵ has the right value, but 72 is not between 1 and 10. Stop just after the first nonzero digit: 7.2.', '72 ÷ 10⁵ tiene el valor correcto, pero 72 no está entre 1 y 10. Detente justo después de la primera cifra distinta de cero: 7.2.') },
+          { do: L('Move the point 4 places left', 'Mueve el punto 4 lugares a la izquierda'), why: L('Moving left makes the number smaller still. Move towards the first nonzero digit, which is to the right.', 'Moverlo a la izquierda hace el número aún más pequeño. Muévelo hacia la primera cifra distinta de cero, que está a la derecha.') },
+        ],
+      },
+      {
+        op: 'rewrite', do: L('Write ÷ 10⁴ as × 10⁻⁴', 'Escribe ÷ 10⁴ como × 10⁻⁴'), focus: '÷ 10⁴', math: '7.2 × 10⁻⁴',
+        why: L('Dividing by 10⁴ is multiplying by 1/10⁴, and 1/10⁴ = 10⁻⁴.', 'Dividir entre 10⁴ es multiplicar por 1/10⁴, y 1/10⁴ = 10⁻⁴.'),
+        scene: tens(0, -4, 4, L('Four rows below 10⁰ = 1 is 10⁻⁴ = 0.0001.', 'Cuatro filas por debajo de 10⁰ = 1 está 10⁻⁴ = 0.0001.')),
+        alts: [{ do: L('Write it as × 10⁴', 'Escríbelo como × 10⁴'), why: L('7.2 × 10⁴ is 72000, a large number. A number below 1 needs a negative power of 10.', '7.2 × 10⁴ es 72000, un número grande. Un número menor que 1 necesita una potencia de 10 negativa.') }],
+      },
+    ],
+    check: { math: '7.2 × 0.0001 = 0.00072', why: L('10⁻⁴ = 0.0001, and multiplying 7.2 by 0.0001 moves the point back 4 places to the left.', '10⁻⁴ = 0.0001, y multiplicar 7.2 por 0.0001 devuelve el punto 4 lugares a la izquierda.') },
+    answer: L('7.2 × 10⁻⁴', '7.2 × 10⁻⁴'),
+  },
+  {
+    title: L('Multiply (2 × 10³)(4 × 10⁻⁵)', 'Multiplica (2 × 10³)(4 × 10⁻⁵)'),
+    start: '(2 × 10³)(4 × 10⁻⁵)',
+    scene: tens(3, -2),
+    steps: [
+      {
+        op: 'rewrite', do: L('Group the front numbers and the powers of 10', 'Agrupa los números de delante y las potencias de 10'), focus: '(2 × 10³)(4 × 10⁻⁵)', math: '(2 × 4) × (10³ × 10⁻⁵)',
+        why: L('Everything here is multiplied, and the factors of a product can be taken in any order.', 'Aquí todo se multiplica, y los factores de un producto se pueden tomar en cualquier orden.'),
+        alts: [{ do: L('Add the front numbers: 2 + 4', 'Suma los números de delante: 2 + 4'), why: L('The brackets are multiplied, so the front numbers multiply: 2 × 4, not 2 + 4.', 'Los paréntesis se multiplican, así que los números de delante también: 2 × 4, no 2 + 4.') }],
+      },
+      {
+        op: 'evaluate', do: L('Multiply the front numbers: 2 × 4 = 8', 'Multiplica los números de delante: 2 × 4 = 8'), focus: '(2 × 4)', math: '8 × (10³ × 10⁻⁵)',
+        why: L('They make the new front number, and 8 is already between 1 and 10.', 'Forman el nuevo número de delante, y 8 ya está entre 1 y 10.'),
+        alts: [{ do: L('Multiply 2 × 10³ first', 'Multiplica primero 2 × 10³'), why: L('That gives 2000 and loses the scientific form. Keep the front numbers together and the powers of 10 together.', 'Eso da 2000 y pierde la forma científica. Mantén juntos los números de delante y juntas las potencias de 10.') }],
+      },
+      {
+        op: 'evaluate', do: L('Add the exponents: 3 + (−5) = −2', 'Suma los exponentes: 3 + (−5) = −2'), focus: '(10³ × 10⁻⁵)', math: '8 × 10⁻²',
+        why: L('Multiplying powers of the same base adds the exponents.', 'Al multiplicar potencias de la misma base se suman los exponentes.'),
+        scene: tens(3, -2, 5, L('From 10³, multiplying by 10⁻⁵ moves five rows down, to 10⁻².', 'Desde 10³, multiplicar por 10⁻⁵ baja cinco filas, hasta 10⁻².')),
+        alts: [{ do: L('Multiply the exponents: 10⁻¹⁵', 'Multiplica los exponentes: 10⁻¹⁵'), why: L('Multiplying exponents is for a power of a power, (10³)⁻⁵. A product of two powers adds them.', 'Multiplicar los exponentes es para una potencia de una potencia, (10³)⁻⁵. Un producto de dos potencias los suma.') }],
+      },
+    ],
+    check: { math: '0.08 = 2000 × 0.00004', why: L('As ordinary numbers, 2 × 10³ is 2000 and 4 × 10⁻⁵ is 0.00004. Their product is 0.08, and 8 × 10⁻² = 8 × 0.01 = 0.08 too.', 'Sin potencias, 2 × 10³ es 2000 y 4 × 10⁻⁵ es 0.00004. Su producto es 0.08, y 8 × 10⁻² = 8 × 0.01 = 0.08 también.') },
+    answer: L('8 × 10⁻²', '8 × 10⁻²'),
+  },
+]
+const EXPONENTS_FIGURE: Lesson['figure'] = {
+  scene: { kind: 'flow', focus: 3, nodes: [
+    { label: '2³', value: '8' }, { label: '2²', value: '8 ÷ 2 = 4' }, { label: '2¹', value: '4 ÷ 2 = 2' },
+    { label: '2⁰', value: '2 ÷ 2 = 1' }, { label: '2⁻¹', value: '1 ÷ 2 = 1/2' }, { label: '2⁻²', value: '1/2 ÷ 2 = 1/4' },
+  ] },
+  caption: L('Read down the list: each time the exponent drops by 1, the value halves. That is why 2⁰ = 1, and why a negative exponent gives a fraction, not a negative number.', 'Lee la lista hacia abajo: cada vez que el exponente baja 1, el valor se reduce a la mitad. Por eso 2⁰ = 1, y por eso un exponente negativo da una fracción, no un número negativo.'),
+}
+
+/* ---------- 9.2 ---------- */
+const TWO_SQUARES = (label: LText, on = false): Scene => ({ kind: 'area', rows: ['6'], cols: ['6', '6'], cells: [['36', '36']], ...(on && { focus: [[0, 0]] as [number, number][] }), label })
+const RADICALS: Example[] = [
+  {
+    title: L('Simplify √72', 'Simplifica √72'),
+    start: '√72',
+    steps: [
+      {
+        op: 'rewrite', do: L('Split 72 as 36 · 2', 'Descompón 72 como 36 · 2'), focus: '72', math: '√(36 · 2)',
+        why: L('36 = 6² is the largest perfect square that divides 72, so taking it out leaves the smallest number under the root.', '36 = 6² es el mayor cuadrado perfecto que divide a 72, así que sacarlo deja el menor número posible bajo la raíz.'),
+        scene: TWO_SQUARES(L('72 = 2 · 36: two 6 by 6 squares side by side.', '72 = 2 · 36: dos cuadrados de 6 por 6, uno junto al otro.')),
+        alts: [
+          { do: L('Split 72 as 4 · 18', 'Descompón 72 como 4 · 18'), why: L('4 is a square factor, but not the largest. 2√18 still has 9 inside 18, so you would have to simplify again.', '4 es un factor cuadrado, pero no el mayor. 2√18 aún tiene un 9 dentro del 18, así que habría que simplificar otra vez.') },
+          { do: L('Split 72 as 70 + 2', 'Descompón 72 como 70 + 2'), why: L('A root does not split over a sum: √(70 + 2) is not √70 + √2. Split 72 into a product.', 'Una raíz no se reparte en una suma: √(70 + 2) no es √70 + √2. Descompón 72 en un producto.') },
+        ],
+      },
+      {
+        op: 'rewrite', do: L('Split the root: √36 · √2', 'Separa la raíz: √36 · √2'), focus: '√(36 · 2)', math: '√36 · √2',
+        why: L('The root of a product is the product of the roots: √(xy) = √x·√y.', 'La raíz de un producto es el producto de las raíces: √(xy) = √x·√y.'),
+        alts: [{ do: L('Write √36 + √2', 'Escribe √36 + √2'), why: L('Under the root, 36 and 2 are multiplied, so their roots multiply too. Adding them gives a different number.', 'Bajo la raíz, 36 y 2 se multiplican, así que sus raíces también. Sumarlas da otro número.') }],
+      },
+      {
+        op: 'evaluate', do: L('Evaluate √36 = 6', 'Calcula √36 = 6'), focus: '√36', math: '6√2',
+        why: L('6² = 36, so the square root of 36 is 6. The √2 cannot be simplified, so it stays.', '6² = 36, así que la raíz cuadrada de 36 es 6. La √2 no se puede simplificar, así que se queda.'),
+        scene: TWO_SQUARES(L('Each square has side √36 = 6: the 6 comes out of the root, and √2 stays inside.', 'Cada cuadrado tiene lado √36 = 6: el 6 sale de la raíz y √2 se queda dentro.'), true),
+        alts: [
+          { do: L('Bring out 36: 36√2', 'Saca 36: 36√2'), why: L('36 is the area of the square. What comes out of the root is its side, √36 = 6.', '36 es el área del cuadrado. Lo que sale de la raíz es su lado, √36 = 6.') },
+          { do: L('Halve 36: 18√2', 'Divide 36 entre 2: 18√2'), why: L('A square root is not a half: √36 = 6, because 6 × 6 = 36.', 'Una raíz cuadrada no es una mitad: √36 = 6, porque 6 × 6 = 36.') },
+        ],
+      },
+    ],
+    check: { math: '(6√2)² = 36 · 2 = 72', why: L('Square the answer: 6² = 36 and (√2)² = 2, so (6√2)² = 72, the number you started with.', 'Eleva la respuesta al cuadrado: 6² = 36 y (√2)² = 2, así que (6√2)² = 72, el número del principio.') },
+    answer: L('6√2', '6√2'),
+  },
+  {
+    title: L('Estimate √30', 'Estima √30'),
+    start: '√30',
+    steps: [
+      {
+        op: 'evaluate', do: L('Find the perfect squares on either side of 30', 'Busca los cuadrados perfectos a cada lado de 30'), focus: '30', math: '25 < 30 < 36',
+        why: L('5² = 25 and 6² = 36 are the perfect squares just below and just above 30.', '5² = 25 y 6² = 36 son los cuadrados perfectos justo por debajo y justo por encima de 30.'),
+        scene: squares(30, L('30 unit squares: 25 make a 5 × 5 square, and the 5 left over are not enough for a 6 × 6 square, which needs 36.', '30 cuadrados unidad: 25 forman un cuadrado de 5 × 5, y los 5 que sobran no bastan para uno de 6 × 6, que necesita 36.')),
+        alts: [{ do: L('Halve 30: √30 = 15', 'Divide 30 entre 2: √30 = 15'), why: L('A square root is not a half: 15 × 15 = 225, far more than 30.', 'Una raíz cuadrada no es una mitad: 15 × 15 = 225, mucho más que 30.') }],
+      },
+      {
+        op: 'evaluate', do: L('Take square roots: 5 < √30 < 6', 'Saca raíces cuadradas: 5 < √30 < 6'), focus: '25 < 30 < 36', math: '5 < √30 < 6',
+        why: L('A bigger number has a bigger square root, so √30 lies between √25 = 5 and √36 = 6.', 'Un número mayor tiene una raíz cuadrada mayor, así que √30 está entre √25 = 5 y √36 = 6.'),
+        alts: [{ do: L('Say √30 is between 25 and 36', 'Di que √30 está entre 25 y 36'), why: L('25 and 36 are the squares. Their roots, 5 and 6, are the bounds for √30.', '25 y 36 son los cuadrados. Sus raíces, 5 y 6, son los límites de √30.') }],
+      },
+      {
+        op: 'evaluate', do: L('Test 5.5: 5.5² = 30.25', 'Prueba con 5.5: 5.5² = 30.25'), focus: '5 < √30 < 6', math: '√30 ≈ 5.48',
+        why: L('5.5² = 30.25 is just over 30, so √30 is a little under 5.5, nearer to 5 than to 6.', '5.5² = 30.25 se pasa un poco de 30, así que √30 es algo menor que 5.5, más cerca de 5 que de 6.'),
+        alts: [{ do: L('Call it √30 = 5', 'Di que √30 = 5'), why: L('5² = 25, not 30. √30 is irrational: its decimals never end, and it is about 5.48.', '5² = 25, no 30. √30 es irracional: sus decimales no terminan nunca, y vale aproximadamente 5.48.') }],
+      },
+    ],
+    check: { math: '5.48² ≈ 30.03', why: L('5.48 × 5.48 = 30.03 to two decimal places, very close to 30.', '5.48 × 5.48 = 30.03 con dos decimales, muy cerca de 30.') },
+    answer: L('√30 ≈ 5.48, between 5 and 6', '√30 ≈ 5.48, entre 5 y 6'),
+  },
+  {
+    title: L('Simplify 2√3 + 5√3', 'Simplifica 2√3 + 5√3'),
+    start: '2√3 + 5√3',
+    scene: { kind: 'bar', bars: [{ parts: [{ label: '2√3', size: 2 }, { label: '5√3', size: 5 }] }], label: L('Measure in lengths of √3: 2 of them, then 5 more.', 'Mide en longitudes de √3: 2, y luego 5 más.') },
+    steps: [
+      {
+        op: 'factor', do: L('Take out the common √3', 'Saca el factor común √3'), focus: '2√3 + 5√3', math: '(2 + 5)√3',
+        why: L('Both terms are a number times √3, so √3 is a common factor, just as x is in 2x + 5x.', 'Los dos términos son un número por √3, así que √3 es un factor común, igual que x en 2x + 5x.'),
+        alts: [{ do: L('Add the roots: 7√6', 'Suma las raíces: 7√6'), why: L('√3 is what is being counted, like x in 2x + 5x, so it stays √3. √3 + √3 is 2√3, not √6.', '√3 es lo que se cuenta, como x en 2x + 5x, así que se queda como √3. √3 + √3 es 2√3, no √6.') }],
+      },
+      {
+        op: 'evaluate', do: L('Add 2 + 5 = 7', 'Suma 2 + 5 = 7'), focus: '2 + 5', math: '7√3',
+        why: L('Two of them plus five of them is seven of them.', 'Dos de ellas más cinco de ellas son siete.'),
+        scene: { kind: 'bar', bars: [{ parts: [{ label: '2√3', size: 2 }, { label: '5√3', size: 5 }] }], total: { size: 7, label: '7√3' }, label: L('Together they are 7 lengths of √3.', 'Juntas son 7 longitudes de √3.') },
+        alts: [{ do: L('Multiply 2 × 5 = 10', 'Multiplica 2 × 5 = 10'), why: L('The terms are added, so their counts add: 2 + 5, not 2 × 5.', 'Los términos se suman, así que sus cantidades se suman: 2 + 5, no 2 × 5.') }],
+      },
+    ],
+    check: { math: '3.46 + 8.66 = 12.12 ≈ 7√3', why: L('With √3 ≈ 1.732, 2√3 ≈ 3.46 and 5√3 ≈ 8.66 add up to 12.12, and 7√3 ≈ 12.12 too.', 'Con √3 ≈ 1.732, 2√3 ≈ 3.46 y 5√3 ≈ 8.66 suman 12.12, y 7√3 ≈ 12.12 también.') },
+    answer: L('7√3', '7√3'),
+  },
+]
+const RADICALS_FIGURE: Lesson['figure'] = {
+  scene: squares(20, L('20 unit squares: a 4 × 4 square uses 16, and the 4 left over cannot finish a 5 × 5 square.', '20 cuadrados unidad: un cuadrado de 4 × 4 usa 16, y los 4 que sobran no completan uno de 5 × 5.')),
+  caption: L('A square of area 20 is bigger than the 4 × 4 square (16) and smaller than the 5 × 5 square (25), so its side, √20, is between 4 and 5.', 'Un cuadrado de área 20 es mayor que el de 4 × 4 (16) y menor que el de 5 × 5 (25), así que su lado, √20, está entre 4 y 5.'),
+}
+
+/* ---------- 9.3 ---------- */
+const YEAR_VALUE = [L('year t', 'año t'), L('value V', 'valor V')]
+const EXPONENTIAL: Example[] = [
+  {
+    title: L('A $20,000 car loses 15% of its value a year. What is it worth after 2 years?', 'Un auto de $20,000 pierde el 15% de su valor al año. ¿Cuánto vale al cabo de 2 años?'),
+    start: 'V = 20000·bᵗ',
+    steps: [
+      {
+        op: 'rewrite', do: L('Find the factor: 100% − 15% = 85%', 'Halla el factor: 100% − 15% = 85%'), focus: 'b', math: 'V = 20000·0.85ᵗ',
+        why: L('Losing 15% a year keeps 85% of the value each year, so b = 0.85.', 'Perder un 15% al año conserva el 85% del valor cada año, así que b = 0.85.'),
+        alts: [
+          { do: L('Use b = 0.15', 'Usa b = 0.15'), why: L('0.15 is the part that is lost. The factor is the part that stays: 0.85.', '0.15 es la parte que se pierde. El factor es la parte que se queda: 0.85.') },
+          { do: L('Use b = 1.15', 'Usa b = 1.15'), why: L('A factor above 1 means growth. A loss keeps less than 100%, so b is below 1.', 'Un factor mayor que 1 indica crecimiento. Una pérdida conserva menos del 100%, así que b es menor que 1.') },
+        ],
+      },
+      {
+        op: 'substitute', do: L('Put in t = 2', 'Sustituye t = 2'), focus: '0.85ᵗ', math: 'V = 20000·0.85²',
+        why: L('Two years means the factor is applied twice.', 'Dos años significa aplicar el factor dos veces.'),
+        scene: ratioTable(YEAR_VALUE, [0, 1, 2], [20000, 17000, 14450], '×0.85', undefined, L('Year by year, the value is multiplied by 0.85.', 'Año tras año, el valor se multiplica por 0.85.')),
+        alts: [{ do: L('Multiply by 2: 20000·0.85·2', 'Multiplica por 2: 20000·0.85·2'), why: L('The years go in the exponent: two years is 0.85 × 0.85, not 0.85 × 2.', 'Los años van en el exponente: dos años son 0.85 × 0.85, no 0.85 × 2.') }],
+      },
+      {
+        op: 'evaluate', do: L('Square the factor: 0.85² = 0.7225', 'Eleva el factor al cuadrado: 0.85² = 0.7225'), focus: '0.85²', math: 'V = 20000·0.7225',
+        why: L('The power comes before the multiplication. After two years the car keeps 72.25% of its value.', 'La potencia va antes que la multiplicación. Al cabo de dos años el auto conserva el 72.25% de su valor.'),
+        alts: [{ do: L('Take 30% off in one go: 0.70', 'Quita un 30% de golpe: 0.70'), why: L('The second 15% comes off the lower value, so two years keep 0.85 × 0.85 = 0.7225, a little more than 0.70.', 'El segundo 15% se descuenta del valor ya rebajado, así que en dos años se conserva 0.85 × 0.85 = 0.7225, algo más que 0.70.') }],
+      },
+      {
+        op: 'evaluate', do: L('Multiply: 20000 × 0.7225 = 14450', 'Multiplica: 20000 × 0.7225 = 14450'), focus: '20000·0.7225', math: 'V = 14450',
+        why: L('72.25% of the starting $20,000 is what is left.', 'Lo que queda es el 72.25% de los $20,000 iniciales.'),
+        scene: { kind: 'plane', x: [-1, 6], y: [0, 24000], yScale: 4000, fns: [{ f: { type: 'exp', a: 20000, b: 0.85 }, label: 'V = 20000·0.85ᵗ' }],
+          points: [{ x: 0, y: 20000, tone: 'accent2' }, { x: 1, y: 17000, tone: 'accent2' }, { x: 2, y: 14450, label: '(2, 14450)', tone: 'accent2' }] },
+        alts: [{ do: L('Subtract: 20000 − 0.7225', 'Resta: 20000 − 0.7225'), why: L('0.7225 is a factor, the share of the value that is kept, so it multiplies.', '0.7225 es un factor, la parte del valor que se conserva, así que multiplica.') }],
+      },
+    ],
+    check: { math: '17000 × 0.85 = 14450', why: L('Year by year: 15% of 20000 is 3000, which leaves 17000 after one year. A second year keeps 85% of that: 14450.', 'Año a año: el 15% de 20000 es 3000, así que tras un año quedan 17000. El segundo año conserva el 85% de eso: 14450.') },
+    answer: L('$14,450 after 2 years', '$14,450 al cabo de 2 años'),
+  },
+  {
+    title: L('300 bacteria triple every hour. How many are there after 3 hours?', '300 bacterias se triplican cada hora. ¿Cuántas hay al cabo de 3 horas?'),
+    start: 'y = a·bˣ',
+    steps: [
+      {
+        op: 'rewrite', do: L('Read a = 300 and b = 3', 'Lee a = 300 y b = 3'), focus: 'a·bˣ', math: 'y = 300·3ˣ',
+        why: L('a is the starting amount, 300 bacteria, and b is the factor for each hour: tripling multiplies by 3.', 'a es la cantidad inicial, 300 bacterias, y b es el factor de cada hora: triplicar es multiplicar por 3.'),
+        alts: [
+          { do: L('Write y = 300 + 3x', 'Escribe y = 300 + 3x'), why: L('That adds 3 bacteria an hour. Tripling multiplies by 3 each hour, so x goes in the exponent.', 'Eso suma 3 bacterias por hora. Triplicar multiplica por 3 cada hora, así que x va en el exponente.') },
+          { do: L('Read a = 3 and b = 300', 'Lee a = 3 y b = 300'), why: L('Swapped: a is the starting amount and b is the factor.', 'Al revés: a es la cantidad inicial y b es el factor.') },
+        ],
+      },
+      {
+        op: 'substitute', do: L('Put in x = 3', 'Sustituye x = 3'), focus: '3ˣ', math: 'y = 300·3³',
+        why: L('Three hours means three factors of 3.', 'Tres horas significan tres factores 3.'),
+        scene: ratioTable([L('hours x', 'horas x'), L('bacteria y', 'bacterias y')], [0, 1, 2, 3], [300, 900, 2700, 8100], '×3', 3, L('Each hour the count is multiplied by 3.', 'Cada hora la cantidad se multiplica por 3.')),
+        alts: [{ do: L('Multiply by 3 × 3 = 9', 'Multiplica por 3 × 3 = 9'), why: L('Three hours is three factors of 3: 3³ = 27, not 3 × 3.', 'Tres horas son tres factores 3: 3³ = 27, no 3 × 3.') }],
+      },
+      {
+        op: 'evaluate', do: L('Evaluate 3³ = 27, then 300 × 27', 'Calcula 3³ = 27 y luego 300 × 27'), focus: '300·3³', math: 'y = 8100',
+        why: L('The power comes before the multiplication: 3³ = 27, and 300 × 27 = 8100.', 'La potencia va antes que la multiplicación: 3³ = 27, y 300 × 27 = 8100.'),
+        alts: [{ do: L('Multiply first: 900³', 'Multiplica primero: 900³'), why: L('The exponent belongs to the 3 only, so work out 3³ before multiplying by 300.', 'El exponente afecta solo al 3, así que calcula 3³ antes de multiplicar por 300.') }],
+      },
+    ],
+    check: { math: '300 · 3 · 3 · 3 = 8100', why: L('Hour by hour: 900 after one hour, 2700 after two and 8100 after three.', 'Hora a hora: 900 al cabo de una hora, 2700 al cabo de dos y 8100 al cabo de tres.') },
+    answer: L('8,100 bacteria', '8,100 bacterias'),
+  },
+  {
+    title: L('Find the rule for the table 5, 15, 45', 'Halla la regla de la tabla 5, 15, 45'),
+    start: '5, 15, 45',
+    scene: { kind: 'table', head: ['x', 'y'], rows: [['0', '5'], ['1', '15'], ['2', '45']] },
+    steps: [
+      {
+        op: 'evaluate', do: L('Divide each y by the one before', 'Divide cada y entre la anterior'), focus: '5, 15, 45', math: '15 ÷ 5 = 3, 45 ÷ 15 = 3',
+        why: L('The ratio is the same at each step, so the pattern is exponential with factor 3.', 'El cociente es el mismo en cada paso, así que el patrón es exponencial con factor 3.'),
+        scene: { kind: 'table', head: ['x', 'y'], rows: [['0', '5'], ['1', '15'], ['2', '45']], focus: { col: 1 },
+          diffs: [{ label: L('difference', 'diferencia'), values: ['+10', '+30'] }, { label: L('ratio', 'cociente'), values: ['×3', '×3'] }] },
+        alts: [{ do: L('Subtract: 15 − 5 = 10', 'Resta: 15 − 5 = 10'), why: L('The differences are 10 and then 30, not equal, so the pattern is not linear. Equal ratios point to exponential change.', 'Las diferencias son 10 y luego 30, no son iguales, así que el patrón no es lineal. Los cocientes iguales indican un cambio exponencial.') }],
+      },
+      {
+        op: 'rewrite', do: L('Write y = a·bˣ with a = 5 and b = 3', 'Escribe y = a·bˣ con a = 5 y b = 3'), math: 'y = 5·3ˣ',
+        why: L('a is the value of y at x = 0, which is 5, and b is the ratio, 3.', 'a es el valor de y en x = 0, que es 5, y b es el cociente, 3.'),
+        scene: { kind: 'plane', x: [-1, 3], y: [0, 50], yScale: 10, fns: [{ f: { type: 'exp', a: 5, b: 3 }, label: 'y = 5·3ˣ' }],
+          points: [{ x: 0, y: 5, label: 'a = 5', tone: 'accent2' }, { x: 1, y: 15, tone: 'accent2' }, { x: 2, y: 45, tone: 'accent2' }] },
+        alts: [
+          { do: L('Write y = 3·5ˣ', 'Escribe y = 3·5ˣ'), why: L('Swapped: the starting value, 5, is a, and the ratio, 3, is b.', 'Al revés: el valor inicial, 5, es a, y el cociente, 3, es b.') },
+          { do: L('Write y = 5 + 10x', 'Escribe y = 5 + 10x'), why: L('That gives 5, 15, 25: it adds 10 every time, but the table jumps by 30 next.', 'Eso da 5, 15, 25: suma 10 cada vez, pero la tabla salta 30 después.') },
+        ],
+      },
+    ],
+    check: { math: '5·3² = 5·9 = 45', why: L('At x = 2 the rule gives 45, the last value in the table.', 'En x = 2 la regla da 45, el último valor de la tabla.') },
+    answer: L('y = 5·3ˣ: the ratio is 3', 'y = 5·3ˣ: el cociente es 3'),
+  },
+]
+const EXPONENTIAL_FIGURE: Lesson['figure'] = {
+  scene: { kind: 'plane', x: [-1, 5], y: [0, 800], yScale: 100,
+    fns: [{ f: { type: 'line', m: 50, b: 100 }, label: 'y = 100 + 50x', tone: 'accent2' }, { f: { type: 'exp', a: 100, b: 1.5 }, label: 'y = 100·1.5ˣ' }],
+    points: [{ x: 0, y: 100, tone: 'ink' }, { x: 1, y: 150, label: '(1, 150)', tone: 'ink' }] },
+  caption: L('Both start at 100 and meet again at x = 1. After that the line keeps adding 50, while the curve multiplies by 1.5 and pulls away.', 'Las dos empiezan en 100 y vuelven a coincidir en x = 1. Después, la recta sigue sumando 50, mientras que la curva multiplica por 1.5 y se aleja.'),
+}
+
+/* ---------- 9.4 ---------- */
+const TWO_LISTS = ['n', 'A', 'B']
+const LISTS_ROWS = [['1', '2', '2'], ['2', '5', '6'], ['3', '8', '18'], ['4', '11', '54']]
+const GEOMETRIC: Example[] = [
+  {
+    title: L('Find the eighth term of 5, 10, 20, …', 'Halla el octavo término de 5, 10, 20, …'),
+    start: '5, 10, 20, …',
+    steps: [
+      {
+        op: 'evaluate', do: L('Find the common ratio: 10 ÷ 5 = 2', 'Halla la razón común: 10 ÷ 5 = 2'), focus: '5, 10, 20', math: 'r = 2',
+        why: L('Each term is 2 times the one before: 10 ÷ 5 = 2 and 20 ÷ 10 = 2.', 'Cada término es el doble del anterior: 10 ÷ 5 = 2 y 20 ÷ 10 = 2.'),
+        scene: seqTable([5, 10, 20], '×2'),
+        alts: [{ do: L('Find the difference: 10 − 5 = 5', 'Halla la diferencia: 10 − 5 = 5'), why: L('The differences, 5 and then 10, are not constant, so the sequence is not arithmetic. The ratio, 2, is constant.', 'Las diferencias, 5 y luego 10, no son constantes, así que la sucesión no es aritmética. El cociente, 2, sí lo es.') }],
+      },
+      {
+        op: 'substitute', do: L('Use aₙ = a₁·rⁿ⁻¹ with n = 8', 'Usa aₙ = a₁·rⁿ⁻¹ con n = 8'), focus: 'r = 2', math: 'a₈ = 5·2⁷',
+        why: L('From the first term to the eighth there are 7 steps, so 5 is multiplied by 2 seven times.', 'Del primer término al octavo hay 7 pasos, así que 5 se multiplica por 2 siete veces.'),
+        alts: [{ do: L('Use 5·2⁸', 'Usa 5·2⁸'), why: L('a₁ is already the first term, so term 8 is 7 steps away. 5·2⁸ = 1280 is the ninth term.', 'a₁ ya es el primer término, así que el término 8 está a 7 pasos. 5·2⁸ = 1280 es el noveno término.') }],
+      },
+      {
+        op: 'evaluate', do: L('Evaluate 2⁷ = 128, then 5 × 128', 'Calcula 2⁷ = 128 y luego 5 × 128'), focus: '5·2⁷', math: 'a₈ = 640',
+        why: L('The power comes first: 2⁷ = 128, and 5 × 128 = 640.', 'La potencia va primero: 2⁷ = 128, y 5 × 128 = 640.'),
+        scene: seqTable([5, 10, 20, 40, 80, 160, 320, 640], '×2', 7, L('Doubling seven times from 5 reaches 640.', 'Duplicando siete veces desde 5 se llega a 640.')),
+        alts: [{ do: L('Work out (5·2)⁷', 'Calcula (5·2)⁷'), why: L('The exponent belongs to the 2 only. (5·2)⁷ = 10⁷, ten million, is far too big.', 'El exponente afecta solo al 2. (5·2)⁷ = 10⁷, diez millones, es demasiado grande.') }],
+      },
+    ],
+    check: { math: '320 × 2 = 640', why: L('Counting on by doubling, 5, 10, 20, 40, 80, 160, 320: the seventh term is 320, and the eighth is twice that.', 'Contando de doble en doble, 5, 10, 20, 40, 80, 160, 320: el séptimo término es 320, y el octavo es el doble.') },
+    answer: L('a₈ = 640', 'a₈ = 640'),
+  },
+  {
+    title: L('A penny on day 1, doubled every day. How much is there on day 30?', 'Un centavo el día 1, duplicado cada día. ¿Cuánto hay el día 30?'),
+    start: 'a₁ = 0.01, r = 2',
+    steps: [
+      {
+        op: 'substitute', do: L('Use aₙ = a₁·rⁿ⁻¹ with n = 30', 'Usa aₙ = a₁·rⁿ⁻¹ con n = 30'), focus: 'a₁ = 0.01, r = 2', math: 'a₃₀ = 0.01·2²⁹',
+        why: L('Day 30 comes 29 doublings after day 1.', 'El día 30 llega 29 duplicaciones después del día 1.'),
+        alts: [
+          { do: L('Use 0.01·2³⁰', 'Usa 0.01·2³⁰'), why: L('On day 1 the penny has not doubled yet, so day 30 is 29 doublings away. 2³⁰ would be day 31.', 'El día 1 el centavo aún no se ha duplicado, así que el día 30 está a 29 duplicaciones. 2³⁰ sería el día 31.') },
+          { do: L('Use 0.01·2·30', 'Usa 0.01·2·30'), why: L('That doubles once and then multiplies by 30. Doubling 29 times multiplies by 2²⁹.', 'Eso duplica una vez y luego multiplica por 30. Duplicar 29 veces es multiplicar por 2²⁹.') },
+        ],
+      },
+      {
+        op: 'evaluate', do: L('Evaluate 2²⁹ = 536870912', 'Calcula 2²⁹ = 536870912'), focus: '2²⁹', math: 'a₃₀ = 0.01·536870912',
+        why: L('2¹⁰ = 1024 is about a thousand, so 2²⁰ is about a million and 2²⁹ = 512·2²⁰ is about half a billion.', '2¹⁰ = 1024 es casi mil, así que 2²⁰ es casi un millón y 2²⁹ = 512·2²⁰ ronda los quinientos millones.'),
+        alts: [{ do: L('Take 2²⁹ as 2 × 29 = 58', 'Toma 2²⁹ como 2 × 29 = 58'), why: L('2²⁹ is 29 twos multiplied together, not 2 times 29.', '2²⁹ son 29 doses multiplicados entre sí, no 2 por 29.') }],
+      },
+      {
+        op: 'evaluate', do: L('Multiply by 0.01: move the point 2 places left', 'Multiplica por 0.01: mueve el punto 2 lugares a la izquierda'), focus: '0.01·536870912', math: 'a₃₀ = 5368709.12',
+        why: L('Each penny is $0.01, so the amount in dollars is a hundredth of the number of pennies.', 'Cada centavo es $0.01, así que la cantidad en dólares es la centésima parte del número de centavos.'),
+        scene: { kind: 'plane', x: [-3, 22], y: [0, 4000], yScale: 1000,
+          fns: [{ f: { type: 'exp', a: 0.005, b: 2 }, label: L('doubling penny', 'centavo que se duplica') }, { f: { type: 'line', m: 100, b: 0 }, label: L('$100 a day', '$100 al día'), tone: 'accent2' }],
+          label: L('By day 19 the doubling penny is ahead of a steady $100 a day, and from then on it only pulls further away.', 'Hacia el día 19 el centavo que se duplica ya supera a $100 fijos al día, y desde entonces no hace más que alejarse.') },
+        alts: [{ do: L('Leave out the 0.01', 'Olvida el 0.01'), why: L('536870912 counts pennies. In dollars the amount is 100 times smaller.', '536870912 cuenta centavos. En dólares la cantidad es 100 veces menor.') }],
+      },
+    ],
+    check: { math: '5242.88 × 1024 = 5368709.12', why: L('On day 20 the penny has grown to $5,242.88, which is 0.01·2¹⁹. Ten more doublings multiply that by 2¹⁰ = 1024: the same total.', 'El día 20 el centavo ya vale $5,242.88, que es 0.01·2¹⁹. Diez duplicaciones más lo multiplican por 2¹⁰ = 1024: el mismo total.') },
+    answer: L('$5,368,709.12 on day 30', '$5,368,709.12 el día 30'),
+  },
+  {
+    title: L('Linear or exponential? A: 2, 5, 8, 11 and B: 2, 6, 18, 54', '¿Lineal o exponencial? A: 2, 5, 8, 11 y B: 2, 6, 18, 54'),
+    start: '2, 5, 8, 11 | 2, 6, 18, 54',
+    scene: { kind: 'table', head: TWO_LISTS, rows: LISTS_ROWS },
+    steps: [
+      {
+        op: 'evaluate', do: L('Find the differences in each list', 'Halla las diferencias de cada lista'), math: '+3, +3, +3 | +4, +12, +36',
+        why: L('A constant difference is the mark of linear change, so check it first.', 'Una diferencia constante es la señal del cambio lineal, así que compruébala primero.'),
+        scene: { kind: 'table', head: TWO_LISTS, rows: LISTS_ROWS, diffs: [
+          { label: L('A: change', 'A: cambio'), values: ['+3', '+3', '+3'] }, { label: L('B: change', 'B: cambio'), values: ['+4', '+12', '+36'] }] },
+        alts: [{ do: L('Compare the last terms, 11 and 54', 'Compara los últimos términos, 11 y 54'), why: L('Size alone does not decide: a linear list with a big step can lead for a while. Look at how each list changes.', 'El tamaño no decide: una lista lineal con un paso grande puede ir delante un tiempo. Mira cómo cambia cada lista.') }],
+      },
+      {
+        op: 'evaluate', do: L('Find the ratios in list B', 'Halla los cocientes de la lista B'), focus: '+4, +12, +36', math: '+3, +3, +3 | ×3, ×3, ×3',
+        why: L('The differences in B keep growing, so test the ratios: 6 ÷ 2, 18 ÷ 6 and 54 ÷ 18 are all 3.', 'Las diferencias de B no paran de crecer, así que prueba los cocientes: 6 ÷ 2, 18 ÷ 6 y 54 ÷ 18 valen 3.'),
+        scene: { kind: 'table', head: TWO_LISTS, rows: LISTS_ROWS, focus: { col: 2 }, diffs: [
+          { label: L('A: change', 'A: cambio'), values: ['+3', '+3', '+3'] }, { label: L('B: ratio', 'B: cociente'), values: ['×3', '×3', '×3'] }] },
+        alts: [{ do: L('Call both lists linear', 'Di que las dos listas son lineales'), why: L('The differences in B, 4, 12 and 36, are not constant, so B is not linear.', 'Las diferencias de B, 4, 12 y 36, no son constantes, así que B no es lineal.') }],
+      },
+      {
+        op: 'rewrite', do: L('Write a rule for each list', 'Escribe una regla para cada lista'), math: 'aₙ = 3n − 1 | aₙ = 2·3ⁿ⁻¹',
+        why: L('A adds 3 each time, which is a linear rule. B multiplies by 3 each time, so aₙ = a₁·rⁿ⁻¹.', 'A suma 3 cada vez: una regla lineal. B multiplica por 3 cada vez, así que aₙ = a₁·rⁿ⁻¹.'),
+        scene: { kind: 'plane', x: [0, 5], y: [0, 60], yScale: 10,
+          fns: [{ f: { type: 'line', m: 3, b: -1 }, label: 'aₙ = 3n − 1', dashed: true, from: 1, to: 4 }, { f: { type: 'exp', a: 2 / 3, b: 3 }, label: 'aₙ = 2·3ⁿ⁻¹', tone: 'accent2', dashed: true, from: 1, to: 4 }],
+          points: [...[2, 5, 8, 11].map((y, i) => ({ x: i + 1, y, tone: 'accent' as const })), ...[6, 18, 54].map((y, i) => ({ x: i + 2, y, tone: 'accent2' as const }))] },
+        alts: [{ do: L('Swap the rules', 'Intercambia las reglas'), why: L('Adding 3 each time is linear and multiplying by 3 each time is exponential, not the other way round.', 'Sumar 3 cada vez es lineal y multiplicar por 3 cada vez es exponencial, no al revés.') }],
+      },
+    ],
+    check: { math: '3·4 − 1 = 11, 2·3³ = 54', why: L('For n = 4 the two rules give 11 and 54, the fourth terms of A and B.', 'Para n = 4 las dos reglas dan 11 y 54, los cuartos términos de A y de B.') },
+    answer: L('A is linear (d = 3) and B is exponential (r = 3).', 'A es lineal (d = 3) y B es exponencial (r = 3).'),
+  },
+]
+const GEOMETRIC_FIGURE: Lesson['figure'] = {
+  scene: { kind: 'plane', x: [-1, 7], y: [0, 100], yScale: 20,
+    points: [
+      ...range(1, 6).map(k => ({ x: k, y: 3 * k, tone: 'accent' as const, ...(k === 6 && { label: L('add 3', 'suma 3') }) })),
+      ...range(1, 6).map(k => ({ x: k, y: 3 * 2 ** (k - 1), tone: 'accent2' as const, ...(k === 6 && { label: L('double', 'duplica') }) })),
+    ] },
+  caption: L('Both sequences start 3, 6. Adding 3 each time (teal) climbs steadily; doubling (amber) keeps pace at first, then pulls away fast.', 'Las dos sucesiones empiezan 3, 6. Sumar 3 cada vez (verde azulado) sube a ritmo constante; duplicar (ámbar) va a la par al principio y luego se dispara.'),
+}
 
 export const U9: Unit = {
   id: 'u9',
@@ -26,6 +421,7 @@ export const U9: Unit = {
         hint: L('Each step down divides by 2. Keep halving after 2¹ = 2.', 'Cada paso hacia abajo divide entre 2. Sigue dividiendo a la mitad después de 2¹ = 2.'),
         params: { mode: 'power', base: 2, from: 3, to: -2 },
       },
+      examples: EXPONENTS, figure: EXPONENTS_FIGURE,
       quiz: quiz('9.1', 'zero-negative-exponents', [
         { q: ['What is 7⁰?', '¿Cuánto vale 7⁰?'], choices: ['1', '0', '7', '70'], answer: 0,
           why: ['Any nonzero number to the power 0 is 1. Going down the pattern 7² = 49, 7¹ = 7 divides by 7 each time, so 7⁰ = 7 ÷ 7 = 1. It is not 0, and it is not 7.',
@@ -57,10 +453,11 @@ export const U9: Unit = {
       callout: L('√(x + y) ≠ √x + √y. For example, √(9 + 16) = √25 = 5, not 3 + 4 = 7.', '√(x + y) ≠ √x + √y. Por ejemplo, √(9 + 16) = √25 = 5, no 3 + 4 = 7.'),
       interactive: {
         kind: 'tiles',
-        goal: L('You have 20 unit tiles. Build the largest square you can, and see what the tiles left over tell you about √20.', 'Tienes 20 fichas unidad. Construye el mayor cuadrado posible y mira qué te dicen las fichas que sobran sobre √20.'),
-        hint: L('A 4 × 4 square uses 16 tiles and leaves 4; a 5 × 5 square would need 25. So √20 is between 4 and 5.', 'Un cuadrado de 4 × 4 usa 16 fichas y sobran 4; uno de 5 × 5 necesitaría 25. Así que √20 está entre 4 y 5.'),
-        params: { mode: 'square', n: 20 },
+        goal: L('Build the largest square you can, first from 36 unit tiles and then from 20. What do the tiles left over tell you about √20?', 'Construye el mayor cuadrado posible, primero con 36 fichas unidad y después con 20. ¿Qué te dicen las fichas que sobran sobre √20?'),
+        hint: L('36 tiles make a 6 × 6 square, so √36 = 6. With 20, a 4 × 4 square uses 16 tiles and leaves 4, and a 5 × 5 square would need 25. So √20 is between 4 and 5.', '36 fichas forman un cuadrado de 6 × 6, así que √36 = 6. Con 20, un cuadrado de 4 × 4 usa 16 fichas y sobran 4, y uno de 5 × 5 necesitaría 25. Así que √20 está entre 4 y 5.'),
+        params: { mode: 'square', n: [36, 20] },
       },
+      examples: RADICALS, figure: RADICALS_FIGURE,
       quiz: quiz('9.2', 'radicals', [
         { q: ['What is √81?', '¿Cuánto vale √81?'], choices: ['40.5', '9', '6561', '3'], answer: 1,
           why: ['9² = 81, so √81 = 9. A square root asks which number times itself gives 81: it is not half of 81, and it is not 81².',
@@ -94,8 +491,9 @@ export const U9: Unit = {
         kind: 'graph',
         goal: L('Use the a and b sliders to make y = a·bˣ pass through every marked data point.', 'Usa los controles a y b para que y = a·bˣ pase por todos los puntos marcados.'),
         hint: L('Read a where the curve meets the y-axis, at x = 0. Then divide one point\'s y by the y of the point before it to find b.', 'Lee a donde la curva corta el eje y, en x = 0. Luego divide la y de un punto entre la y del punto anterior para hallar b.'),
-        params: { mode: 'curve', target: { type: 'exp', a: 2, b: 1.5 }, start: { type: 'exp', a: 1, b: 2 }, sliders: ['a', 'b'] },
+        params: { mode: 'curve', target: { type: 'exp', a: 2, b: 1.5 }, start: { type: 'exp', a: 1, b: 2 }, sliders: ['a', 'b'], points: [[0, 2], [1, 3], [2, 4.5], [3, 6.75]] },
       },
+      examples: EXPONENTIAL, figure: EXPONENTIAL_FIGURE,
       quiz: quiz('9.3', 'exponential-functions', [
         { q: ['In y = 300·2ˣ, what is the starting amount?', 'En y = 300·2ˣ, ¿cuál es la cantidad inicial?'], choices: ['2', '300', '600', '1'], answer: 1,
           why: ['The starting amount is the value when x = 0: y = 300·2⁰ = 300·1 = 300. The 2 is the factor applied at each step, and 600 is the value after one step.',
@@ -127,10 +525,11 @@ export const U9: Unit = {
       callout: L('Exponential growth starts slowly, then overtakes every linear pattern.', 'El crecimiento exponencial empieza despacio y luego supera a cualquier patrón lineal.'),
       interactive: {
         kind: 'machine',
-        goal: L('The machine starts at 3 and multiplies by 2 at each step. Predict the next terms and watch how quickly they grow compared with adding.', 'La máquina empieza en 3 y multiplica por 2 en cada paso. Predice los términos siguientes y observa lo rápido que crecen en comparación con sumar.'),
-        hint: L('Multiply the last term by 2: 3, 6, 12, 24, …', 'Multiplica el último término por 2: 3, 6, 12, 24, …'),
-        params: { mode: 'sequence', kind: 'geom', a1: 3, r: 2 },
+        goal: L('The machine starts at 3 and multiplies by 2 at each step. Predict the next terms, then label a table as linear or exponential.', 'La máquina empieza en 3 y multiplica por 2 en cada paso. Predice los términos siguientes y después clasifica una tabla como lineal o exponencial.'),
+        hint: L('Multiply the last term by 2: 3, 6, 12, 24, … A table with a constant difference is linear; a constant ratio means exponential.', 'Multiplica el último término por 2: 3, 6, 12, 24, … Una tabla con diferencia constante es lineal; con cociente constante, exponencial.'),
+        params: { mode: 'sequence', kind: 'geom', a1: 3, r: 2, classify: true },
       },
+      examples: GEOMETRIC, figure: GEOMETRIC_FIGURE,
       quiz: quiz('9.4', 'linear-vs-exponential', [
         { q: ['What is the common ratio of 4, 12, 36, …?', '¿Cuál es la razón común de 4, 12, 36, …?'], choices: ['8', '3', '4', '1/3'], answer: 1,
           why: ['Divide a term by the one before it: 12 ÷ 4 = 3 and 36 ÷ 12 = 3, so r = 3. The difference 12 − 4 = 8 is not constant (36 − 12 = 24), and dividing the other way round gives 1/3.',
@@ -155,10 +554,6 @@ export const U9: Unit = {
 
 /* ---------- Practice generators: typed answers, single numbers ---------- */
 
-const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' }
-const SUB: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' }
-const sup = (v: number) => [...String(v)].map(c => SUP[c]).join('')
-const sub = (v: number) => [...String(v)].map(c => SUB[c]).join('')
 const pick = <T>(rand: Rand, xs: T[]) => xs[int(rand, 0, xs.length - 1)]
 const find = (k: string, eq: string): [string, string] => [`Find ${k}: ${eq}`, `Halla ${k}: ${eq}`]
 

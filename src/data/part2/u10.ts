@@ -1,8 +1,459 @@
 // Unit 10: lessons 10.x. Spec: docs/NEXT-COURSE-PLAN.md section 5; format: docs/AUTHORING.md.
-import { L, type Question, type Unit } from '../../types'
+import { L, type Example, type LText, type Lesson, type Question, type Scene, type Unit } from '../../types'
 import type { Rand } from '../../assessmentLogic'
 import { quiz } from './kit'
 import { int, nonZero, n, term, par, gcd, make } from '../practiceKit'
+
+type Cell = [number, number]
+const MIDDLE: Cell[] = [[0, 1], [1, 0]]
+/** An area model: side lengths, the cell areas, and optionally the lit cells and a caption. */
+const area = (rows: string[], cols: string[], cells?: string[][], focus?: Cell[], label?: LText): Scene =>
+  ({ kind: 'area', rows, cols, ...(cells && { cells }), ...(focus && { focus }), ...(label && { label }) })
+
+/* ---------- 10.1 ---------- */
+const SPECIAL: Example[] = [
+  {
+    title: L('Expand (2x − 3)²', 'Desarrolla (2x − 3)²'),
+    start: '(2x − 3)²',
+    scene: { kind: 'area', rows: ['2x', '−3'], cols: ['2x', '−3'], missing: [[0, 0], [0, 1], [1, 0], [1, 1]], label: L('(2x − 3)² is a square with sides 2x − 3: four areas to find.', '(2x − 3)² es un cuadrado de lado 2x − 3: hay cuatro áreas que hallar.') },
+    steps: [
+      {
+        op: 'rewrite', do: L('Match (a − b)² with a = 2x and b = 3', 'Compara con (a − b)², con a = 2x y b = 3'), focus: '(2x − 3)²', math: 'a = 2x, b = 3',
+        why: L('(2x − 3)² is a difference squared, so it follows (a − b)² = a² − 2ab + b².', '(2x − 3)² es una diferencia al cuadrado, así que sigue (a − b)² = a² − 2ab + b².'),
+        alts: [
+          { do: L('Square each term: 4x² − 9', 'Eleva cada término al cuadrado: 4x² − 9'), why: L('A square does not pass through a minus sign: (2x − 3)² = (2x − 3)(2x − 3), which has a middle term.', 'El cuadrado no se reparte en una resta: (2x − 3)² = (2x − 3)(2x − 3), que tiene término central.') },
+          { do: L('Take a = 2 and b = 3', 'Toma a = 2 y b = 3'), why: L('The whole first term is 2x, so a = 2x. With a = 2 the x would be lost.', 'El primer término entero es 2x, así que a = 2x. Con a = 2 se perdería la x.') },
+        ],
+      },
+      {
+        op: 'substitute', do: L('Put a and b into a² − 2ab + b²', 'Sustituye a y b en a² − 2ab + b²'), focus: 'a = 2x, b = 3', math: '(2x)² − 2·2x·3 + 3²',
+        why: L('Each letter of the pattern stands for a whole term, so 2x goes in brackets.', 'Cada letra del patrón representa un término entero, así que 2x va entre paréntesis.'),
+        alts: [{ do: L('Use a² + 2ab + b²', 'Usa a² + 2ab + b²'), why: L('That is the pattern for a sum. With a minus sign, the middle term is −2ab.', 'Ese es el patrón de una suma. Con un signo menos, el término central es −2ab.') }],
+      },
+      {
+        op: 'evaluate', do: L('Work out each term', 'Calcula cada término'), focus: '(2x)² − 2·2x·3 + 3²', math: '4x² − 12x + 9',
+        why: L('(2x)² = 4x², 2·2x·3 = 12x and 3² = 9.', '(2x)² = 4x², 2·2x·3 = 12x y 3² = 9.'),
+        scene: area(['2x', '−3'], ['2x', '−3'], [['4x²', '−6x'], ['−6x', '9']], MIDDLE, L('The two middle rectangles, −6x and −6x, make −12x.', 'Los dos rectángulos centrales, −6x y −6x, forman −12x.')),
+        alts: [
+          { do: L('Write (2x)² as 2x²', 'Escribe (2x)² como 2x²'), why: L('The 2 is squared too: 2x · 2x = 4x².', 'El 2 también se eleva al cuadrado: 2x · 2x = 4x².') },
+          { do: L('End with −9', 'Termina con −9'), why: L('The last term is (−3)(−3) = +9. A square is never negative.', 'El último término es (−3)(−3) = +9. Un cuadrado nunca es negativo.') },
+        ],
+      },
+    ],
+    check: { math: '(2·1 − 3)² = 4 − 12 + 9 = 1', why: L('Try x = 1: (2 − 3)² = (−1)² = 1, and 4 − 12 + 9 = 1 too.', 'Prueba con x = 1: (2 − 3)² = (−1)² = 1, y 4 − 12 + 9 = 1 también.') },
+    answer: L('4x² − 12x + 9', '4x² − 12x + 9'),
+  },
+  {
+    title: L('Expand (x + 7)(x − 7)', 'Desarrolla (x + 7)(x − 7)'),
+    start: '(x + 7)(x − 7)',
+    steps: [
+      {
+        op: 'distribute', do: L('Multiply every term by every term', 'Multiplica cada término por cada término'), focus: '(x + 7)(x − 7)', math: 'x² − 7x + 7x − 49',
+        why: L('Each term of the first bracket multiplies each term of the second: four products.', 'Cada término del primer paréntesis multiplica a cada término del segundo: cuatro productos.'),
+        scene: area(['x', '7'], ['x', '−7'], [['x²', '−7x'], ['7x', '−49']]),
+        alts: [{ do: L('Make the last term 7 × 7 = 49', 'Haz el último término 7 × 7 = 49'), why: L('The last terms are +7 and −7, so their product is −49.', 'Los últimos términos son +7 y −7, así que su producto es −49.') }],
+      },
+      {
+        op: 'combine', do: L('Combine −7x + 7x = 0', 'Combina −7x + 7x = 0'), focus: '− 7x + 7x', math: 'x² − 49',
+        why: L('The middle terms are opposites, so they cancel. That is why a sum times a difference has no middle term.', 'Los términos centrales son opuestos, así que se cancelan. Por eso una suma por una diferencia no tiene término central.'),
+        scene: area(['x', '7'], ['x', '−7'], [['x²', '−7x'], ['7x', '−49']], MIDDLE, L('The middle rectangles, −7x and 7x, cancel.', 'Los rectángulos centrales, −7x y 7x, se cancelan.')),
+        alts: [{ do: L('Write −14x', 'Escribe −14x'), why: L('−7x and +7x are opposites: they add to 0, not −14x.', '−7x y +7x son opuestos: suman 0, no −14x.') }],
+      },
+    ],
+    check: { math: '(10 + 7)(10 − 7) = 51 = 10² − 49', why: L('Try x = 10: 17 × 3 = 51, and 100 − 49 = 51.', 'Prueba con x = 10: 17 × 3 = 51, y 100 − 49 = 51.') },
+    answer: L('x² − 49', 'x² − 49'),
+  },
+  {
+    title: L('Work out 31 × 29 in your head', 'Calcula 31 × 29 mentalmente'),
+    start: '31 × 29',
+    steps: [
+      {
+        op: 'rewrite', do: L('Write it as (30 + 1)(30 − 1)', 'Escríbelo como (30 + 1)(30 − 1)'), focus: '31 × 29', math: '(30 + 1)(30 − 1)',
+        why: L('31 and 29 sit 1 either side of 30, so the product is a sum times a difference.', '31 y 29 están a 1 de 30, uno por cada lado, así que el producto es una suma por una diferencia.'),
+        alts: [{ do: L('Round both to 30: 30 × 30', 'Redondea los dos a 30: 30 × 30'), why: L('Rounding changes the product. Writing 31 and 29 as 30 + 1 and 30 − 1 keeps it exact.', 'Redondear cambia el producto. Escribir 31 y 29 como 30 + 1 y 30 − 1 lo mantiene exacto.') }],
+      },
+      {
+        op: 'rewrite', do: L('Use (a + b)(a − b) = a² − b²', 'Usa (a + b)(a − b) = a² − b²'), focus: '(30 + 1)(30 − 1)', math: '30² − 1²',
+        why: L('A sum times a difference is a difference of squares.', 'Una suma por una diferencia es una diferencia de cuadrados.'),
+        scene: area(['30', '1'], ['30', '−1'], [['900', '−30'], ['30', '−1']], MIDDLE, L('The middle rectangles, −30 and 30, cancel, leaving 900 − 1.', 'Los rectángulos centrales, −30 y 30, se cancelan, y queda 900 − 1.')),
+        alts: [{ do: L('Write 30² + 1²', 'Escribe 30² + 1²'), why: L('The middle terms cancel and leave a minus sign: (a + b)(a − b) = a² − b².', 'Los términos centrales se cancelan y dejan un signo menos: (a + b)(a − b) = a² − b².') }],
+      },
+      {
+        op: 'evaluate', do: L('Evaluate 900 − 1', 'Calcula 900 − 1'), focus: '30² − 1²', math: '899',
+        why: L('30² = 900 and 1² = 1.', '30² = 900 y 1² = 1.'),
+        alts: [{ do: L('Stop at 900', 'Quédate en 900'), why: L('30² is only the first part: 1² still comes off, which gives 899.', '30² es solo la primera parte: aún hay que restar 1², lo que da 899.') }],
+      },
+    ],
+    check: { math: '31 × 30 − 31 = 899', why: L('The long way agrees: 31 × 29 is 31 × 30 minus one 31, so 930 − 31 = 899.', 'Por el camino largo sale lo mismo: 31 × 29 es 31 × 30 menos un 31, así que 930 − 31 = 899.') },
+    answer: L('899', '899'),
+  },
+]
+const SPECIAL_FIGURE: Lesson['figure'] = {
+  scene: area(['x', '3'], ['x', '3'], [['x²', '3x'], ['3x', '9']], MIDDLE),
+  caption: L('A square with sides x + 3: an x² corner, a 9 corner, and two 3x rectangles that make the middle term, 6x. So (x + 3)² = x² + 6x + 9.', 'Un cuadrado de lado x + 3: una esquina x², una esquina 9 y dos rectángulos 3x que forman el término central, 6x. Así que (x + 3)² = x² + 6x + 9.'),
+}
+
+/* ---------- 10.2 ---------- */
+const unknown = (cells: string[][]) => area(['?', '?'], ['?', '?'], cells, undefined, L('The four terms fill the cells of a rectangle whose sides are still unknown.', 'Los cuatro términos llenan las celdas de un rectángulo cuyos lados aún no se conocen.'))
+const sides = (rows: string[], cols: string[], cells: string[][]) => area(rows, cols, cells, undefined, L('Each row and each column now has its side length: those are the factors.', 'Cada fila y cada columna ya tiene la longitud de su lado: esos son los factores.'))
+const AC: Example[] = [
+  {
+    title: L('Factor 3x² + 10x + 8', 'Factoriza 3x² + 10x + 8'),
+    start: '3x² + 10x + 8',
+    steps: [
+      {
+        op: 'rewrite', do: L('Split 10x into 6x + 4x', 'Separa 10x en 6x + 4x'), focus: '10x', math: '3x² + 6x + 4x + 8',
+        why: L('a·c = 3·8 = 24, and 6 and 4 are the pair with product 24 and sum 10.', 'a·c = 3·8 = 24, y 6 y 4 son el par con producto 24 y suma 10.'),
+        scene: unknown([['3x²', '6x'], ['4x', '8']]),
+        alts: [
+          { do: L('Split 10x into 8x + 2x', 'Separa 10x en 8x + 2x'), why: L('8 + 2 = 10, but 8 · 2 = 16, not a·c = 24, so the groups will not share a bracket.', '8 + 2 = 10, pero 8 · 2 = 16, no a·c = 24, así que los grupos no compartirán paréntesis.') },
+          { do: L('Look for a pair with product 8', 'Busca un par con producto 8'), why: L('With a ≠ 1 the pair must multiply to a·c = 24, not to c = 8.', 'Con a ≠ 1 el par debe multiplicar a·c = 24, no c = 8.') },
+        ],
+      },
+      {
+        op: 'factor', do: L('Take out the GCF of each pair', 'Saca el MCD de cada par'), focus: '3x² + 6x + 4x + 8', math: '3x(x + 2) + 4(x + 2)',
+        why: L('3x² + 6x shares 3x and 4x + 8 shares 4. Both leave the same bracket, (x + 2).', '3x² + 6x comparten 3x y 4x + 8 comparten 4. Los dos dejan el mismo paréntesis, (x + 2).'),
+        alts: [{ do: L('Take out only x from 3x² + 6x', 'Saca solo x de 3x² + 6x'), why: L('3 is common too. Take out 3x, the whole GCF, so the bracket matches the other pair: (x + 2).', 'El 3 también es común. Saca 3x, el MCD completo, para que el paréntesis coincida con el del otro par: (x + 2).') }],
+      },
+      {
+        op: 'factor', do: L('Take out the common bracket (x + 2)', 'Saca el paréntesis común (x + 2)'), focus: '3x(x + 2) + 4(x + 2)', math: '(3x + 4)(x + 2)',
+        why: L('Both groups contain (x + 2), so it is a common factor, just as 3k + 4k = (3 + 4)k.', 'Los dos grupos contienen (x + 2), así que es un factor común, igual que 3k + 4k = (3 + 4)k.'),
+        scene: sides(['3x', '4'], ['x', '2'], [['3x²', '6x'], ['4x', '8']]),
+        alts: [{ do: L('Write (3x + 4)(x + 2)²', 'Escribe (3x + 4)(x + 2)²'), why: L('The common bracket comes out once, not once for each group.', 'El paréntesis común sale una sola vez, no una por cada grupo.') }],
+      },
+    ],
+    check: { math: '(3x + 4)(x + 2) = 3x² + 10x + 8', why: L('Expanding gives 3x² + 6x + 4x + 8, and 6x + 4x = 10x.', 'Al desarrollar sale 3x² + 6x + 4x + 8, y 6x + 4x = 10x.') },
+    answer: L('(3x + 4)(x + 2)', '(3x + 4)(x + 2)'),
+  },
+  {
+    title: L('Factor 2x² − 5x − 3', 'Factoriza 2x² − 5x − 3'),
+    start: '2x² − 5x − 3',
+    steps: [
+      {
+        op: 'rewrite', do: L('Split −5x into −6x + x', 'Separa −5x en −6x + x'), focus: '− 5x', math: '2x² − 6x + x − 3',
+        why: L('a·c = 2·(−3) = −6, and −6 and 1 multiply to −6 and add to −5.', 'a·c = 2·(−3) = −6, y −6 y 1 multiplicados dan −6 y sumados dan −5.'),
+        scene: unknown([['2x²', '−6x'], ['x', '−3']]),
+        alts: [
+          { do: L('Split −5x into −3x − 2x', 'Separa −5x en −3x − 2x'), why: L('−3 · (−2) = 6, but a·c = −6: the pair needs opposite signs.', '−3 · (−2) = 6, pero a·c = −6: el par necesita signos opuestos.') },
+          { do: L('Use −3 and 2', 'Usa −3 y 2'), why: L('−3 · 2 = −6, but −3 + 2 = −1, not −5.', '−3 · 2 = −6, pero −3 + 2 = −1, no −5.') },
+        ],
+      },
+      {
+        op: 'factor', do: L('Take out the GCF of each pair', 'Saca el MCD de cada par'), focus: '2x² − 6x + x − 3', math: '2x(x − 3) + 1(x − 3)',
+        why: L('2x² − 6x shares 2x. The second pair only shares 1, and writing 1(x − 3) keeps the bracket in view.', '2x² − 6x comparten 2x. El segundo par solo comparte el 1, y escribir 1(x − 3) deja el paréntesis a la vista.'),
+        alts: [{ do: L('Take out −1 from x − 3', 'Saca −1 de x − 3'), why: L('That gives −1(−x + 3), which does not match (x − 3). Take out +1.', 'Eso da −1(−x + 3), que no coincide con (x − 3). Saca +1.') }],
+      },
+      {
+        op: 'factor', do: L('Take out the common bracket (x − 3)', 'Saca el paréntesis común (x − 3)'), focus: '2x(x − 3) + 1(x − 3)', math: '(2x + 1)(x − 3)',
+        why: L('Both groups contain (x − 3); what is left, 2x and 1, makes the other factor.', 'Los dos grupos contienen (x − 3); lo que queda, 2x y 1, forma el otro factor.'),
+        scene: sides(['2x', '1'], ['x', '−3'], [['2x²', '−6x'], ['x', '−3']]),
+        alts: [{ do: L('Drop the 1: 2x(x − 3)', 'Quita el 1: 2x(x − 3)'), why: L('The second group is 1 times (x − 3), so the 1 joins 2x in the other bracket.', 'El segundo grupo es 1 por (x − 3), así que el 1 se une a 2x en el otro paréntesis.') }],
+      },
+    ],
+    check: { math: '(2x + 1)(x − 3) = 2x² − 5x − 3', why: L('Expanding gives 2x² − 6x + x − 3, and −6x + x = −5x.', 'Al desarrollar sale 2x² − 6x + x − 3, y −6x + x = −5x.') },
+    answer: L('(2x + 1)(x − 3)', '(2x + 1)(x − 3)'),
+  },
+  {
+    title: L('Factor 6x² + 11x + 4', 'Factoriza 6x² + 11x + 4'),
+    start: '6x² + 11x + 4',
+    steps: [
+      {
+        op: 'rewrite', do: L('Split 11x into 8x + 3x', 'Separa 11x en 8x + 3x'), focus: '11x', math: '6x² + 8x + 3x + 4',
+        why: L('a·c = 6·4 = 24, and 8 and 3 are the pair with product 24 and sum 11.', 'a·c = 6·4 = 24, y 8 y 3 son el par con producto 24 y suma 11.'),
+        scene: unknown([['6x²', '8x'], ['3x', '4']]),
+        alts: [
+          { do: L('Split 11x into 6x + 5x', 'Separa 11x en 6x + 5x'), why: L('6 + 5 = 11, but 6 · 5 = 30, not a·c = 24.', '6 + 5 = 11, pero 6 · 5 = 30, no a·c = 24.') },
+          { do: L('Look for a pair with product 4', 'Busca un par con producto 4'), why: L('With a ≠ 1 the pair must multiply to a·c = 24, not to c = 4.', 'Con a ≠ 1 el par debe multiplicar a·c = 24, no c = 4.') },
+        ],
+      },
+      {
+        op: 'factor', do: L('Take out the GCF of each pair', 'Saca el MCD de cada par'), focus: '6x² + 8x + 3x + 4', math: '2x(3x + 4) + 1(3x + 4)',
+        why: L('6x² + 8x shares 2x, and 3x + 4 has only 1 in common. Both leave (3x + 4).', '6x² + 8x comparten 2x, y 3x + 4 solo tiene el 1 en común. Los dos dejan (3x + 4).'),
+        alts: [{ do: L('Take out only 2 from 6x² + 8x', 'Saca solo 2 de 6x² + 8x'), why: L('x is common too. Take out 2x so the bracket, 3x + 4, matches the second pair.', 'La x también es común. Saca 2x para que el paréntesis, 3x + 4, coincida con el segundo par.') }],
+      },
+      {
+        op: 'factor', do: L('Take out the common bracket (3x + 4)', 'Saca el paréntesis común (3x + 4)'), focus: '2x(3x + 4) + 1(3x + 4)', math: '(2x + 1)(3x + 4)',
+        why: L('Both groups contain (3x + 4); what is left, 2x and 1, makes the other factor.', 'Los dos grupos contienen (3x + 4); lo que queda, 2x y 1, forma el otro factor.'),
+        scene: sides(['2x', '1'], ['3x', '4'], [['6x²', '8x'], ['3x', '4']]),
+        alts: [{ do: L('Write (3x + 4)²', 'Escribe (3x + 4)²'), why: L('The common bracket comes out once. What is left, 2x + 1, is the other factor.', 'El paréntesis común sale una sola vez. Lo que queda, 2x + 1, es el otro factor.') }],
+      },
+    ],
+    check: { math: '(2x + 1)(3x + 4) = 6x² + 11x + 4', why: L('Expanding gives 6x² + 8x + 3x + 4, and 8x + 3x = 11x.', 'Al desarrollar sale 6x² + 8x + 3x + 4, y 8x + 3x = 11x.') },
+    answer: L('(2x + 1)(3x + 4)', '(2x + 1)(3x + 4)'),
+  },
+]
+const AC_FIGURE: Lesson['figure'] = {
+  scene: area(['2x', '1'], ['x', '3'], [['2x²', '6x'], ['x', '3']]),
+  caption: L('The terms of 2x² + 7x + 3 fill a rectangle: 2x² and 3 in opposite corners, and 7x split into 6x and x. Its sides, 2x + 1 and x + 3, are the factors.', 'Los términos de 2x² + 7x + 3 llenan un rectángulo: 2x² y 3 en esquinas opuestas, y 7x separado en 6x y x. Sus lados, 2x + 1 y x + 3, son los factores.'),
+}
+
+/* ---------- 10.3 ---------- */
+const SPECIAL_FACTOR: Example[] = [
+  {
+    title: L('Factor 9x² − 16', 'Factoriza 9x² − 16'),
+    start: '9x² − 16',
+    steps: [
+      {
+        op: 'rewrite', do: L('Write both terms as squares', 'Escribe los dos términos como cuadrados'), focus: '9x² − 16', math: '(3x)² − 4²',
+        why: L('9x² = (3x)² and 16 = 4², with a minus sign between them: a difference of squares.', '9x² = (3x)² y 16 = 4², con un signo menos entre ellos: una diferencia de cuadrados.'),
+        scene: { kind: 'area', rows: ['3x − 4', '4'], cols: ['3x − 4', '4'], missing: [[1, 1]], label: L('A 3x by 3x square with a 4 by 4 corner cut out: the area left is 9x² − 16.', 'Un cuadrado de 3x por 3x al que se le recorta una esquina de 4 por 4: el área que queda es 9x² − 16.') },
+        alts: [
+          { do: L('Write 9x² as (9x)²', 'Escribe 9x² como (9x)²'), why: L('(9x)² = 81x². The square root of 9x² is 3x.', '(9x)² = 81x². La raíz cuadrada de 9x² es 3x.') },
+          { do: L('Take out a GCF', 'Saca un MCD'), why: L('9 and 16 share no factor except 1, so there is no GCF to take out.', '9 y 16 no comparten ningún factor salvo el 1, así que no hay MCD que sacar.') },
+        ],
+      },
+      {
+        op: 'factor', do: L('Use a² − b² = (a + b)(a − b)', 'Usa a² − b² = (a + b)(a − b)'), focus: '(3x)² − 4²', math: '(3x + 4)(3x − 4)',
+        why: L('With a = 3x and b = 4, a difference of squares is a sum times a difference.', 'Con a = 3x y b = 4, una diferencia de cuadrados es una suma por una diferencia.'),
+        scene: { kind: 'area', rows: ['3x − 4'], cols: ['3x − 4', '4', '4'], focus: [[0, 2]], label: L('Slide one strip round to the side: the L becomes a rectangle 3x + 4 long and 3x − 4 high.', 'Desliza una tira hasta el lado: la L se convierte en un rectángulo de 3x + 4 de largo y 3x − 4 de alto.') },
+        alts: [{ do: L('Write (3x − 4)²', 'Escribe (3x − 4)²'), why: L('(3x − 4)² = 9x² − 24x + 16 has a middle term. A difference of squares needs one plus bracket and one minus bracket.', '(3x − 4)² = 9x² − 24x + 16 tiene término central. Una diferencia de cuadrados necesita un paréntesis con más y otro con menos.') }],
+      },
+    ],
+    check: { math: '(3x + 4)(3x − 4) = 9x² − 16', why: L('Expanding gives 9x² − 12x + 12x − 16, and the middle terms cancel.', 'Al desarrollar sale 9x² − 12x + 12x − 16, y los términos centrales se cancelan.') },
+    answer: L('(3x + 4)(3x − 4)', '(3x + 4)(3x − 4)'),
+  },
+  {
+    title: L('Factor x² − 14x + 49', 'Factoriza x² − 14x + 49'),
+    start: 'x² − 14x + 49',
+    steps: [
+      {
+        op: 'rewrite', do: L('Test the middle term: 2·x·7 = 14x', 'Comprueba el término central: 2·x·7 = 14x'), focus: '14x', math: 'x² − 2·x·7 + 7²',
+        why: L('The ends are x² and 49 = 7², and the middle is twice x times 7, so it is a perfect square.', 'Los extremos son x² y 49 = 7², y el centro es el doble de x por 7, así que es un cuadrado perfecto.'),
+        scene: area(['x', '−7'], ['x', '−7'], [['x²', '−7x'], ['−7x', '49']], MIDDLE, L('Two −7x rectangles make the middle term, −14x.', 'Dos rectángulos −7x forman el término central, −14x.')),
+        alts: [
+          { do: L('Use a difference of squares', 'Usa la diferencia de cuadrados'), why: L('There are three terms, not two, so test for a perfect square instead.', 'Hay tres términos, no dos, así que comprueba si es un cuadrado perfecto.') },
+          { do: L('Use 7 and 7: product 49, sum 14', 'Usa 7 y 7: producto 49, suma 14'), why: L('The middle term is −14x, so the pair must add to −14: −7 and −7.', 'El término central es −14x, así que el par debe sumar −14: −7 y −7.') },
+        ],
+      },
+      {
+        op: 'factor', do: L('Write it as (a − b)² with a = x and b = 7', 'Escríbelo como (a − b)² con a = x y b = 7'), focus: 'x² − 2·x·7 + 7²', math: '(x − 7)²',
+        why: L('a² − 2ab + b² = (a − b)².', 'a² − 2ab + b² = (a − b)².'),
+        alts: [
+          { do: L('Write (x + 7)²', 'Escribe (x + 7)²'), why: L('That has +14x in the middle. The minus sign goes inside the bracket.', 'Eso tiene +14x en el centro. El signo menos va dentro del paréntesis.') },
+          { do: L('Write (x + 7)(x − 7)', 'Escribe (x + 7)(x − 7)'), why: L('That is x² − 49, with no middle term.', 'Eso es x² − 49, sin término central.') },
+        ],
+      },
+    ],
+    check: { math: '(x − 7)² = x² − 14x + 49', why: L('Expanding gives x² − 7x − 7x + 49, and −7x − 7x = −14x.', 'Al desarrollar sale x² − 7x − 7x + 49, y −7x − 7x = −14x.') },
+    answer: L('(x − 7)²', '(x − 7)²'),
+  },
+  {
+    title: L('Challenge: factor x⁴ − 1', 'Reto: factoriza x⁴ − 1'),
+    start: 'x⁴ − 1',
+    steps: [
+      {
+        op: 'rewrite', do: L('Write x⁴ − 1 as a difference of squares', 'Escribe x⁴ − 1 como diferencia de cuadrados'), focus: 'x⁴ − 1', math: '(x²)² − 1²',
+        why: L('x⁴ = x² · x² = (x²)², and 1 = 1².', 'x⁴ = x² · x² = (x²)², y 1 = 1².'),
+        alts: [{ do: L('Write x⁴ as (2x)²', 'Escribe x⁴ como (2x)²'), why: L('(2x)² = 4x², not x⁴. The square root of x⁴ is x², because x² · x² = x⁴.', '(2x)² = 4x², no x⁴. La raíz cuadrada de x⁴ es x², porque x² · x² = x⁴.') }],
+      },
+      {
+        op: 'factor', do: L('Factor it as (a + b)(a − b)', 'Factorízalo como (a + b)(a − b)'), focus: '(x²)² − 1²', math: '(x² + 1)(x² − 1)',
+        why: L('Here a = x² and b = 1.', 'Aquí a = x² y b = 1.'),
+        scene: area(['x²', '1'], ['x²', '−1'], [['x⁴', '−x²'], ['x²', '−1']], MIDDLE, L('The middle cells, −x² and x², cancel, which leaves x⁴ − 1.', 'Las celdas centrales, −x² y x², se cancelan, y queda x⁴ − 1.')),
+        alts: [{ do: L('Write (x² − 1)²', 'Escribe (x² − 1)²'), why: L('That has a middle term, −2x². A difference of squares needs one plus bracket and one minus bracket.', 'Eso tiene término central, −2x². Una diferencia de cuadrados necesita un paréntesis con más y otro con menos.') }],
+      },
+      {
+        op: 'factor', do: L('Factor x² − 1 again', 'Factoriza otra vez x² − 1'), focus: 'x² − 1', math: '(x² + 1)(x + 1)(x − 1)',
+        why: L('x² − 1 is a difference of squares too. x² + 1 is a sum of squares, so it does not factor.', 'x² − 1 también es una diferencia de cuadrados. x² + 1 es una suma de cuadrados, así que no se factoriza.'),
+        alts: [
+          { do: L('Factor x² + 1 as (x + 1)²', 'Factoriza x² + 1 como (x + 1)²'), why: L('(x + 1)² = x² + 2x + 1. A sum of squares has no real factors.', '(x + 1)² = x² + 2x + 1. Una suma de cuadrados no tiene factores reales.') },
+          { do: L('Stop at (x² + 1)(x² − 1)', 'Quédate en (x² + 1)(x² − 1)'), why: L('x² − 1 still factors. You are done only when no factor can be factored again.', 'x² − 1 aún se factoriza. Solo has terminado cuando ningún factor se puede factorizar más.') },
+        ],
+      },
+    ],
+    check: { math: '(4 + 1)(2 + 1)(2 − 1) = 15 = 2⁴ − 1', why: L('Try x = 2: 5 × 3 × 1 = 15, and 16 − 1 = 15.', 'Prueba con x = 2: 5 × 3 × 1 = 15, y 16 − 1 = 15.') },
+    answer: L('(x² + 1)(x + 1)(x − 1)', '(x² + 1)(x + 1)(x − 1)'),
+  },
+]
+const SPECIAL_FACTOR_FIGURE: Lesson['figure'] = {
+  scene: area(['x − 3'], ['x − 3', '3', '3'], undefined, [[0, 2]]),
+  caption: L('Cut a 3 × 3 corner from an x × x square and x² − 9 is left: a square of side x − 3 and two strips 3 by x − 3. Slide one strip to the end and they make a rectangle x + 3 long and x − 3 high.', 'Recorta una esquina de 3 × 3 de un cuadrado de x × x y queda x² − 9: un cuadrado de lado x − 3 y dos tiras de 3 por x − 3. Desliza una tira hasta el final y forman un rectángulo de x + 3 de largo y x − 3 de alto.'),
+}
+
+/* ---------- 10.4 ---------- */
+const CHECKLIST = [
+  L('Take out the GCF', 'Saca el MCD'),
+  L('Two terms: a difference of squares?', 'Dos términos: ¿diferencia de cuadrados?'),
+  L('Three terms: a perfect square, or x² + bx + c / AC', 'Tres términos: ¿cuadrado perfecto?, si no, x² + bx + c o AC'),
+  L('Can any factor be factored again?', '¿Algún factor se puede factorizar más?'),
+  L('Expand to check', 'Desarrolla para comprobar'),
+]
+/** The checklist top to bottom; `at` lights the step in use and shows the work done with it. */
+const strategy = (at?: number, work?: string): Scene => ({ kind: 'flow', nodes: CHECKLIST.map((label, i) => ({ label, ...(i === at && work && { value: work }) })), ...(at !== undefined && { focus: at }) })
+const STOP = L('Stop: it is factored', 'Detente: ya está factorizado')
+const STRATEGY: Example[] = [
+  {
+    title: L('Factor 5x² − 45 completely', 'Factoriza 5x² − 45 por completo'),
+    start: '5x² − 45',
+    scene: strategy(),
+    steps: [
+      {
+        op: 'factor', do: L('Take out the GCF, 5', 'Saca el MCD, 5'), focus: '5x² − 45', math: '5(x² − 9)',
+        why: L('5 divides both terms, and taking it out first leaves a smaller polynomial to recognise.', '5 divide a los dos términos, y sacarlo primero deja un polinomio más pequeño que reconocer.'),
+        scene: strategy(0, '5(x² − 9)'),
+        alts: [
+          { do: L('Use a difference of squares on 5x² − 45', 'Usa la diferencia de cuadrados en 5x² − 45'), why: L('5x² and 45 are not perfect squares. Once the 5 is out, x² − 9 is a difference of squares.', '5x² y 45 no son cuadrados perfectos. Una vez fuera el 5, x² − 9 sí es una diferencia de cuadrados.') },
+          { do: L('Take out 5x', 'Saca 5x'), why: L('45 has no x, so x is not a common factor.', '45 no tiene x, así que x no es un factor común.') },
+        ],
+      },
+      {
+        op: 'factor', do: L('Factor x² − 9 as a difference of squares', 'Factoriza x² − 9 como diferencia de cuadrados'), focus: 'x² − 9', math: '5(x + 3)(x − 3)',
+        why: L('Two terms, both squares, with a minus sign between them: x² − 3².', 'Dos términos, los dos cuadrados, con un signo menos entre ellos: x² − 3².'),
+        scene: strategy(1, 'x² − 9 = (x + 3)(x − 3)'),
+        alts: [
+          { do: L('Stop at 5(x² − 9)', 'Quédate en 5(x² − 9)'), why: L('x² − 9 still factors. You are done only when no factor can be factored again.', 'x² − 9 aún se factoriza. Solo has terminado cuando ningún factor se puede factorizar más.') },
+          { do: L('Write 5(x − 3)²', 'Escribe 5(x − 3)²'), why: L('(x − 3)² = x² − 6x + 9 has a middle term, and x² − 9 does not.', '(x − 3)² = x² − 6x + 9 tiene término central, y x² − 9 no.') },
+        ],
+      },
+    ],
+    check: { math: '5(x + 3)(x − 3) = 5x² − 45', why: L('(x + 3)(x − 3) = x² − 9, and 5 times that is 5x² − 45.', '(x + 3)(x − 3) = x² − 9, y 5 por eso es 5x² − 45.') },
+    answer: L('5(x + 3)(x − 3)', '5(x + 3)(x − 3)'),
+  },
+  {
+    title: L('Factor 2x³ + 10x² + 12x completely', 'Factoriza 2x³ + 10x² + 12x por completo'),
+    start: '2x³ + 10x² + 12x',
+    scene: strategy(),
+    steps: [
+      {
+        op: 'factor', do: L('Take out the GCF, 2x', 'Saca el MCD, 2x'), focus: '2x³ + 10x² + 12x', math: '2x(x² + 5x + 6)',
+        why: L('Every term has a factor 2 and at least one x.', 'Todos los términos tienen un factor 2 y al menos una x.'),
+        scene: strategy(0, '2x(x² + 5x + 6)'),
+        alts: [
+          { do: L('Take out only 2', 'Saca solo el 2'), why: L('Every term also has an x. Take out 2x, so that a plain trinomial is left.', 'Todos los términos tienen también una x. Saca 2x, para que quede un trinomio sencillo.') },
+          { do: L('Use the AC method straight away', 'Usa el método AC directamente'), why: L('The first term is x³, so this is not of the form ax² + bx + c until the GCF is out.', 'El primer término es x³, así que no tiene la forma ax² + bx + c hasta que sale el MCD.') },
+        ],
+      },
+      {
+        op: 'factor', do: L('Factor x² + 5x + 6: 2 · 3 = 6 and 2 + 3 = 5', 'Factoriza x² + 5x + 6: 2 · 3 = 6 y 2 + 3 = 5'), focus: 'x² + 5x + 6', math: '2x(x + 2)(x + 3)',
+        why: L('Three terms and not a perfect square, so look for two numbers with product 6 and sum 5.', 'Tres términos y no es un cuadrado perfecto, así que busca dos números con producto 6 y suma 5.'),
+        scene: strategy(2, 'x² + 5x + 6 = (x + 2)(x + 3)'),
+        alts: [
+          { do: L('Use 6 and 1', 'Usa 6 y 1'), why: L('6 · 1 = 6, but 6 + 1 = 7, not 5.', '6 · 1 = 6, pero 6 + 1 = 7, no 5.') },
+          { do: L('Treat it as a perfect square', 'Trátalo como un cuadrado perfecto'), why: L('6 is not a perfect square, so x² + 5x + 6 cannot be one.', '6 no es un cuadrado perfecto, así que x² + 5x + 6 no puede serlo.') },
+        ],
+      },
+    ],
+    check: { math: '2x(x + 2)(x + 3) = 2x³ + 10x² + 12x', why: L('(x + 2)(x + 3) = x² + 5x + 6, and 2x times that is 2x³ + 10x² + 12x.', '(x + 2)(x + 3) = x² + 5x + 6, y 2x por eso es 2x³ + 10x² + 12x.') },
+    answer: L('2x(x + 2)(x + 3)', '2x(x + 2)(x + 3)'),
+  },
+  {
+    title: L('Factor x³ − 4x completely', 'Factoriza x³ − 4x por completo'),
+    start: 'x³ − 4x',
+    scene: strategy(),
+    steps: [
+      {
+        op: 'factor', do: L('Take out the GCF, x', 'Saca el MCD, x'), focus: 'x³ − 4x', math: 'x(x² − 4)',
+        why: L('Both terms have a factor x.', 'Los dos términos tienen un factor x.'),
+        scene: strategy(0, 'x(x² − 4)'),
+        alts: [{ do: L('Factor it as (x + 2)(x − 2)', 'Factorízalo como (x + 2)(x − 2)'), why: L('(x + 2)(x − 2) = x² − 4, not x³ − 4x: the common x has to come out first.', '(x + 2)(x − 2) = x² − 4, no x³ − 4x: primero tiene que salir la x común.') }],
+      },
+      {
+        op: 'factor', do: L('Factor x² − 4 as a difference of squares', 'Factoriza x² − 4 como diferencia de cuadrados'), focus: 'x² − 4', math: 'x(x + 2)(x − 2)',
+        why: L('x² and 4 = 2² are squares with a minus sign between them.', 'x² y 4 = 2² son cuadrados con un signo menos entre ellos.'),
+        scene: strategy(1, 'x² − 4 = (x + 2)(x − 2)'),
+        alts: [
+          { do: L('Stop at x(x² − 4)', 'Quédate en x(x² − 4)'), why: L('x² − 4 still factors. You are done only when no factor can be factored again.', 'x² − 4 aún se factoriza. Solo has terminado cuando ningún factor se puede factorizar más.') },
+          { do: L('Write x(x − 2)²', 'Escribe x(x − 2)²'), why: L('(x − 2)² = x² − 4x + 4, which has a middle term.', '(x − 2)² = x² − 4x + 4, que tiene término central.') },
+        ],
+      },
+    ],
+    check: { math: '3(3 + 2)(3 − 2) = 15 = 3³ − 4·3', why: L('Try x = 3: 3 × 5 × 1 = 15, and 27 − 12 = 15.', 'Prueba con x = 3: 3 × 5 × 1 = 15, y 27 − 12 = 15.') },
+    answer: L('x(x + 2)(x − 2)', 'x(x + 2)(x − 2)'),
+  },
+]
+const STRATEGY_FIGURE: Lesson['figure'] = {
+  scene: { kind: 'flow', nodes: [
+    { label: CHECKLIST[0], value: '3x² − 27 = 3(x² − 9)' }, { label: CHECKLIST[1], value: 'x² − 9 = (x + 3)(x − 3)' },
+    { label: CHECKLIST[2], value: 'x² + 5x + 6 = (x + 2)(x + 3)' }, { label: CHECKLIST[3] }, { label: CHECKLIST[4] },
+  ] },
+  caption: L('Work down the list every time. The fourth question sends you back up: any factor that still factors goes through the list again.', 'Recorre la lista de arriba abajo cada vez. La cuarta pregunta te devuelve arriba: todo factor que aún se pueda factorizar vuelve a pasar por la lista.'),
+}
+/** The game: three polynomials, each move picked from chips (GCF, a pattern, a trinomial method or stop). */
+const STRATEGY_GAME: Example[] = [
+  {
+    title: L('Factor 3x³ − 12x completely', 'Factoriza 3x³ − 12x por completo'),
+    start: '3x³ − 12x',
+    scene: strategy(),
+    steps: [
+      {
+        op: 'factor', do: L('Take out the GCF, 3x', 'Saca el MCD, 3x'), focus: '3x³ − 12x', math: '3x(x² − 4)',
+        why: L('Both terms share 3 and x, and what is left is smaller and easier to recognise.', 'Los dos términos comparten 3 y x, y lo que queda es más pequeño y fácil de reconocer.'),
+        scene: strategy(0, '3x(x² − 4)'),
+        alts: [
+          { do: L('Use a difference of squares', 'Usa la diferencia de cuadrados'), why: L('3x³ and 12x are not perfect squares. Take out the GCF first.', '3x³ y 12x no son cuadrados perfectos. Saca primero el MCD.') },
+          { do: STOP, why: L('Both terms still share the factor 3x.', 'Los dos términos aún comparten el factor 3x.') },
+        ],
+      },
+      {
+        op: 'factor', do: L('Factor x² − 4 as a difference of squares', 'Factoriza x² − 4 como diferencia de cuadrados'), focus: 'x² − 4', math: '3x(x + 2)(x − 2)',
+        why: L('x² and 4 = 2² are squares with a minus sign between them.', 'x² y 4 = 2² son cuadrados con un signo menos entre ellos.'),
+        scene: strategy(1, 'x² − 4 = (x + 2)(x − 2)'),
+        alts: [
+          { do: L('Use the AC method', 'Usa el método AC'), why: L('x² − 4 has two terms, not three.', 'x² − 4 tiene dos términos, no tres.') },
+          { do: STOP, why: L('x² − 4 is a difference of squares, so it still factors.', 'x² − 4 es una diferencia de cuadrados, así que aún se factoriza.') },
+        ],
+      },
+    ],
+    check: { math: '3x(x + 2)(x − 2) = 3x³ − 12x', why: L('Expanding gives back the polynomial you started with.', 'Al desarrollar vuelve el polinomio del principio.') },
+    answer: L('3x(x + 2)(x − 2)', '3x(x + 2)(x − 2)'),
+  },
+  {
+    title: L('Factor 2x² + 12x + 18 completely', 'Factoriza 2x² + 12x + 18 por completo'),
+    start: '2x² + 12x + 18',
+    scene: strategy(),
+    steps: [
+      {
+        op: 'factor', do: L('Take out the GCF, 2', 'Saca el MCD, 2'), focus: '2x² + 12x + 18', math: '2(x² + 6x + 9)',
+        why: L('All three terms are even, and taking out 2 keeps the numbers small.', 'Los tres términos son pares, y sacar el 2 mantiene los números pequeños.'),
+        scene: strategy(0, '2(x² + 6x + 9)'),
+        alts: [
+          { do: L('Use the AC method', 'Usa el método AC'), why: L('It works, but with a·c = 36 the numbers are bigger. Taking out 2 first keeps them small.', 'Funciona, pero con a·c = 36 los números son más grandes. Sacar primero el 2 los mantiene pequeños.') },
+          { do: STOP, why: L('All three terms share the factor 2.', 'Los tres términos comparten el factor 2.') },
+        ],
+      },
+      {
+        op: 'factor', do: L('Factor x² + 6x + 9 as a perfect square', 'Factoriza x² + 6x + 9 como cuadrado perfecto'), focus: 'x² + 6x + 9', math: '2(x + 3)²',
+        why: L('x² and 9 = 3² are squares, and the middle term is 2·x·3 = 6x.', 'x² y 9 = 3² son cuadrados, y el término central es 2·x·3 = 6x.'),
+        scene: strategy(2, 'x² + 6x + 9 = (x + 3)²'),
+        alts: [
+          { do: L('Use a difference of squares', 'Usa la diferencia de cuadrados'), why: L('x² + 6x + 9 has three terms, not two.', 'x² + 6x + 9 tiene tres términos, no dos.') },
+          { do: STOP, why: L('x² + 6x + 9 is a perfect square, so it still factors.', 'x² + 6x + 9 es un cuadrado perfecto, así que aún se factoriza.') },
+        ],
+      },
+    ],
+    check: { math: '2(x + 3)² = 2x² + 12x + 18', why: L('(x + 3)² = x² + 6x + 9, and 2 times that is 2x² + 12x + 18.', '(x + 3)² = x² + 6x + 9, y 2 por eso es 2x² + 12x + 18.') },
+    answer: L('2(x + 3)²', '2(x + 3)²'),
+  },
+  {
+    title: L('Factor 6x² + 7x + 2 completely', 'Factoriza 6x² + 7x + 2 por completo'),
+    start: '6x² + 7x + 2',
+    scene: strategy(),
+    steps: [
+      {
+        op: 'rewrite', do: L('Use the AC method: split 7x into 3x + 4x', 'Usa el método AC: separa 7x en 3x + 4x'), focus: '7x', math: '6x² + 3x + 4x + 2',
+        why: L('There is no GCF and it is not a perfect square, so use AC: a·c = 12, and 3 · 4 = 12 with 3 + 4 = 7.', 'No hay MCD y no es un cuadrado perfecto, así que usa AC: a·c = 12, y 3 · 4 = 12 con 3 + 4 = 7.'),
+        scene: strategy(2, '6 · 2 = 12 = 3 · 4'),
+        alts: [
+          { do: L('Take out the GCF first', 'Saca primero el MCD'), why: L('6, 7 and 2 share no factor except 1, so there is no GCF to take out.', '6, 7 y 2 no comparten ningún factor salvo el 1, así que no hay MCD que sacar.') },
+          { do: L('Use a difference of squares', 'Usa la diferencia de cuadrados'), why: L('There are three terms, not two.', 'Hay tres términos, no dos.') },
+        ],
+      },
+      {
+        op: 'factor', do: L('Take out the GCF of each pair', 'Saca el MCD de cada par'), focus: '6x² + 3x + 4x + 2', math: '3x(2x + 1) + 2(2x + 1)',
+        why: L('6x² + 3x shares 3x and 4x + 2 shares 2. Both leave (2x + 1).', '6x² + 3x comparten 3x y 4x + 2 comparten 2. Los dos dejan (2x + 1).'),
+        alts: [{ do: L('Take out only x from 6x² + 3x', 'Saca solo x de 6x² + 3x'), why: L('3 is common too. Take out 3x so the bracket matches the second pair, (2x + 1).', 'El 3 también es común. Saca 3x para que el paréntesis coincida con el del segundo par, (2x + 1).') }],
+      },
+      {
+        op: 'factor', do: L('Take out the common bracket (2x + 1)', 'Saca el paréntesis común (2x + 1)'), focus: '3x(2x + 1) + 2(2x + 1)', math: '(3x + 2)(2x + 1)',
+        why: L('Both groups contain (2x + 1); what is left, 3x and 2, makes the other factor.', 'Los dos grupos contienen (2x + 1); lo que queda, 3x y 2, forma el otro factor.'),
+        scene: strategy(3, '(3x + 2)(2x + 1)'),
+        alts: [{ do: STOP, why: L('3x(2x + 1) + 2(2x + 1) is still a sum of two terms. Take out the common bracket to finish.', '3x(2x + 1) + 2(2x + 1) aún es una suma de dos términos. Saca el paréntesis común para terminar.') }],
+      },
+    ],
+    check: { math: '(3x + 2)(2x + 1) = 6x² + 7x + 2', why: L('Expanding gives 6x² + 3x + 4x + 2, and 3x + 4x = 7x.', 'Al desarrollar sale 6x² + 3x + 4x + 2, y 3x + 4x = 7x.') },
+    answer: L('(3x + 2)(2x + 1)', '(3x + 2)(2x + 1)'),
+  },
+]
 
 export const U10: Unit = {
   id: 'u10',
@@ -26,6 +477,7 @@ export const U10: Unit = {
         hint: L('One x² tile, two strips of 3 x-tiles and 9 unit tiles: x² + 6x + 9.', 'Una ficha x², dos franjas de 3 fichas x y 9 fichas unidad: x² + 6x + 9.'),
         params: { mode: 'area', f1: [1, 3], f2: [1, 3], ask: 'product' },
       },
+      examples: SPECIAL, figure: SPECIAL_FIGURE,
       quiz: quiz('10.1', 'special-products', [
         { q: ['Expand (x + 4)².', 'Desarrolla (x + 4)².'], choices: ['x² + 16', 'x² + 8x + 16', 'x² + 4x + 16', 'x² + 8x + 8'], answer: 1,
           why: ['(x + 4)² = x² + 2·4·x + 4², which is x² + 8x + 16. The two middle rectangles give 4x + 4x = 8x, and the last term is 4² = 16.',
@@ -61,6 +513,7 @@ export const U10: Unit = {
         hint: L('Keep the two x² tiles together along one side and put the 3 unit tiles in the opposite corner. The x-tiles fill the gaps.', 'Pon las dos fichas x² juntas a lo largo de un lado y las 3 fichas unidad en la esquina opuesta. Las fichas x llenan los huecos.'),
         params: { mode: 'area', f1: [2, 1], f2: [1, 3], ask: 'factors' },
       },
+      examples: AC, figure: AC_FIGURE,
       quiz: quiz('10.2', 'factor-ax2', [
         { q: ['For 2x² + 7x + 3, what is a·c?', 'Para 2x² + 7x + 3, ¿cuánto vale a·c?'], choices: ['7', '6', '21', '14'], answer: 1,
           why: ['a is the coefficient of x² and c is the constant term: a·c = 2·3 = 6. Next you would look for two numbers with product 6 and sum 7, which are 6 and 1.',
@@ -96,6 +549,7 @@ export const U10: Unit = {
         hint: L('One side grows by 3 and the other shrinks by 3, so x² − 9 = (x + 3)(x − 3).', 'Un lado crece 3 y el otro se acorta 3, así que x² − 9 = (x + 3)(x − 3).'),
         params: { mode: 'difference', n: 3 },
       },
+      examples: SPECIAL_FACTOR, figure: SPECIAL_FACTOR_FIGURE,
       quiz: quiz('10.3', 'factor-special', [
         { q: ['Factor x² − 25.', 'Factoriza x² − 25.'], choices: ['(x − 5)²', '(x + 5)(x − 5)', '(x + 5)²', '(x − 25)(x + 1)'], answer: 1,
           why: ['x² and 25 = 5² are squares with a minus sign between them, so x² − 25 = (x + 5)(x − 5). Check: x² − 5x + 5x − 25 = x² − 25 ✓. (x − 5)² would give a middle term of −10x.',
@@ -127,37 +581,11 @@ export const U10: Unit = {
       callout: L('You are done only when no factor can be factored again.', 'Solo has terminado cuando ningún factor se puede factorizar más.'),
       interactive: {
         kind: 'steps',
-        goal: L('Factor 3x³ − 12x completely. At each stage, choose the next move: take out the GCF, use a difference of squares, use the trinomial method, or stop.', 'Factoriza 3x³ − 12x por completo. En cada etapa, elige el siguiente paso: sacar el MCD, usar la diferencia de cuadrados, usar el método del trinomio o parar.'),
+        goal: L('Factor three polynomials completely. At each stage, choose the next move: take out the GCF, use a difference of squares, use a trinomial method, or stop.', 'Factoriza tres polinomios por completo. En cada etapa, elige el siguiente paso: sacar el MCD, usar la diferencia de cuadrados, usar un método para trinomios o parar.'),
         hint: L('Start with the GCF. Then count the terms of what is left inside the parentheses.', 'Empieza por el MCD. Después cuenta los términos de lo que queda dentro del paréntesis.'),
-        params: {
-          example: {
-            title: L('Factor 3x³ − 12x completely', 'Factoriza 3x³ − 12x por completo'),
-            start: '3x³ − 12x',
-            steps: [
-              { op: 'factor', do: L('Take out the GCF, 3x', 'Saca el MCD, 3x'), focus: '3x³ − 12x', math: '3x(x² − 4)',
-                why: L('Both terms share 3 and x, and what is left is smaller and easier to recognise.', 'Los dos términos comparten 3 y x, y lo que queda es más pequeño y fácil de reconocer.'),
-                alts: [
-                  { do: L('Use a difference of squares', 'Usar la diferencia de cuadrados'), why: L('3x³ and 12x are not perfect squares. Take out the GCF first.', '3x³ y 12x no son cuadrados perfectos. Saca primero el MCD.') },
-                  { do: L('Stop: it is factored', 'Parar: ya está factorizado'), why: L('Both terms still share the factor 3x.', 'Los dos términos aún comparten el factor 3x.') },
-                ] },
-              { op: 'factor', do: L('Factor x² − 4 as a difference of squares', 'Factoriza x² − 4 como diferencia de cuadrados'), focus: 'x² − 4', parts: ['3x', 'x² − 4'], math: '3x(x + 2)(x − 2)',
-                why: L('x² and 4 = 2² are squares with a minus sign between them.', 'x² y 4 = 2² son cuadrados con un signo menos entre ellos.'),
-                alts: [
-                  { do: L('Use the trinomial (AC) method', 'Usar el método del trinomio (AC)'), why: L('x² − 4 has two terms, not three.', 'x² − 4 tiene dos términos, no tres.') },
-                  { do: L('Stop: it is factored', 'Parar: ya está factorizado'), why: L('x² − 4 is a difference of squares, so it still factors.', 'x² − 4 es una diferencia de cuadrados, así que aún se factoriza.') },
-                ] },
-              { op: 'check', do: L('Stop: it is factored completely', 'Parar: está factorizado por completo'), math: '3x(x + 2)(x − 2)',
-                why: L('3x, x + 2 and x − 2 cannot be factored any further.', '3x, x + 2 y x − 2 no se pueden factorizar más.'),
-                alts: [
-                  { do: L('Take out another GCF', 'Sacar otro MCD'), why: L('The factors x + 2 and x − 2 share nothing but 1.', 'Los factores x + 2 y x − 2 no comparten nada salvo el 1.') },
-                  { do: L('Use a difference of squares again', 'Usar otra vez la diferencia de cuadrados'), why: L('x + 2 and x − 2 have no squared term left to split.', 'x + 2 y x − 2 ya no tienen ningún término al cuadrado que separar.') },
-                ] },
-            ],
-            check: { math: '3x(x + 2)(x − 2) = 3x³ − 12x', why: L('Expanding gives back the polynomial you started with.', 'Al desarrollar vuelve el polinomio del principio.') },
-            answer: L('3x(x + 2)(x − 2)', '3x(x + 2)(x − 2)'),
-          },
-        },
+        params: { examples: STRATEGY_GAME },
       },
+      examples: STRATEGY, figure: STRATEGY_FIGURE,
       quiz: quiz('10.4', 'factor-strategy', [
         { q: ['When you factor any polynomial, what should you look for first?', 'Al factorizar cualquier polinomio, ¿qué debes buscar primero?'],
           choices: [['A difference of squares', 'Una diferencia de cuadrados'], ['A greatest common factor (GCF)', 'Un máximo común divisor (MCD)'], ['Two numbers with product c and sum b', 'Dos números con producto c y suma b'], ['A way to expand it', 'Una forma de desarrollarlo']], answer: 1,

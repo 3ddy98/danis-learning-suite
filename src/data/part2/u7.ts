@@ -1,8 +1,445 @@
 // Unit 7: lessons 7.x. Spec: docs/NEXT-COURSE-PLAN.md section 5; format: docs/AUTHORING.md.
-import { L, type Question, type Unit } from '../../types'
+import { L, type Lesson, type Question, type Scene, type Txt, type Unit } from '../../types'
 import { shuffle, type Rand } from '../../assessmentLogic'
 import { quiz } from './kit'
 import { int, nonZero, n, term, par, coef, make, undo } from '../practiceKit'
+
+// Worked examples and figures (docs/AUTHORING.md): the spec's worked example first, then its two "more examples".
+type Mapping = Extract<Scene, { kind: 'mapping' }>
+type Plane = Extract<Scene, { kind: 'plane' }>
+type Table = Extract<Scene, { kind: 'table' }>
+type Pt = [number, number]
+
+/** A flow picture: one node per step of the rule, with the values so far. */
+const flow = (labels: Txt[], values: Txt[] = [], focus?: number): Scene =>
+  ({ kind: 'flow', nodes: labels.map((label, i) => (values[i] === undefined ? { label } : { label, value: values[i] })), focus })
+
+// Plane scenes have no circle, so the circle x² + y² = r² is drawn as 36 short segments.
+const circle = (r: number) => Array.from({ length: 36 }, (_, i) => {
+  const at = (k: number): Pt => [Math.round(r * Math.cos((k * Math.PI) / 18) * 1000) / 1000, Math.round(r * Math.sin((k * Math.PI) / 18) * 1000) / 1000]
+  return { from: at(i), to: at(i + 1) }
+})
+
+// 7.1 What Is a Function?
+const PAIRS: Mapping = { kind: 'mapping', inputs: ['1', '2'], outputs: ['4', '5', '6'], arrows: [[0, 0], [1, 1], [0, 2]] }
+const PEOPLE = ['Ana', 'Ben', 'Cai'], DAYS = [L('3 May', '3 de mayo'), L('9 May', '9 de mayo')]
+const BIRTHDAYS: Mapping = { kind: 'mapping', inputs: PEOPLE, outputs: DAYS, arrows: [[0, 0], [1, 1], [2, 0]] }
+const BY_DAY: Mapping = { kind: 'mapping', inputs: DAYS, outputs: PEOPLE, arrows: [[0, 0], [1, 1], [0, 2]] }
+const VLINE = (x: number, y0: number, y1: number) => ({ from: [x, y0] as Pt, to: [x, y1] as Pt, tone: 'accent2' as const })
+
+const FUNCTION_EXAMPLES: Lesson['examples'] = [
+  {
+    title: L('Is {(1, 4), (2, 5), (1, 6)} a function?', '¿Es {(1, 4), (2, 5), (1, 6)} una función?'),
+    start: 'R = {(1, 4), (2, 5), (1, 6)}',
+    scene: { ...PAIRS, arrows: [] },
+    steps: [
+      {
+        op: 'rewrite', do: L('Draw an arrow from each input to its output', 'Dibuja una flecha de cada entrada a su salida'), math: '1 → 4, 2 → 5, 1 → 6',
+        why: L('In a pair (x, y), x is the input and y is its output.', 'En un par (x, y), x es la entrada e y es su salida.'),
+        scene: PAIRS,
+        alts: [{ do: L('Draw the arrows from the second number to the first', 'Dibuja las flechas del segundo número al primero'),
+          why: L('The input is the first number of each pair. Starting from the second tests a different relation.', 'La entrada es el primer número de cada par. Empezar por el segundo pone a prueba otra relación.') }],
+      },
+      {
+        op: 'rewrite', do: L('Look for an input that appears twice', 'Busca una entrada que aparezca dos veces'), focus: '1 → 4', math: '1 → 4, 1 → 6',
+        why: L('Only a repeated input can break the rule, so that is where to look.', 'Solo una entrada repetida puede romper la regla, así que hay que buscar ahí.'),
+        alts: [{ do: L('Look for an output that appears twice', 'Busca una salida que aparezca dos veces'),
+          why: L('Outputs may repeat in a function. The rule is about inputs.', 'En una función las salidas se pueden repetir. La regla trata de las entradas.') }],
+      },
+      {
+        op: 'rewrite', do: L('Compare the two outputs of input 1', 'Compara las dos salidas de la entrada 1'), math: '4 ≠ 6',
+        why: L('Input 1 gives two different outputs, so the relation is not a function.', 'La entrada 1 da dos salidas distintas, así que la relación no es una función.'),
+        scene: { ...PAIRS, flag: [0] },
+        alts: [{ do: L('Call it a function, because most inputs have one output', 'Di que es una función, porque casi todas las entradas tienen una salida'),
+          why: L('One input with two outputs is enough to break the rule. Every input needs exactly one.', 'Basta una entrada con dos salidas para romper la regla. Cada entrada necesita exactamente una.') }],
+      },
+    ],
+    check: { math: '(1, 4), (1, 6)', why: L('Both pairs really are in the set, so input 1 has two outputs.', 'Los dos pares están de verdad en el conjunto, así que la entrada 1 tiene dos salidas.') },
+    answer: L('Not a function: input 1 has two outputs, 4 and 6.', 'No es una función: la entrada 1 tiene dos salidas, 4 y 6.'),
+  },
+  {
+    title: L('Birthdays in May: person → day, and day → person', 'Cumpleaños en mayo: persona → día, y día → persona'),
+    start: 'R = {(A, 3), (B, 9), (C, 3)}',
+    scene: BIRTHDAYS,
+    steps: [
+      {
+        op: 'rewrite', do: L('List the inputs: Ana, Ben and Cai', 'Haz la lista de entradas: Ana, Ben y Cai'), math: '{A, B, C}',
+        why: L('Each person appears once and has one birthday, so person → day is a function. Ana and Cai sharing 3 May is fine.', 'Cada persona aparece una vez y tiene un solo cumpleaños, así que persona → día es una función. Que Ana y Cai compartan el 3 de mayo no importa.'),
+        alts: [{ do: L('Say it is not a function, because 3 appears twice', 'Di que no es una función, porque el 3 aparece dos veces'),
+          why: L('There 3 is an output. Two people can share a birthday; a function only forbids one input with two outputs.', 'Ahí el 3 es una salida. Dos personas pueden cumplir años el mismo día; una función solo prohíbe una entrada con dos salidas.') }],
+      },
+      {
+        op: 'rewrite', do: L('Turn the arrows round: day → person', 'Da la vuelta a las flechas: día → persona'), math: '{(3, A), (9, B), (3, C)}',
+        why: L('Now the dates are the inputs and the people are the outputs.', 'Ahora las fechas son las entradas y las personas son las salidas.'),
+        scene: BY_DAY,
+        alts: [{ do: L('Keep the first answer: it is the same data', 'Quédate con la primera respuesta: son los mismos datos'),
+          why: L('Turning the arrows round swaps inputs and outputs, so the test has to be done again.', 'Al dar la vuelta a las flechas se intercambian entradas y salidas, así que hay que repetir la prueba.') }],
+      },
+      {
+        op: 'rewrite', do: L('Compare the outputs of input 3', 'Compara las salidas de la entrada 3'), focus: '(3, A)', math: 'A ≠ C',
+        why: L('3 May leads to two people, Ana and Cai, so day → person is not a function.', 'El 3 de mayo lleva a dos personas, Ana y Cai, así que día → persona no es una función.'),
+        scene: { ...BY_DAY, flag: [0] },
+        alts: [{ do: L('Call it a function: each person still has one birthday', 'Di que es una función: cada persona sigue teniendo un cumpleaños'),
+          why: L('That was the first direction. Here the input is the date, and 3 May has two outputs.', 'Esa era la primera dirección. Aquí la entrada es la fecha, y el 3 de mayo tiene dos salidas.') }],
+      },
+    ],
+    check: { math: '(3, A), (3, C)', why: L('Ana and Cai were both born on 3 May, so input 3 really has two outputs.', 'Ana y Cai nacieron los dos el 3 de mayo, así que la entrada 3 tiene de verdad dos salidas.') },
+    answer: L('Person → birthday is a function; birthday → person is not.', 'Persona → cumpleaños es una función; cumpleaños → persona no lo es.'),
+  },
+  {
+    title: L('The vertical line test: a circle and a U-shape', 'La prueba de la recta vertical: un círculo y una U'),
+    start: 'x² + y² = 25',
+    scene: { kind: 'plane', segments: circle(5) },
+    steps: [
+      {
+        op: 'graph', do: L('Draw the vertical line x = 3', 'Traza la recta vertical x = 3'), math: 'x = 3',
+        why: L('Every point on a vertical line has the same input, here x = 3.', 'Todos los puntos de una recta vertical tienen la misma entrada, aquí x = 3.'),
+        scene: { kind: 'plane', segments: [...circle(5), VLINE(3, -6, 6)] },
+        alts: [{ do: L('Draw the horizontal line y = 3', 'Traza la recta horizontal y = 3'),
+          why: L('A horizontal line holds an output fixed. The test is vertical because it is inputs that may not have two outputs.', 'Una recta horizontal fija una salida. La prueba es vertical porque son las entradas las que no pueden tener dos salidas.') }],
+      },
+      {
+        op: 'substitute', do: L('Find where the line meets the circle', 'Busca dónde corta la recta al círculo'), math: '(3, 4), (3, −4)',
+        why: L('3² + 4² = 25 and 3² + (−4)² = 25. One input, two outputs: the circle is not a function.', '3² + 4² = 25 y 3² + (−4)² = 25. Una entrada, dos salidas: el círculo no es una función.'),
+        scene: { kind: 'plane', segments: [...circle(5), VLINE(3, -6, 6)], points: [{ x: 3, y: 4, label: '(3, 4)', tone: 'bad' }, { x: 3, y: -4, label: '(3, −4)', tone: 'bad' }] },
+        alts: [{ do: L('Stop at (3, 4): the line meets the circle there', 'Detente en (3, 4): ahí la recta corta el círculo'),
+          why: L('The circle also runs below the x-axis, and the line meets it again at (3, −4).', 'El círculo también pasa por debajo del eje x, y la recta lo vuelve a cortar en (3, −4).') }],
+      },
+      {
+        op: 'graph', do: L('Run the same test on the U-shape y = x²', 'Haz la misma prueba con la U, y = x²'), math: 'y = x²',
+        why: L('Every vertical line meets the U exactly once, so y = x² is a function. (−2, 4) and (2, 4) share an output, which is allowed.', 'Cada recta vertical corta la U exactamente una vez, así que y = x² es una función. (−2, 4) y (2, 4) comparten salida, y eso está permitido.'),
+        scene: { kind: 'plane', x: [-4, 4], y: [-2, 10], fns: [{ f: { type: 'quad', a: 1, b: 0, c: 0 }, label: 'y = x²' }], segments: [VLINE(-2, -2, 10), VLINE(2, -2, 10)],
+          points: [{ x: -2, y: 4, label: '(−2, 4)', tone: 'good' }, { x: 2, y: 4, label: '(2, 4)', tone: 'good' }] },
+        alts: [{ do: L('Say the U fails: the line y = 4 meets it twice', 'Di que la U no pasa: la recta y = 4 la corta dos veces'),
+          why: L('y = 4 is horizontal. Two inputs sharing the output 4 is fine; only a vertical line that meets the graph twice breaks the rule.', 'y = 4 es horizontal. Que dos entradas compartan la salida 4 no importa; solo una recta vertical que corte la gráfica dos veces rompe la regla.') }],
+      },
+    ],
+    check: { math: '3² + (−4)² = 25', why: L('(3, −4) really is on the circle, so the input 3 has two outputs.', '(3, −4) está de verdad en el círculo, así que la entrada 3 tiene dos salidas.') },
+    answer: L('The circle fails the test, because x = 3 meets it twice. The U-shape passes.', 'El círculo no pasa la prueba, porque x = 3 lo corta dos veces. La U sí la pasa.'),
+  },
+]
+const FUNCTION_FIGURE: Lesson['figure'] = {
+  scene: { ...PAIRS, flag: [0] },
+  caption: L('Each arrow joins an input to its output. Input 1 has two arrows, to 4 and to 6, so this relation is not a function.', 'Cada flecha une una entrada con su salida. La entrada 1 tiene dos flechas, hacia 4 y hacia 6, así que esta relación no es una función.'),
+}
+
+// 7.2 Function Notation
+const F_NODES: Txt[] = [L('Input x', 'Entrada x'), '×2', '−5', L('Output f(x)', 'Salida f(x)')]
+const G_NODES: Txt[] = [L('Input x', 'Entrada x'), L('Square it', 'Elévalo al cuadrado'), '+1', L('Output g(x)', 'Salida g(x)')]
+const T_NODES: Txt[] = [L('Minutes m', 'Minutos m'), '×4', '+20', L('Temperature T(m), °C', 'Temperatura T(m), °C')]
+
+const NOTATION_EXAMPLES: Lesson['examples'] = [
+  {
+    title: L('f(x) = 2x − 5: find f(6), then solve f(x) = 11', 'f(x) = 2x − 5: halla f(6) y después resuelve f(x) = 11'),
+    start: 'f(x) = 2x − 5',
+    scene: flow(F_NODES),
+    steps: [
+      {
+        op: 'substitute', do: L('Put 6 in place of x', 'Pon 6 en lugar de x'), focus: '2x', math: 'f(6) = 2(6) − 5',
+        why: L('f(6) is the output when the input is 6, so every x becomes 6.', 'f(6) es la salida cuando la entrada es 6, así que cada x se convierte en 6.'),
+        alts: [
+          { do: L('Read f(6) as f times 6', 'Lee f(6) como f por 6'), why: L('The brackets hold the input. f is the name of the rule, not a number.', 'El paréntesis contiene la entrada. f es el nombre de la regla, no un número.') },
+          { do: L('Write 26 − 5', 'Escribe 26 − 5'), why: L('2x with x = 6 is 2 times 6, not the digits 2 and 6 side by side.', '2x con x = 6 es 2 por 6, no los dígitos 2 y 6 juntos.') },
+        ],
+      },
+      {
+        op: 'evaluate', do: L('Multiply, then subtract', 'Multiplica y después resta'), focus: '2(6) − 5', math: 'f(6) = 7',
+        why: L('2(6) = 12, and 12 − 5 = 7.', '2(6) = 12, y 12 − 5 = 7.'),
+        scene: flow(F_NODES, ['6', '12', '7', '7'], 3),
+        alts: [{ do: L('Subtract first: 2(6 − 5)', 'Resta primero: 2(6 − 5)'),
+          why: L('The rule doubles x first and then takes 5 away. Subtracting first gives 2, the wrong output.', 'La regla primero duplica x y después quita 5. Restar primero da 2, una salida equivocada.') }],
+      },
+      {
+        op: 'rewrite', do: L('Now the output is 11: set the rule equal to 11', 'Ahora la salida es 11: iguala la regla a 11'), math: '2x − 5 = 11',
+        why: L('f(x) = 11 asks which input gives the output 11.', 'f(x) = 11 pregunta qué entrada da la salida 11.'),
+        alts: [{ do: L('Work out f(11)', 'Calcula f(11)'), why: L('f(11) puts 11 in as the input. Here 11 is the output, so solve for x.', 'f(11) mete 11 como entrada. Aquí 11 es la salida, así que despeja x.') }],
+      },
+      {
+        op: 'both', do: L('Add 5 to both sides', 'Suma 5 a ambos lados'), sym: '+5', focus: '− 5', math: '2x = 16',
+        why: L('Run the machine backwards: undo its last step, − 5, first.', 'Haz funcionar la máquina al revés: deshaz primero su último paso, − 5.'),
+        scene: flow(F_NODES, ['?', '16', '11', '11'], 1),
+        alts: [{ do: L('Subtract 5 from both sides', 'Resta 5 a ambos lados'), why: L('That gives 2x − 10 = 6. Adding 5 is what undoes − 5.', 'Eso da 2x − 10 = 6. Lo que deshace − 5 es sumar 5.') }],
+      },
+      {
+        op: 'both', do: L('Divide both sides by 2', 'Divide ambos lados entre 2'), sym: '÷2', math: 'x = 8',
+        why: L('Undo × 2 by dividing by 2.', 'Deshaz el × 2 dividiendo entre 2.'),
+        scene: flow(F_NODES, ['8', '16', '11', '11'], 0),
+        alts: [{ do: L('Multiply both sides by 2', 'Multiplica ambos lados por 2'), why: L('x is already multiplied by 2; multiplying again gives 4x = 32.', 'x ya está multiplicada por 2; multiplicar otra vez da 4x = 32.') }],
+      },
+    ],
+    check: { math: '2(8) − 5 = 11', why: L('Feed 8 into the machine: 16, then 11. The output is 11.', 'Mete 8 en la máquina: 16 y luego 11. La salida es 11.') },
+    answer: L('f(6) = 7, and f(x) = 11 when x = 8.', 'f(6) = 7, y f(x) = 11 cuando x = 8.'),
+  },
+  {
+    title: L('g(x) = x² + 1: find g(−3)', 'g(x) = x² + 1: halla g(−3)'),
+    start: 'g(x) = x² + 1',
+    scene: flow(G_NODES),
+    steps: [
+      {
+        op: 'substitute', do: L('Put −3 in place of x, in brackets', 'Pon −3 en lugar de x, entre paréntesis'), focus: 'x²', math: 'g(−3) = (−3)² + 1',
+        why: L('The brackets make sure the whole −3, sign and all, gets squared.', 'El paréntesis asegura que se eleve al cuadrado todo el −3, con su signo.'),
+        alts: [{ do: L('Write −3² + 1', 'Escribe −3² + 1'), why: L('Without brackets, −3² means −(3²) = −9: only the 3 is squared.', 'Sin paréntesis, −3² significa −(3²) = −9: solo se eleva el 3.') }],
+      },
+      {
+        op: 'evaluate', do: L('Square −3', 'Eleva −3 al cuadrado'), focus: '(−3)²', math: 'g(−3) = 9 + 1',
+        why: L('(−3)(−3) = 9: a negative times a negative is positive.', '(−3)(−3) = 9: negativo por negativo da positivo.'),
+        scene: flow(G_NODES, ['−3', '9'], 1),
+        alts: [
+          { do: L('Double it: (−3)² = −6', 'Duplícalo: (−3)² = −6'), why: L('Squaring multiplies a number by itself, not by 2.', 'Elevar al cuadrado multiplica un número por sí mismo, no por 2.') },
+          { do: L('Keep the sign: (−3)² = −9', 'Conserva el signo: (−3)² = −9'), why: L('(−3)(−3) is a negative times a negative, which is positive.', '(−3)(−3) es negativo por negativo, que da positivo.') },
+        ],
+      },
+      {
+        op: 'evaluate', do: L('Add 1', 'Suma 1'), math: 'g(−3) = 10',
+        why: L('The last step of the rule adds 1: 9 + 1 = 10.', 'El último paso de la regla suma 1: 9 + 1 = 10.'),
+        scene: flow(G_NODES, ['−3', '9', '10', '10'], 3),
+        alts: [{ do: L('Add 1 before squaring: (−3 + 1)²', 'Suma 1 antes de elevar: (−3 + 1)²'),
+          why: L('The rule squares first, then adds 1. Adding first gives 4.', 'La regla primero eleva al cuadrado y después suma 1. Sumar primero da 4.') }],
+      },
+    ],
+    check: { math: '10 − 1 = (−3)²', why: L('Run the machine backwards: take 1 off 10 to get 9, and 9 is (−3)².', 'Haz funcionar la máquina al revés: quita 1 a 10 y queda 9, que es (−3)².') },
+    answer: L('g(−3) = 10', 'g(−3) = 10'),
+  },
+  {
+    title: L('Water heats up: T(m) = 20 + 4m. What does T(5) = 40 mean?', 'El agua se calienta: T(m) = 20 + 4m. ¿Qué significa T(5) = 40?'),
+    start: 'T(m) = 20 + 4m',
+    scene: flow(T_NODES),
+    steps: [
+      {
+        op: 'substitute', do: L('Put m = 5 into the rule', 'Pon m = 5 en la regla'), focus: '4m', math: 'T(5) = 20 + 4(5)',
+        why: L('T(m) is the water temperature in °C after m minutes, so T(5) is the temperature after 5 minutes.', 'T(m) es la temperatura del agua en °C después de m minutos, así que T(5) es la temperatura a los 5 minutos.'),
+        alts: [{ do: L('Put m = 40 into the rule', 'Pon m = 40 en la regla'), why: L('40 is the output, the temperature. The input, inside the brackets, is 5.', '40 es la salida, la temperatura. La entrada, dentro del paréntesis, es 5.') }],
+      },
+      {
+        op: 'evaluate', do: L('Work out the output', 'Calcula la salida'), focus: '4(5)', math: 'T(5) = 40',
+        why: L('4(5) = 20 and 20 + 20 = 40, so the rule agrees: T(5) = 40.', '4(5) = 20 y 20 + 20 = 40, así que la regla coincide: T(5) = 40.'),
+        scene: flow(T_NODES, ['5', '20', '40', '40'], 3),
+        alts: [{ do: L('Add first: (20 + 4)(5) = 120', 'Suma primero: (20 + 4)(5) = 120'), why: L('Multiply before adding: only the 4 is multiplied by 5.', 'Multiplica antes de sumar: solo el 4 se multiplica por 5.') }],
+      },
+      {
+        op: 'rewrite', do: L('Read it as input → output', 'Léelo como entrada → salida'), math: '5 → 40',
+        why: L('Input 5 minutes, output 40 °C: after 5 minutes of heating, the water is at 40 °C.', 'Entrada 5 minutos, salida 40 °C: después de 5 minutos calentándose, el agua está a 40 °C.'),
+        alts: [{ do: L('Read it as 40 minutes → 5 °C', 'Léelo como 40 minutos → 5 °C'),
+          why: L('The number in the brackets is the input (minutes); the number after = is the output (degrees).', 'El número del paréntesis es la entrada (minutos); el número después del = es la salida (grados).') }],
+      },
+    ],
+    check: { math: '(40 − 20) ÷ 4 = 5', why: L('Run the machine backwards from 40 °C: take off 20, divide by 4, and you are back at 5 minutes.', 'Haz funcionar la máquina al revés desde 40 °C: quita 20, divide entre 4 y vuelves a 5 minutos.') },
+    answer: L('T(5) = 40 means that after 5 minutes the water is at 40 °C.', 'T(5) = 40 significa que a los 5 minutos el agua está a 40 °C.'),
+  },
+]
+const NOTATION_FIGURE: Lesson['figure'] = {
+  scene: flow([L('Input', 'Entrada'), '×3', '+2', L('Output', 'Salida')], ['4', '12', '14', 'f(4) = 14'], 3),
+  caption: L('The rule f(x) = 3x + 2 as a machine: 4 goes in, is multiplied by 3, then 2 is added. The output is f(4) = 14.', 'La regla f(x) = 3x + 2 como máquina: entra 4, se multiplica por 3 y después se suma 2. La salida es f(4) = 14.'),
+}
+
+// 7.3 Domain, Range & Reading Graphs
+const DOMAIN = L('domain', 'dominio'), RANGE = L('range', 'rango')
+const PATH: Plane = { kind: 'plane', x: [-1, 7], y: [-1, 6], segments: [{ from: [0, 1], to: [4, 5] }, { from: [4, 5], to: [6, 2] }],
+  points: [{ x: 0, y: 1, label: '(0, 1)' }, { x: 4, y: 5, label: '(4, 5)' }, { x: 6, y: 2, label: '(6, 2)' }] }
+const TICKETS: Plane = { kind: 'plane', x: [-1, 12], y: [-10, 90] }
+const TICKET_DOTS = Array.from({ length: 11 }, (_, k) => ({ x: k, y: 8 * k }))
+const AFTERNOON: Plane = { kind: 'plane', x: [-1, 7], y: [10, 30], segments: [{ from: [0, 20], to: [2, 27] }, { from: [2, 27], to: [6, 14] }],
+  points: [{ x: 0, y: 20, label: '(0, 20)' }, { x: 2, y: 27, label: '(2, 27)' }, { x: 6, y: 14, label: '(6, 14)' }] }
+
+const DOMAIN_EXAMPLES: Lesson['examples'] = [
+  {
+    title: L('Read a graph from (0, 1) up to (4, 5), then down to (6, 2)', 'Lee una gráfica que sube de (0, 1) a (4, 5) y baja a (6, 2)'),
+    start: '(0, 1) → (4, 5) → (6, 2)',
+    scene: PATH,
+    steps: [
+      {
+        op: 'rewrite', do: L('Read the domain: from the leftmost x to the rightmost x', 'Lee el dominio: de la x más a la izquierda a la x más a la derecha'), math: '0 ≤ x ≤ 6',
+        why: L('The graph starts at x = 0, ends at x = 6 and covers every x in between.', 'La gráfica empieza en x = 0, termina en x = 6 y cubre todas las x intermedias.'),
+        scene: { ...PATH, brackets: [{ axis: 'x', from: 0, to: 6, label: DOMAIN }] },
+        alts: [{ do: L('Use the y-values: 1 ≤ x ≤ 5', 'Usa los valores de y: 1 ≤ x ≤ 5'),
+          why: L('The domain is the inputs, read along the x-axis. The y-values give the range.', 'El dominio son las entradas, que se leen sobre el eje x. Los valores de y dan el rango.') }],
+      },
+      {
+        op: 'rewrite', do: L('Read the range: from the lowest y to the highest y', 'Lee el rango: de la y más baja a la y más alta'), math: '1 ≤ y ≤ 5',
+        why: L('The lowest point is at y = 1 and the peak is at y = 5.', 'El punto más bajo está en y = 1 y el pico, en y = 5.'),
+        scene: { ...PATH, brackets: [{ axis: 'x', from: 0, to: 6, label: DOMAIN }, { axis: 'y', from: 1, to: 5, label: RANGE }] },
+        alts: [{ do: L('Use the two ends: 1 ≤ y ≤ 2', 'Usa los dos extremos: 1 ≤ y ≤ 2'), why: L('The highest point is the peak in the middle, (4, 5), not an end.', 'El punto más alto es el pico del medio, (4, 5), no un extremo.') }],
+      },
+      {
+        op: 'rewrite', do: L('Find where the graph rises and where it falls', 'Busca dónde sube la gráfica y dónde baja'), math: '0 ≤ x ≤ 4 | 4 ≤ x ≤ 6',
+        why: L('It rises from x = 0 to 4 (increasing), then falls from 4 to 6 (decreasing).', 'Sube de x = 0 a 4 (es creciente) y después baja de 4 a 6 (es decreciente).'),
+        scene: { ...PATH, segments: [{ from: [0, 1], to: [4, 5], tone: 'good' }, { from: [4, 5], to: [6, 2], tone: 'bad' }],
+          brackets: [{ axis: 'x', from: 0, to: 4, label: L('rises', 'sube') }, { axis: 'x', from: 4, to: 6, label: L('falls', 'baja') }] },
+        alts: [{ do: L('Describe it with y: it increases from y = 1 to 5', 'Descríbelo con y: crece de y = 1 a 5'),
+          why: L('Increasing and decreasing are given as x-intervals: where along the x-axis the graph goes up or down.', 'Creciente y decreciente se dan como intervalos de x: en qué tramo del eje x la gráfica sube o baja.') }],
+      },
+      {
+        op: 'evaluate', do: L('Find the average rate of change from x = 0 to 4', 'Halla la tasa de cambio promedio de x = 0 a 4'), math: '4 ÷ 4 = 1',
+        why: L('Change in output over change in input: y rises 5 − 1 = 4 while x moves 4 − 0 = 4.', 'Cambio en la salida entre cambio en la entrada: y sube 5 − 1 = 4 mientras x avanza 4 − 0 = 4.'),
+        scene: { ...PATH, stairs: { x: 0, y: 1, run: 4, rise: 4, count: 1 } },
+        alts: [{ do: L('Use the two ends, (0, 1) and (6, 2)', 'Usa los dos extremos, (0, 1) y (6, 2)'),
+          why: L('The question asks about x = 0 to 4, so use the points at those inputs: (0, 1) and (4, 5).', 'La pregunta es de x = 0 a 4, así que usa los puntos de esas entradas: (0, 1) y (4, 5).') }],
+      },
+    ],
+    check: { math: '1 + 1(4) = 5', why: L('Start at y = 1 and rise 1 for each of the 4 steps across: you reach the peak, 5.', 'Empieza en y = 1 y sube 1 por cada uno de los 4 pasos: llegas al pico, 5.') },
+    answer: L('Domain 0 ≤ x ≤ 6 and range 1 ≤ y ≤ 5. It increases from x = 0 to 4 and decreases from 4 to 6; the average rate of change from 0 to 4 is 1.',
+      'Dominio 0 ≤ x ≤ 6 y rango 1 ≤ y ≤ 5. Crece de x = 0 a 4 y decrece de 4 a 6; la tasa de cambio promedio de 0 a 4 es 1.'),
+  },
+  {
+    title: L('Tickets cost $8 and you have $80: find the domain', 'Los boletos cuestan $8 y tienes $80: halla el dominio'),
+    start: 'C = 8n',
+    scene: { ...TICKETS, fns: [{ f: { type: 'line', m: 8, b: 0 }, dashed: true, from: 0, to: 11, label: 'C = 8n' }] },
+    steps: [
+      {
+        op: 'rewrite', do: L('Spend at most $80', 'Gasta como máximo $80'), math: '8n ≤ 80',
+        why: L('n tickets cost 8n dollars, and that cannot go over the $80 you have.', 'n boletos cuestan 8n dólares, y eso no puede pasar de los $80 que tienes.'),
+        alts: [{ do: L('Write 8n = 80', 'Escribe 8n = 80'), why: L('You may also buy fewer tickets. $80 is a limit, not the exact amount spent.', 'También puedes comprar menos boletos. $80 es un límite, no lo que gastas exactamente.') }],
+      },
+      {
+        op: 'both', do: L('Divide both sides by 8', 'Divide ambos lados entre 8'), sym: '÷8', math: 'n ≤ 10',
+        why: L('At most 10 tickets: dividing by a positive number keeps the ≤.', 'Como máximo 10 boletos: dividir entre un número positivo mantiene el ≤.'),
+        alts: [{ do: L('Subtract 8 from both sides', 'Resta 8 a ambos lados'), why: L('8n means 8 times n, so undo it by dividing.', '8n significa 8 por n, así que se deshace dividiendo.') }],
+      },
+      {
+        op: 'rewrite', do: L('Keep only whole numbers from 0 up', 'Quédate solo con los números enteros desde 0'), math: '{0, 1, 2, …, 10}',
+        why: L('You cannot buy −1 or 2.5 tickets, so the inputs are the whole numbers 0 to 10, and the graph is 11 separate dots.', 'No se pueden comprar −1 ni 2.5 boletos, así que las entradas son los números enteros de 0 a 10, y la gráfica son 11 puntos sueltos.'),
+        scene: { ...TICKETS, points: TICKET_DOTS, brackets: [{ axis: 'x', from: 0, to: 10, label: DOMAIN }] },
+        alts: [{ do: L('Use every number from 0 to 10, like 2.5', 'Usa todos los números de 0 a 10, como 2.5'),
+          why: L('Tickets come whole. 2.5 tickets cannot be bought, so the graph is dots, not a solid line.', 'Los boletos son enteros. No se pueden comprar 2.5 boletos, así que la gráfica son puntos, no una línea continua.') }],
+      },
+    ],
+    check: { math: '8(10) = 80, 8(11) = 88 > 80', why: L('10 tickets cost exactly $80, and an 11th would take the total to $88, over budget.', '10 boletos cuestan exactamente $80, y uno más llevaría el total a $88, por encima del presupuesto.') },
+    answer: L('The domain is {0, 1, 2, …, 10}: whole numbers of tickets from 0 to 10.', 'El dominio es {0, 1, 2, …, 10}: números enteros de boletos de 0 a 10.'),
+  },
+  {
+    title: L('An afternoon of temperatures: the average rate of change from noon to 6 pm', 'Las temperaturas de una tarde: la tasa de cambio promedio de las 12:00 a las 18:00'),
+    start: '(0, 20) → (2, 27) → (6, 14)',
+    scene: AFTERNOON,
+    steps: [
+      {
+        op: 'rewrite', do: L('Read the two ends: noon (t = 0) and 6 pm (t = 6)', 'Lee los dos extremos: las 12:00 (t = 0) y las 18:00 (t = 6)'), focus: '(0, 20)', math: 'T(0) = 20, T(6) = 14',
+        why: L('T(t) is the temperature t hours after noon. An average rate of change uses only the start and the end of the interval.', 'T(t) es la temperatura t horas después de las 12:00. Una tasa de cambio promedio usa solo el principio y el final del intervalo.'),
+        scene: { ...AFTERNOON, fns: [{ f: { type: 'line', m: -1, b: 20 }, dashed: true, from: 0, to: 6, tone: 'accent2' }] },
+        alts: [{ do: L('Use the peak (2, 27) as the end', 'Usa el pico (2, 27) como final'),
+          why: L('The interval runs to 6 pm, so the end is at t = 6, wherever the peak is.', 'El intervalo llega hasta las 18:00, así que el final está en t = 6, esté donde esté el pico.') }],
+      },
+      {
+        op: 'evaluate', do: L('Change in temperature: end minus start', 'Cambio de temperatura: final menos principio'), math: '14 − 20 = −6',
+        why: L('From 20 °C at noon to 14 °C at 6 pm, the temperature changed by −6 °C.', 'De 20 °C a las 12:00 a 14 °C a las 18:00, la temperatura cambió −6 °C.'),
+        alts: [{ do: L('Work out 20 − 14 = 6', 'Calcula 20 − 14 = 6'),
+          why: L('That is start minus end, so the sign comes out wrong. It got colder, so the change is negative.', 'Eso es principio menos final, así que el signo sale mal. Se enfrió, así que el cambio es negativo.') }],
+      },
+      {
+        op: 'evaluate', do: L('Divide by the change in time, 6 − 0 = 6 hours', 'Divide entre el cambio de tiempo, 6 − 0 = 6 horas'), focus: '−6', math: '−6 ÷ 6 = −1',
+        why: L('On average the temperature fell 1 °C each hour.', 'En promedio, la temperatura bajó 1 °C cada hora.'),
+        alts: [{ do: L('Drop the minus sign: 1 °C per hour', 'Quita el signo menos: 1 °C por hora'), why: L('It ended colder than it started, so the average rate is negative.', 'Terminó más fría de lo que empezó, así que la tasa promedio es negativa.') }],
+      },
+    ],
+    check: { math: '20 + 6(−1) = 14', why: L('Start at 20 °C and change by −1 °C an hour for 6 hours: you reach 14 °C.', 'Empieza en 20 °C y cambia −1 °C por hora durante 6 horas: llegas a 14 °C.') },
+    answer: L('−1 °C per hour: over the afternoon it cooled 1 °C an hour on average, even though it warmed up until 2 pm.', '−1 °C por hora: a lo largo de la tarde se enfrió 1 °C por hora en promedio, aunque se calentó hasta las 14:00.'),
+  },
+]
+const DOMAIN_FIGURE: Lesson['figure'] = {
+  scene: { ...PATH, brackets: [{ axis: 'x', from: 0, to: 6, label: DOMAIN }, { axis: 'y', from: 1, to: 5, label: RANGE }] },
+  caption: L('Read the domain along the x-axis, from 0 to 6, and the range up the y-axis, from 1 to 5.', 'Lee el dominio sobre el eje x, de 0 a 6, y el rango sobre el eje y, de 1 a 5.'),
+}
+
+// 7.4 Arithmetic Sequences
+const DIFF = L('Difference', 'Diferencia')
+const terms = (a1: number, d: number, ns: number[]): Txt[][] => ns.map(n => [String(n), String(a1 + (n - 1) * d).replace('-', '−')])
+const SEQ = (rows: Txt[][], extra: Partial<Table> = {}): Table => ({ kind: 'table', head: ['n', 'aₙ'], rows, ...extra })
+
+const SEQUENCE_EXAMPLES: Lesson['examples'] = [
+  {
+    title: L('The 10th term of 7, 11, 15, …', 'El término 10 de 7, 11, 15, …'),
+    start: '7, 11, 15, …',
+    scene: SEQ(terms(7, 4, [1, 2, 3])),
+    steps: [
+      {
+        op: 'evaluate', do: L('Find the common difference', 'Halla la diferencia común'), math: 'd = 11 − 7 = 4',
+        why: L('Each term is 4 more than the one before: 15 − 11 = 4 as well.', 'Cada término es 4 más que el anterior: 15 − 11 = 4 también.'),
+        scene: SEQ(terms(7, 4, [1, 2, 3]), { diffs: [{ label: DIFF, values: ['+4', '+4'] }] }),
+        alts: [{ do: L('Take d = 7, the first term', 'Toma d = 7, el primer término'), why: L('7 is where the sequence starts. d is the gap between neighbouring terms.', '7 es donde empieza la sucesión. d es el salto entre términos vecinos.') }],
+      },
+      {
+        op: 'substitute', do: L('Count the steps to the 10th term: 9 steps of 4', 'Cuenta los pasos hasta el término 10: 9 pasos de 4'), math: 'a₁₀ = 7 + 9·4',
+        why: L('Term 1 is already at 7, so getting to term 10 takes 10 − 1 = 9 steps.', 'El término 1 ya está en 7, así que llegar al término 10 lleva 10 − 1 = 9 pasos.'),
+        scene: SEQ([...terms(7, 4, [1, 2, 3]), ['…', '…'], ['10', '7 + 9·4']], { focus: { row: 4 } }),
+        alts: [{ do: L('Write a₁₀ = 7 + 10·4', 'Escribe a₁₀ = 7 + 10·4'), why: L('That takes 10 steps and lands on the 11th term, 47.', 'Eso da 10 pasos y cae en el término 11, que es 47.') }],
+      },
+      {
+        op: 'evaluate', do: L('Multiply, then add', 'Multiplica y después suma'), focus: '9·4', math: 'a₁₀ = 43',
+        why: L('9·4 = 36, and 7 + 36 = 43.', '9·4 = 36, y 7 + 36 = 43.'),
+        scene: SEQ([...terms(7, 4, [1, 2, 3]), ['…', '…'], ...terms(7, 4, [10])], { focus: { row: 4 } }),
+        alts: [{ do: L('Add first: (7 + 9)·4 = 64', 'Suma primero: (7 + 9)·4 = 64'), why: L('Only the steps are multiplied: 9 steps of 4 make 36, added to the 7.', 'Solo se multiplican los pasos: 9 pasos de 4 son 36, que se suman al 7.') }],
+      },
+    ],
+    check: { math: '4(10) + 3 = 43', why: L('The rule aₙ = 4n + 3 gives 7, 11, 15 for n = 1, 2, 3, and 43 for n = 10.', 'La regla aₙ = 4n + 3 da 7, 11, 15 para n = 1, 2, 3, y 43 para n = 10.') },
+    answer: L('a₁₀ = 43', 'a₁₀ = 43'),
+  },
+  {
+    title: L('A rule for 20, 17, 14, …', 'Una regla para 20, 17, 14, …'),
+    start: '20, 17, 14, …',
+    scene: SEQ(terms(20, -3, [1, 2, 3])),
+    steps: [
+      {
+        op: 'evaluate', do: L('Find the common difference', 'Halla la diferencia común'), math: 'd = 17 − 20 = −3',
+        why: L('Each term is 3 less than the one before, so d is negative.', 'Cada término es 3 menos que el anterior, así que d es negativa.'),
+        scene: SEQ(terms(20, -3, [1, 2, 3]), { diffs: [{ label: DIFF, values: ['−3', '−3'] }] }),
+        alts: [{ do: L('Take d = 3', 'Toma d = 3'), why: L('The terms go down, so each step subtracts 3: d = −3.', 'Los términos bajan, así que cada paso resta 3: d = −3.') }],
+      },
+      {
+        op: 'substitute', do: L('Use aₙ = a₁ + (n − 1)d with a₁ = 20 and d = −3', 'Usa aₙ = a₁ + (n − 1)d con a₁ = 20 y d = −3'), math: 'aₙ = 20 − 3(n − 1)',
+        why: L('Term n is the first term plus n − 1 steps of −3, which is 20 − 3(n − 1).', 'El término n es el primer término más n − 1 pasos de −3, es decir, 20 − 3(n − 1).'),
+        alts: [{ do: L('Write aₙ = 20 − 3n', 'Escribe aₙ = 20 − 3n'), why: L('That gives 17 for n = 1, not 20: by term n only n − 1 steps have been taken.', 'Eso da 17 para n = 1, no 20: hasta el término n solo se han dado n − 1 pasos.') }],
+      },
+      {
+        op: 'distribute', do: L('Multiply out the brackets', 'Quita los paréntesis'), focus: '− 3(n − 1)', math: 'aₙ = 20 − 3n + 3',
+        why: L('−3 times n is −3n, and −3 times −1 is +3.', '−3 por n es −3n, y −3 por −1 es +3.'),
+        alts: [{ do: L('Write 20 − 3n − 3', 'Escribe 20 − 3n − 3'), why: L('The −3 multiplies both terms: −3 times −1 is +3, because two negatives make a positive.', 'El −3 multiplica los dos términos: −3 por −1 es +3, porque dos negativos dan positivo.') }],
+      },
+      {
+        op: 'combine', do: L('Combine the numbers', 'Junta los números'), math: 'aₙ = 23 − 3n',
+        why: L('20 + 3 = 23; the n-term stays as it is.', '20 + 3 = 23; el término con n se queda igual.'),
+        scene: { kind: 'plane', x: [0, 7], y: [0, 24], fns: [{ f: { type: 'line', m: -3, b: 23 }, dashed: true, label: 'aₙ = 23 − 3n' }],
+          points: [1, 2, 3, 4, 5, 6].map(n => ({ x: n, y: 23 - 3 * n })), stairs: { x: 1, y: 20, run: 1, rise: -3, count: 3 } },
+        alts: [{ do: L('Combine 20 − 3n into 17n', 'Junta 20 − 3n en 17n'), why: L('20 and −3n are unlike terms: one has n, the other does not.', '20 y −3n no son términos semejantes: uno tiene n y el otro no.') }],
+      },
+    ],
+    check: { math: '23 − 3(3) = 14', why: L('n = 3 gives 14, the third term.', 'n = 3 da 14, el tercer término.') },
+    answer: L('aₙ = 23 − 3n', 'aₙ = 23 − 3n'),
+  },
+  {
+    title: L('Which term of 4, 9, 14, … is 99?', '¿Qué término de 4, 9, 14, … es 99?'),
+    start: '4, 9, 14, …',
+    scene: SEQ(terms(4, 5, [1, 2, 3]), { diffs: [{ label: DIFF, values: ['+5', '+5'] }] }),
+    steps: [
+      {
+        op: 'substitute', do: L('Set the nth term equal to 99', 'Iguala el término n-ésimo a 99'), math: '4 + 5(n − 1) = 99',
+        why: L('a₁ = 4 and d = 5, and we want the n whose term is 99.', 'a₁ = 4 y d = 5, y buscamos el n cuyo término es 99.'),
+        alts: [{ do: L('Divide 99 by 5', 'Divide 99 entre 5'), why: L('The sequence starts at 4, not at 0, so 99 is not just a number of fives.', 'La sucesión empieza en 4, no en 0, así que 99 no es solo una cantidad de cincos.') }],
+      },
+      {
+        op: 'both', do: L('Subtract 4 from both sides', 'Resta 4 a ambos lados'), sym: '−4', focus: '4', math: '5(n − 1) = 95',
+        why: L('Undo the + 4 first, and the brackets stay whole.', 'Deshaz primero el + 4, y el paréntesis queda entero.'),
+        alts: [{ do: L('Divide both sides by 5 first', 'Divide primero ambos lados entre 5'),
+          why: L('The 4 is not multiplied by 5, so dividing now makes fractions: 4/5 + (n − 1) = 99/5.', 'El 4 no está multiplicado por 5, así que dividir ahora crea fracciones: 4/5 + (n − 1) = 99/5.') }],
+      },
+      {
+        op: 'both', do: L('Divide both sides by 5', 'Divide ambos lados entre 5'), sym: '÷5', math: 'n − 1 = 19',
+        why: L('5 multiplies the brackets, so dividing by 5 undoes it: 95 ÷ 5 = 19.', 'El 5 multiplica al paréntesis, así que dividir entre 5 lo deshace: 95 ÷ 5 = 19.'),
+        alts: [{ do: L('Subtract 5 from both sides', 'Resta 5 a ambos lados'), why: L('5(n − 1) is 5 times the brackets; subtracting 5 does not undo multiplying.', '5(n − 1) es 5 por el paréntesis; restar 5 no deshace una multiplicación.') }],
+      },
+      {
+        op: 'both', do: L('Add 1 to both sides', 'Suma 1 a ambos lados'), sym: '+1', focus: '− 1', math: 'n = 20',
+        why: L('n − 1 = 19 counts the steps; the term number is one more.', 'n − 1 = 19 cuenta los pasos; el número de término es uno más.'),
+        scene: SEQ([...terms(4, 5, [1, 2, 3]), ['…', '…'], ...terms(4, 5, [19, 20])], { focus: { row: 5 } }),
+        alts: [{ do: L('Stop at n = 19', 'Detente en n = 19'), why: L('19 is the number of steps from the first term. The 19th term is 94; 99 is one step further.', '19 es el número de pasos desde el primer término. El término 19 es 94; 99 está un paso más allá.') }],
+      },
+    ],
+    check: { math: '4 + 5(20 − 1) = 99', why: L('4 + 95 = 99, so the 20th term is 99.', '4 + 95 = 99, así que el término 20 es 99.') },
+    answer: L('99 is the 20th term.', '99 es el término 20.'),
+  },
+]
+const SEQUENCE_FIGURE: Lesson['figure'] = {
+  scene: SEQ(terms(7, 4, [1, 2, 3, 4]), { diffs: [{ label: DIFF, values: ['+4', '+4', '+4'] }] }),
+  caption: L('Each term is 4 more than the one before. Term n is the first term plus n − 1 steps of 4: aₙ = 7 + 4(n − 1).', 'Cada término es 4 más que el anterior. El término n es el primer término más n − 1 pasos de 4: aₙ = 7 + 4(n − 1).'),
+}
 
 export const U7: Unit = {
   id: 'u7',
@@ -20,12 +457,13 @@ export const U7: Unit = {
           'Lo que rompe la regla es una entrada repetida con salidas distintas. Las salidas repetidas no son problema: dos personas pueden cumplir años el mismo día, pero cada persona tiene un solo cumpleaños. En una gráfica, usa la prueba de la recta vertical: si alguna recta vertical corta la gráfica más de una vez, no es una función.'),
       ],
       callout: L('One input, one output. Two inputs may share an output; one input may never have two.', 'Una entrada, una salida. Dos entradas pueden compartir salida; una entrada nunca puede tener dos.'),
+      examples: FUNCTION_EXAMPLES, figure: FUNCTION_FIGURE,
       interactive: {
         kind: 'machine',
         goal: L('Three machines, three rules. Feed each one inputs, and try some inputs twice. Then label each machine: is it a function or not?', 'Tres máquinas, tres reglas. Dale entradas a cada una y prueba algunas dos veces. Después marca cada máquina: ¿es una función o no?'),
         hint: L('A machine fails only when one input gives two different outputs. Different inputs that give the same output are fine.', 'Una máquina falla solo si una entrada da dos salidas distintas. Que entradas distintas den la misma salida no es problema.'),
         // y = 2x + 1; a "square root" machine that answers 4 → 2 or −2; a constant machine that always gives 5.
-        params: { mode: 'relation', machines: [{ ops: [['×', 2], ['+', 1]] }, { multi: true }, { ops: [['×', 0], ['+', 5]] }] },
+        params: { mode: 'relation', machines: [{ ops: [['×', 2], ['+', 1]] }, { multi: true }, { const: 5 }] },
       },
       quiz: quiz('7.1', 'functions-intro', [
         { q: ['Which set of pairs is a function?', '¿Qué conjunto de pares es una función?'],
@@ -65,6 +503,7 @@ export const U7: Unit = {
           'La notación plantea dos tipos de pregunta. Para evaluar, te dan la entrada y buscas la salida. Para resolver, te dan la salida y buscas la entrada: f(x) = 20 significa 3x + 2 = 20, así que x = 6. En contexto, si C(h) = 15h + 40 es el costo en dólares de h horas de una reparación, C(3) = 85 significa que 3 horas cuestan $85.'),
       ],
       callout: L('f(2) means "put 2 in", not "f times 2". And f(x) = 20 asks for the input.', 'f(2) significa «mete el 2», no «f por 2». Y f(x) = 20 pregunta por la entrada.'),
+      examples: NOTATION_EXAMPLES, figure: NOTATION_FIGURE,
       interactive: {
         kind: 'machine',
         goal: L('Feed inputs to the machine f and read each result as f(input) = output. Once you can predict three outputs, build the rule f(x) = … from the cards.', 'Dale entradas a la máquina f y lee cada resultado como f(entrada) = salida. Cuando puedas predecir tres salidas, arma la regla f(x) = … con las tarjetas.'),
@@ -97,17 +536,18 @@ export const U7: Unit = {
       objective: L('Find domain and range from a graph, a table or a situation, and read a graph\'s main features.', 'Hallar el dominio y el rango a partir de una gráfica, una tabla o una situación, y leer los rasgos principales de una gráfica.'),
       teach: [
         L('The domain is every input the function allows; the range is every output that actually happens. A phone battery that drains from 100% to 0% in 10 hours has domain 0 ≤ t ≤ 10 (hours) and range 0 ≤ B ≤ 100 (percent). Context can shrink the domain: you cannot buy −2 or 2.5 tickets.',
-          'El dominio es toda entrada que la función admite; el rango es toda salida que de verdad ocurre. La batería de un teléfono que baja de 100% a 0% en 10 horas tiene dominio 0 ≤ t ≤ 10 (horas) y rango 0 ≤ B ≤ 100 (por ciento). El contexto puede achicar el dominio: no se pueden comprar −2 ni 2.5 entradas.'),
+          'El dominio es toda entrada que la función admite; el rango es toda salida que de verdad ocurre. La batería de un teléfono que baja de 100% a 0% en 10 horas tiene dominio 0 ≤ t ≤ 10 (horas) y rango 0 ≤ B ≤ 100 (por ciento). El contexto puede achicar el dominio: no se pueden comprar −2 ni 2.5 boletos.'),
         L('A graph also shows where the function rises (it is increasing) and falls (it is decreasing), its highest and lowest points, and where it crosses the axes. Between two points, the average rate of change is (change in output) ÷ (change in input): the idea of slope, used on any graph. If a room warms from 12 °C to 20 °C over 4 hours, the average rate is (20 − 12) ÷ 4 = 2 degrees per hour.',
           'Una gráfica también muestra dónde la función sube (es creciente) y dónde baja (es decreciente), sus puntos más alto y más bajo, y dónde corta los ejes. Entre dos puntos, la tasa de cambio promedio es (cambio en la salida) ÷ (cambio en la entrada): la idea de pendiente, usada en cualquier gráfica. Si una habitación pasa de 12 °C a 20 °C en 4 horas, la tasa promedio es (20 − 12) ÷ 4 = 2 grados por hora.'),
       ],
       callout: L('Read the domain left to right along the x-axis, and the range bottom to top along the y-axis.', 'Lee el dominio de izquierda a derecha sobre el eje x, y el rango de abajo arriba sobre el eje y.'),
+      examples: DOMAIN_EXAMPLES, figure: DOMAIN_FIGURE,
       interactive: {
         kind: 'graph',
-        goal: L('A path is drawn on the grid. Drag the brackets along each axis so they cover its domain (along x) and its range (along y).', 'Hay un camino dibujado en la cuadrícula. Arrastra los corchetes sobre cada eje para que cubran su dominio (sobre x) y su rango (sobre y).'),
+        goal: L('A path is drawn on the grid. Drag the brackets along each axis so they cover its domain (along x) and its range (along y). Then mark where the graph rises.', 'Hay un camino dibujado en la cuadrícula. Arrastra los corchetes sobre cada eje para que cubran su dominio (sobre x) y su rango (sobre y). Después marca dónde sube la gráfica.'),
         hint: L('The domain runs from the leftmost point of the path to the rightmost; the range from the lowest point to the highest. The ends of the path count.', 'El dominio va del punto más a la izquierda del camino al más a la derecha; el rango, del punto más bajo al más alto. Los extremos del camino cuentan.'),
-        // Domain −4 ≤ x ≤ 5, range −2 ≤ y ≤ 4.
-        params: { mode: 'segments', path: [[-4, 1], [-1, 4], [2, -2], [5, 3]], ask: 'both' },
+        // Domain −4 ≤ x ≤ 5, range −2 ≤ y ≤ 4; rises on −4 ≤ x ≤ −1 and 2 ≤ x ≤ 5.
+        params: { mode: 'segments', path: [[-4, 1], [-1, 4], [2, -2], [5, 3]], ask: 'both', increasing: true },
       },
       quiz: quiz('7.3', 'domain-range', [
         { q: ['The domain of a function is…', 'El dominio de una función es…'],
@@ -116,10 +556,10 @@ export const U7: Unit = {
         { q: ['A graph is the segment from (−2, 0) to (3, 5). What is its range?', 'Una gráfica es el segmento de (−2, 0) a (3, 5). ¿Cuál es su rango?'],
           choices: ['−2 ≤ x ≤ 3', '0 ≤ y ≤ 5', '−2 ≤ y ≤ 5', 'y ≥ 0'], answer: 1,
           why: ['The range is the outputs, read bottom to top: y runs from 0 up to 5, and the segment stops there. −2 ≤ x ≤ 3 is its domain.', 'El rango son las salidas, que se leen de abajo arriba: y va de 0 a 5, y el segmento termina ahí. −2 ≤ x ≤ 3 es su dominio.'] },
-        { q: ['Tickets cost $6 each and you can spend at most $30. What is the domain for t, the number of tickets?', 'Las entradas cuestan $6 cada una y puedes gastar como mucho $30. ¿Cuál es el dominio de t, el número de entradas?'],
+        { q: ['Tickets cost $6 each and you can spend at most $30. What is the domain for t, the number of tickets?', 'Los boletos cuestan $6 cada uno y puedes gastar como mucho $30. ¿Cuál es el dominio de t, el número de boletos?'],
           choices: ['0 ≤ t ≤ 5', '{1, 2, 3, 4, 5}', '0 ≤ t ≤ 30', '{0, 1, 2, 3, 4, 5}'], answer: 3,
           why: ['6t ≤ 30 gives t ≤ 5, and tickets come in whole numbers, so t is 0, 1, 2, 3, 4 or 5. 0 ≤ t ≤ 5 would allow 2.5 tickets, and buying none is also possible.',
-            '6t ≤ 30 da t ≤ 5, y las entradas se compran enteras, así que t es 0, 1, 2, 3, 4 o 5. 0 ≤ t ≤ 5 admitiría 2.5 entradas, y no comprar ninguna también es posible.'] },
+            '6t ≤ 30 da t ≤ 5, y los boletos se compran enteros, así que t es 0, 1, 2, 3, 4 o 5. 0 ≤ t ≤ 5 admitiría 2.5 boletos, y no comprar ninguna también es posible.'] },
         { q: ['A function is increasing on an interval when…', 'Una función es creciente en un intervalo cuando…'],
           choices: [['y goes up as x goes down', 'y sube cuando x baja'], ['all its y-values are positive', 'todos sus valores de y son positivos'], ['y goes up as x goes up', 'y sube cuando x sube'], ['its graph gets steeper', 'su gráfica se vuelve más empinada']], answer: 2,
           why: ['Read left to right: if the outputs rise as the inputs rise, the function is increasing there. It can be increasing while its values are negative, and it does not have to get steeper.',
@@ -141,6 +581,7 @@ export const U7: Unit = {
           'El término n-ésimo es aₙ = a₁ + (n − 1)d. Para 5, 8, 11, … el término 20 es 5 + 19·3 = 62. La sucesión es una función lineal de n con pendiente d, así que su gráfica es una fila de puntos sobre una recta. La regla recursiva aₙ = aₙ₋₁ + 3 (cada término es el anterior más 3) y la regla explícita aₙ = 3n + 2 describen la misma sucesión.'),
       ],
       callout: L('Use n − 1, not n: the first term has taken no steps yet.', 'Usa n − 1, no n: el primer término todavía no ha dado ningún paso.'),
+      examples: SEQUENCE_EXAMPLES, figure: SEQUENCE_FIGURE,
       interactive: {
         kind: 'machine',
         goal: L('The machine starts at 5 and adds the same amount each time. Predict the next terms, then build the rule for the nth term.', 'La máquina empieza en 5 y suma la misma cantidad cada vez. Predice los términos siguientes y después arma la regla del término n-ésimo.'),

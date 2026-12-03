@@ -1,45 +1,116 @@
 import { useState } from 'react'
-import Icon, { type IconName } from '../Icon'
-import MathText from '../MathText'
-import Feedback from './Feedback'
+import { L, type LText } from '../../types'
 import { useReport, type EngineProps } from './util'
+import Maths from '../ops/Maths'
+import MoveChoices from '../ops/MoveChoices'
+import { moveChoices } from '../ops/logic'
+import { phraseSlots, slotLine } from '../scene/tileLogic'
+import { LabView } from './tiles/kit'
+import { useLab } from './tiles/lab'
+import { DEFAULT_SCENES, type PhraseScene } from './phrases/scenes'
 
-/* The Translation Game (intro): an everyday situation, then its faithful algebra. */
-const SCENES: { icon: IconName; en: string; es: string; qEn: string; qEs: string; opts: string[]; ans: number; whyEn: string; whyEs: string }[] = [
-  { icon: 'clipboard', en: 'Splitting the bill: 4 friends, $86 total, everyone pays the same.', es: 'Dividir la cuenta: 4 amigos, $86 en total, todos pagan lo mismo.', qEn: 'x = what each friend pays. The faithful translation is:', qEs: 'x = lo que paga cada amigo. La traducción fiel es:', opts: ['4x = 86', 'x + 4 = 86', '86x = 4'], ans: 0, whyEn: 'Four equal shares (4 copies of x) make the known total.', whyEs: 'Cuatro partes iguales (4 copias de x) forman el total conocido.' },
-  { icon: 'chart', en: 'Comparing prices: pack of 6 for $9 vs pack of 10 for $14. Which is cheaper per item?', es: 'Comparar precios: paquete de 6 por $9 vs paquete de 10 por $14. ¿Cuál es más barato por artículo?', qEn: 'Compare the per-item prices:', qEs: 'Compara los precios por artículo:', opts: ['9 + 6  vs  14 + 10', '$9 ÷ 6  vs  $14 ÷ 10', '$9 × 6  vs  $14 × 10'], ans: 1, whyEn: 'Price per item = total price ÷ number of items: $1.50 vs $1.40, so the big pack wins.', whyEs: 'Precio por artículo = precio total ÷ número de artículos: $1.50 vs $1.40, así que gana el paquete grande.' },
-  { icon: 'book', en: 'Scaling a recipe: serves 4 with 300 g of flour; tonight you cook for 6.', es: 'Escalar una receta: para 4 con 300 g de harina; hoy cocinas para 6.', qEn: 'Every amount scales by the same factor:', qEs: 'Cada cantidad se escala por el mismo factor:', opts: ['300 + 6 g', '300 × (6/4) = 450 g', '300 − 6 g'], ans: 1, whyEn: 'Scaling is multiplication: 6/4 of every ingredient.', whyEs: 'Escalar es multiplicar: 6/4 de cada ingrediente.' },
-  { icon: 'clock', en: 'Time and travel: 180 km to drive at about 60 km/h. When will you arrive?', es: 'Tiempo y viaje: 180 km por conducir a unos 60 km/h. ¿Cuándo llegarás?', qEn: 'First find the travel time:', qEs: 'Primero halla el tiempo de viaje:', opts: ['time = 180 + 60', 'time = 180 × 60', 'time = 180 ÷ 60 = 3 h'], ans: 2, whyEn: 'Time = distance ÷ speed. Leave 3 hours before you must arrive (plus a buffer).', whyEs: 'Tiempo = distancia ÷ velocidad. Sal 3 horas antes de la hora de llegada (más un margen).' },
-  { icon: 'calendar', en: 'Work and money: you earn $15/hour and want $300 saved. How many hours is that?', es: 'Trabajo y dinero: ganas $15/hora y quieres ahorrar $300. ¿Cuántas horas son?', qEn: 'x = hours to work. Your goal, translated:', qEs: 'x = horas por trabajar. Tu meta, traducida:', opts: ['15 + x = 300', '15x = 300 → x = 20 h', 'x ÷ 15 = 300'], ans: 1, whyEn: 'Hours times wage equals the goal. You reasoned this already; algebra just wrote it down.', whyEs: 'Horas por salario iguala la meta. Esto ya lo razonaste: el álgebra solo lo escribió.' },
-]
+/* Phrase Builder: an everyday sentence becomes its equation. First the learner names the unknown; then the sentence
+   is a row of phrase chips, and tapping a phrase drops its symbol into the equation, where it sits in the same
+   colour as under its phrase. Config { scenes: [{ say, parts: [{ text, sym? }], unknown, build }] }; without one,
+   lesson 0.1's five situations. */
 
-export default function Translate({ lang, finish, onState }: EngineProps) {
-  const es = lang === 'es'
+const isLText = (v: unknown): v is LText => !!v && typeof v === 'object' && typeof (v as LText).en === 'string' && typeof (v as LText).es === 'string'
+function readScenes(v: unknown): PhraseScene[] | null {
+  if (!Array.isArray(v)) return null
+  const ok = v.filter((s): s is PhraseScene => !!s && typeof s === 'object' && typeof s.build === 'string' && isLText(s.say) && isLText(s.unknown)
+    && Array.isArray(s.parts) && s.parts.every((p: { text: unknown }) => isLText(p?.text)))
+  return ok.length ? ok : null
+}
+
+export default function Translate(props: EngineProps) {
+  const es = props.lang === 'es'
+  const [scenes] = useState(() => readScenes(props.cfg.params.scenes) ?? DEFAULT_SCENES)
   const [i, setI] = useState(0)
-  const [picked, setPicked] = useState<number | null>(null)
-  const [solved, setSolved] = useState(0)
-  const sc = SCENES[i]
-  const right = picked === sc.ans
-  useReport({ scene: i + 1, picked, correct: picked === null ? null : right, solved }, onState)
-  const pick = (idx: number) => {
-    if (idx === sc.ans && !right) setSolved(solved + 1)
-    setPicked(idx)
+  return <>
+    <p className="muted small tb-round">{es ? 'Situación' : 'Situation'} {i + 1} / {scenes.length}</p>
+    <Round key={i} {...props} sc={scenes[i]} next={i + 1 < scenes.length ? () => setI(i + 1) : undefined} />
+  </>
+}
+
+const bare = (s: string) => s.replace(/[.,;:]+$/, '')
+// A symbol keeps one colour under its phrase and in the equation: teal with a letter, amber for a number.
+const symTone = (s = '') => (/[A-Za-z]/.test(s) ? 'ops-var' : 'ops-num')
+
+function Round({ sc, lang, finish, onState, next }: EngineProps & { sc: PhraseScene; next?: () => void }) {
+  const es = lang === 'es'
+  const slots = phraseSlots(sc.build, sc.parts.map(p => p.sym))
+  const none = sc.parts.map(() => false)
+  const lab = useLab<boolean[]>(none, lang)
+  const placed = lab.state
+  const [named, setNamed] = useState(false)
+  const [lit, setLit] = useState<number | null>(null)
+  const start = slotLine(sc.build, slots, none)
+  const done = slots.every((r, i) => !r || placed[i])
+  useReport({ situation: sc.say.en, named, line: slotLine(sc.build, slots, placed), done }, onState)
+
+  // Naming the unknown: the phrases that carry a known number are the tempting wrong answers.
+  const known = sc.parts.filter(p => p.sym && !/[A-Za-z]/.test(p.sym)).slice(0, 2)
+  const choices = moveChoices({ do: sc.unknown, alts: known.map(p => ({
+    do: L(bare(p.text.en), bare(p.text.es)),
+    why: L(`“${bare(p.text.en)}” is already given in the sentence: ${p.sym}. x names what you don't know yet.`, `«${bare(p.text.es)}» ya viene en la frase: ${p.sym}. x nombra lo que aún no sabes.`),
+  })) })
+  const name = () => {
+    setNamed(true)
+    lab.note({ tone: 'info', text: es ? `x = ${sc.unknown.es}. Ahora toca las frases que llevan un símbolo.` : `x = ${sc.unknown.en}. Now tap the phrases that carry a symbol.` })
   }
-  const last = i + 1 >= SCENES.length
-  return <div>
-    <p className="muted small ia-progress">{es ? 'Situación' : 'Situation'} {i + 1} / {SCENES.length} · <Icon name="check" size={14} /> {solved}</p>
-    <div className="ia-scene"><span className="ia-sceneicon"><Icon name={sc.icon} size={26} /></span><p><MathText text={es ? sc.es : sc.en} /></p></div>
-    <p className="ia-sentence"><MathText text={es ? sc.qEs : sc.qEn} /></p>
-    <div className="ia-choices" role="group" aria-label={es ? 'Traducciones' : 'Translations'}>
-      {sc.opts.map((o, idx) => <button key={o} className="btn" aria-pressed={picked === idx} onClick={() => pick(idx)}><MathText text={o} /></button>)}
-    </div>
-    <Feedback fb={picked === null ? null : right
-      ? { tone: 'good', text: es ? sc.whyEs : sc.whyEn }
-      : { tone: 'bad', text: es ? 'Esa traducción no es fiel a la situación. Pregunta: ¿qué es lo desconocido y qué relación lo conecta con los datos?' : 'That translation is not faithful to the situation. Ask: what is unknown, and what relationship connects it to the known facts?' }} />
-    {right && <div className="ia-actions">
-      <button className="btn primary" onClick={() => { if (last) finish(); else { setI(i + 1); setPicked(null) } }}>
-        {last ? (es ? 'Terminar: ya traduces álgebra' : 'Finish: you already translate algebra') : (es ? 'Siguiente situación' : 'Next situation')} <Icon name="arrow-right" />
-      </button>
-    </div>}
+
+  const tap = (i: number) => {
+    const p = sc.parts[i], text = p.text[lang]
+    if (placed[i]) return lab.note({ tone: 'info', text: es ? `«${bare(text)}» ya está en la ecuación: ${p.sym}.` : `“${bare(text)}” is already in the equation: ${p.sym}.` })
+    if (!p.sym || !slots[i]) return lab.refuse(es
+      ? `«${bare(text)}» no lleva símbolo propio: une las otras piezas.`
+      : `“${bare(text)}” has no symbol of its own: it links the other pieces.`, `p${i}`)
+    const now = placed.map((v, j) => v || j === i)
+    const line = slotLine(sc.build, slots, now)
+    const fin = slots.every((r, j) => !r || now[j])
+    lab.commit([{ state: now, move: { op: 'rewrite', sym: p.sym, math: line, do: L(`“${bare(p.text.en)}” → ${p.sym}`, `«${bare(p.text.es)}» → ${p.sym}`) } }], '',
+      fin ? { tone: 'good', text: es ? `La frase ya es la ecuación ${sc.build}, con x = ${sc.unknown.es}.` : `The sentence is now the equation ${sc.build}, with x = ${sc.unknown.en}.` } : null)
+    if (fin && !next) finish()
+  }
+
+  // The equation as it fills: open slots are dashed boxes; each placed symbol keeps its phrase's colours.
+  const order = slots.map((r, i) => ({ r, i })).filter((s): s is { r: [number, number]; i: number } => !!s.r).sort((a, b) => a.r[0] - b.r[0])
+  const pieces: { text: string; slot?: number }[] = []
+  let at = 0
+  for (const { r, i } of order) {
+    if (r[0] > at) pieces.push({ text: sc.build.slice(at, r[0]) })
+    pieces.push({ text: sc.build.slice(r[0], r[1]), slot: i })
+    at = r[1]
+  }
+  if (at < sc.build.length) pieces.push({ text: sc.build.slice(at) })
+  const eq = <p className="tb-build" aria-label={(es ? 'Ecuación: ' : 'Equation: ') + slotLine(sc.build, slots, placed)}>
+    {pieces.map((p, k) => p.slot === undefined
+      ? <span key={k} className="tb-fixed"><Maths text={p.text.trim()} /></span>
+      : placed[p.slot] ? <span key={k} className={`tb-slot on ${symTone(p.text)}${lit === p.slot ? ' lit' : ''}`}><Maths text={p.text} /></span>
+        : <span key={k} className="tb-slot">?</span>)}
+  </p>
+
+  const pic = <div className="tb-phrase">
+    <p className="tb-say">{sc.say[lang]}</p>
+    {!named
+      ? <>
+        <p className="tb-sentence">{sc.parts.map(p => p.text[lang]).join(' ')}</p>
+        <MoveChoices choices={choices} lang={lang} prompt={es ? 'Primero nombra la incógnita. x es…' : 'First name the unknown. x is…'} onRight={name} />
+      </>
+      : <>
+        <p className="tb-unknown"><Maths text="x" /> = {sc.unknown[lang]}</p>
+        <div className="tb-chips tb-sentence" role="group" aria-label={es ? 'Frases' : 'Phrases'}>
+          {sc.parts.map((p, i) => <button key={i} type="button" className={`tb-phrasechip${placed[i] ? ' on' : ''}${lab.shake === `p${i}` ? ' scn-shake' : ''}${lit === i ? ' lit' : ''}`}
+            onClick={() => tap(i)} onMouseEnter={() => setLit(i)} onMouseLeave={() => setLit(null)} onFocus={() => setLit(i)} onBlur={() => setLit(null)}
+            aria-label={placed[i] ? `${p.text[lang]} → ${p.sym}` : p.text[lang]}>
+            <span>{p.text[lang]}</span>
+            {placed[i] && <span className={`tb-phrasesym ${symTone(p.sym)}`} aria-hidden="true"><Maths text={p.sym!} /></span>}
+          </button>)}
+        </div>
+        {eq}
+      </>}
   </div>
+  return <LabView lab={lab} lang={lang} start={start} pic={pic}
+    tools={named && !done && <p className="ops-how">{es ? 'Toca una frase: su símbolo cae en la ecuación.' : 'Tap a phrase: its symbol drops into the equation.'}</p>}
+    extra={done && next && <button type="button" className="btn small primary" onClick={next}>{es ? 'Siguiente situación' : 'Next situation'}</button>} />
 }

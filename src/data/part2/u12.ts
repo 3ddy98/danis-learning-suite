@@ -1,49 +1,529 @@
 // Unit 12: lessons 12.x. Spec: docs/NEXT-COURSE-PLAN.md section 5; format: docs/AUTHORING.md.
-import { L, type Example, type Question, type Unit } from '../../types'
+import { L, type Example, type Fn, type Lesson, type LText, type Question, type Scene, type Unit } from '../../types'
 import type { Rand } from '../../assessmentLogic'
 import { quiz } from './kit'
 import { int, nonZero, n, term, par, coef, gcd, make, undo } from '../practiceKit'
-import { poly, factorSolve } from './u11'
+import { poly, factorSolve, no, plane, quad, line } from './u11'
 
-// Phase-1 placeholders for the Expression Lab (`steps`): short, correct, to be confirmed against docs/AUTHORING.md.
+/* ---------- Worked examples and figures ---------- */
+type PlaneScene = Extract<Scene, { kind: 'plane' }>
+type More = Omit<PlaneScene, 'kind' | 'x' | 'y' | 'fns'>
+const ROOT = L('Take ± the square root of both sides', 'Saca la raíz cuadrada de ambos lados, con ±')
+const READ_ABC = L('Read a, b and c', 'Lee a, b y c')
+const ABC_WHY = L('Match ax² + bx + c = 0 term by term, signs included.', 'Compara con ax² + bx + c = 0 término a término, con los signos.')
+const WORK_D = L('Work out D = b² − 4ac', 'Calcula D = b² − 4ac')
+const INTO_FORMULA = L('Put into x = (−b ± √D)/(2a)', 'Sustituye en x = (−b ± √D)/(2a)')
+const SQUARE_LEFT = L('Write the left side as a square', 'Escribe el lado izquierdo como un cuadrado')
+const EACH_FACTOR = L('Set each factor to 0', 'Iguala cada factor a 0')
+const ZERO_RULE = L('A product is 0 only when one of its factors is 0.', 'Un producto vale 0 solo si uno de sus factores vale 0.')
+
+/* 12.1: square roots. The main example is also the Expression Lab game. */
+const P121 = (k: number, more: More = {}, a = 2) => plane([-6, 4], [-2, 20], {
+  fns: [{ f: { type: 'vertex', a, h: -1, k: 0 }, label: a === 2 ? 'y = 2(x + 1)²' : 'y = (x + 1)²' }, { f: line(0, k), tone: 'accent2', label: `y = ${k}` }], ...more })
 const squareRootGame: Example = {
   title: L('Solve 2(x + 1)² = 18', 'Resuelve 2(x + 1)² = 18'),
   start: '2(x + 1)² = 18',
+  scene: P121(18),
   steps: [
     { op: 'both', do: L('Divide both sides by 2', 'Divide ambos lados entre 2'), sym: '÷2', focus: '2', parts: ['2', '(x + 1)²', '18'], math: '(x + 1)² = 9',
       why: L('The 2 multiplies the square, so it comes off first.', 'El 2 multiplica al cuadrado, así que se quita primero.'),
-      alts: [{ do: L('Take the square root first', 'Sacar primero la raíz cuadrada'), why: L('The 2 is outside the square: the root of 2(x + 1)² is not x + 1.', 'El 2 está fuera del cuadrado: la raíz de 2(x + 1)² no es x + 1.') }] },
-    { op: 'both', do: L('Take ± the square root of both sides', 'Saca la raíz cuadrada de ambos lados, con ±'), sym: '±√', focus: '(x + 1)²', parts: ['(x + 1)²', '9'], math: 'x + 1 = ±3',
+      scene: P121(9, {}, 1),
+      alts: [
+        no('Take the square root first', 'Saca primero la raíz cuadrada', 'The 2 is outside the square: the root of 2(x + 1)² is not x + 1.', 'El 2 está fuera del cuadrado: la raíz de 2(x + 1)² no es x + 1.'),
+        no('Subtract 18 from both sides', 'Resta 18 a ambos lados', 'That gives 2(x + 1)² − 18 = 0, which is no simpler. Peel the 2 off the square first.', 'Eso da 2(x + 1)² − 18 = 0, que no es más sencillo. Quita primero el 2 del cuadrado.'),
+      ] },
+    { op: 'both', do: ROOT, sym: '±√', focus: '(x + 1)²', math: 'x + 1 = ±3',
       why: L('3² and (−3)² are both 9, so x + 1 can be 3 or −3.', '3² y (−3)² valen 9, así que x + 1 puede ser 3 o −3.'),
-      alts: [{ do: L('Take only the positive root', 'Sacar solo la raíz positiva'), why: L('That loses x + 1 = −3, which works too.', 'Eso pierde x + 1 = −3, que también funciona.') }] },
+      alts: [no('Take only the positive root', 'Saca solo la raíz positiva', 'That loses x + 1 = −3, which works too.', 'Eso pierde x + 1 = −3, que también funciona.')] },
     { op: 'split', do: L('Split into two equations', 'Separa en dos ecuaciones'), focus: '±3', math: 'x + 1 = 3 | x + 1 = −3',
-      why: L('± is shorthand for two separate cases.', '± resume dos casos separados.') },
+      why: L('± is shorthand for two separate cases.', '± resume dos casos separados.'),
+      alts: [no('Keep only x + 1 = 3', 'Quédate solo con x + 1 = 3', '(−3)² is 9 too: dropping x + 1 = −3 loses the answer x = −4.', '(−3)² también es 9: quitar x + 1 = −3 pierde la respuesta x = −4.')] },
     { op: 'both', do: L('Subtract 1 from both sides', 'Resta 1 a ambos lados'), sym: '−1', focus: '+ 1', math: 'x = 2 | x = −4',
-      why: L('Undo the + 1 to leave x alone.', 'Deshaz el + 1 para dejar x sola.') },
+      why: L('Undo the + 1 to leave x alone.', 'Deshaz el + 1 para dejar x sola.'),
+      scene: P121(9, { points: [{ x: 2, y: 9, label: '2', tone: 'accent' }, { x: -4, y: 9, label: '−4', tone: 'accent' }] }, 1),
+      alts: [no('Add 1: x = 4 | x = −2', 'Suma 1: x = 4 | x = −2', 'x + 1 means 1 was added, so subtract 1 in each branch.', 'x + 1 significa que se sumó 1, así que resta 1 en cada rama.')] },
   ],
   check: { math: '2(2 + 1)² = 18 | 2(−4 + 1)² = 18', why: L('Both give 2 × 9 = 18.', 'Las dos dan 2 × 9 = 18.') },
   answer: L('x = 2 or x = −4', 'x = 2 o x = −4'),
 }
+const P121b = (more: More = {}, after = false) => plane([-4, 4], [-8, 10], {
+  fns: after ? [{ f: quad(1, 0, 0), label: 'y = x²' }, { f: line(0, 7), tone: 'accent2', label: 'y = 7' }] : [{ f: quad(1, 0, -7), label: 'y = x² − 7' }], ...more })
+const P121c = (more: More = {}, d = false) => plane([0, 5], [0, 100], {
+  yScale: 20, fns: [{ f: quad(5, 0, 0), from: 0, label: 'd = 5t²' }, ...(d ? [{ f: line(0, 80), tone: 'accent2' as const, label: 'd = 80' }] : [])], ...more })
+const EX121: Example[] = [
+  squareRootGame,
+  {
+    title: L('Solve x² − 7 = 0', 'Resuelve x² − 7 = 0'),
+    start: 'x² − 7 = 0',
+    scene: P121b(),
+    steps: [
+      { op: 'both', do: L('Add 7 to both sides', 'Suma 7 a ambos lados'), sym: '+7', focus: '− 7', math: 'x² = 7',
+        why: L('Get the square alone before taking a root.', 'Deja el cuadrado solo antes de sacar la raíz.'),
+        scene: P121b({}, true),
+        alts: [no('Take the square root now: x − √7 = 0', 'Saca la raíz ya: x − √7 = 0', 'A square root does not split over a minus: √(x² − 7) is not x − √7.', 'La raíz no se reparte sobre una resta: √(x² − 7) no es x − √7.')] },
+      { op: 'both', do: ROOT, sym: '±√', focus: 'x²', math: 'x = ±√7',
+        why: L('Both √7 and −√7 square to 7.', 'Tanto √7 como −√7 al cuadrado dan 7.'),
+        alts: [
+          no('Divide by 2: x = 3.5', 'Divide entre 2: x = 3.5', 'Halving undoes doubling, not squaring: 3.5² is 12.25, not 7.', 'Dividir entre 2 deshace el doble, no el cuadrado: 3.5² es 12.25, no 7.'),
+          no('Take only x = √7', 'Toma solo x = √7', '(−√7)² is 7 as well, so there are two solutions.', '(−√7)² también es 7, así que hay dos soluciones.'),
+        ] },
+      { op: 'split', do: L('Split into two answers', 'Separa en dos respuestas'), focus: '±√7', math: 'x = √7 | x = −√7',
+        why: L('± is shorthand for the two cases; √7 is not a whole number, about 2.65.', '± resume los dos casos; √7 no es entero, es aproximadamente 2.65.'),
+        scene: P121b({ points: [{ x: 2.65, y: 7, label: '√7', tone: 'accent' }, { x: -2.65, y: 7, label: '−√7', tone: 'accent' }] }, true),
+        alts: [no('Round to x = ±3', 'Redondea a x = ±3', '3² = 9, not 7. Keep √7 exact, or say about 2.65.', '3² = 9, no 7. Deja √7 exacto, o di aproximadamente 2.65.')] },
+    ],
+    check: { math: '(±√7)² − 7 = 0', why: L('Squaring √7 or −√7 gives 7, and 7 − 7 = 0.', 'Al cuadrado, √7 y −√7 dan 7, y 7 − 7 = 0.') },
+    answer: L('x = √7 or x = −√7, about ±2.65', 'x = √7 o x = −√7, aproximadamente ±2.65'),
+  },
+  {
+    title: L('A stone falls d = 5t² metres in t seconds. How long does it take to fall 80 m?', 'Una piedra cae d = 5t² metros en t segundos. ¿Cuánto tarda en caer 80 m?'),
+    start: 'd = 5t²',
+    scene: P121c(),
+    steps: [
+      { op: 'substitute', do: L('Put in d = 80', 'Sustituye d = 80'), focus: 'd', math: '80 = 5t²',
+        why: L('The distance is known; the time is the unknown.', 'La distancia se conoce; el tiempo es la incógnita.'),
+        scene: P121c({}, true),
+        alts: [no('Put in t = 80', 'Sustituye t = 80', '80 is the distance d, not the time t.', '80 es la distancia d, no el tiempo t.')] },
+      { op: 'both', do: L('Divide both sides by 5', 'Divide ambos lados entre 5'), sym: '÷5', focus: '5t²', math: '16 = t²',
+        why: L('5 multiplies t², so dividing by 5 undoes it.', '5 multiplica a t², así que dividir entre 5 lo deshace.'),
+        alts: [no('Subtract 5: 75 = t²', 'Resta 5: 75 = t²', '5t² is 5 times t², not 5 plus t²: undo it by dividing.', '5t² es 5 por t², no 5 más t²: se deshace dividiendo.')] },
+      { op: 'split', do: ROOT, focus: 't²', math: 't = 4 | t = −4',
+        why: L('4² = 16 and (−4)² = 16.', '4² = 16 y (−4)² = 16.'),
+        alts: [no('Write t = 8', 'Escribe t = 8', '8 is half of 16. The square root is 4, because 4 · 4 = 16.', '8 es la mitad de 16. La raíz cuadrada es 4, porque 4 · 4 = 16.')] },
+      { op: 'rewrite', do: L('Keep the answer that fits', 'Quédate con la que tiene sentido'), math: 't = 4',
+        why: L('Time after the drop cannot be negative, so t = −4 is rejected.', 'El tiempo tras soltarla no puede ser negativo, así que t = −4 se descarta.'),
+        scene: P121c({ points: [{ x: 4, y: 80, label: '(4, 80)' }] }, true),
+        alts: [no('Keep t = −4 too', 'Quédate también con t = −4', '−4 solves the equation, but it would mean before the stone was dropped.', '−4 resuelve la ecuación, pero sería antes de soltar la piedra.')] },
+    ],
+    check: { math: '5(4)² = 80', why: L('5 · 16 = 80, so after 4 s the stone has fallen 80 m.', '5 · 16 = 80, así que a los 4 s la piedra ha caído 80 m.') },
+    answer: L('4 seconds', '4 segundos'),
+  },
+]
+const FIG121: Lesson['figure'] = {
+  scene: plane([-7, 7], [-2, 30], { yScale: 5, fns: [{ f: quad(1, 0, 0), label: 'y = x²' }, { f: line(0, 25), tone: 'accent2', label: 'y = 25' }],
+    points: [{ x: -5, y: 25, label: '−5', tone: 'accent' }, { x: 5, y: 25, label: '5', tone: 'accent' }] }),
+  caption: L('x² = 25 asks where y = x² reaches height 25. It does so twice, at x = −5 and x = 5: two solutions.', 'x² = 25 pregunta dónde y = x² llega a la altura 25. Lo hace dos veces, en x = −5 y x = 5: dos soluciones.'),
+}
 
-const methodGame: Example = {
-  title: L('Solve x² + 10x + 7 = 0', 'Resuelve x² + 10x + 7 = 0'),
+/* 12.2: completing the square, drawn as an area with its corner missing */
+const SQ = (h: string, corner: string, missing: boolean): Scene =>
+  ({ kind: 'area', rows: ['x', h], cols: ['x', h], cells: [['x²', `${h}x`], [`${h}x`, corner]], ...(missing ? { missing: [[1, 1]] } : { focus: [[1, 1]] }) })
+const EX122: Example[] = [
+  {
+    title: L('Solve x² + 6x − 7 = 0 by completing the square', 'Resuelve x² + 6x − 7 = 0 completando el cuadrado'),
+    start: 'x² + 6x − 7 = 0',
+    scene: SQ('3', '9', true),
+    steps: [
+      { op: 'both', do: L('Add 7 to both sides', 'Suma 7 a ambos lados'), sym: '+7', focus: '− 7', math: 'x² + 6x = 7',
+        why: L('Clear the constant, so the left side is only the x² and x terms.', 'Quita la constante, para que a la izquierda queden solo los términos en x² y x.'),
+        alts: [no('Factor instead', 'Factoriza en su lugar', 'Here (x + 7)(x − 1) works, but completing the square also works when nothing factors.', 'Aquí (x + 7)(x − 1) funciona, pero completar el cuadrado sirve también cuando nada se factoriza.')] },
+      { op: 'both', do: L('Add (6/2)² = 9 to both sides', 'Suma (6/2)² = 9 a ambos lados'), sym: '+9', math: 'x² + 6x + 9 = 16',
+        why: L('Half of 6 is 3, and the missing 3 by 3 corner is 9; add it to both sides.', 'La mitad de 6 es 3, y la esquina de 3 por 3 que falta es 9; súmala en ambos lados.'),
+        scene: SQ('3', '9', false),
+        alts: [
+          no('Add 9 on the left only', 'Suma 9 solo a la izquierda', 'Then the sides are no longer equal: the right side gets 9 too, 7 + 9 = 16.', 'Entonces los lados dejan de ser iguales: la derecha también recibe 9, 7 + 9 = 16.'),
+          no('Add 36, which is 6²', 'Suma 36, que es 6²', 'The corner is (half of 6)², which is 3² = 9.', 'La esquina es (la mitad de 6)², es decir 3² = 9.'),
+        ] },
+      { op: 'factor', do: SQUARE_LEFT, focus: 'x² + 6x + 9', math: '(x + 3)² = 16',
+        why: L('The pieces now make a whole square with side x + 3.', 'Las piezas forman ahora un cuadrado entero de lado x + 3.'),
+        alts: [no('Write it as (x + 9)²', 'Escríbelo como (x + 9)²', 'The side is x + 3: (x + 9)² would be x² + 18x + 81.', 'El lado es x + 3: (x + 9)² sería x² + 18x + 81.')] },
+      { op: 'both', do: ROOT, sym: '±√', focus: '(x + 3)²', math: 'x + 3 = ±4',
+        why: L('4² and (−4)² are both 16.', '4² y (−4)² valen 16.'),
+        alts: [no('Take only x + 3 = 4', 'Toma solo x + 3 = 4', 'x + 3 = −4 works too, and it gives the second solution.', 'x + 3 = −4 también sirve, y da la segunda solución.')] },
+      { op: 'split', do: L('Subtract 3 and split', 'Resta 3 y separa'), focus: '±4', math: 'x = 1 | x = −7',
+        why: L('x = −3 + 4 = 1 or x = −3 − 4 = −7.', 'x = −3 + 4 = 1 o x = −3 − 4 = −7.'),
+        alts: [no('Add 3: x = 7 | x = −1', 'Suma 3: x = 7 | x = −1', 'x + 3 means 3 was added, so subtract 3 from both values.', 'x + 3 significa que se sumó 3, así que resta 3 a los dos valores.')] },
+    ],
+    check: { math: '1 + 6 − 7 = 0 | 49 − 42 − 7 = 0', why: L('x = 1: 1 + 6 − 7 = 0. x = −7: 49 − 42 − 7 = 0.', 'x = 1: 1 + 6 − 7 = 0. x = −7: 49 − 42 − 7 = 0.') },
+    answer: L('x = 1 or x = −7', 'x = 1 o x = −7'),
+  },
+  {
+    title: L('Write y = x² − 8x + 10 in vertex form', 'Escribe y = x² − 8x + 10 en forma de vértice'),
+    start: 'y = x² − 8x + 10',
+    scene: SQ('−4', '16', true),
+    steps: [
+      { op: 'evaluate', do: L('Find the corner: (half of −8)²', 'Halla la esquina: (la mitad de −8)²'), focus: '− 8x', math: '(−8/2)² = 16',
+        why: L('Half of −8 is −4, and (−4)² = 16 makes x² − 8x + 16 a perfect square.', 'La mitad de −8 es −4, y (−4)² = 16 hace de x² − 8x + 16 un cuadrado perfecto.'),
+        alts: [no('Use (−8)² = 64', 'Usa (−8)² = 64', 'The corner is (half of b)²: 4 by 4, which is 16.', 'La esquina es (la mitad de b)²: 4 por 4, es decir 16.')] },
+      { op: 'rewrite', do: L('Add 16 and take it away again', 'Suma 16 y vuelve a restarlo'), math: 'y = x² − 8x + 16 − 6',
+        why: L('+ 16 − 16 changes nothing, and −16 + 10 = −6.', '+ 16 − 16 no cambia nada, y −16 + 10 = −6.'),
+        scene: SQ('−4', '16', false),
+        alts: [no('Just add 16', 'Suma 16 sin más', 'There is no other side to balance, so adding 16 alone changes y. Take it away again.', 'No hay otro lado que equilibrar, así que sumar 16 sin más cambia y. Vuelve a restarlo.')] },
+      { op: 'factor', do: L('Write the square', 'Escribe el cuadrado'), focus: 'x² − 8x + 16', math: 'y = (x − 4)² − 6',
+        why: L('x² − 8x + 16 is (x − 4)², so the vertex is (4, −6).', 'x² − 8x + 16 es (x − 4)², así que el vértice es (4, −6).'),
+        scene: plane([-1, 8], [-7, 6], { fns: [{ f: { type: 'vertex', a: 1, h: 4, k: -6 }, label: 'y = (x − 4)² − 6' }], points: [{ x: 4, y: -6, label: '(4, −6)' }] }),
+        alts: [no('Write (x − 8)² − 6', 'Escribe (x − 8)² − 6', 'The side is half of −8: (x − 8)² would give −16x.', 'El lado es la mitad de −8: (x − 8)² daría −16x.')] },
+    ],
+    check: { math: '10 = (0 − 4)² − 6', why: L('At x = 0 both forms give 10: 16 − 6 = 10.', 'En x = 0 las dos formas dan 10: 16 − 6 = 10.') },
+    answer: L('y = (x − 4)² − 6, with vertex (4, −6)', 'y = (x − 4)² − 6, con vértice (4, −6)'),
+  },
+  {
+    title: L('Solve x² − 4x = 1', 'Resuelve x² − 4x = 1'),
+    start: 'x² − 4x = 1',
+    scene: SQ('−2', '4', true),
+    steps: [
+      { op: 'both', do: L('Add (−4/2)² = 4 to both sides', 'Suma (−4/2)² = 4 a ambos lados'), sym: '+4', math: 'x² − 4x + 4 = 5',
+        why: L('Half of −4 is −2, and (−2)² = 4 fills the corner.', 'La mitad de −4 es −2, y (−2)² = 4 llena la esquina.'),
+        scene: SQ('−2', '4', false),
+        alts: [no('Add 16, which is 4²', 'Suma 16, que es 4²', 'The corner is (half of b)² = (−2)² = 4, not b².', 'La esquina es (la mitad de b)² = (−2)² = 4, no b².')] },
+      { op: 'factor', do: SQUARE_LEFT, focus: 'x² − 4x + 4', math: '(x − 2)² = 5',
+        why: L('x² − 4x + 4 is (x − 2)(x − 2).', 'x² − 4x + 4 es (x − 2)(x − 2).'),
+        alts: [no('Write (x + 2)²', 'Escribe (x + 2)²', '(x + 2)² gives +4x; here the middle term is −4x.', '(x + 2)² da +4x; aquí el término del medio es −4x.')] },
+      { op: 'both', do: ROOT, sym: '±√', focus: '(x − 2)²', math: 'x − 2 = ±√5',
+        why: L('5 is not a perfect square, so the roots stay as ±√5.', '5 no es un cuadrado perfecto, así que las raíces quedan como ±√5.'),
+        alts: [no('Write x − 2 = ±5', 'Escribe x − 2 = ±5', '5² is 25, not 5: the root of 5 is √5, about 2.24.', '5² es 25, no 5: la raíz de 5 es √5, aproximadamente 2.24.')] },
+      { op: 'both', do: L('Add 2 to both sides', 'Suma 2 a ambos lados'), sym: '+2', focus: '− 2', math: 'x = 2 ± √5',
+        why: L('Adding 2 undoes the − 2.', 'Sumar 2 deshace el − 2.'),
+        alts: [no('Subtract 2: x = −2 ± √5', 'Resta 2: x = −2 ± √5', 'x − 2 means 2 was taken away, so add 2 to undo it.', 'x − 2 significa que se restó 2, así que suma 2 para deshacerlo.')] },
+    ],
+    check: { math: '(2 ± √5 − 2)² = 5', why: L('Put x = 2 ± √5 into (x − 2)², the start with its square completed: (±√5)² = 5.', 'Pon x = 2 ± √5 en (x − 2)², la ecuación inicial con el cuadrado completado: (±√5)² = 5.') },
+    answer: L('x = 2 + √5 or x = 2 − √5, about 4.24 and −0.24', 'x = 2 + √5 o x = 2 − √5, aproximadamente 4.24 y −0.24'),
+  },
+]
+const FIG122: Lesson['figure'] = {
+  scene: SQ('3', '9', true),
+  caption: L('x² + 6x is a square with a corner missing. The two 3x strips need a 3 by 3 corner, 9, to make (x + 3)².', 'x² + 6x es un cuadrado al que le falta una esquina. Las dos tiras de 3x necesitan una esquina de 3 por 3, es decir 9, para formar (x + 3)².'),
+}
+
+/* 12.3: the formula and the discriminant */
+const P123 = (f: Fn, label: string, x: [number, number], y: [number, number]) => (more: More = {}) => plane(x, y, { fns: [{ f, label }], ...more })
+const P123a = P123(quad(1, -4, 1), 'y = x² − 4x + 1', [-1, 5], [-4, 6])
+const P123b = P123(quad(2, 3, -2), 'y = 2x² + 3x − 2', [-3, 2], [-4, 6])
+const P123c = P123(quad(1, 2, 5), 'y = x² + 2x + 5', [-4, 3], [-2, 10])
+const EX123: Example[] = [
+  {
+    title: L('Solve x² − 4x + 1 = 0 with the formula', 'Resuelve x² − 4x + 1 = 0 con la fórmula'),
+    start: 'x² − 4x + 1 = 0',
+    scene: P123a(),
+    steps: [
+      { op: 'rewrite', do: READ_ABC, focus: 'x² − 4x + 1', math: 'a = 1, b = −4, c = 1', why: ABC_WHY,
+        alts: [no('Read b = 4', 'Lee b = 4', 'The sign belongs to the term: −4x means b = −4.', 'El signo pertenece al término: −4x significa b = −4.')] },
+      { op: 'evaluate', do: WORK_D, math: 'D = 16 − 4 = 12',
+        why: L('(−4)² − 4 · 1 · 1 = 16 − 4. D > 0, so there are two real solutions.', '(−4)² − 4 · 1 · 1 = 16 − 4. D > 0, así que hay dos soluciones reales.'),
+        alts: [no('Write (−4)² as −16', 'Escribe (−4)² como −16', 'A negative times a negative is positive: (−4)² = 16.', 'Negativo por negativo es positivo: (−4)² = 16.')] },
+      { op: 'substitute', do: INTO_FORMULA, math: 'x = (4 ± √12)/2',
+        why: L('−b is −(−4) = 4, and 2a is 2.', '−b es −(−4) = 4, y 2a es 2.'),
+        alts: [no('Put −4 on top', 'Pon −4 arriba', 'The formula starts with −b, and −(−4) = 4.', 'La fórmula empieza con −b, y −(−4) = 4.')] },
+      { op: 'evaluate', do: L('Simplify: √12 = 2√3', 'Simplifica: √12 = 2√3'), focus: '(4 ± √12)/2', math: 'x = 2 ± √3',
+        why: L('√12 = √4 · √3 = 2√3, and dividing both terms by 2 gives 2 ± √3.', '√12 = √4 · √3 = 2√3, y al dividir los dos términos entre 2 queda 2 ± √3.'),
+        scene: P123a({ points: [{ x: 3.73, y: 0, label: '≈ 3.73', tone: 'accent' }, { x: 0.27, y: 0, label: '≈ 0.27', tone: 'accent' }] }),
+        alts: [no('Divide only the 4 by 2: 2 ± √12', 'Divide solo el 4 entre 2: 2 ± √12', 'The 2 underneath divides the whole top, both 4 and √12.', 'El 2 de abajo divide todo el numerador, el 4 y también √12.')] },
+    ],
+    check: { math: '(2 ± √3)² − 4(2 ± √3) + 1 = 0', why: L('(2 + √3)² = 7 + 4√3; take away 8 + 4√3 and add 1 to get 0. The same works with −.', '(2 + √3)² = 7 + 4√3; resta 8 + 4√3 y suma 1 para obtener 0. Lo mismo vale con −.') },
+    answer: L('x = 2 ± √3, about 3.73 and 0.27', 'x = 2 ± √3, aproximadamente 3.73 y 0.27'),
+  },
+  {
+    title: L('Solve 2x² + 3x − 2 = 0', 'Resuelve 2x² + 3x − 2 = 0'),
+    start: '2x² + 3x − 2 = 0',
+    scene: P123b(),
+    steps: [
+      { op: 'rewrite', do: READ_ABC, focus: '2x² + 3x − 2', math: 'a = 2, b = 3, c = −2', why: ABC_WHY,
+        alts: [no('Read c = 2', 'Lee c = 2', 'The constant is − 2: its sign comes with it, so c = −2.', 'La constante es − 2: su signo va con ella, así que c = −2.')] },
+      { op: 'evaluate', do: WORK_D, math: 'D = 9 + 16 = 25',
+        why: L('3² − 4 · 2 · (−2) = 9 + 16: subtracting a negative adds.', '3² − 4 · 2 · (−2) = 9 + 16: restar un negativo suma.'),
+        alts: [no('Write D = 9 − 16', 'Escribe D = 9 − 16', 'c is −2, so −4ac = −4 · 2 · (−2) = +16.', 'c es −2, así que −4ac = −4 · 2 · (−2) = +16.')] },
+      { op: 'substitute', do: INTO_FORMULA, math: 'x = (−3 ± 5)/4',
+        why: L('√25 = 5, −b = −3 and 2a = 4.', '√25 = 5, −b = −3 y 2a = 4.'),
+        alts: [
+          no('Divide by 2', 'Divide entre 2', 'The bottom is 2a, and a = 2, so it is 4.', 'El denominador es 2a, y a = 2, así que es 4.'),
+          no('Factor instead', 'Factoriza en su lugar', 'Fine too: D = 25 is a perfect square, so (2x − 1)(x + 2) = 0 gives the same answers.', 'También vale: D = 25 es un cuadrado perfecto, así que (2x − 1)(x + 2) = 0 da las mismas respuestas.'),
+        ] },
+      { op: 'split', do: L('Work out each sign', 'Calcula cada signo'), focus: '(−3 ± 5)/4', math: 'x = 1/2 | x = −2',
+        why: L('(−3 + 5)/4 = 2/4 = 1/2 and (−3 − 5)/4 = −8/4 = −2.', '(−3 + 5)/4 = 2/4 = 1/2 y (−3 − 5)/4 = −8/4 = −2.'),
+        scene: P123b({ points: [{ x: 0.5, y: 0, label: '1/2', tone: 'accent' }, { x: -2, y: 0, label: '−2', tone: 'accent' }] }),
+        alts: [no('Work out (−3 − 5)/4 as −1/2', 'Calcula (−3 − 5)/4 como −1/2', '−3 − 5 is −8, and −8/4 = −2.', '−3 − 5 es −8, y −8/4 = −2.')] },
+    ],
+    check: { math: '1/2 + 3/2 − 2 = 0 | 8 − 6 − 2 = 0', why: L('x = 1/2: 2 · 1/4 + 3/2 − 2 = 0. x = −2: 8 − 6 − 2 = 0.', 'x = 1/2: 2 · 1/4 + 3/2 − 2 = 0. x = −2: 8 − 6 − 2 = 0.') },
+    answer: L('x = 1/2 or x = −2', 'x = 1/2 o x = −2'),
+  },
+  {
+    title: L('How many real solutions has x² + 2x + 5 = 0?', '¿Cuántas soluciones reales tiene x² + 2x + 5 = 0?'),
+    start: 'x² + 2x + 5 = 0',
+    scene: P123c(),
+    steps: [
+      { op: 'rewrite', do: READ_ABC, focus: 'x² + 2x + 5', math: 'a = 1, b = 2, c = 5', why: ABC_WHY,
+        alts: [no('Skip straight to the formula', 'Ve directo a la fórmula', 'Allowed, but D first tells you whether there are any real solutions at all.', 'Se puede, pero D primero te dice si hay alguna solución real.')] },
+      { op: 'evaluate', do: WORK_D, math: 'D = 4 − 20 = −16',
+        why: L('2² − 4 · 1 · 5 = 4 − 20.', '2² − 4 · 1 · 5 = 4 − 20.'),
+        alts: [no('Write D = 4 + 20', 'Escribe D = 4 + 20', 'D is b² minus 4ac: 4 − 4 · 1 · 5 = 4 − 20.', 'D es b² menos 4ac: 4 − 4 · 1 · 5 = 4 − 20.')] },
+      { op: 'rewrite', do: L('Read the sign of D', 'Mira el signo de D'), focus: '−16', math: 'D < 0',
+        why: L('No real number squares to a negative, so √D is not real: no real solutions, and the parabola misses the x-axis.', 'Ningún número real al cuadrado da negativo, así que √D no es real: no hay soluciones reales, y la parábola no toca el eje x.'),
+        scene: P123c({ points: [{ x: -1, y: 4, label: '(−1, 4)' }] }),
+        alts: [no('Take √−16 = −4', 'Toma √−16 = −4', '(−4)² = 16, not −16: no real number squares to a negative.', '(−4)² = 16, no −16: ningún número real al cuadrado da negativo.')] },
+    ],
+    check: { math: '(x + 1)² + 4 ≥ 4', why: L('x² + 2x + 5 is (x + 1)² + 4, never below 4, so it is never 0.', 'x² + 2x + 5 es (x + 1)² + 4, nunca menor que 4, así que nunca vale 0.') },
+    answer: L('None: D = −16 is negative, so there are no real solutions.', 'Ninguna: D = −16 es negativo, así que no hay soluciones reales.'),
+  },
+]
+const FIG123: Lesson['figure'] = {
+  scene: plane([-4, 4], [-4, 6], {
+    fns: [{ f: quad(1, 0, -3), tone: 'good' }, { f: quad(1, 0, 0), tone: 'accent' }, { f: quad(1, 0, 2), tone: 'bad' }],
+    points: [{ x: -1.73, y: 0, tone: 'good' }, { x: 1.73, y: 0, tone: 'good' }, { x: 0, y: 0, tone: 'accent' }],
+    label: L('Three copies of y = x², one above another: the lowest crosses the x-axis twice, the middle one touches it at 0, the highest misses it.', 'Tres copias de y = x², una sobre otra: la más baja corta el eje x dos veces, la del medio lo toca en 0 y la más alta no lo toca.') }),
+  caption: L('The same parabola at three heights. The lowest (green) crosses the x-axis twice: D > 0. The middle one touches it once: D = 0. The highest (red) misses it: D < 0.', 'La misma parábola a tres alturas. La más baja (verde) corta el eje x dos veces: D > 0. La del medio lo toca una vez: D = 0. La más alta (roja) no lo toca: D < 0.'),
+}
+
+/* 12.4: choosing a method. Every example and game round starts with the choice, read off the flow chart. */
+const METHODS = (focus?: number): Scene => ({ kind: 'flow', focus, nodes: [
+  { label: L('No x term?', '¿Sin término en x?'), value: L('Square roots', 'Raíces cuadradas') },
+  { label: L('Is D a perfect square?', '¿D es un cuadrado perfecto?'), value: L('Factor', 'Factoriza') },
+  { label: L('a = 1 and b even?', '¿a = 1 y b par?'), value: L('Complete the square', 'Completa el cuadrado') },
+  { label: L('Otherwise', 'Si no'), value: L('The formula', 'La fórmula') },
+] })
+const CHOOSE = {
+  roots: L('Choose square roots', 'Elige raíces cuadradas'),
+  factor: L('Choose factoring', 'Elige factorizar'),
+  complete: L('Choose completing the square', 'Elige completar el cuadrado'),
+  formula: L('Choose the formula', 'Elige la fórmula'),
+}
+const pick = (method: keyof typeof CHOOSE, whyEn: string, whyEs: string) => ({ do: CHOOSE[method], why: L(whyEn, whyEs) })
+const methodMain: Example = {
+  title: L('Solve x² + 10x + 7 = 0 the quickest way', 'Resuelve x² + 10x + 7 = 0 por el camino más rápido'),
   start: 'x² + 10x + 7 = 0',
+  scene: METHODS(),
   steps: [
-    { op: 'both', do: L('Complete the square: move the 7 across', 'Completa el cuadrado: pasa el 7 al otro lado'), sym: '−7', focus: '+ 7', parts: ['x²', '+ 10x', '+ 7'], math: 'x² + 10x = −7',
-      why: L('D = 100 − 28 = 72 is not a perfect square, but a = 1 and b = 10 is even.', 'D = 100 − 28 = 72 no es un cuadrado perfecto, pero a = 1 y b = 10 es par.'),
-      alts: [{ do: L('Factor', 'Factorizar'), why: L('D = 72 is not a perfect square, so it does not factor with whole numbers.', 'D = 72 no es un cuadrado perfecto, así que no se factoriza con enteros.') },
-        { do: L('Use the formula', 'Usar la fórmula'), why: L('It works, but with b even, completing the square is shorter.', 'Funciona, pero con b par completar el cuadrado es más corto.') }] },
-    { op: 'both', do: L('Add (10/2)² = 25 to both sides', 'Suma (10/2)² = 25 a ambos lados'), sym: '+25', math: 'x² + 10x + 25 = 18',
-      why: L('25 fills the corner of the square.', 'El 25 llena la esquina del cuadrado.') },
-    { op: 'factor', do: L('Write the left side as a square', 'Escribe el lado izquierdo como un cuadrado'), focus: 'x² + 10x + 25', math: '(x + 5)² = 18',
-      why: L('x² + 10x + 25 is a perfect square: (x + 5)².', 'x² + 10x + 25 es un cuadrado perfecto: (x + 5)².') },
-    { op: 'both', do: L('Take ± the square root of both sides', 'Saca la raíz cuadrada de ambos lados, con ±'), sym: '±√', focus: '(x + 5)²', math: 'x + 5 = ±3√2',
-      why: L('√18 = √9 · √2 = 3√2.', '√18 = √9 · √2 = 3√2.') },
+    { op: 'evaluate', do: CHOOSE.complete, math: 'D = 100 − 28 = 72',
+      why: L('72 is not a perfect square, so it will not factor nicely; but a = 1 and b = 10 is even, so halving b gives whole numbers.', '72 no es un cuadrado perfecto, así que no se factoriza bien; pero a = 1 y b = 10 es par, así que la mitad de b es entera.'),
+      scene: METHODS(2),
+      alts: [
+        pick('factor', 'No two whole numbers multiply to 7 and add to 10: D = 72 is not a perfect square.', 'No hay dos enteros que multipliquen 7 y sumen 10: D = 72 no es un cuadrado perfecto.'),
+        pick('formula', 'It works, but it gives (−10 ± √72)/2 to simplify; with b even, completing the square is shorter.', 'Funciona, pero da (−10 ± √72)/2 para simplificar; con b par, completar el cuadrado es más corto.'),
+      ] },
+    { op: 'both', do: L('Subtract 7 from both sides', 'Resta 7 a ambos lados'), sym: '−7', math: 'x² + 10x = −7',
+      why: L('Clear the constant to leave room for the square’s corner.', 'Quita la constante para dejar sitio a la esquina del cuadrado.'),
+      alts: [no('Add 25 first', 'Suma 25 primero', 'Then the left side is x² + 10x + 32, not a perfect square: clear the 7 first.', 'Entonces la izquierda es x² + 10x + 32, que no es un cuadrado perfecto: quita antes el 7.')] },
+    { op: 'both', do: L('Add (10/2)² = 25 and write the square', 'Suma (10/2)² = 25 y escribe el cuadrado'), sym: '+25', math: '(x + 5)² = 18',
+      why: L('25 fills the corner, so x² + 10x + 25 = (x + 5)², and −7 + 25 = 18.', '25 llena la esquina, así que x² + 10x + 25 = (x + 5)², y −7 + 25 = 18.'),
+      alts: [no('Add 25 on the left only', 'Suma 25 solo a la izquierda', 'Both sides must get 25, or the equation stops being true: −7 + 25 = 18.', 'Los dos lados deben recibir 25, o la ecuación deja de ser cierta: −7 + 25 = 18.')] },
+    { op: 'both', do: ROOT, sym: '±√', focus: '(x + 5)²', math: 'x + 5 = ±3√2',
+      why: L('√18 = √9 · √2 = 3√2, and both signs square to 18.', '√18 = √9 · √2 = 3√2, y los dos signos al cuadrado dan 18.'),
+      alts: [no('Write x + 5 = ±9', 'Escribe x + 5 = ±9', '9 is half of 18. √18 = 3√2, about 4.24.', '9 es la mitad de 18. √18 = 3√2, aproximadamente 4.24.')] },
     { op: 'both', do: L('Subtract 5 from both sides', 'Resta 5 a ambos lados'), sym: '−5', focus: '+ 5', math: 'x = −5 ± 3√2',
-      why: L('Undo the + 5 to leave x alone.', 'Deshaz el + 5 para dejar x sola.') },
+      why: L('Subtracting 5 undoes the + 5.', 'Restar 5 deshace el + 5.'),
+      alts: [no('Add 5: x = 5 ± 3√2', 'Suma 5: x = 5 ± 3√2', 'x + 5 means 5 was added, so subtract 5.', 'x + 5 significa que se sumó 5, así que resta 5.')] },
   ],
-  check: { math: '(−5 ± 3√2)² + 10(−5 ± 3√2) + 7 = 0', why: L('Both values make the left side 0.', 'Los dos valores hacen 0 el lado izquierdo.') },
-  answer: L('x = −5 ± 3√2', 'x = −5 ± 3√2'),
+  check: { math: '(−5 ± 3√2 + 5)² = 18', why: L('Put x = −5 ± 3√2 into (x + 5)², the start with its square completed: (±3√2)² = 9 · 2 = 18.', 'Pon x = −5 ± 3√2 en (x + 5)², la ecuación inicial con el cuadrado completado: (±3√2)² = 9 · 2 = 18.') },
+  answer: L('x = −5 ± 3√2, about −0.76 and −9.24', 'x = −5 ± 3√2, aproximadamente −0.76 y −9.24'),
+}
+const EX124: Example[] = [
+  methodMain,
+  {
+    title: L('Solve 3x² − 7x + 1 = 0 the quickest way', 'Resuelve 3x² − 7x + 1 = 0 por el camino más rápido'),
+    start: '3x² − 7x + 1 = 0',
+    scene: METHODS(),
+    steps: [
+      { op: 'evaluate', do: CHOOSE.formula, math: 'D = 49 − 12 = 37',
+        why: L('37 is not a perfect square, so there are no whole-number factors, and a = 3 would bring fractions into completing the square.', '37 no es un cuadrado perfecto, así que no hay factores enteros, y con a = 3 completar el cuadrado traería fracciones.'),
+        scene: METHODS(3),
+        alts: [
+          pick('factor', 'D = 37 is not a perfect square, so it does not factor over whole numbers.', 'D = 37 no es un cuadrado perfecto, así que no se factoriza con enteros.'),
+          pick('complete', 'Possible, but a = 3 and b = −7 give (x − 7/6)²: fractions all the way.', 'Se puede, pero a = 3 y b = −7 dan (x − 7/6)²: fracciones todo el rato.'),
+        ] },
+      { op: 'substitute', do: INTO_FORMULA, math: 'x = (7 ± √37)/6',
+        why: L('−b = −(−7) = 7, and 2a = 6.', '−b = −(−7) = 7, y 2a = 6.'),
+        alts: [
+          no('Put 2 underneath', 'Pon 2 abajo', 'The bottom is 2a, and a = 3, so it is 6.', 'El denominador es 2a, y a = 3, así que es 6.'),
+          no('Start with −7 on top', 'Empieza con −7 arriba', 'The formula starts with −b, and −(−7) = 7.', 'La fórmula empieza con −b, y −(−7) = 7.'),
+        ] },
+      { op: 'split', do: L('Estimate each root', 'Estima cada raíz'), focus: '(7 ± √37)/6', math: 'x ≈ 2.18 | x ≈ 0.15',
+        why: L('√37 ≈ 6.08: (7 + 6.08)/6 ≈ 2.18 and (7 − 6.08)/6 ≈ 0.15.', '√37 ≈ 6.08: (7 + 6.08)/6 ≈ 2.18 y (7 − 6.08)/6 ≈ 0.15.'),
+        alts: [no('Cancel to 7/6 ± √37', 'Simplifica a 7/6 ± √37', 'The 6 divides both terms: (7 ± √37)/6 is 7/6 ± √37/6.', 'El 6 divide los dos términos: (7 ± √37)/6 es 7/6 ± √37/6.')] },
+    ],
+    check: { math: '3(2.18)² − 7(2.18) + 1 ≈ 0', why: L('14.26 − 15.26 + 1 ≈ 0, and 0.15 works the same way.', '14.26 − 15.26 + 1 ≈ 0, y con 0.15 pasa lo mismo.') },
+    answer: L('x = (7 ± √37)/6, about 2.18 and 0.15', 'x = (7 ± √37)/6, aproximadamente 2.18 y 0.15'),
+  },
+  {
+    title: L('Solve x² + x − 20 = 0 the quickest way', 'Resuelve x² + x − 20 = 0 por el camino más rápido'),
+    start: 'x² + x − 20 = 0',
+    scene: METHODS(),
+    steps: [
+      { op: 'evaluate', do: CHOOSE.factor, math: 'D = 1 + 80 = 81',
+        why: L('81 = 9² is a perfect square, so the quadratic factors over whole numbers.', '81 = 9² es un cuadrado perfecto, así que la cuadrática se factoriza con enteros.'),
+        scene: METHODS(1),
+        alts: [
+          pick('complete', 'b = 1 is odd, so halves appear: (x + 1/2)². Factoring is quicker.', 'b = 1 es impar, así que salen mitades: (x + 1/2)². Factorizar es más rápido.'),
+          pick('formula', 'It works, (−1 ± 9)/2, but factoring gets there in one line.', 'Funciona, (−1 ± 9)/2, pero factorizando se llega en una línea.'),
+        ] },
+      { op: 'factor', do: L('Factor', 'Factoriza'), math: '(x + 5)(x − 4) = 0',
+        why: L('5 and −4 multiply to −20 and add to 1.', '5 y −4 multiplican −20 y suman 1.'),
+        alts: [no('Factor as (x − 5)(x + 4)', 'Factoriza como (x − 5)(x + 4)', 'Those add to −1; the x term here is +x.', 'Esos suman −1; aquí el término en x es +x.')] },
+      { op: 'split', do: EACH_FACTOR, focus: '(x + 5)(x − 4)', math: 'x = −5 | x = 4', why: ZERO_RULE,
+        alts: [no('Read the roots as 5 and −4', 'Lee las raíces como 5 y −4', 'x + 5 = 0 gives x = −5: the sign flips.', 'x + 5 = 0 da x = −5: el signo cambia.')] },
+    ],
+    check: { math: '25 − 5 − 20 = 0 | 16 + 4 − 20 = 0', why: L('x = −5: 25 − 5 − 20 = 0. x = 4: 16 + 4 − 20 = 0.', 'x = −5: 25 − 5 − 20 = 0. x = 4: 16 + 4 − 20 = 0.') },
+    answer: L('x = −5 or x = 4', 'x = −5 o x = 4'),
+  },
+]
+/** The game: four new equations, one per method. */
+const methodGame: Example[] = [
+  {
+    title: L('Solve 2x² = 50', 'Resuelve 2x² = 50'),
+    start: '2x² = 50',
+    scene: METHODS(),
+    steps: [
+      { op: 'both', do: L('Choose square roots: divide by 2', 'Elige raíces cuadradas: divide entre 2'), sym: '÷2', focus: '2', math: 'x² = 25',
+        why: L('There is no x term, so get x² alone and take roots.', 'No hay término en x, así que deja x² solo y saca raíces.'),
+        scene: METHODS(0),
+        alts: [
+          no('Choose factoring: subtract 50', 'Elige factorizar: resta 50', 'It works, 2(x − 5)(x + 5) = 0, but square roots finish in two moves.', 'Funciona, 2(x − 5)(x + 5) = 0, pero con raíces se acaba en dos pasos.'),
+          no('Choose the formula: subtract 50', 'Elige la fórmula: resta 50', 'It works with b = 0, but here it is the long way round.', 'Funciona con b = 0, pero aquí es el camino largo.'),
+        ] },
+      { op: 'split', do: ROOT, focus: 'x²', math: 'x = 5 | x = −5',
+        why: L('5² and (−5)² are both 25.', '5² y (−5)² valen 25.'),
+        alts: [no('Take only x = 5', 'Toma solo x = 5', '(−5)² = 25 too, so −5 is also a solution.', '(−5)² = 25 también, así que −5 también es solución.')] },
+    ],
+    check: { math: '2(±5)² = 50', why: L('5² and (−5)² are 25, and 2 · 25 = 50.', '5² y (−5)² valen 25, y 2 · 25 = 50.') },
+    answer: L('x = 5 or x = −5', 'x = 5 o x = −5'),
+  },
+  {
+    title: L('Solve x² − 3x − 10 = 0', 'Resuelve x² − 3x − 10 = 0'),
+    start: 'x² − 3x − 10 = 0',
+    scene: METHODS(),
+    steps: [
+      { op: 'evaluate', do: CHOOSE.factor, math: 'D = 9 + 40 = 49',
+        why: L('49 = 7² is a perfect square, so it factors over whole numbers.', '49 = 7² es un cuadrado perfecto, así que se factoriza con enteros.'),
+        scene: METHODS(1),
+        alts: [
+          pick('complete', 'b = −3 is odd, so halves appear: (x − 3/2)². Factoring is quicker.', 'b = −3 es impar, así que salen mitades: (x − 3/2)². Factorizar es más rápido.'),
+          pick('formula', 'It works, (3 ± 7)/2, but factoring gets there in one line.', 'Funciona, (3 ± 7)/2, pero factorizando se llega en una línea.'),
+        ] },
+      { op: 'factor', do: L('Factor', 'Factoriza'), math: '(x − 5)(x + 2) = 0',
+        why: L('−5 and 2 multiply to −10 and add to −3.', '−5 y 2 multiplican −10 y suman −3.'),
+        alts: [no('Factor as (x + 5)(x − 2)', 'Factoriza como (x + 5)(x − 2)', 'Those add to +3; you need −3.', 'Esos suman +3; necesitas −3.')] },
+      { op: 'split', do: EACH_FACTOR, focus: '(x − 5)(x + 2)', math: 'x = 5 | x = −2', why: ZERO_RULE,
+        alts: [no('Read the roots as −5 and 2', 'Lee las raíces como −5 y 2', 'x − 5 = 0 gives x = 5: the sign flips.', 'x − 5 = 0 da x = 5: el signo cambia.')] },
+    ],
+    check: { math: '25 − 15 − 10 = 0 | 4 + 6 − 10 = 0', why: L('x = 5: 25 − 15 − 10 = 0. x = −2: 4 + 6 − 10 = 0.', 'x = 5: 25 − 15 − 10 = 0. x = −2: 4 + 6 − 10 = 0.') },
+    answer: L('x = 5 or x = −2', 'x = 5 o x = −2'),
+  },
+  {
+    title: L('Solve x² − 6x + 4 = 0', 'Resuelve x² − 6x + 4 = 0'),
+    start: 'x² − 6x + 4 = 0',
+    scene: METHODS(),
+    steps: [
+      { op: 'evaluate', do: CHOOSE.complete, math: 'D = 36 − 16 = 20',
+        why: L('20 is not a perfect square, so there are no whole-number factors; but a = 1 and b = −6 is even.', '20 no es un cuadrado perfecto, así que no hay factores enteros; pero a = 1 y b = −6 es par.'),
+        scene: METHODS(2),
+        alts: [
+          pick('factor', 'No two whole numbers multiply to 4 and add to −6: D = 20 is not a perfect square.', 'No hay dos enteros que multipliquen 4 y sumen −6: D = 20 no es un cuadrado perfecto.'),
+          pick('formula', 'It works, (6 ± √20)/2, but √20 then needs simplifying; with b even, completing the square is shorter.', 'Funciona, (6 ± √20)/2, pero luego hay que simplificar √20; con b par, completar el cuadrado es más corto.'),
+        ] },
+      { op: 'both', do: L('Subtract 4 from both sides', 'Resta 4 a ambos lados'), sym: '−4', math: 'x² − 6x = −4',
+        why: L('Clear the constant to leave room for the corner.', 'Quita la constante para dejar sitio a la esquina.'),
+        alts: [no('Add 4 to both sides', 'Suma 4 a ambos lados', '+ 4 is undone by subtracting 4, not by adding it.', '+ 4 se deshace restando 4, no sumándolo.')] },
+      { op: 'both', do: L('Add (−6/2)² = 9 and write the square', 'Suma (−6/2)² = 9 y escribe el cuadrado'), sym: '+9', math: '(x − 3)² = 5',
+        why: L('Half of −6 is −3 and (−3)² = 9; −4 + 9 = 5.', 'La mitad de −6 es −3 y (−3)² = 9; −4 + 9 = 5.'),
+        alts: [no('Add 36, which is 6²', 'Suma 36, que es 6²', 'The corner is (half of b)², which is (−3)² = 9.', 'La esquina es (la mitad de b)², es decir (−3)² = 9.')] },
+      { op: 'both', do: ROOT, sym: '±√', focus: '(x − 3)²', math: 'x − 3 = ±√5',
+        why: L('√5 and −√5 both square to 5.', '√5 y −√5 al cuadrado dan 5.'),
+        alts: [no('Take only x − 3 = √5', 'Toma solo x − 3 = √5', '−√5 squares to 5 too: keep the ±.', '−√5 al cuadrado también da 5: conserva el ±.')] },
+      { op: 'both', do: L('Add 3 to both sides', 'Suma 3 a ambos lados'), sym: '+3', focus: '− 3', math: 'x = 3 ± √5',
+        why: L('Adding 3 undoes the − 3.', 'Sumar 3 deshace el − 3.'),
+        alts: [no('Subtract 3: x = −3 ± √5', 'Resta 3: x = −3 ± √5', 'x − 3 means 3 was taken away, so add 3.', 'x − 3 significa que se restó 3, así que suma 3.')] },
+    ],
+    check: { math: '(3 ± √5 − 3)² = 5', why: L('Put x = 3 ± √5 into (x − 3)², the start with its square completed: (±√5)² = 5.', 'Pon x = 3 ± √5 en (x − 3)², la ecuación inicial con el cuadrado completado: (±√5)² = 5.') },
+    answer: L('x = 3 ± √5', 'x = 3 ± √5'),
+  },
+  {
+    title: L('Solve 2x² + 5x − 1 = 0', 'Resuelve 2x² + 5x − 1 = 0'),
+    start: '2x² + 5x − 1 = 0',
+    scene: METHODS(),
+    steps: [
+      { op: 'evaluate', do: CHOOSE.formula, math: 'D = 25 + 8 = 33',
+        why: L('33 is not a perfect square and a = 2, so no shortcut fits; the formula always works.', '33 no es un cuadrado perfecto y a = 2, así que no hay atajo; la fórmula funciona siempre.'),
+        scene: METHODS(3),
+        alts: [
+          pick('factor', 'D = 33 is not a perfect square: there are no whole-number factors.', 'D = 33 no es un cuadrado perfecto: no hay factores enteros.'),
+          pick('complete', 'With a = 2 and b = 5 you get (x + 5/4)²: quarters all the way.', 'Con a = 2 y b = 5 sale (x + 5/4)²: cuartos todo el rato.'),
+        ] },
+      { op: 'substitute', do: INTO_FORMULA, math: 'x = (−5 ± √33)/4',
+        why: L('−b = −5 and 2a = 4.', '−b = −5 y 2a = 4.'),
+        alts: [
+          no('Put 2 underneath', 'Pon 2 abajo', 'The bottom is 2a = 4, not 2.', 'El denominador es 2a = 4, no 2.'),
+          no('Start with 5 on top', 'Empieza con 5 arriba', 'The formula starts with −b, and b = 5, so −5.', 'La fórmula empieza con −b, y b = 5, así que −5.'),
+        ] },
+    ],
+    check: { math: '2(0.186)² + 5(0.186) − 1 ≈ 0', why: L('x ≈ 0.186 gives 0.069 + 0.93 − 1 ≈ 0; x ≈ −2.69 works too.', 'x ≈ 0.186 da 0.069 + 0.93 − 1 ≈ 0; x ≈ −2.69 también sirve.') },
+    answer: L('x = (−5 ± √33)/4, about 0.19 and −2.69', 'x = (−5 ± √33)/4, aproximadamente 0.19 y −2.69'),
+  },
+]
+const FIG124: Lesson['figure'] = {
+  scene: METHODS(),
+  caption: L('Ask the questions from the top and stop at the first yes. The formula at the bottom always works.', 'Haz las preguntas desde arriba y para en el primer sí. La fórmula del final funciona siempre.'),
+}
+
+/* 12.5: choosing a model from differences */
+const diffRow = (en: string, es: string, values: string[]) => ({ label: L(en, es), values })
+const T125a = (diffs: { label: LText; values: string[] }[] = []): Scene => ({ kind: 'table', head: ['x', 'y'], rows: [0, 1, 2, 3, 4].map(x => [String(x), String(x * x + 2 * x + 2)]), diffs })
+const T125b = (diffs: { label: LText; values: string[] }[] = []): Scene => ({ kind: 'table', head: [L('year', 'año'), '$'], rows: [['0', '500'], ['1', '520'], ['2', '540.8']], diffs })
+const T125c = (diffs: { label: LText; values: string[] }[] = []): Scene => ({ kind: 'table', head: ['km', '$'], rows: [['0', '3'], ['1', '5'], ['2', '7'], ['3', '9']], diffs })
+const FIRST = (values: string[]) => diffRow('1st differences', '1.ª diferencias', values)
+const FIRST_STEP = L('Take the first differences', 'Calcula las primeras diferencias')
+const MODEL = L('Write the model', 'Escribe el modelo')
+const EX125: Example[] = [
+  {
+    title: L('Which model fits y = 2, 5, 10, 17, 26 for x = 0 to 4?', '¿Qué modelo encaja con y = 2, 5, 10, 17, 26 para x = 0 a 4?'),
+    start: 'y = 2, 5, 10, 17, 26',
+    scene: T125a(),
+    steps: [
+      { op: 'evaluate', do: FIRST_STEP, math: 'Δy = 3, 5, 7, 9',
+        why: L('5 − 2, 10 − 5, 17 − 10 and 26 − 17 are not equal, so it is not linear.', '5 − 2, 10 − 5, 17 − 10 y 26 − 17 no son iguales, así que no es lineal.'),
+        scene: T125a([FIRST(['+3', '+5', '+7', '+9'])]),
+        alts: [no('Call it linear: y goes up every time', 'Di que es lineal: y sube cada vez', 'Linear needs the same rise at every step; 3, 5, 7, 9 keeps growing.', 'Lo lineal necesita la misma subida en cada paso; 3, 5, 7, 9 sigue creciendo.')] },
+      { op: 'evaluate', do: L('Take the second differences', 'Calcula las segundas diferencias'), math: 'Δ²y = 2, 2, 2',
+        why: L('The differences of the differences (Δ²y) are constant, and that means a quadratic model.', 'Las diferencias de las diferencias (Δ²y) son constantes, y eso indica un modelo cuadrático.'),
+        scene: T125a([FIRST(['+3', '+5', '+7', '+9']), diffRow('2nd differences', '2.ª diferencias', ['+2', '+2', '+2'])]),
+        alts: [no('Call it exponential: the differences grow', 'Di que es exponencial: las diferencias crecen', 'Exponential needs a constant ratio, and 5/2 = 2.5 but 10/5 = 2.', 'Lo exponencial necesita una razón constante, y 5/2 = 2.5 pero 10/5 = 2.')] },
+      { op: 'substitute', do: L('Find a, b and c', 'Halla a, b y c'), math: 'y = x² + 2x + 2',
+        why: L('The second difference is 2a, so a = 1; x = 0 gives c = 2; x = 1 gives 1 + b + 2 = 5, so b = 2.', 'La segunda diferencia es 2a, así que a = 1; x = 0 da c = 2; x = 1 da 1 + b + 2 = 5, así que b = 2.'),
+        scene: plane([-1, 5], [0, 30], { yScale: 5, fns: [{ f: quad(1, 2, 2), label: 'y = x² + 2x + 2' }], points: [0, 1, 2, 3, 4].map(x => ({ x, y: x * x + 2 * x + 2 })) }),
+        alts: [no('Use a = 2, the second difference', 'Usa a = 2, la segunda diferencia', 'The second difference is 2a, so a = 2/2 = 1. With a = 2, x = 4 would give 38, not 26.', 'La segunda diferencia es 2a, así que a = 2/2 = 1. Con a = 2, x = 4 daría 38, no 26.')] },
+    ],
+    check: { math: '26 = 4² + 2(4) + 2', why: L('16 + 8 + 2 = 26: the last point fits, and so do the others.', '16 + 8 + 2 = 26: el último punto encaja, y los demás también.') },
+    answer: L('Quadratic: y = x² + 2x + 2', 'Cuadrático: y = x² + 2x + 2'),
+  },
+  {
+    title: L('$500 earns 4% interest a year. Which model fits?', '$500 ganan un 4% de interés al año. ¿Qué modelo encaja?'),
+    start: 'y = 500, 520, 540.8',
+    scene: T125b(),
+    steps: [
+      { op: 'evaluate', do: FIRST_STEP, math: 'Δy = 20, 20.8',
+        why: L('520 − 500 = 20 but 540.8 − 520 = 20.8: not constant, so not linear.', '520 − 500 = 20 pero 540.8 − 520 = 20.8: no es constante, así que no es lineal.'),
+        scene: T125b([FIRST(['+20', '+20.8'])]),
+        alts: [no('Call it linear: + 20 a year', 'Di que es lineal: + 20 al año', 'Only the first year adds 20; the second adds 20.80, because interest earns interest.', 'Solo el primer año suma 20; el segundo suma 20.80, porque los intereses generan intereses.')] },
+      { op: 'evaluate', do: L('Take the ratios', 'Calcula las razones'), math: '520 ÷ 500 = 1.04',
+        why: L('540.8 ÷ 520 is 1.04 too: a constant ratio means exponential.', '540.8 ÷ 520 también da 1.04: una razón constante indica un modelo exponencial.'),
+        scene: T125b([FIRST(['+20', '+20.8']), diffRow('ratios', 'razones', ['×1.04', '×1.04'])]),
+        alts: [no('Use 1.4 as the factor', 'Usa 1.4 como factor', '4% is 0.04, so growing by 4% multiplies by 1 + 0.04 = 1.04.', '4% es 0.04, así que crecer un 4% multiplica por 1 + 0.04 = 1.04.')] },
+      { op: 'substitute', do: MODEL, math: 'y = 500(1.04)ˣ',
+        why: L('Start at 500 and multiply by 1.04 for each year x.', 'Empieza en 500 y multiplica por 1.04 cada año x.'),
+        alts: [no('Write y = 500 + 4x', 'Escribe y = 500 + 4x', 'Adding the same amount is linear; a percentage rate multiplies.', 'Sumar siempre lo mismo es lineal; un porcentaje multiplica.')] },
+    ],
+    check: { math: '540.8 = 500(1.04)²', why: L('500 · 1.0816 = 540.8: year 2 fits.', '500 · 1.0816 = 540.8: el año 2 encaja.') },
+    answer: L('Exponential: y = 500(1.04)ˣ', 'Exponencial: y = 500(1.04)ˣ'),
+  },
+  {
+    title: L('A taxi costs $3 plus $2 per km. Which model fits?', 'Un taxi cuesta $3 más $2 por km. ¿Qué modelo encaja?'),
+    start: 'y = 3, 5, 7, 9',
+    scene: T125c(),
+    steps: [
+      { op: 'evaluate', do: FIRST_STEP, math: 'Δy = 2, 2, 2',
+        why: L('Each km adds the same $2: constant differences mean linear.', 'Cada km suma los mismos $2: diferencias constantes indican un modelo lineal.'),
+        scene: T125c([FIRST(['+2', '+2', '+2'])]),
+        alts: [no('Call it exponential: it keeps growing', 'Di que es exponencial: no deja de crecer', 'Exponential grows by the same factor; this grows by the same amount, + 2.', 'Lo exponencial crece por el mismo factor; esto crece en la misma cantidad, + 2.')] },
+      { op: 'substitute', do: MODEL, math: 'y = 2x + 3',
+        why: L('The slope is the $2 per km and the intercept is the $3 start.', 'La pendiente son los $2 por km y la ordenada al origen es el inicio de $3.'),
+        scene: plane([-1, 5], [0, 14], { fns: [{ f: line(2, 3), label: 'y = 2x + 3' }], points: [0, 1, 2, 3].map(x => ({ x, y: 2 * x + 3 })) }),
+        alts: [no('Write y = 3x + 2', 'Escribe y = 3x + 2', 'The 3 is paid once; the 2 is paid per km, so 2 multiplies x.', 'El 3 se paga una vez; el 2 se paga por km, así que 2 multiplica a x.')] },
+    ],
+    check: { math: '9 = 2(3) + 3', why: L('3 km costs 3 + 6 = $9.', '3 km cuestan 3 + 6 = $9.') },
+    answer: L('Linear: y = 2x + 3', 'Lineal: y = 2x + 3'),
+  },
+]
+const FIG125: Lesson['figure'] = {
+  scene: { kind: 'table', head: ['x', '0', '1', '2', '3', L('each step', 'cada paso')],
+    rows: [[L('linear', 'lineal'), '3', '5', '7', '9', '+2'], [L('quadratic', 'cuadrática'), '2', '5', '10', '17', '+3, +5, +7'], [L('exponential', 'exponencial'), '1', '2', '4', '8', '×2']] },
+  caption: L('Read the steps from one value to the next: linear adds the same amount, quadratic’s steps grow by the same amount (+3, +5, +7), and exponential multiplies by the same factor.', 'Lee los pasos de un valor al siguiente: lo lineal suma la misma cantidad, en lo cuadrático los pasos crecen lo mismo (+3, +5, +7) y lo exponencial multiplica por el mismo factor.'),
 }
 
 export const U12: Unit = {
@@ -53,6 +533,7 @@ export const U12: Unit = {
   lessons: [
     {
       id: '12.1', unitId: 'u12', skill: 'solve-square-roots', minutes: 12,
+      examples: EX121, figure: FIG121,
       title: L('Solving with Square Roots', 'Resolver con raíces cuadradas'),
       objective: L('Solve ax² + c = d and a(x − h)² = k by taking square roots.', 'Resolver ax² + c = d y a(x − h)² = k sacando raíces cuadradas.'),
       teach: [
@@ -89,6 +570,7 @@ export const U12: Unit = {
     },
     {
       id: '12.2', unitId: 'u12', skill: 'completing-square', minutes: 16,
+      examples: EX122, figure: FIG122,
       title: L('Completing the Square', 'Completar el cuadrado'),
       objective: L('Rewrite x² + bx + c in vertex form, and solve equations by completing the square.', 'Reescribir x² + bx + c en forma de vértice y resolver ecuaciones completando el cuadrado.'),
       teach: [
@@ -127,6 +609,7 @@ export const U12: Unit = {
     },
     {
       id: '12.3', unitId: 'u12', skill: 'quadratic-formula', minutes: 16,
+      examples: EX123, figure: FIG123,
       title: L('The Quadratic Formula & the Discriminant', 'La fórmula cuadrática y el discriminante'),
       objective: L('Solve any quadratic with the quadratic formula, and use the discriminant to count the solutions.', 'Resolver cualquier cuadrática con la fórmula cuadrática y usar el discriminante para contar las soluciones.'),
       teach: [
@@ -166,6 +649,7 @@ export const U12: Unit = {
     },
     {
       id: '12.4', unitId: 'u12', skill: 'quadratic-methods', minutes: 14,
+      examples: EX124, figure: FIG124,
       title: L('Choosing a Method', 'Elegir un método'),
       objective: L('Pick the quickest way to solve a quadratic: square roots, factoring, completing the square or the formula.', 'Elegir el camino más rápido para resolver una cuadrática: raíces cuadradas, factorización, completar el cuadrado o la fórmula.'),
       teach: [
@@ -177,9 +661,9 @@ export const U12: Unit = {
       callout: L('Check D first: a perfect-square D means the quadratic factors.', 'Mira D primero: si es un cuadrado perfecto, la cuadrática se factoriza.'),
       interactive: {
         kind: 'steps',
-        goal: L('Solve x² + 10x + 7 = 0 the quickest way: choose the method first, then each move.', 'Resuelve x² + 10x + 7 = 0 por el camino más rápido: elige primero el método y luego cada paso.'),
-        hint: L('D = 72 is not a perfect square, so it will not factor. But a = 1 and b = 10 is even: complete the square.', 'D = 72 no es un cuadrado perfecto, así que no se factoriza. Pero a = 1 y b = 10 es par: completa el cuadrado.'),
-        params: { example: methodGame },
+        goal: L('Solve four equations the quickest way: for each one, choose the method first, then each move.', 'Resuelve cuatro ecuaciones por el camino más rápido: en cada una, elige primero el método y luego cada paso.'),
+        hint: L('Ask in order: no x term? Square roots. Is D a perfect square? Factor. a = 1 and b even? Complete the square. Otherwise, the formula.', 'Pregunta en orden: ¿sin término en x? Raíces cuadradas. ¿D es un cuadrado perfecto? Factoriza. ¿a = 1 y b par? Completa el cuadrado. Si no, la fórmula.'),
+        params: { examples: methodGame },
       },
       quiz: quiz('12.4', 'quadratic-methods', [
         { q: ['What is the quickest method for 3x² = 27?', '¿Cuál es el método más rápido para 3x² = 27?'],
@@ -205,6 +689,7 @@ export const U12: Unit = {
     },
     {
       id: '12.5', unitId: 'u12', skill: 'choose-model', minutes: 15,
+      examples: EX125, figure: FIG125,
       title: L('Linear, Exponential or Quadratic?', '¿Lineal, exponencial o cuadrática?'),
       objective: L('Decide which family fits a table, graph or situation, and use it to predict.', 'Decidir qué familia se ajusta a una tabla, una gráfica o una situación, y usarla para predecir.'),
       teach: [
@@ -218,7 +703,7 @@ export const U12: Unit = {
         kind: 'graph',
         goal: L('Choose the family that fits these points, then set its sliders until the curve passes through them.', 'Elige la familia que se ajusta a estos puntos y luego mueve sus controles hasta que la curva pase por ellos.'),
         hint: L('The differences are 3, 5, 7, 9 and the second differences are all 2: quadratic. Second differences of 2 mean a = 1, and the value at x = 0 gives c = 2.', 'Las diferencias son 3, 5, 7, 9 y las segundas son todas 2: cuadrática. Diferencias segundas de 2 significan a = 1, y el valor en x = 0 da c = 2.'),
-        params: { mode: 'fit', points: [[0, 2], [1, 5], [2, 10], [3, 17], [4, 26]], families: ['line', 'exp', 'quad'], tolerance: 1 },
+        params: { mode: 'fit', points: [[0, 2], [1, 5], [2, 10], [3, 17], [4, 26]], families: ['line', 'exp', 'quad'], tolerance: 0.5, x: [-1, 5], y: [0, 30] },
       },
       quiz: quiz('12.5', 'choose-model', [
         { q: ['The values 7, 10, 13, 16 come from equal steps in x. What kind of model fits them?', 'Los valores 7, 10, 13, 16 vienen de pasos iguales en x. ¿Qué tipo de modelo se ajusta?'],

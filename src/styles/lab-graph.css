@@ -1,1 +1,71 @@
-/* lab-graph: owned by one wave 2 engine agent (see docs/BUILD-PLAN.md section 9). */
+/* lab-graph: the Graph Lab (src/components/interactive/Graph.tsx, graph/*) and the plane scene's shading, traces,
+   residuals and brackets (src/components/scene/plane.tsx). */
+
+/* ---------- plane scene additions ---------- */
+.gl-resid { stroke: var(--bad); stroke-width: 2.5; stroke-linecap: round }
+.gl-traceline { fill: none; stroke: var(--accent2); stroke-width: 2.5; stroke-dasharray: 6 5 }
+.gl-bracket path { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round }
+
+/* ---------- the Graph Lab ---------- */
+/* The picture follows the hands: curves don't redraw on every change. A new staircase or walk still draws in, at once. */
+.gl-lab .scn-draw, .gl-lab .scn-pop { animation: none }
+.gl-lab .scn-stairs.scn-draw, .gl-lab .scn-walk.scn-draw { animation: scn-draw 300ms var(--ease) both }
+.gl-lab .ops-stage-pic .scn-svg { touch-action: none }
+.gl-pad { cursor: crosshair }
+.gl-handle { cursor: grab }
+.gl-shake { animation: ops-shake 360ms var(--ease) }
+.gl-shift { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 6 4 }
+
+.gl-info { display: grid; gap: var(--sp-2); margin-top: var(--sp-2) }
+.gl-eq { margin: 0; text-align: center; font: 600 var(--fs-xl)/1.3 var(--font-read) }
+.gl-say { margin: var(--sp-2) 0 0; font: var(--fs-md)/1.5 var(--font-read); text-align: center }
+.gl-reads { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); font-size: var(--fs-sm) }
+.gl-read { display: flex; align-items: baseline; gap: var(--sp-2); line-height: 1.45 }
+.gl-read .ops-maths { font-size: var(--fs-md) }
+.gl-glyph { flex: none; width: 16px; height: 16px; align-self: center; fill: none; stroke: var(--accent2); stroke-width: 2.5; stroke-linejoin: round }
+.gl-glyph circle { fill: var(--accent2); stroke: none }
+.gl-glyph.line { width: 24px; stroke: var(--ink) }
+
+.gl-tools { display: grid; gap: var(--sp-2); margin-top: var(--sp-2) }
+.gl-stepper { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-3) }
+.gl-steplabel { display: inline-flex; align-items: center; gap: var(--sp-2); font: 600 var(--fs-sm) var(--font-ui) }
+.gl-stepper .btn { min-height: 44px }
+.gl-val { min-width: 7ch; text-align: center; font: 600 var(--fs-lg) var(--font-read) }
+
+.gl-table tr.gl-on td { background: var(--info-soft) }
+.gl-piece { cursor: pointer; outline: none }
+.gl-piecehit { stroke: transparent; stroke-width: 26; stroke-linecap: round }
+.gl-pieceline { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 7; opacity: 0 }
+.gl-piece:hover .gl-pieceline, .gl-piece:focus-visible .gl-pieceline { opacity: 1; stroke: var(--accent) }
+.gl-piece:focus-visible .gl-piecehit { stroke: var(--info-soft) }
+.gl-swatch { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--accent); border-radius: 3px; align-self: center;
+  background: repeating-linear-gradient(45deg, var(--accent-soft) 0 3px, transparent 3px 6px) }
+.gl-swatch.two { border-color: var(--accent2); background: repeating-linear-gradient(-45deg, var(--accent2-soft) 0 3px, transparent 3px 6px) }
+
+.gl-meter p { margin: var(--sp-1) 0 0 }
+.gl-meterbar { position: relative; height: 12px; border-radius: var(--radius-pill); background: var(--surface-2); border: 1px solid var(--line) }
+.gl-meterbar span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; transition: width var(--dur) var(--ease) }
+.gl-meterbar span.ok { background: var(--good) }
+.gl-meterbar span.over { background: var(--bad) }
+.gl-meterbar i { position: absolute; left: 50%; top: -5px; bottom: -5px; width: 3px; background: var(--ink); border-radius: 2px }
+.gl-dbar { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden;
+  font: 600 var(--fs-xs) var(--font-ui); text-align: center }
+.gl-dbar span { padding: var(--sp-1) 0 var(--sp-3); color: var(--muted) }
+.gl-dbar span + span { border-left: 1px solid var(--line) }
+.gl-dbar i { position: absolute; bottom: 2px; width: 14px; height: 8px; margin-left: -7px; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); transition: left var(--dur) var(--ease) }
+.gl-goals { margin: 0; padding-left: var(--sp-5); font-size: var(--fs-sm); display: grid; gap: var(--sp-1) }
+.gl-goals li.now { font-weight: 700 }
+.gl-goals li.done { color: var(--good) }
+.gl-goals li.done::marker { content: '✓  ' }
+
+.gl-rect { display: block; width: 100%; max-width: 260px; margin: 0 auto; font: 700 15px var(--font-ui); overflow: visible }
+.gl-rect rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; transition: all var(--dur) var(--ease) }
+.gl-rect text { fill: var(--ink) }
+.gl-rect .gl-area { fill: var(--accent) }
+.gl-cap { margin: 0; text-align: center }
+/* The move log gets half the width: its lines are equations with long sides. */
+@container (min-width: 600px) { .gl-lab .ops-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-lab .scn-stairs.scn-draw, .gl-lab .scn-walk.scn-draw, .gl-shake { animation: none }
+}
