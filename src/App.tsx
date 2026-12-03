@@ -1,0 +1,123 @@
+import { useEffect, useState } from 'react'
+import type { Attempt, Health, Lang, Learner, PageProps, Progress, ReviewFlag, TutorContext, User } from './types'
+import { t } from './i18n'
+import { api, getToken, setToken } from './api'
+import { nav, useHashRoute } from './nav'
+import TutorPanel from './components/Tutor'
+import LangSwitch from './components/LangSwitch'
+import Icon from './components/Icon'
+import Mascot from './components/Mascot'
+import Landing from './pages/Landing'
+import Dashboard from './pages/Dashboard'
+import LessonPage from './pages/LessonPage'
+import TestPage from './pages/TestPage'
+import ProgressPage from './pages/ProgressPage'
+import ReviewPage from './pages/ReviewPage'
+import SettingsPage from './pages/SettingsPage'
+
+const NAV: [path: string, key: string][] = [['', 'dashboard'], ['progress', 'progress'], ['settings', 'settings']]
+
+export default function App() {
+  const route = useHashRoute()
+  const [lang, setLang] = useState<Lang>((localStorage.getItem('dls-lang') as Lang) || 'en')
+  const [user, setUser] = useState<User | null>(null)
+  const [authReady, setAuthReady] = useState(() => !getToken())
+  const [progress, setProgress] = useState<Progress>({})
+  const [review, setReview] = useState<ReviewFlag[]>([])
+  const [attempts, setAttempts] = useState<Attempt[]>([])
+  const [health, setHealth] = useState<Health | null>(null)
+  const [learners, setLearners] = useState<Learner[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const [tutorCtx, setTutorCtx] = useState<TutorContext>({})
+  // Closed by default at every width; the learner's last choice is remembered.
+  const [tutorOpen, setTutorOpen] = useState(() => localStorage.getItem('dls-tutor-open') === '1')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const es = lang === 'es'
+
+  useEffect(() => {
+    localStorage.setItem('dls-lang', lang)
+    document.documentElement.lang = lang
+  }, [lang])
+  useEffect(() => { localStorage.setItem('dls-tutor-open', tutorOpen ? '1' : '0') }, [tutorOpen])
+  useEffect(() => { api.health().then(setHealth).catch(() => setHealth(null)) }, [])
+  const refresh = async () => {
+    try { const p = await api.progress(); const map: Progress = {}; for (const r of p.progress) map[r.lesson_id] = r; setProgress(map) } catch { /* offline */ }
+    try { setReview((await api.review()).review) } catch { /* offline */ }
+    try { setAttempts((await api.attempts()).attempts) } catch { /* offline */ }
+    try { setLearners((await api.learners()).learners) } catch { /* offline */ }
+    setLoaded(true)
+  }
+  useEffect(() => {
+    if (!getToken()) return
+    api.me().then(r => { setUser(r.user); setLang(r.user.locale === 'es' ? 'es' : ((localStorage.getItem('dls-lang') as Lang) || 'en')); setAuthReady(true); refresh() }).catch(() => { setToken(null); setAuthReady(true) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => { if (user) refresh() }, [user?.id]) // eslint-disable-line
+
+  const logout = async () => { try { await api.logout() } catch { /* ignore */ } setToken(null); setUser(null); setProgress({}); setAttempts([]); setReview([]); setLoaded(false); nav('') }
+
+  if (!authReady) return <main className="center muted"><p>{es ? 'Cargando…' : 'Loading…'}</p></main>
+
+  if (!user) return <Landing lang={lang} setLang={setLang} onAuth={(tok, u) => { setToken(tok); setUser(u); refresh() }} />
+
+  // Every page receives the same props and destructures what it needs, so pages never require App changes.
+  const props: PageProps = { lang, setLang, user, progress, review, attempts, learners, health, loaded, refresh, setTutorCtx }
+  const lessonMatch = route.match(/^lesson\/(.+)$/)
+  const testMatch = route.match(/^test\/(.+)$/)
+  let page: React.ReactNode
+  // key: a different lesson/unit is a fresh page, never the previous one's step or result.
+  if (lessonMatch) page = <LessonPage key={lessonMatch[1]} id={lessonMatch[1]} {...props} />
+  else if (testMatch) page = <TestPage key={testMatch[1]} id={testMatch[1]} {...props} />
+  else if (route === 'progress') page = <ProgressPage {...props} />
+  else if (route === 'review') page = <ReviewPage {...props} />
+  else if (route === 'settings') page = <SettingsPage {...props} />
+  else page = <Dashboard {...props} />
+  // Lessons and tests belong to the course, so they highlight Dashboard.
+  const section = route === 'progress' || route === 'settings' ? route : ''
+  const closeMenu = () => setMenuOpen(false)
+
+  return (
+    <div className={`layout${tutorOpen ? ' tutor-open' : ''}`}>
+      <header className="topbar">
+        <div className="shell topbar-in">
+          <a className="brand" href="#/" onClick={closeMenu}>
+            <span className="brand-mark"><Mascot pose="head" size={24} /></span>
+            <span className="brand-name">{t(lang, 'appName')}</span>
+          </a>
+          <button
+            className="hamburger"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-controls="main-nav"
+            aria-label={menuOpen ? (es ? 'Cerrar menú' : 'Close menu') : (es ? 'Abrir menú' : 'Open menu')}
+          >
+            <Icon name={menuOpen ? 'x' : 'menu'} size={20} />
+          </button>
+          <nav id="main-nav" className={`mainnav${menuOpen ? ' open' : ''}`} aria-label={es ? 'Principal' : 'Main'}>
+            <div className="navlinks">
+              {NAV.map(([path, key]) => (
+                <a key={key} className="navlink" href={`#/${path}`} aria-current={section === path ? 'page' : undefined} onClick={closeMenu}>
+                  {t(lang, key)}
+                  {key === 'progress' && review.length > 0 && (
+                    <span className="badge">{review.length}<span className="sr-only">{es ? ' para repasar' : ' to review'}</span></span>
+                  )}
+                </a>
+              ))}
+            </div>
+            <div className="navuser">
+              <LangSwitch lang={lang} setLang={setLang} />
+              <span className="userchip"><Icon name="user" size={16} /><span>{user.name}</span></span>
+              <button className="btn ghost small" onClick={logout}>{t(lang, 'logOut')}</button>
+            </div>
+          </nav>
+          <button className="btn small tutor-toggle" aria-expanded={tutorOpen} title={es ? 'Preguntar al tutor' : 'Ask the tutor'} onClick={() => { setTutorOpen(!tutorOpen); closeMenu() }}>
+            <Icon name="chat" size={16} />
+            <span className="lbl">{es ? 'Tutor' : 'Ask tutor'}</span>
+          </button>
+        </div>
+      </header>
+      <main className="shell main">{page}</main>
+      <TutorPanel lang={lang} context={tutorCtx} open={tutorOpen} setOpen={setTutorOpen} />
+    </div>
+  )
+}

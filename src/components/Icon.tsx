@@ -1,0 +1,34 @@
+// One stroke-icon set for the whole app (24×24, inherits text colour). Use instead of emoji.
+const PATHS = {
+  check: 'M20 6 9 17l-5-5',
+  x: 'M18 6 6 18M6 6l12 12',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  play: 'M7 4l12 8-12 8z',
+  target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  book: 'M12 6v14M12 6a4 4 0 0 0-4-2H3v14h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5V4h-5a4 4 0 0 0-4 2z',
+  clipboard: 'M9 4h6v3H9zM9 5H6v16h12V5h-3M9 12h6M9 16h6',
+  alert: 'M12 3 2 20h20zM12 10v4M12 17v.5',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  chat: 'M4 5h16v11H9l-5 4z',
+  'chevron-right': 'M9 6l6 6-6 6',
+  'chevron-left': 'M15 6l-6 6 6 6',
+  'chevron-down': 'M6 9l6 6 6-6',
+  'arrow-right': 'M5 12h14M13 6l6 6-6 6',
+  'arrow-left': 'M19 12H5M11 6l-6 6 6 6',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  flame: 'M12 3c.5 3 2.5 5 4 6.5S19 13 19 15a7 7 0 0 1-14 0c0-2 1-3.5 2-4.5 0 2 1 3.5 2.5 3.5C9.5 11 10 6 12 3z',
+  refresh: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z',
+  image: 'M4 5h16v14H4zM4 16l4-4 4 4 3-3 5 5',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  chart: 'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8',
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  sigma: 'M18 5H6l6.5 7L6 19h12',
+} as const
+
+export type IconName = keyof typeof PATHS
+
+export default function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
+  return <svg className="ico" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>
+}

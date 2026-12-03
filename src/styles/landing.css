@@ -1,0 +1,200 @@
+/* Logged-out landing page (src/pages/Landing.tsx). Values come from tokens.css; shared .btn/.card/.pill come from base.css. */
+
+.landing .brand { cursor: default }
+.landing-actions { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto }
+/* Narrow screens: the hero right below carries both actions, so the bar keeps only brand and language. */
+@container topbar (max-width: 560px) {
+  .landing-auth { display: none }
+}
+
+/* ---------- Shared section pieces ---------- */
+.landing-section { padding-block: var(--sp-7) }
+.landing-eyebrow {
+  margin: 0 0 var(--sp-3); color: var(--accent);
+  font-size: var(--fs-sm); font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.landing main h2 { margin: 0 0 var(--sp-3); font-size: calc(var(--fs-2xl) * 1.2); letter-spacing: -0.02em; text-wrap: balance }
+.landing-prose { max-width: 40em; margin: 0 0 var(--sp-4); color: var(--muted); font-size: var(--fs-lg); line-height: 1.6 }
+.landing-cta { display: flex; flex-wrap: wrap; gap: var(--sp-3) }
+.landing-tile {
+  display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px;
+  border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent);
+}
+
+/* ---------- Hero ---------- */
+.landing-hero {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: var(--sp-6) var(--sp-7); align-items: center;
+  padding-block: var(--sp-7);
+}
+.landing-hero h1 { margin: 0 0 var(--sp-5); font-size: calc(var(--fs-3xl) * 1.2); line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance }
+.landing-hero h1 span { display: block; margin-top: var(--sp-2); color: var(--accent) }
+.landing-lede { max-width: 34em; margin: 0 0 var(--sp-6); color: var(--muted); font-size: var(--fs-lg); line-height: 1.6 }
+.landing-try-link { margin: var(--sp-4) 0 0; font-size: var(--fs-sm) }
+.landing-meta {
+  display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: var(--sp-6) 0 0; padding: var(--sp-4) 0 0;
+  border-top: 1px solid var(--line); list-style: none;
+  color: var(--muted); font-size: var(--fs-sm); font-weight: 600;
+}
+.landing-meta li { display: inline-flex; align-items: center; gap: var(--sp-2) }
+.landing-meta .ico { color: var(--accent) }
+
+.landing-art { position: relative; display: grid; justify-items: center; align-content: end; padding-bottom: var(--sp-2) }
+.landing-art::before {
+  content: ''; position: absolute; left: 50%; bottom: 0; width: min(92%, 380px); aspect-ratio: 1;
+  translate: -50% 0; border-radius: 50%; background: var(--accent-soft);
+}
+.landing-art .mascot { position: relative; width: min(100%, 340px); height: auto }
+.landing-bubble {
+  position: relative; z-index: 1; justify-self: start; max-width: 15em; margin: 0 0 calc(-1 * var(--sp-3));
+  padding: var(--sp-3) var(--sp-4); background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-2);
+  font-size: var(--fs-lg); font-weight: 500; line-height: 1.4;
+}
+.landing-bubble::after {
+  content: ''; position: absolute; right: 24%; bottom: -9px; width: 16px; height: 16px;
+  background: var(--card); border: solid var(--line); border-width: 0 1px 1px 0; rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero-text > *, .landing-art { animation: landing-rise .6s var(--ease) both }
+  .landing-hero-text > :nth-child(2) { animation-delay: 60ms }
+  .landing-hero-text > :nth-child(3) { animation-delay: 120ms }
+  .landing-hero-text > :nth-child(n+4) { animation-delay: 180ms }
+  .landing-art { animation-delay: 120ms }
+  .landing-done { animation: landing-rise .4s var(--ease) both }
+}
+@keyframes landing-rise { from { opacity: 0; translate: 0 12px } }
+
+/* ---------- What it is for ---------- */
+.landing-for {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-7); align-items: start;
+  /* A divider as wide as the content, not the padded shell. */
+  background: linear-gradient(var(--line), var(--line)) top center / calc(100% - 2 * var(--sp-5)) 1px no-repeat;
+}
+.landing-translate {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr); align-items: center; gap: var(--sp-1) var(--sp-4);
+  margin: var(--sp-5) 0 0; padding: var(--sp-5);
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-1);
+}
+.landing-translate p { margin: 0 }
+.landing-translate-label {
+  grid-row: 1; color: var(--muted); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+}
+.landing-translate > :nth-child(4) { grid-column: 3 }
+.landing-translate-words { grid-row: 2; font-family: var(--font-read); font-size: var(--fs-lg); line-height: 1.45 }
+.landing-translate-arrow { grid-row: 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent2-soft); color: var(--accent2) }
+.landing-translate-math { grid-row: 2; color: var(--accent); font-size: var(--fs-2xl); font-weight: 600 }
+.landing-translate-note {
+  grid-column: 1 / -1; margin-top: var(--sp-3) !important; padding-top: var(--sp-3);
+  border-top: 1px dashed var(--line); color: var(--muted); font-size: var(--fs-sm);
+}
+
+.landing-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); margin: 0; padding: 0; list-style: none }
+.landing-facts li { padding: var(--sp-5); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius) }
+.landing-facts h3 { margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-md) }
+.landing-facts p { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.55 }
+
+/* ---------- How it works ---------- */
+.landing-band { background: var(--card); border-block: 1px solid var(--line) }
+.landing-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5); margin: var(--sp-6) 0 0; padding: 0; list-style: none }
+.landing-steps li { position: relative }
+/* Dashed connector from each number to the next. */
+.landing-steps li:not(:last-child)::after {
+  content: ''; position: absolute; top: 19px; left: 52px; right: calc(12px - var(--sp-5));
+  border-top: 2px dashed color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.landing-stepnum {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); font-weight: 700;
+}
+.landing-steps h3 { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-4) 0 var(--sp-1); font-size: var(--fs-lg) }
+.landing-steps h3 .ico { color: var(--accent) }
+.landing-steps p { margin: 0; color: var(--muted); line-height: 1.55 }
+
+.landing-around {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-6); align-items: center;
+  margin-top: var(--sp-7); padding: var(--sp-5) var(--sp-6); background: var(--bg); border-radius: var(--radius);
+}
+.landing-around .mascot { width: 180px; height: auto }
+.landing-around h3 { margin: 0 0 var(--sp-4); font-size: var(--fs-xl) }
+.landing-around ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); margin: 0; padding: 0; list-style: none }
+.landing-around li { display: grid; gap: var(--sp-3); align-content: start }
+.landing-around strong { display: block; margin-bottom: var(--sp-1) }
+.landing-around p { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.55 }
+
+/* ---------- Try it now ---------- */
+.landing-demo { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--sp-5) var(--sp-7); align-items: start }
+.landing-demo-play .interactive { margin-top: 0 }
+.landing-done { display: flex; align-items: center; gap: var(--sp-5); border-color: var(--accent); background: var(--accent-soft) }
+.landing-done h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-xl) }
+.landing-done p { margin: 0 0 var(--sp-4); line-height: 1.55 }
+
+/* ---------- Topics ---------- */
+.landing-course { margin: var(--sp-5) 0 0 }
+.landing-course-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) }
+.landing-course-head h3 { margin: 0; font-size: var(--fs-xl) }
+.landing-course > p { margin: var(--sp-2) 0 var(--sp-5) }
+.landing-units { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none }
+.landing-units li { display: grid; align-content: start; gap: var(--sp-1); padding: var(--sp-4); background: var(--bg); border-radius: var(--radius-sm) }
+.landing-units span { color: var(--muted); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase }
+.landing-soon { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-4) 0 0; color: var(--muted); font-size: var(--fs-sm) }
+.landing-soon .pill { background: var(--surface-2); color: var(--muted) }
+
+/* ---------- Closing call to action and footer ---------- */
+.landing-final {
+  display: grid; justify-items: center; padding: var(--sp-7) var(--sp-5); text-align: center;
+  background: var(--accent-soft); border-radius: calc(var(--radius) * 2);
+}
+.landing-final p { max-width: 34em; margin: 0 0 var(--sp-5); font-size: var(--fs-lg); line-height: 1.55 }
+.landing-final .landing-cta { justify-content: center }
+.landing-foot { border-top: 1px solid var(--line) }
+.landing-foot .shell { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding-block: var(--sp-5) }
+
+.landing-modal-mascot { margin: 0 0 var(--sp-3) }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 860px) {
+  .landing-hero { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); padding-block: var(--sp-5) var(--sp-7) }
+  .landing-art { order: -1; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--sp-4); padding: 0 }
+  .landing-art::before { left: 0; width: 170px; translate: none }
+  .landing-art .mascot { grid-row: 1; width: 170px }
+  .landing-bubble { grid-row: 1; grid-column: 2; margin: 0 }
+  .landing-bubble::after { right: auto; left: -9px; bottom: auto; top: 40%; border-width: 0 0 1px 1px }
+  .landing-for, .landing-demo { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6) }
+  .landing-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--sp-6) }
+  .landing-steps li:nth-child(2)::after { display: none }
+  .landing-around { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--sp-4) }
+  .landing-around .mascot { width: 140px }
+  .landing-around ul { grid-template-columns: minmax(0, 1fr) }
+  .landing-around li { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--sp-4) }
+  .landing-units { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 560px) {
+  .landing-section { padding-block: var(--sp-6) }
+  .landing-hero h1 { font-size: calc(var(--fs-3xl) * 1.05) }
+  .landing-lede, .landing-prose, .landing-final p { font-size: var(--fs-md) }
+  .landing-art::before { width: 128px }
+  .landing-art .mascot { width: 128px }
+  .landing-bubble { font-size: var(--fs-md) }
+  .landing-facts, .landing-units { grid-template-columns: minmax(0, 1fr) }
+  .landing-facts li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-4); padding: var(--sp-4) }
+  .landing-facts .landing-tile { grid-row: span 2 }
+  .landing-facts h3 { margin-top: 0 }
+  .landing-units li { padding: var(--sp-3) var(--sp-4) }
+  .landing-steps { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-5) }
+  .landing-steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--sp-4) }
+  .landing-stepnum { grid-row: span 2 }
+  .landing-steps h3 { margin-top: var(--sp-2) }
+  .landing-steps li:not(:last-child)::after, .landing-steps li:nth-child(2)::after {
+    display: block; top: 48px; bottom: calc(8px - var(--sp-5)); left: 19px; right: auto;
+    border-top: 0; border-left: 2px dashed color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .landing-around { padding: var(--sp-5) var(--sp-4) }
+  .landing-translate { grid-template-columns: minmax(0, 1fr) }
+  .landing-translate > * { grid-row: auto !important; grid-column: auto !important }
+  .landing-translate-arrow { rotate: 90deg; margin-block: var(--sp-2) }
+  .landing-done { flex-direction: column; align-items: flex-start; gap: var(--sp-3) }
+  .landing-done .mascot { width: 88px; height: auto }
+  .landing-final { padding: var(--sp-6) var(--sp-4) }
+}

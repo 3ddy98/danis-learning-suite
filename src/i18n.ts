@@ -1,0 +1,26 @@
+import type { Lang } from './types'
+export const UI: Record<string, { en: string; es: string }> = {
+  appName: { en: "Dani's Learning Suite", es: 'Suite de Aprendizaje de Dani' },
+  signUp: { en: 'Sign up', es: 'Crear cuenta' }, logIn: { en: 'Log in', es: 'Iniciar sesión' }, logOut: { en: 'Log out', es: 'Cerrar sesión' },
+  name: { en: 'Your name', es: 'Tu nombre' }, email: { en: 'Email', es: 'Correo electrónico' }, password: { en: 'Password (at least 6 characters)', es: 'Contraseña (al menos 6 caracteres)' },
+  welcome: { en: 'Welcome back', es: 'Hola de nuevo' }, createAccount: { en: 'Create your learner account', es: 'Crea tu cuenta de estudiante' },
+  noAccount: { en: "Don't have an account?", es: '¿No tienes cuenta?' }, haveAccount: { en: 'Already have an account?', es: '¿Ya tienes cuenta?' },
+  learners: { en: 'Learners on this device', es: 'Estudiantes en este dispositivo' }, dashboard: { en: 'Dashboard', es: 'Panel' }, progress: { en: 'Progress', es: 'Progreso' }, settings: { en: 'Settings', es: 'Ajustes' },
+  topics: { en: 'Topics', es: 'Temas' }, available: { en: 'Available', es: 'Disponible' },
+  lessons: { en: 'lessons', es: 'lecciones' }, unitTest: { en: 'Unit test', es: 'Examen de unidad' }, takeTest: { en: 'Take unit test', es: 'Hacer examen de unidad' },
+  teach: { en: 'Learn', es: 'Aprender' }, examples: { en: 'Examples', es: 'Ejemplos' }, example: { en: 'Example', es: 'Ejemplo' }, interact: { en: 'Play & Explore', es: 'Jugar y explorar' }, quiz: { en: 'Quiz', es: 'Cuestionario' },
+  objective: { en: 'Goal of this lesson', es: 'Meta de esta lección' },
+  check: { en: 'Check answer', es: 'Comprobar respuesta' }, next: { en: 'Next', es: 'Siguiente' }, back: { en: 'Back', es: 'Atrás' },
+  correct: { en: 'Correct!', es: '¡Correcto!' }, notQuite: { en: 'Not quite.', es: 'No del todo.' }, passed: { en: 'Passed', es: 'Aprobado' }, tryAgain: { en: 'Try again', es: 'Inténtalo de nuevo' },
+  startQuiz: { en: 'Start quiz', es: 'Empezar cuestionario' }, completeInteractive: { en: 'Complete the interactive challenge to unlock the quiz.', es: 'Completa el desafío interactivo para desbloquear el cuestionario.' },
+  yourReviewPlan: { en: 'Your review plan', es: 'Tu plan de repaso' }, reviewLesson: { en: 'Review this lesson', es: 'Repasar esta lección' },
+  tutor: { en: 'AI tutor', es: 'Tutor con IA' }, tutorHint: { en: 'I can see the page you are on. Ask me anything about it.', es: 'Puedo ver la página en la que estás. Pregúntame lo que quieras sobre ella.' }, ask: { en: 'Ask about this page…', es: 'Pregunta sobre esta página…' }, send: { en: 'Send', es: 'Enviar' },
+  thinking: { en: 'Thinking…', es: 'Pensando…' },
+  startTest: { en: 'Start test', es: 'Empezar examen' }, submitTest: { en: 'Submit test', es: 'Entregar examen' }, masteryByLesson: { en: 'Mastery by lesson', es: 'Dominio por lección' },
+  attempts: { en: 'Recent attempts', es: 'Intentos recientes' }, minutes: { en: 'min', es: 'min' },
+  language: { en: 'Language', es: 'Idioma' }, aiStatus: { en: 'AI tutor', es: 'Tutor con IA' }, configured: { en: 'Ready', es: 'Listo' }, notConfigured: { en: 'Not available yet', es: 'Todavía no disponible' },
+  coreIdea: { en: '1 · Core idea', es: '1 · Idea central' }, goingDeeper: { en: '2 · Going deeper', es: '2 · Profundizando' }, remember: { en: 'Remember', es: 'Recuerda' },
+  goalMet: { en: 'Goal met! The quiz is unlocked.', es: '¡Meta lograda! El cuestionario está desbloqueado.' }, hint: { en: 'Hint', es: 'Pista' },
+  switchLearner: { en: 'Each learner has separate progress, scores and review plans.', es: 'Cada estudiante tiene progreso, notas y planes de repaso separados.' },
+}
+export const t = (lang: Lang, key: string) => UI[key]?.[lang] ?? key

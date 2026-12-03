@@ -1,0 +1,29 @@
+/* Daily review page: overview, session header and results. Quiz, result-action and missed-question styles come from assessment.css. */
+.rv{max-width:900px;margin:0 auto;font-family:var(--font-ui)}
+.rv h1{margin:0 0 var(--sp-2);font-size:var(--fs-2xl);line-height:1.2}
+.rv h1:focus{outline:none}
+.rv h2{margin:0 0 var(--sp-2);font-size:var(--fs-lg)}
+.rv-lede{font-size:var(--fs-lg);max-width:var(--measure);margin:0 0 var(--sp-3)}
+.rv-id{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.rv-lessons{list-style:none;margin:0 0 var(--sp-4);padding:0;display:grid;gap:var(--sp-2)}
+.rv-lessons li{display:flex;gap:var(--sp-3);align-items:baseline;padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2);font-weight:600}
+
+.rv-head{margin:var(--sp-2) 0 0}
+.rv-head h1{font-size:var(--fs-xl);margin:0}
+.rv-head p{margin:var(--sp-1) 0 0}
+
+.rv-results{list-style:none;margin:var(--sp-4) 0 0;padding:0;display:grid;gap:var(--sp-2)}
+.rv-results li{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;padding:var(--sp-3) var(--sp-4);border:1px solid var(--line);border-left:4px solid var(--good);border-radius:var(--radius-sm)}
+.rv-results li.slipped{border-left-color:var(--accent2)}
+.rv-mark{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--good-soft);color:var(--good)}
+.slipped .rv-mark{background:var(--accent2-soft);color:var(--accent2)}
+.rv-what{flex:1 1 220px;display:grid;gap:2px;min-width:0}
+.rv-warn{display:flex;gap:var(--sp-2);align-items:center;margin:var(--sp-4) 0 0;padding:var(--sp-2) var(--sp-3);background:var(--bad-soft);color:var(--bad);border-radius:var(--radius-sm);font-weight:600}
+
+.rv-extra p{max-width:var(--measure)}
+
+@media (max-width:600px){
+  .rv-results li .btn{flex:1 1 100%}
+  .rv .btn.big{width:100%}
+}

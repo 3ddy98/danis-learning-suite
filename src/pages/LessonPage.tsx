@@ -1,0 +1,189 @@
+import { useEffect, useState } from 'react'
+import { allLessons, findLesson } from '../data/topics'
+import type { Lang, Lesson, PageProps } from '../types'
+import { t } from '../i18n'
+import { api } from '../api'
+import { nav } from '../nav'
+import Interactive from '../components/Interactive'
+import { QuizRunner } from '../components/Assessment'
+import MathText from '../components/MathText'
+import Icon from '../components/Icon'
+import LessonFigure from '../components/LessonFigure'
+import AnimatedExample, { type AnimExample } from '../components/AnimatedExample'
+import { EXTRA_EXAMPLES } from '../data/examples'
+import { STEPS, nextAfter, resumeStep, titlePool, type Step } from '../components/lesson/logic'
+
+/** Example 1 is the lesson's own worked example. "Subtract 5: 3x = 15" splits into a step title and its line;
+ *  a colon after an equation ("x = 8. Check: …") is not a title. */
+function buildExample1(lesson: Lesson, lang: Lang): AnimExample {
+  const split = (s: string) => {
+    const c = s.indexOf(':')
+    return c > 0 && !s.slice(0, c).includes('=') ? [s.slice(0, c), s.slice(c + 1).trim()] : ['', s]
+  }
+  return {
+    title: lesson.example.title,
+    answer: lesson.example.answer,
+    steps: lesson.example.steps.map(s => ({ title: { en: split(s.en)[0], es: split(s.es)[0] }, math: split(s[lang])[1] })),
+  }
+}
+
+function ExamplesStep({ lesson, lang }: { lesson: Lesson; lang: Lang }) {
+  const [idx, setIdx] = useState(0)
+  const all = [buildExample1(lesson, lang), ...(EXTRA_EXAMPLES[lesson.id] || [])]
+  const pool = titlePool(all)
+  return <section className="card">
+    {all.length > 1 && <div className="extabs" role="tablist" aria-label={t(lang, 'examples')}>
+      {all.map((_ex, n) => <button key={n} type="button" role="tab" aria-selected={idx === n} aria-controls="example-panel"
+        className={`extab ${idx === n ? 'on' : ''}`} onClick={() => setIdx(n)}>{t(lang, 'example')} {n + 1}</button>)}
+    </div>}
+    <div id="example-panel" role="tabpanel">
+      <AnimatedExample key={idx} example={all[idx]} lang={lang} pool={pool} />
+    </div>
+  </section>
+}
+
+function Stepper({ step, lang, done, locked, go }: { step: Step; lang: Lang; done: (s: Step) => boolean; locked: (s: Step) => boolean; go: (s: Step) => void }) {
+  const es = lang === 'es'
+  return <nav className="stepbar" aria-label={es ? 'Pasos de la lección' : 'Lesson steps'}>
+    <ol className="stepper">
+      {STEPS.map((s, n) => {
+        const state = s === step ? 'current' : locked(s) ? 'locked' : done(s) ? 'done' : 'todo'
+        return <li key={s} className={state}>
+          <button type="button" className={`stepbtn ${state}`} disabled={state === 'locked'} aria-current={s === step ? 'step' : undefined} onClick={() => go(s)}>
+            <span className="stepnum" aria-hidden="true">{state === 'done' ? <Icon name="check" size={15} /> : state === 'locked' ? <Icon name="lock" size={14} /> : n + 1}</span>
+            <span className="steplbl">{t(lang, s)}</span>
+            {state === 'done' && <span className="sr-only">{es ? ' (completado)' : ' (done)'}</span>}
+            {state === 'locked' && <span className="sr-only">{es ? ' (bloqueado)' : ' (locked)'}</span>}
+          </button>
+        </li>
+      })}
+    </ol>
+  </nav>
+}
+
+export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }: PageProps & { id: string }) {
+  const es = lang === 'es'
+  const found = findLesson(id)
+  const row = progress[id]
+  // null until the learner moves: follow the saved step, which can arrive after mount (page reload).
+  const [chosen, setChosen] = useState<Step | null>(null)
+  const [furthest, setFurthest] = useState(0)
+  const [doneNow, setDoneNow] = useState(false)
+  const [refChoice, setRefChoice] = useState<boolean | null>(null) // null: open on Learn only
+  const [quizPassed, setQuizPassed] = useState<boolean | null>(null)
+  const [curQ, setCurQ] = useState('')
+  const [lastAns, setLastAns] = useState('')
+  const [istate, setIstate] = useState<unknown>(null)
+  const interactiveDone = doneNow || !!row?.interactive_done
+  const step = chosen ?? resumeStep(row, interactiveDone)
+
+  useEffect(() => {
+    if (found) setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: found.lesson.id, lessonTitle: found.lesson.title[lang], step, objective: found.lesson.objective[lang], visibleText: found.lesson.teach.map(x => x[lang]).join('\n') + '\n' + found.lesson.example.steps.map(x => x[lang]).join('\n'), currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
+  }, [found?.lesson.id, step, lang, curQ, lastAns]) // eslint-disable-line
+
+  if (!found) return <p>{es ? 'No se encontró la lección.' : 'Lesson not found.'}</p>
+  const { lesson, unit, topic } = found
+  const complete = row?.status === 'complete'
+  const status = complete ? 'complete' : 'in-progress' // revisiting a finished lesson never demotes it
+
+  const save = async (patch: object) => {
+    try { await api.saveProgress({ lessonId: lesson.id, topicId: topic.id, unitId: unit.id, step, status, ...patch }) } catch { /* offline */ }
+    refresh()
+  }
+  const go = (s: Step) => {
+    if (s === step) return
+    setChosen(s)
+    setFurthest(f => Math.max(f, STEPS.indexOf(s)))
+    save({ step: s })
+    window.scrollTo({ top: 0 })
+  }
+
+  // Learn and Examples count as done once the learner got past them, in this visit or a saved one.
+  const reached = Math.max(furthest, STEPS.indexOf(step), STEPS.indexOf((row?.step ?? 'teach') as Step), interactiveDone ? 2 : 0, complete ? 3 : 0)
+  const done = (s: Step) => s === 'quiz' ? complete || !!quizPassed : s === 'interact' ? interactiveDone : STEPS.indexOf(s) < reached
+  const locked = (s: Step) => s === 'quiz' && !interactiveDone
+  const refOpen = refChoice ?? step === 'teach'
+  const k = STEPS.indexOf(step)
+  const back = STEPS[k - 1] as Step | undefined
+  const next = STEPS[k + 1] as Step | undefined
+
+  const after = nextAfter(allLessons(), lesson.id)
+  const resultActions = quizPassed === false
+    ? <button type="button" className="btn primary" onClick={() => go('teach')}><Icon name="book" /> {es ? 'Repasar: Aprender' : 'Review: Learn'}</button>
+    : after.kind === 'lesson'
+      ? <button type="button" className="btn primary" onClick={() => nav('lesson/' + after.id)}>{es ? 'Siguiente lección' : 'Next lesson'} <Icon name="arrow-right" /></button>
+      : after.kind === 'test'
+        ? <button type="button" className="btn primary" onClick={() => nav('test/' + after.unitId)}>{t(lang, 'takeTest')} <Icon name="arrow-right" /></button>
+        : <button type="button" className="btn primary" onClick={() => nav('')}>{t(lang, 'dashboard')}</button>
+
+  return <div className="lesson">
+    <header className="lessonhead">
+      <nav className="crumbs" aria-label={es ? 'Ruta' : 'Breadcrumb'}>
+        <button type="button" className="link" onClick={() => nav('')}>{t(lang, 'dashboard')}</button>
+        <Icon name="chevron-right" size={14} />
+        <span>{unit.title[lang]}</span>
+      </nav>
+      <h1><span className="lessonnum">{lesson.id}</span> <MathText text={lesson.title[lang]} /></h1>
+      <p className="lessonmeta">
+        <span><Icon name="target" size={16} /> <span className="sr-only">{t(lang, 'objective')}: </span><MathText text={lesson.objective[lang]} /></span>
+        <span className="lessonmin"><Icon name="clock" size={16} /> {lesson.minutes} {t(lang, 'minutes')}</span>
+      </p>
+    </header>
+
+    <Stepper step={step} lang={lang} done={done} locked={locked} go={go} />
+
+    <div className="lessonwrap">
+      <div className="lessonbody">
+        <aside className={`refdrawer ${refOpen ? 'open' : ''}`} aria-label={es ? 'Referencia' : 'Reference'}>
+          <button type="button" className="refhead" aria-expanded={refOpen} aria-controls="lesson-ref" onClick={() => setRefChoice(!refOpen)}>
+            <Icon name="image" />
+            <span>{es ? 'Gráfico de referencia' : 'Reference graphic'}</span>
+            <span className="refchev"><Icon name="chevron-down" /></span>
+          </button>
+          {refOpen && <div id="lesson-ref" className="refbody"><LessonFigure lesson={lesson} lang={lang} /></div>}
+        </aside>
+
+        <div className="lessonmain">
+          {step === 'teach' && <section className="card learn">
+            <h2 className="sect">{t(lang, 'coreIdea')}</h2>
+            <p className="read"><MathText text={lesson.teach[0][lang]} /></p>
+            {lesson.teach[1] && <>
+              <h2 className="sect">{t(lang, 'goingDeeper')}</h2>
+              {lesson.teach.slice(1).map((para, n) => <p key={n} className="read"><MathText text={para[lang]} /></p>)}
+            </>}
+            <p className="callout"><Icon name="bulb" /> <strong>{t(lang, 'remember')}:</strong> <MathText text={lesson.callout[lang]} /></p>
+          </section>}
+
+          {step === 'examples' && <ExamplesStep lesson={lesson} lang={lang} />}
+
+          {step === 'interact' && <Interactive cfg={lesson.interactive} lang={lang} onState={setIstate}
+            onComplete={() => { setDoneNow(true); save({ interactiveDone: true }) }} />}
+
+          {step === 'quiz' && <QuizRunner questions={lesson.quiz} lang={lang} resultActions={resultActions}
+            onAnswer={(q, choice, text) => { setCurQ(q.prompt[lang]); setLastAns(text ?? q.choices[choice]?.[lang] ?? '') }}
+            onDone={async (score, passed) => {
+              setChosen('quiz') // completing the lesson changes the resume step; stay on the result
+              setQuizPassed(passed)
+              try {
+                await api.attempt({ refType: 'quiz', refId: lesson.id, score, passed, perLesson: [{ lessonId: lesson.id, skill: lesson.skill, correct: Math.round(score / 20), total: 5, pct: score }] })
+                await api.saveProgress({ lessonId: lesson.id, topicId: topic.id, unitId: unit.id, step: 'quiz', status: passed ? 'complete' : status, quizBest: score, interactiveDone: true })
+              } catch { /* offline */ }
+              refresh()
+            }} />}
+
+          <nav className="stepnav" aria-label={es ? 'Navegación entre pasos' : 'Step navigation'}>
+            {back && <button type="button" className="btn" onClick={() => go(back)}>
+              <Icon name="arrow-left" /> <span className="sr-only">{t(lang, 'back')}: </span>{t(lang, back)}
+            </button>}
+            {next && <div className="stepnext">
+              {locked(next) && <span className="muted small"><Icon name="lock" size={14} /> {t(lang, 'completeInteractive')}</span>}
+              <button type="button" className="btn primary" disabled={locked(next)} onClick={() => go(next)}>
+                {next === 'quiz' ? t(lang, 'startQuiz') : `${t(lang, 'next')}: ${t(lang, next)}`} <Icon name="arrow-right" />
+              </button>
+            </div>}
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+}
