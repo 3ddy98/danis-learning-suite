@@ -78,7 +78,17 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
   const step = chosen ?? resumeStep(row, interactiveDone)
 
   useEffect(() => {
-    if (found) setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: found.lesson.id, lessonTitle: found.lesson.title[lang], step, objective: found.lesson.objective[lang], visibleText: found.lesson.teach.map(x => x[lang]).join('\n') + '\n' + found.lesson.example.steps.map(x => x[lang]).join('\n'), currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
+    if (found) {
+      const l = found.lesson
+      const visibleText = [
+        ...l.teach.map(x => x[lang]),
+        ...(l.keyPoints ?? []).map(k => `${k.label[lang]}: ${k.text[lang]}`),
+        ...(l.watchOut ? [l.watchOut[lang]] : []),
+        l.callout[lang],
+        ...l.example.steps.map(x => x[lang]),
+      ].join('\n')
+      setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: l.id, lessonTitle: l.title[lang], step, objective: l.objective[lang], visibleText, currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
+    }
   }, [found?.lesson.id, step, lang, curQ, lastAns]) // eslint-disable-line
 
   if (!found) return <p>{es ? 'No se encontró la lección.' : 'Lesson not found.'}</p>
@@ -151,6 +161,13 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
               <h2 className="sect">{t(lang, 'goingDeeper')}</h2>
               {lesson.teach.slice(1).map((para, n) => <p key={n} className="read"><MathText text={para[lang]} /></p>)}
             </>}
+            {lesson.keyPoints?.length ? <>
+              <h2 className="sect">{t(lang, 'keyPoints')}</h2>
+              <ul className="learnlist">
+                {lesson.keyPoints.map((kp, n) => <li key={n}><strong><MathText text={kp.label[lang]} />:</strong> <MathText text={kp.text[lang]} /></li>)}
+              </ul>
+            </> : null}
+            {lesson.watchOut && <p className="callout watchout"><Icon name="alert" /> <strong>{t(lang, 'watchOut')}:</strong> <MathText text={lesson.watchOut[lang]} /></p>}
             <p className="callout"><Icon name="bulb" /> <strong>{t(lang, 'remember')}:</strong> <MathText text={lesson.callout[lang]} /></p>
           </section>}
 

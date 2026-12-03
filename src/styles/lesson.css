@@ -76,6 +76,12 @@
 .learn .callout { max-width: var(--measure); margin: var(--sp-5) 0 0; font-family: var(--font-read); font-size: var(--fs-md) }
 .learn .callout > .ico { margin-right: var(--sp-1); color: var(--accent2) }
 .learn .callout strong { font-family: var(--font-ui); font-size: var(--fs-sm) }
+.learn .callout.watchout { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 25%, var(--card)); border-left-color: var(--bad) }
+.learn .callout.watchout > .ico { color: var(--bad) }
+.learn .callout + .callout { margin-top: var(--sp-3) }
+.learnlist { max-width: var(--measure); margin: 0 0 var(--sp-4); padding-left: var(--sp-5); font-family: var(--font-read); font-size: var(--fs-md); line-height: 1.65 }
+.learnlist li { margin: 0 0 var(--sp-2) }
+.learnlist strong { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--ink) }
 
 /* ---------- Step footer: Back / Continue ---------- */
 .stepnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--line) }

@@ -22,6 +22,11 @@ export interface Interactive {
   params: Record<string, number | number[] | string>
 }
 
+export interface KeyPoint {
+  label: LText
+  text: LText
+}
+
 export interface Lesson {
   id: string
   unitId: string
@@ -30,6 +35,8 @@ export interface Lesson {
   minutes: number
   skill: string
   teach: LText[] // paragraphs
+  keyPoints?: KeyPoint[] // concise rules, patterns, or translation cues
+  watchOut?: LText // concrete common mistake and why it goes wrong
   example: { title: LText; steps: LText[]; answer: LText }
   callout: LText
   interactive: Interactive
