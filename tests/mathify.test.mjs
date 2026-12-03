@@ -107,3 +107,16 @@ test('× and ÷ are operators, not letters; a signed result stays in the express
   assert.equal(mathify('after t years, ×1.05ᵗ.'), 'after t years, ×\\(1.05^t\\).')
   assert.equal(mathify('−2·(−4) = +8: so'), '\\(-2\\cdot (-4) = +8\\): so')
 })
+
+test('signed roots, ± answers, letter-only formulas and function values', () => {
+  assert.equal(mathify('so x = ±7 here'), 'so \\(x = \\pm 7\\) here')
+  assert.equal(mathify('then x = −√10.'), 'then \\(x = -\\sqrt{10}\\).')
+  assert.equal(mathify('x + 1 = ±3'), '\\(x + 1 = \\pm 3\\)')
+  assert.equal(mathify('(a + b)(a − b) = a² − b²'), '\\((a + b)(a - b) = a^2 - b^2\\)')
+  assert.equal(mathify('Use aₙ = a₁·rⁿ⁻¹ for it.'), 'Use \\(a_n = a_1\\cdot r^{n-1}\\) for it.')
+  assert.equal(mathify('Distance is d = rt.'), 'Distance is \\(d = rt\\).')
+  assert.equal(mathify('Find f(1) first.'), 'Find \\(f(1)\\) first.')
+  assert.equal(mathify('Quita primero el +5, luego divide.'), 'Quita primero el +5, luego divide.')
+  assert.equal(mathify('Estricta (< o >)'), 'Estricta (< o >)')
+  assert.equal(mathify('and (a + b)(a − b) on sight'), 'and \\((a + b)(a - b)\\) on sight')
+})

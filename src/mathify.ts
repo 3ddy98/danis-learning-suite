@@ -37,17 +37,17 @@ const GROUP = String.raw`\((?:[^()=${ALPHA}]|${LETTERS}{1,2}[${SUBS}]*(?![${ALPH
 // a square root, or an absolute value with an optional factor (|−7|, |x − 3|, 2|x + 1|).
 const TERM = [
   String.raw`[-−]?\d*(?:\.\d+)?(?:${LETTERS})?(?:${GROUP}${POW}?)+(?:${LETTERS}{1,2}(?![${ALPHA}]))?`,
-  String.raw`\d*√(?:${GROUP}|\d+(?:\.\d+)?|${LETTERS})`,
+  String.raw`[-−±]?\d*√(?:${GROUP}|\d+(?:\.\d+)?|${LETTERS})`,
   String.raw`\d*\|(?:[^|${ALPHA}]|${LETTERS}{1,2}(?![${ALPHA}]))+\|`,
   'GCF',
   String.raw`[-−]?\d*\.?\d*${LETTERS}{1,2}[${SUBS}]*(?![${ALPHA}${SUBS}])${POW}?`,
-  String.raw`[-−+]?\d+(?:\.\d+)?${POW}?`,
+  String.raw`[-−+±]?\d+(?:\.\d+)?${POW}?`,
 ].join('|')
 // Terms join only through real operators. A + or − with a space before but not after is a sign ("y −4" is "and −4"), so it does not join.
 // (String.raw keeps `\-` literal: unescaped, `+-−` was a range spanning every ASCII letter, so words joined in.)
 const OP = String.raw`\s*(?:[×÷·=<>/≠±∓]|<=|>=|≤|≥)\s*|\s+[+\-−±]\s+|[+\-−±]\s*`
 const MATH_RE = new RegExp(String.raw`(?<![${ALPHA}])(?:${TERM})(?:(?:${OP})(?:${TERM}))*`, 'gi')
-const LOOKS_MATH = new RegExp(String.raw`\d[a-zA-Z]|[a-zA-Z]\d|[+\-−×÷·=<>≤≥≠±√|^]|[${SUPS}${SUBS}]`)
+const LOOKS_MATH = new RegExp(String.raw`\d[a-zA-Z]|[a-zA-Z]\d|[a-zA-Z]\(|[+\-−×÷·=<>≤≥≠±√|^]|[${SUPS}${SUBS}]`)
 
 export function mathify(text: string): string {
   // Protect currency amounts ($50, $1,000) from TeX delimiter parsing.
@@ -55,7 +55,8 @@ export function mathify(text: string): string {
   const out = protectedText.replace(MATH_RE, (m) => {
     const core = m.trim()
     if (core.length < 2 && !new RegExp(`[${SUPS}^]`).test(core)) return m
-    if (!/[xy\d|]/.test(core)) return m
+    // Letters-only runs count when they are a formula: an equation, a script or a bracket product (d = rt, aₙ = a₁·rⁿ⁻¹, (a + b)(a − b)).
+    if (!/[xy\d|]/.test(core) && !new RegExp(`=|\\)\\(|[${SUPS}${SUBS}]`).test(core)) return m
     // A lone number, even a signed one, reads fine as text.
     if (/^[-−+]?\d+(\.\d+)?$/.test(core)) return m
     // Never swallow English or Spanish words into TeX (TeX ignores spaces, squishing words together).
