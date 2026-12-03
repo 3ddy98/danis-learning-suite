@@ -34,6 +34,7 @@ function ExamplesStep({ lesson, lang }: { lesson: Lesson; lang: Lang }) {
   if (lesson.examples) return <section className="card"><ExamplePlayer examples={lesson.examples} lang={lang} /></section>
   // Old format, until every lesson has `examples` (docs/BUILD-PLAN.md wave 4).
   const all = [...(lesson.example ? [buildExample1(lesson.example, lang)] : []), ...(EXTRA_EXAMPLES[lesson.id] || [])]
+  if (!all.length) return <section className="card"><p className="muted">{lang === 'es' ? 'Los ejemplos resueltos de esta lección están en preparación.' : 'Worked examples for this lesson are on their way.'}</p></section>
   const pool = titlePool(all)
   return <section className="card">
     {all.length > 1 && <div className="extabs" role="tablist" aria-label={t(lang, 'examples')}>
@@ -185,7 +186,7 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
             <p className="callout"><Icon name="bulb" /> <strong>{t(lang, 'remember')}:</strong> <MathText text={lesson.callout[lang]} /></p>
           </section>}
 
-          {step === 'examples' && <ExamplesStep lesson={lesson} lang={lang} />}
+          {step === 'examples' && <ExamplesStep key={lesson.id} lesson={lesson} lang={lang} />}
 
           {step === 'interact' && <Interactive cfg={lesson.interactive} lang={lang} onState={setIstate}
             onComplete={() => { setDoneNow(true); save({ interactiveDone: true }) }} />}
