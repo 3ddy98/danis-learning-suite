@@ -303,7 +303,7 @@ The examples' picture is the scene kind used in the worked examples; the figure 
   - the live announcer.
 - `src/components/ExamplePlayer.tsx`, replacing `AnimatedExample.tsx`.
 - Part 2 data, one file per unit: `src/data/part2/u7.ts` … `u12.ts`. Each exports its unit (lessons with examples, figure, game config, quiz) and its practice generators.
-- `tests/content.test.mjs`: the authoring rules from section 5, run over every lesson.
+- `tests/authoring.test.mjs`: the authoring rules from section 5, run over every lesson.
 - `docs/AUTHORING.md`: how to write an example, a scene and a game config, with lesson 2.2 as the worked template.
 
 **Changed**

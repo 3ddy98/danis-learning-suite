@@ -9,6 +9,7 @@ import { QuizRunner } from '../components/Assessment'
 import MathText from '../components/MathText'
 import Icon from '../components/Icon'
 import LessonFigure from '../components/LessonFigure'
+import LearnVisual from '../components/LearnVisual'
 import AnimatedExample, { type AnimExample } from '../components/AnimatedExample'
 import ExamplePlayer from '../components/ExamplePlayer'
 import { EXTRA_EXAMPLES } from '../data/examples'
@@ -87,7 +88,17 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
   const step = chosen ?? resumeStep(row, interactiveDone)
 
   useEffect(() => {
-    if (found) setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: found.lesson.id, lessonTitle: found.lesson.title[lang], step, objective: found.lesson.objective[lang], visibleText: found.lesson.teach.map(x => x[lang]).join('\n') + '\n' + exampleText(found.lesson, lang), currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
+    if (found) {
+      const l = found.lesson
+      const visibleText = [
+        ...l.teach.map(x => x[lang]),
+        ...(l.keyPoints ?? []).map(k => `${k.label[lang]}: ${k.text[lang]}`),
+        ...(l.watchOut ? [l.watchOut[lang]] : []),
+        l.callout[lang],
+        exampleText(l, lang),
+      ].join('\n')
+      setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: l.id, lessonTitle: l.title[lang], step, objective: l.objective[lang], visibleText, currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
+    }
   }, [found?.lesson.id, step, lang, curQ, lastAns]) // eslint-disable-line
 
   if (!found) return <p>{es ? 'No se encontró la lección.' : 'Lesson not found.'}</p>
@@ -156,10 +167,21 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
           {step === 'teach' && <section className="card learn">
             <h2 className="sect">{t(lang, 'coreIdea')}</h2>
             <p className="read"><MathText text={lesson.teach[0][lang]} /></p>
+            {lesson.visuals?.filter(v => v.after === 0).map((v, k) => <LearnVisual key={`${lesson.id}-v0-${k}`} graphic={v.graphic} lang={lang} />)}
             {lesson.teach[1] && <>
               <h2 className="sect">{t(lang, 'goingDeeper')}</h2>
-              {lesson.teach.slice(1).map((para, n) => <p key={n} className="read"><MathText text={para[lang]} /></p>)}
+              {lesson.teach.slice(1).map((para, n) => <div key={n}>
+                <p className="read"><MathText text={para[lang]} /></p>
+                {lesson.visuals?.filter(v => v.after === n + 1).map((v, k) => <LearnVisual key={`${lesson.id}-v${n + 1}-${k}`} graphic={v.graphic} lang={lang} />)}
+              </div>)}
             </>}
+            {lesson.keyPoints?.length ? <>
+              <h2 className="sect">{t(lang, 'keyPoints')}</h2>
+              <ul className="learnlist">
+                {lesson.keyPoints.map((kp, n) => <li key={n}><strong><MathText text={kp.label[lang]} />:</strong> <MathText text={kp.text[lang]} /></li>)}
+              </ul>
+            </> : null}
+            {lesson.watchOut && <p className="callout watchout"><Icon name="alert" /> <strong>{t(lang, 'watchOut')}:</strong> <MathText text={lesson.watchOut[lang]} /></p>}
             <p className="callout"><Icon name="bulb" /> <strong>{t(lang, 'remember')}:</strong> <MathText text={lesson.callout[lang]} /></p>
           </section>}
 

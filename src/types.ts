@@ -84,6 +84,43 @@ export type ExampleStep = {
 }
 export type Example = { title: LText; start: string; scene?: Scene; steps: ExampleStep[]; check?: { math: string; why: LText }; answer: LText }
 
+export interface KeyPoint {
+  label: LText
+  text: LText
+}
+
+export interface LadderStep {
+  /** 1 expression (simplify), 2 sides (equation/inequality), or 3 parts (compound inequality). */
+  parts: string[]
+  /** Relation symbol(s) between parts: '=', '<', '≤', '>', '≥', or ['≤', '<'] for 3-part compound. */
+  rel?: string | [string, string]
+  /** Same operation chip shown beneath every part before the next line (e.g. '−3x', '÷2'). */
+  op?: string
+  /** Optional per-part chips when sides differ; null leaves that column blank. */
+  ops?: (string | null)[]
+  /** Prefix symbol on a stacked equation row (e.g. '+' for elimination). */
+  stackOp?: string
+  /** Draw a horizontal calculation bar below this row even without an op chip (e.g. stacked elimination). */
+  rule?: boolean
+  /** Plain-language explanation beside the operation row or line. */
+  note?: LText
+  /** Highlighted conclusion tag on this line. */
+  badge?: { tone: 'good' | 'bad' | 'info'; text: LText }
+}
+
+export type LearnGraphic =
+  | { kind: 'ladder'; title?: LText; steps: LadderStep[]; check?: LText }
+  | { kind: 'compare'; title?: LText; cols: { heading: LText; tone?: 'accent' | 'accent2' | 'good' | 'bad'; steps: LadderStep[]; footer?: LText }[] }
+  | { kind: 'arcs'; title?: LText; factor: string; terms: string[]; products: string[]; result: string; rest?: string; caption?: LText; reverse?: boolean }
+  | { kind: 'numline'; title?: LText; variant: 'distance' | 'ineq' | 'flip' | 'compound' }
+  | { kind: 'diagram'; title?: LText; variant: 'translate' | 'sub-order' | 'quadrants' | 'slopes' | 'slope-int' | 'table-rate' | 'sys-cases' | 'breakeven' | 'area' | 'exp-expand' }
+
+export interface LearnVisualItem {
+  /** Index of the teach paragraph this graphic appears directly below (0 = Core idea, 1+ = Going deeper). */
+  after: number
+  graphic: LearnGraphic
+}
+
 export interface Lesson {
   id: string
   unitId: string
@@ -92,6 +129,9 @@ export interface Lesson {
   minutes: number
   skill: string
   teach: LText[] // paragraphs
+  visuals?: LearnVisualItem[] // inline operation graphics paired with teach paragraphs
+  keyPoints?: KeyPoint[] // concise rules, patterns, or translation cues
+  watchOut?: LText // concrete common mistake and why it goes wrong
   /** Old format, removed once every lesson has `examples` (docs/BUILD-PLAN.md wave 4). */
   example?: { title: LText; steps: LText[]; answer: LText }
   /** Three worked examples: the main one first. */

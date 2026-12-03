@@ -70,7 +70,7 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
   ],
   '2.3': [
     E('Example: 7x + 2 = 4x + 14', 'Ejemplo: 7x + 2 = 4x + 14', [
-      S('The problem', 'El problema', '7x + 2 = 4x + 14', 'Variables live on both sides; gather them first.', 'Las variables viven en ambos lados; reúnenlas primero.'),
+      S('The problem', 'El problema', '7x + 2 = 4x + 14', 'Variables appear on both sides; gather them onto one side first.', 'Las variables aparecen en ambos lados; reúnelas primero en uno solo.'),
       S('Subtract 4x from both sides', 'Resta 4x en ambos lados', '3x + 2 = 14', '4x leaves the right side; 7x − 4x = 3x remains.', '4x sale del lado derecho; queda 7x − 4x = 3x.'),
       S('Subtract 2 from both sides', 'Resta 2 en ambos lados', '3x = 12', 'Now it is a familiar two-step shape.', 'Ahora tiene la forma familiar de dos pasos.'),
       S('Divide both sides by 3', 'Divide ambos lados entre 3', 'x = 4', 'One x, alone.', 'Una x, sola.'),
@@ -102,7 +102,7 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
     E('Example: at the speed limit', 'Ejemplo: en el límite de velocidad', [
       S('The situation', 'La situación', 'Speed limit 50: legal speeds s?', 'A limit is a maximum, not an exact value.', 'Un límite es un máximo, no un valor exacto.'),
       S('Translate', 'Traduce', 's ≤ 50', 'Every legal speed is 50 or below.', 'Toda velocidad legal es 50 o menos.'),
-      S('Test values', 'Prueba valores', '50 ✓ legal, 55 ✗ not', 'Testing a value is plugging it into the sentence.', 'Probar un valor es sustituirlo en la frase.'),
+      S('Test values', 'Prueba valores', '50 ✓ legal, 55 ✗ not', 'Testing a value means substituting it into the inequality to see if it holds.', 'Probar un valor significa sustituirlo en la desigualdad para ver si se cumple.'),
     ]),
   ],
   '3.2': [
@@ -142,7 +142,7 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
   ],
   '4.1': [
     E('Example: plot (4, −3)', 'Ejemplo: ubica (4, −3)', [
-      S('Start at the origin', 'Empieza en el origen', '(0, 0)', 'Every point journey starts at home base.', 'Todo viaje de un punto empieza en la base.'),
+      S('Start at the origin', 'Empieza en el origen', '(0, 0)', 'Every plotted point starts from the origin (0, 0).', 'Todo punto que ubicas parte desde el origen (0, 0).'),
       S('Move along x', 'Muévete en x', 'right 4', 'Positive x moves right.', 'x positiva mueve a la derecha.'),
       S('Then move along y', 'Luego muévete en y', 'down 3 → (4, −3)', 'Negative y moves down. x always goes first.', 'y negativa mueve hacia abajo. x siempre va primero.'),
     ]),
@@ -169,7 +169,7 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
       S('Start at x = 0', 'Empieza en x = 0', 'b = 5 → y = 4x + 5', 'The base fee is the value before anything ships.', 'La tarifa base es el valor antes de enviar nada.'),
     ]),
     E('Example: two points only', 'Ejemplo: solo dos puntos', [
-      S('The points', 'Los puntos', '(1, 7) and (3, 13)', 'No x = 0 row this time, so earn b.', 'Esta vez no hay fila x = 0, así que gana b.'),
+      S('The points', 'Los puntos', '(1, 7) and (3, 13)', 'No x = 0 row is given this time, so solve for b after finding m.', 'Esta vez no hay fila x = 0, así que despeja b después de hallar m.'),
       S('Slope first', 'Primero la pendiente', 'm = (13 − 7)/(3 − 1) = 3', 'Slope needs only the two points.', 'La pendiente solo necesita los dos puntos.'),
       S('Substitute a point for b', 'Sustituye un punto para b', '7 = 3(1) + b → b = 4 → y = 3x + 4', 'Feed one known point into y = mx + b and solve for b.', 'Introduce un punto conocido en y = mx + b y resuelve para b.'),
     ]),
@@ -188,7 +188,7 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
     E('Example: y = 3x − 1, x + y = 11', 'Ejemplo: y = 3x − 1, x + y = 11', [
       S('Spot the isolated variable', 'Detecta la variable despejada', 'y = 3x − 1', 'y is already alone: substitution is invited.', 'y ya está sola: la sustitución está invitada.'),
       S('Substitute', 'Sustituye', 'x + (3x − 1) = 11', 'Parentheses protect the whole expression.', 'Los paréntesis protegen toda la expresión.'),
-      S('Solve, then return', 'Resuelve y regresa', '4x = 12 → x = 3 → y = 8', 'Back-substitute to dress the second variable.', 'Sustituye de vuelta para vestir la segunda variable.'),
+      S('Solve, then return', 'Resuelve y regresa', '4x = 12 → x = 3 → y = 8', 'Substitute x = 3 back into y = 3x − 1 to find the second coordinate.', 'Sustituye x = 3 de vuelta en y = 3x − 1 para hallar la segunda coordenada.'),
     ]),
     E('Example: x = y + 2, 2x + y = 13', 'Ejemplo: x = y + 2, 2x + y = 13', [
       S('Substitute x', 'Sustituye x', '2(y + 2) + y = 13', 'x is isolated, so it travels into the other equation.', 'x está despejada, así que viaja a la otra ecuación.'),
@@ -203,7 +203,7 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
       S('Solve & return', 'Resuelve y regresa', 'x = 5 → y = 1', 'Either original equation yields y now.', 'Cualquiera de las ecuaciones originales da y ahora.'),
     ]),
     E('Example: making opposites', 'Ejemplo: crear opuestos', [
-      S('The pair', 'La pareja', 'x + y = 6, 2x + 3y = 14', 'Nothing cancels yet — manufacture a cancellation.', 'Nada se cancela aún: fabrica una cancelación.'),
+      S('The pair', 'La pareja', 'x + y = 6, 2x + 3y = 14', 'No coefficients are opposites yet — multiply one equation to create a pair that adds to zero.', 'Aún no hay coeficientes opuestos: multiplica una ecuación para crear una pareja que sume cero.'),
       S('Multiply the first by −2', 'Multiplica la primera por −2', '−2x − 2y = −12', 'Scaling an equation keeps its solutions.', 'Escalar una ecuación mantiene sus soluciones.'),
       S('Add', 'Suma', 'y = 2 → x = 4', 'Now x cancels cleanly.', 'Ahora x se cancela limpiamente.'),
     ]),
@@ -211,7 +211,7 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
   '5.4': [
     E('Example: gym memberships', 'Ejemplo: membresías de gimnasio', [
       S('Two offers', 'Dos ofertas', 'A: $40 + $15/mo   B: $100 + $5/mo', 'Fixed fee plus monthly rate, twice.', 'Tarifa fija más mensualidad, dos veces.'),
-      S('Set costs equal', 'Iguala los costos', '40 + 15m = 100 + 5m', 'Break-even asks: when are they the same sentence?', 'El equilibrio pregunta: ¿cuándo son la misma frase?'),
+      S('Set costs equal', 'Iguala los costos', '40 + 15m = 100 + 5m', 'Break-even asks: at how many months do both plans cost the same?', 'El equilibrio pregunta: ¿a los cuántos meses cuestan lo mismo ambos planes?'),
       S('Solve & decide', 'Resuelve y decide', '10m = 60 → m = 6 months', 'Under 6 months A wins; over, B wins.', 'Menos de 6 meses gana A; más, gana B.'),
     ]),
     E('Example: coffees and teas', 'Ejemplo: cafés y tés', [
@@ -232,8 +232,8 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
   ],
   '6.2': [
     E('Example: (x − 2)(x + 5)', 'Ejemplo: (x − 2)(x + 5)', [
-      S('The problem', 'El problema', '(x − 2)(x + 5)', 'Every term of one side meets every term of the other.', 'Cada término de un lado conoce a cada término del otro.'),
-      S('FOIL', 'FOIL', 'x² + 5x − 2x − 10', 'First, Outer, Inner, Last — mind the negative sign.', 'Primero, Externo, Interno, Último: cuidado con el signo negativo.'),
+      S('The problem', 'El problema', '(x − 2)(x + 5)', 'Every term in the first binomial multiplies every term in the second.', 'Cada término del primer binomio multiplica a cada término del segundo.'),
+      S('Distribute every term', 'Distribuye cada término', 'x² + 5x − 2x − 10', 'Multiply x and −2 across (x + 5), minding the negative sign.', 'Multiplica x y −2 por (x + 5), cuidando el signo negativo.'),
       S('Combine like terms', 'Combina términos semejantes', 'x² + 3x − 10', 'Only the middle pair combines.', 'Solo el par central se combina.'),
     ]),
     E('Example: subtract polynomials', 'Ejemplo: restar polinomios', [
@@ -257,7 +257,7 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
     E('Example: factor x² − 7x + 12', 'Ejemplo: factoriza x² − 7x + 12', [
       S('Set the puzzle', 'Plantea el rompecabezas', 'need: multiply to 12, add to −7', 'With positive c and negative b, both numbers are negative.', 'Con c positivo y b negativo, ambos números son negativos.'),
       S('Find the pair', 'Halla el par', '−3 × −4 = 12,  −3 + −4 = −7', 'List factor pairs of 12; the sum selects the winner.', 'Enumera pares de factores de 12; la suma elige el ganador.'),
-      S('Write & check', 'Escribe y comprueba', '(x − 3)(x − 4)', 'FOIL it mentally to confirm.', 'Aplícale FOIL mentalmente para confirmar.'),
+      S('Write & check', 'Escribe y comprueba', '(x − 3)(x − 4)', 'Distribute the two binomials to confirm: x² − 4x − 3x + 12 = x² − 7x + 12 ✓.', 'Distribuye los dos binomios para confirmar: x² − 4x − 3x + 12 = x² − 7x + 12 ✓.'),
     ]),
     E('Example: factor x² + 2x − 15', 'Ejemplo: factoriza x² + 2x − 15', [
       S('Negative c changes the game', 'La c negativa cambia el juego', 'opposite signs; difference is b = 2', 'The pair multiplies to a negative, so signs differ.', 'El par multiplica a negativo, así que los signos difieren.'),

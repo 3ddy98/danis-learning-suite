@@ -1,7 +1,7 @@
 # Authoring worked examples, pictures and games
 
 How to write the new lesson content (`examples`, `figure`, scenes) and how a game uses the same pieces. The types are in
-`src/types.ts`; the rules below are checked by `node --test tests/content.test.mjs` (run it with `STRICT_CONTENT=1`
+`src/types.ts`; the rules below are checked by `node --test tests/authoring.test.mjs` (run it with `STRICT_CONTENT=1`
 while you write). Lessons 2.2 (`src/data/curriculum2.ts`), 1.2 (`curriculum.ts`) and 4.3 (`curriculum3.ts`) are the
 finished references: copy their shape.
 
