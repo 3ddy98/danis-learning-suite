@@ -10,7 +10,7 @@ const { U0_2 } = await import('../src/data/part1/u0-2.ts')
 const { allLessons } = await import('../src/data/topics.ts')
 const { mathify } = await import('../src/mathify.ts')
 const { lineConfig, machineConfig, ruleText, sameRule } = await import('../src/components/scene/lineLogic.ts')
-const { phraseSlots, linear } = await import('../src/components/scene/tileLogic.ts')
+const { phraseSlots, linear, buildText } = await import('../src/components/scene/tileLogic.ts')
 const { parseTerm, addTo, splitPan, isolated, solve, sideText } = await import('../src/components/scene/logic.ts')
 const { partRanges } = await import('../src/components/ops/logic.ts')
 
@@ -238,8 +238,13 @@ function gameProblems(l) {
       break
     }
     case '1.4': {
-      if (p.mode !== 'build' || ![p.k, p.x, p.u].every(Number.isInteger) || p.k < 2) bad('build needs whole k, x, u')
-      if (!goal.includes(`${p.k}(${linear(p.x, p.u)})`)) bad(`goal does not name ${p.k}(${linear(p.x, p.u)})`)
+      const ex = p.extra?.x ?? 0, eu = p.extra?.u ?? 0
+      if (p.mode !== 'build' || ![p.k, p.x, p.u, ex, eu].every(Number.isInteger) || p.k < 2) bad('build needs whole k, x, u and extra')
+      const start = buildText(p.k, p.x, p.u, [{ k: 'x', c: ex }, { k: 'u', c: eu }].filter(t => t.c))
+      if (!goal.includes(start)) bad(`goal does not name ${start}`)
+      // Sorting the tiles ends at the answer of the example the game plays.
+      const ex1 = l.examples.find(e => e.start === start), end = linear(p.k * p.x + ex, p.k * p.u + eu)
+      if (ex1 && ex1.answer.en !== end) bad(`the tiles sort to ${end}, the example says ${ex1.answer.en}`)
       break
     }
     case '2.1': case '2.2': case '2.3': {

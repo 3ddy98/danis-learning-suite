@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { L, type Lang } from '../../../types'
+import { L, type Lang, type Param } from '../../../types'
 import { num as param, useReport, type EngineProps } from '../util'
 import Maths from '../../ops/Maths'
 import { TilesDraw, type TileGroup } from '../../scene/tiles'
-import { combine, combined, gcd, linear, parseTile, tally, termsText, tileText, valueAt, type TileKind, type TTerm } from '../../scene/tileLogic'
+import { buildText, combine, combined, gcd, linear, parseTile, tally, termsText, tileText, valueAt, type TileKind, type TTerm } from '../../scene/tileLogic'
 import { num } from '../../scene/logic'
 import { LabView, Stepper, TrayTile } from './kit'
 import { useDrag, useLab } from './lab'
@@ -18,7 +18,7 @@ const said = (t: LText2, lang: Lang) => t[lang === 'es' ? 1 : 0]
 const asGroup = (ts: TTerm[]) => tally(ts)
 const X = 2 // the value checks substitute for x
 
-/* ---------- build: k(x + u) ---------- */
+/* ---------- build: k(x + u), plus optional extra tiles ---------- */
 
 export function Build({ cfg, lang, finish, onState }: EngineProps) {
   const es = lang === 'es', p = cfg.params
@@ -26,8 +26,12 @@ export function Build({ cfg, lang, finish, onState }: EngineProps) {
   const old = p.k === undefined
   const k = old ? param(p.groups, 3) : param(p.k, 3)
   const gx = old ? param(p.xt, 3) / k : param(p.x, 1), gu = old ? param(p.ut, 6) / k : param(p.u, 2)
-  const inner = linear(gx, gu), start = `${k}(${inner})`
-  const result = linear(k * gx, k * gu)
+  // extra { x?, u? }: tiles that arrive once the copies are made, so sorting collects like terms across terms.
+  const e = p.extra && typeof p.extra === 'object' && !Array.isArray(p.extra) ? p.extra as Record<string, Param> : {}
+  const ex = param(e.x, 0), eu = param(e.u, 0)
+  const extra: TTerm[] = [{ k: 'x' as const, c: ex }, { k: 'u' as const, c: eu }].filter(t => t.c)
+  const inner = linear(gx, gu), start = buildText(k, gx, gu, extra)
+  const tx = k * gx + ex, tu = k * gu + eu, result = linear(tx, tu)
   const [group, setGroup] = useState({ x: 0, u: 0 })
   const [pop, setPop] = useState<'x' | 'u' | null>(null)
   const [copies, setCopies] = useState(2)
@@ -57,15 +61,27 @@ export function Build({ cfg, lang, finish, onState }: EngineProps) {
       ? `${start} son ${k} grupos de ${inner}, no ${copies}. El número delante del paréntesis dice cuántas copias.`
       : `${start} means ${k} groups of ${inner}, not ${copies}. The number in front of the bracket says how many copies.`)
     setPop(null)
-    lab.commit([{ state: 'copied', move: { op: 'distribute', sym: `×${k}`, focus: start, do: L(`Make ${k} copies of the group`, `Haz ${k} copias del grupo`), math: Array(k).fill(`(${inner})`).join(' + ') } }],
-      es ? `${k} grupos iguales de ${inner}.` : `${k} equal groups of ${inner}.`)
+    const copied = linear(k * gx, k * gu), more = start.slice(`${k}(${inner})`.length), added = linear(ex, eu)
+    lab.commit([{ state: 'copied', move: extra.length
+      // With extra tiles the copies are read off at once (3x + 12), the distributive step, and the extra tiles join.
+      ? { op: 'distribute', sym: `×${k}`, focus: `${k}(${inner})`, do: L(`Make ${k} copies: ${copied}. Then ${added} arrives`, `Haz ${k} copias: ${copied}. Luego llega ${added}`), math: copied + more }
+      : { op: 'distribute', sym: `×${k}`, focus: start, do: L(`Make ${k} copies of the group`, `Haz ${k} copias del grupo`), math: Array(k).fill(`(${inner})`).join(' + ') } }],
+    extra.length ? (es ? `${k} grupos de ${inner}, y llegan ${added} más.` : `${k} groups of ${inner}, and ${added} more arrives.`) : es ? `${k} grupos iguales de ${inner}.` : `${k} equal groups of ${inner}.`)
   }
-  const sort = () => lab.commit([{ state: 'sorted', move: { op: 'combine', do: L('Sort the copies: x-tiles together, units together', 'Ordena las copias: fichas x juntas, unidades juntas'), math: result } }],
-    es ? `Hay ${num(k * gx)} en fichas x y ${num(k * gu)} en unidades.` : `That is ${num(k * gx)} in x-tiles and ${num(k * gu)} in units.`,
-    { tone: 'info', text: es ? `${start} = ${result}. Pulsa «Comprobar» para probarlo con x = ${X}.` : `${start} = ${result}. Press Check to test it with x = ${X}.` })
+  // Like terms side by side for the log chip: 3x + 2x, 12 − 3.
+  const pairText = (kind: 'x' | 'u', a: number, b: number) => termsText([{ k: kind, c: a }, { k: kind, c: b }])
+  const sums = [ex && `${pairText('x', k * gx, ex)} = ${linear(tx, 0)}`, eu && `${pairText('u', k * gu, eu)} = ${num(tu)}`].filter(Boolean) as string[]
+  const zero = (a: number, b: number) => (a && b && Math.sign(a) !== Math.sign(b) ? Math.min(Math.abs(a), Math.abs(b)) : 0)
+  const pairs = { x: zero(k * gx, ex), u: zero(k * gu, eu) }
+  const sort = () => lab.commit([{ state: 'sorted', move: extra.length
+    ? { op: 'combine', sym: sums[0].split(' = ')[0], do: L(`Collect like terms: ${sums.join(', ')}`, `Junta términos semejantes: ${sums.join(', ')}`), math: result }
+    : { op: 'combine', do: L('Sort the copies: x-tiles together, units together', 'Ordena las copias: fichas x juntas, unidades juntas'), math: result } }],
+  (es ? `Hay ${num(tx)} en fichas x y ${num(tu)} en unidades.` : `That is ${num(tx)} in x-tiles and ${num(tu)} in units.`)
+    + (pairs.x + pairs.u ? (es ? ` ${pairs.x + pairs.u} pares cero se anulan.` : ` ${pairs.x + pairs.u} zero pairs cancel.`) : ''),
+  { tone: 'info', text: es ? `${start} = ${result}. Pulsa «Comprobar» para probarlo con x = ${X}.` : `${start} = ${result}. Press Check to test it with x = ${X}.` })
 
-  const checkMath = `${k}(${linear(gx, gu)}) = ${linear(k * gx, k * gu)}`
-  const v = k * (gx * X + gu)
+  const checkMath = `${start} = ${result}`
+  const v = tx * X + tu
   const check = () => { lab.check(es ? `Con x = ${X}, ambos lados valen ${num(v)}.` : `With x = ${X}, both sides come to ${num(v)}.`); finish() }
 
   const cnt = (x: number, u: number) => ({ x: Math.max(0, x), nx: Math.max(0, -x), u: Math.max(0, u), nu: Math.max(0, -u) })
@@ -74,11 +90,17 @@ export function Build({ cfg, lang, finish, onState }: EngineProps) {
     const g = cnt(group.x, group.u)
     if (pop) { g[pop] += 1; g[`n${pop}`] += 1 }
     groups = [{ ...g, pairs: pop ? 1 : 0, label: shown, drop: 'group', mark: drag.over === 'group' ? 'focus' : undefined, shake: lab.shake === 'group', name: es ? 'El grupo' : 'The group' }]
-  } else if (stage === 'copied') groups = Array.from({ length: k }, () => ({ ...cnt(gx, gu), label: inner }))
-  else groups = [{ ...cnt(k * gx, 0), label: linear(k * gx, 0) }, { ...cnt(0, k * gu), label: linear(0, k * gu) }]
+  } else if (stage === 'copied') {
+    groups = Array.from({ length: k }, () => ({ ...cnt(gx, gu), label: inner }))
+    if (extra.length) groups.push({ ...cnt(ex, eu), label: linear(ex, eu), mark: 'focus' })
+  } else {
+    // Each kind's tiles together; opposite tiles stay drawn as struck zero pairs.
+    const kind = (kd: 'x' | 'u', a: number, b: number, t: number): TileGroup => ({ ...asGroup([{ k: kd, c: a }, { k: kd, c: b }]), pairs: pairs[kd], label: kd === 'x' ? linear(t, 0) : num(t) })
+    groups = [kind('x', k * gx, ex, tx), kind('u', k * gu, eu, tu)].filter(g => (g.x ?? 0) + (g.nx ?? 0) + (g.u ?? 0) + (g.nu ?? 0) > 0)
+  }
   const alt = stage === 'build'
     ? (es ? `Un grupo de fichas: ${shown}.` : `One group of tiles: ${shown}.`)
-    : stage === 'copied' ? (es ? `${k} grupos, cada uno ${inner}.` : `${k} groups, each ${inner}.`)
+    : stage === 'copied' ? (es ? `${k} grupos, cada uno ${inner}${extra.length ? `, y ${linear(ex, eu)} más` : ''}.` : `${k} groups, each ${inner}${extra.length ? `, and ${linear(ex, eu)} more` : ''}.`)
       : (es ? `Fichas ordenadas: ${result}.` : `Tiles sorted: ${result}.`)
 
   const trayItems = [['x+', 'x', 1], ['u+', 'u', 1], ['x-', 'x', -1], ['u-', 'u', -1]] as const
@@ -93,6 +115,7 @@ export function Build({ cfg, lang, finish, onState }: EngineProps) {
       <button type="button" className="btn small" onClick={copy}>{es ? `Hacer ${copies} copias` : `Make ${copies} copies`}</button>
     </div>
   </div> : stage === 'copied' ? <div className="ops-tools">
+    {extra.length > 0 && <p className="ops-how">{es ? `Llegaron ${linear(ex, eu)} más. Ordena todas las fichas: las x juntas, las unidades juntas.` : `${linear(ex, eu)} more arrived. Sort every tile: x-tiles together, units together.`}</p>}
     <button type="button" className="btn small" onClick={sort}>{es ? 'Ordenar: fichas x y unidades' : 'Sort into x-tiles and units'}</button>
   </div> : null
 

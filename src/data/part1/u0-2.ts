@@ -897,9 +897,9 @@ export const U0_2: Record<string, Part1Lesson> = {
     examples: LIKE_TERMS, figure: LIKE_TERMS_FIGURE,
     interactive: {
       kind: 'tiles',
-      goal: L('Build 3(x − 2) with algebra tiles: make one group of x − 2 from the tray, make 3 copies of it, then sort the copies into x-tiles and units to read the simplified form.', 'Construye 3(x − 2) con fichas algebraicas: forma un grupo de x − 2 con la bandeja, haz 3 copias y ordena las copias en fichas x y unidades para leer la forma simplificada.'),
-      hint: L('A red unit tile is −1, so x − 2 is one x-tile and two red units. The 3 in front of the brackets says how many copies to make.', 'Una ficha unidad roja vale −1, así que x − 2 es una ficha x y dos unidades rojas. El 3 delante del paréntesis dice cuántas copias hacer.'),
-      params: { mode: 'build', k: 3, x: 1, u: -2 },
+      goal: L('Build 3(x + 4) + 2x with algebra tiles: make one group of x + 4 from the tray and make 3 copies of it. Then 2 more x-tiles arrive: sort every tile, x-tiles together and units together, to read the simplified form.', 'Construye 3(x + 4) + 2x con fichas algebraicas: forma un grupo de x + 4 con la bandeja y haz 3 copias. Luego llegan 2 fichas x más: ordena todas las fichas, las x juntas y las unidades juntas, para leer la forma simplificada.'),
+      hint: L('The 3 multiplies every tile in the brackets: 3 copies of x + 4 make 3x + 12. The extra 2x are like terms with the 3x, so they join the same pile; the 12 stays on its own.', 'El 3 multiplica cada ficha del paréntesis: 3 copias de x + 4 forman 3x + 12. Las 2x extra son términos semejantes con las 3x, así que van al mismo montón; el 12 queda aparte.'),
+      params: { mode: 'build', k: 3, x: 1, u: 4, extra: { x: 2 } },
     },
   },
   '2.1': {

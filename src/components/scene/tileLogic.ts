@@ -61,6 +61,10 @@ export function tally(ts: TTerm[]) {
 /** px + q as tiles' expression: 'x + 2', '2x − 3', '3'. */
 export const linear = (p: number, q: number) => poly(0, p, q)
 
+/** Build mode's expression: k(x + u) and then any extra terms, e.g. 3(x + 4) + 2x. */
+export const buildText = (k: number, x: number, u: number, extra: TTerm[] = []) =>
+  `${k}(${linear(x, u)})` + extra.map(t => (t.c < 0 ? ` − ${tileText({ ...t, c: -t.c })}` : ` + ${tileText(t)}`)).join('')
+
 export const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a))
 
 /** All ways to lay n tiles as a rows × cols block: [[1, 6], [2, 3], [3, 2], [6, 1]]. */

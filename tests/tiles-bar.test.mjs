@@ -18,6 +18,8 @@ test('tiles read and write terms', () => {
   assert.equal(T.poly(1, 5, 6), 'x² + 5x + 6')
   assert.equal(T.poly(2, -1, 0), '2x² − x')
   assert.equal(T.linear(0, 4), '4')
+  assert.equal(T.buildText(3, 1, 4, terms(['2x'])), '3(x + 4) + 2x')
+  assert.equal(T.buildText(3, 1, -2, terms(['2x', '−3'])), '3(x − 2) + 2x − 3')
   assert.equal(T.termsText([]), '0')
 })
 
@@ -94,8 +96,9 @@ const CHECKS = {
     const mode = p.mode ?? 'build'
     if (mode === 'build') {
       const k = p.k ?? p.groups, x = p.x ?? p.xt / p.groups, u = p.u ?? p.ut / p.groups
-      assert.ok(Number.isInteger(k) && k >= 2 && Number.isInteger(x) && Number.isInteger(u), 'whole groups')
-      assert.ok(goal.includes(`${k}(${T.linear(x, u)})`), `goal names ${k}(${T.linear(x, u)})`)
+      const extra = [{ k: 'x', c: p.extra?.x ?? 0 }, { k: 'u', c: p.extra?.u ?? 0 }].filter(t => t.c)
+      assert.ok(Number.isInteger(k) && k >= 2 && [x, u, ...extra.map(t => t.c)].every(Number.isInteger), 'whole groups and extra tiles')
+      assert.ok(goal.includes(T.buildText(k, x, u, extra)), `goal names ${T.buildText(k, x, u, extra)}`)
     } else if (mode === 'combine') {
       assert.ok((p.terms ?? []).every(s => T.parseTile(String(s))), 'terms are tiles')
     } else if (mode === 'area') {
