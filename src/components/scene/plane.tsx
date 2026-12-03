@@ -200,9 +200,13 @@ export function PlaneScene({ scene, lang, alt, children }: { scene: PlaneS; lang
     </g>}
     {(scene.points ?? []).map((p, i) => {
       const px = sx(p.x), py = sy(p.y), right = px < 300, c = toneVar(tones[i], 'accent2')
+      // A walk that ends at this point has its "down 2" label beside the last stretch, so the point's label goes beyond
+      // the walk's end instead (below after a walk down, above after a walk up), kept inside the grid.
+      const beyond = wk && wk.y !== 0 && wk.x === p.x && wk.y === p.y
+      const ly = beyond ? (wk.y < 0 ? Math.min(py + 24, sy(y0) - 4) : Math.max(py - 14, sy(y1) + 14)) : py - 10
       return <g key={`${p.x},${p.y}`} className="scn-pop">
         <circle cx={px} cy={py} r="7" className="scn-point" fill={p.hollow ? 'var(--card)' : c} stroke={c} />
-        {p.label !== undefined && <PlaneLabel x={px + (right ? 12 : -12)} y={py - 10} anchor={right ? 'start' : 'end'} color={c}>{txt(p.label, lang)}</PlaneLabel>}
+        {p.label !== undefined && <PlaneLabel x={beyond ? px : px + (right ? 12 : -12)} y={ly} anchor={beyond ? 'middle' : right ? 'start' : 'end'} color={c}>{txt(p.label, lang)}</PlaneLabel>}
       </g>
     })}
     {children?.(fr)}

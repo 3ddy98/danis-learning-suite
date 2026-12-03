@@ -132,7 +132,8 @@ export default function Ladder({ start, steps, lang, check, onRewind, parts, onP
       const op = lastEq && next?.op === 'eliminate' && next.sym ? <span className="ops-sym">{next.sym}</span> : null
       return <div key={eq.at} className={`ops-sub${lastEq && op ? ' ops-rule-row' : ''}`}>{eqCells(eq.text, eq.at, m, op, undefined, isCheck && lastEq)}</div>
     })
-    const opCell = !eqMode && k > 0 && !isCheck ? <span className="ops-rel">=</span> : null
+    // A rewritten expression continues with "=", but a point is a new place, not an equal value: (0, 0) then (3, 0).
+    const opCell = !eqMode && k > 0 && !isCheck && !/^\([^()]*,[^()]*\)$/.test(text.trim()) ? <span className="ops-rel">=</span> : null
     return <div className="ops-sub">{eqCells(text, 0, m, opCell, both, isCheck)}</div>
   }
 

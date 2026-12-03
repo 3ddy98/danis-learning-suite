@@ -50,7 +50,10 @@ export function PointLab({ c, lang, finish, onState }: Props<'point'>) {
       <Handle at={[f.sx(px), f.sy(py)]} fill="var(--accent)" name={es ? 'Punto: las flechas lo mueven' : 'Point: arrow keys move it'} text={name} now={px}
         ptr={gesture((q, id) => go(id, [Math.round(f.ix(q.x)), Math.round(f.iy(q.y))]))}
         keys={m.over ? undefined : e => { const d = arrow(e); if (d) go(d[0] ? 'x' : 'y', [px + d[0], py + d[1]]) }} />
-      <text className="scn-label" x={f.sx(px) + (f.sx(px) > 300 ? -14 : 14)} y={f.sy(py) - 14} textAnchor={f.sx(px) > 300 ? 'end' : 'start'} fill="var(--accent)">{name}</text>
+      {/* After a walk up or down, the label goes beyond the walk's end, clear of its "down 2" label. */}
+      {py === 0
+        ? <text className="scn-label" x={f.sx(px) + (f.sx(px) > 300 ? -14 : 14)} y={f.sy(py) - 14} textAnchor={f.sx(px) > 300 ? 'end' : 'start'} fill="var(--accent)">{name}</text>
+        : <text className="scn-label" x={f.sx(px)} y={py < 0 ? Math.min(f.sy(py) + 28, f.sy(c.win.y[0]) - 4) : Math.max(f.sy(py) - 16, f.sy(c.win.y[1]) + 14)} textAnchor="middle" fill="var(--accent)">{name}</text>}
     </>}
     info={<p className="gl-say">{es
       ? <>Estás en <strong>{name}</strong>: {across(px, es)} sobre el eje x, luego {upDown(py, es)} sobre el eje y. Objetivo: <strong>{target}</strong>.</>
