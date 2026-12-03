@@ -83,6 +83,48 @@
 .learnlist li { margin: 0 0 var(--sp-2) }
 .learnlist strong { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--ink) }
 
+/* ---------- Inline Learn operation visuals ---------- */
+.lvis { max-width: var(--measure); margin: 0 0 var(--sp-5); padding: var(--sp-4); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius) }
+.lvis-head { margin: 0 0 var(--sp-3); font: 700 var(--fs-xs)/1.3 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+.lvis-svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto }
+.lvis-cap { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--muted); text-align: center }
+.ladder { display: grid; gap: var(--sp-1) }
+.lad-block { display: grid; gap: 4px }
+.lad-row, .lad-oprow { display: grid; align-items: center; gap: var(--sp-2) }
+.ladder-1 .lad-row, .ladder-1 .lad-oprow { grid-template-columns: auto 1fr; justify-items: start }
+.ladder-2 .lad-row, .ladder-2 .lad-oprow { grid-template-columns: 7.2em 1.5em 7.2em 1fr }
+.ladder-3 .lad-row, .ladder-3 .lad-oprow { grid-template-columns: 3.4em 1.3em 5.4em 1.3em 3.4em 1fr }
+.lad-stackop { display: inline-block; margin-right: var(--sp-2); font-weight: 700; color: var(--accent2) }
+.lad-lhs { text-align: right; font-family: var(--font-read); font-size: var(--fs-lg); font-weight: 600; white-space: nowrap }
+.lad-rhs, .lad-expr, .lad-c1, .lad-c2, .lad-c3 { font-family: var(--font-read); font-size: var(--fs-lg); font-weight: 600; white-space: nowrap }
+.lad-c1, .lad-c2, .lad-c3 { text-align: center }
+.lad-rel { text-align: center; font-weight: 700; color: var(--muted) }
+.opchip { display: inline-block; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--tutor-bg); color: var(--tutor-ink); font: 700 var(--fs-xs)/1.4 var(--font-ui); white-space: nowrap }
+.lad-note { font: 500 var(--fs-sm)/1.4 var(--font-ui); color: var(--muted); padding-left: var(--sp-2) }
+.lad-rule { margin: 2px 0 4px; border: 0; border-top: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); max-width: 17em }
+.lad-badge { display: inline-flex; align-items: center; gap: 4px; justify-self: start; padding: 2px 10px; border-radius: var(--radius-pill); font: 700 var(--fs-xs)/1.4 var(--font-ui); margin-left: var(--sp-2) }
+.lad-badge.good { background: var(--good-soft); color: var(--good) }
+.lad-badge.bad { background: var(--bad-soft); color: var(--bad) }
+.lad-badge.info { background: var(--accent-soft); color: var(--accent) }
+.lad-check { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: var(--sp-2) var(--sp-3); background: var(--good-soft); color: var(--good); border-radius: var(--radius-sm); font: 600 var(--fs-sm)/1.4 var(--font-ui) }
+.lvis-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--sp-3) }
+.lvis-col { padding: var(--sp-3); background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--radius-sm) }
+.lvis-col.accent2 { border-top-color: var(--accent2) }
+.lvis-col.good { border-top-color: var(--good) }
+.lvis-col.bad { border-top-color: var(--bad) }
+.lvis-col .ladder-2 .lad-row, .lvis-col .ladder-2 .lad-oprow { grid-template-columns: minmax(4.5em, 1fr) 1.3em minmax(4.5em, 1fr) }
+.lvis-col .lad-lhs, .lvis-col .lad-rhs, .lvis-col .lad-expr { font-size: var(--fs-md) }
+.lvis-col .lad-note, .lvis-col .lad-badge { grid-column: 1 / -1; justify-self: center; padding-left: 0; margin-left: 0; font-size: var(--fs-xs) }
+.lvis-col .lad-rule { max-width: none }
+.lvis-colhead { margin: 0 0 var(--sp-2); font: 700 var(--fs-sm)/1.3 var(--font-ui); color: var(--ink) }
+.lvis-foot { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); color: var(--muted); line-height: 1.45 }
+@media (max-width: 640px) {
+  .lvis { padding: var(--sp-3) }
+  .ladder-2 .lad-row, .ladder-2 .lad-oprow { grid-template-columns: minmax(4.5em, 1fr) 1.2em minmax(4.5em, 1fr) }
+  .ladder-3 .lad-row, .ladder-3 .lad-oprow { grid-template-columns: auto 1em auto 1em auto }
+  .lad-note, .lad-badge { grid-column: 1 / -1; padding-left: 0; margin-left: 0 }
+}
+
 /* ---------- Step footer: Back / Continue ---------- */
 .stepnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--line) }
 .stepnext { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-2) var(--sp-3); margin-left: auto }

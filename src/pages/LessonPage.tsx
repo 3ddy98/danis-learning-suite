@@ -9,6 +9,7 @@ import { QuizRunner } from '../components/Assessment'
 import MathText from '../components/MathText'
 import Icon from '../components/Icon'
 import LessonFigure from '../components/LessonFigure'
+import LearnVisual from '../components/LearnVisual'
 import AnimatedExample, { type AnimExample } from '../components/AnimatedExample'
 import { EXTRA_EXAMPLES } from '../data/examples'
 import { STEPS, nextAfter, resumeStep, titlePool, type Step } from '../components/lesson/logic'
@@ -157,9 +158,13 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
           {step === 'teach' && <section className="card learn">
             <h2 className="sect">{t(lang, 'coreIdea')}</h2>
             <p className="read"><MathText text={lesson.teach[0][lang]} /></p>
+            {lesson.visuals?.filter(v => v.after === 0).map((v, k) => <LearnVisual key={`v0-${k}`} graphic={v.graphic} lang={lang} />)}
             {lesson.teach[1] && <>
               <h2 className="sect">{t(lang, 'goingDeeper')}</h2>
-              {lesson.teach.slice(1).map((para, n) => <p key={n} className="read"><MathText text={para[lang]} /></p>)}
+              {lesson.teach.slice(1).map((para, n) => <div key={n}>
+                <p className="read"><MathText text={para[lang]} /></p>
+                {lesson.visuals?.filter(v => v.after === n + 1).map((v, k) => <LearnVisual key={`v${n + 1}-${k}`} graphic={v.graphic} lang={lang} />)}
+              </div>)}
             </>}
             {lesson.keyPoints?.length ? <>
               <h2 className="sect">{t(lang, 'keyPoints')}</h2>

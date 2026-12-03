@@ -67,8 +67,14 @@ test('a sign after a Spanish "y" or "o" is a negative number, not subtraction', 
   assert.equal(mathify('3x+5 = 20'), '\\(3x+5 = 20\\)')
 })
 
-test('subscripted variables stay text rather than splitting', () => {
-  assert.equal(mathify('m = (y₂−y₁)/(x₂−x₁)'), 'm = (y₂−y₁)/(x₂−x₁)')
+test('subscripted variables and parenthesized expressions stay balanced', () => {
+  assert.equal(mathify('m = (y₂−y₁)/(x₂−x₁)'), '\\(m = (y_2-y_1)/(x_2-x_1)\\)')
+  assert.equal(mathify('For 3(x − 2) = 2x + 4, distribute first.'), 'For \\(3(x - 2) = 2x + 4\\), distribute first.')
+  assert.equal(mathify('subtract 3 (2x = 8) and divide'), 'subtract 3 (\\(2x = 8\\)) and divide')
+  assert.equal(mathify('in 2(x + 3) = 14, divide by 2'), 'in \\(2(x + 3) = 14\\), divide by 2')
+  assert.equal(mathify('(x + 2)(x + 3) = x² + 5x + 6'), '\\((x + 2)(x + 3) = x^2 + 5x + 6\\)')
+  assert.equal(mathify('xᵃ · xᵇ = xᵃ⁺ᵇ and (x²)³ = x⁶'), '\\(x^a \\cdot  x^b = x^{a+b}\\) and \\((x^2)^3 = x^6\\)')
+  assert.equal(mathify('The value |−7| = 7.'), 'The value \\(|-7| = 7\\).')
 })
 
 test('units are not variables', () => {

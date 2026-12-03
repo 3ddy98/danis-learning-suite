@@ -20,27 +20,42 @@ export const CURRICULUM: Unit[] = [
         objective: L('See algebra as a language for translating real situations — not as homework or harder arithmetic.', 'Ver el álgebra como un lenguaje para traducir situaciones reales, no como tarea ni aritmética más difícil.'),
         teach: [
           p(
-            'Before any symbols, think about the past week. You probably split a bill with friends, compared unit prices at the store, doubled or halved a recipe, figured out when to leave home to arrive on time, or worked out how many hours of work pay for something you want. In every case you did the exact same three things: you had an unknown (what does each person pay? how long will the trip take?), facts you already knew, and a relationship connecting them. That way of reasoning is algebra — this course simply gives you a short, clear written language for thinking you already do.',
-            'Antes de ver un solo símbolo, piensa en la última semana. Probablemente dividiste una cuenta con amigos, comparaste precios por unidad en la tienda, duplicaste o redujiste una receta, calculaste a qué hora salir para llegar a tiempo o cuántas horas de trabajo pagan algo que quieres. En todos esos casos hiciste exactamente las mismas tres cosas: tenías una incógnita (¿cuánto paga cada uno?, ¿cuánto dura el viaje?), datos que ya conocías y una relación que los conectaba. Esa manera de razonar es álgebra: este curso simplemente te enseña un lenguaje escrito breve y claro para algo que ya sabes hacer.'
+            'Think about the past week: you probably split a bill, compared unit prices at the store, adjusted a recipe, estimated travel time, or calculated hours needed to reach a savings goal. In every case you used an unknown, known facts, and a relationship between them. That reasoning is algebra — this course simply teaches you the written language for it.',
+            'Piensa en la última semana: probablemente dividiste una cuenta, comparaste precios por unidad, ajustaste una receta, estimaste un viaje o calculaste cuántas horas pagan una meta de ahorro. En cada caso usaste una incógnita, datos conocidos y una relación entre ellos. Ese razonamiento ya es álgebra: este curso solo te enseña cómo escribirlo.'
           ),
           p(
-            'Algebra is a translation, nothing more mysterious. Everyday language says: "Four of us pay the same share, and together we cover an $86 bill." Mathematical language writes the exact same sentence in five characters: let x = what each person pays, so 4x = 86. Writing a problem down frees your mind from juggling every detail at once. Once a relationship is written cleanly, a few reliable rules carry out the calculation for you — whether the numbers are small enough to do in your head or messy enough to need paper.',
-            'El álgebra es una traducción, sin ningún misterio. El lenguaje cotidiano dice: «Cuatro personas pagamos la misma parte y entre todas cubrimos una cuenta de $86». El lenguaje matemático escribe exactamente la misma frase en pocos caracteres: sea x = lo que paga cada persona, así que 4x = 86. Poner el problema por escrito te libera de tener que sostener todos los datos en la cabeza a la vez. Cuando la relación queda escrita con claridad, unas pocas reglas confiables hacen el cálculo por ti, tanto si los números son sencillos como si son largos o decimales.'
+            'Algebra is a direct translation from spoken words to shorthand symbols. Writing a situation down frees your head from juggling numbers, so a few reliable rules can carry out the math for you:',
+            'El álgebra es una traducción directa de palabras cotidianas a símbolos breves. Poner una situación por escrito libera tu mente de sostener todos los datos a la vez, y unas pocas reglas confiables hacen el cálculo por ti:'
           ),
           p(
-            'Throughout this course you will revisit five familiar situations: splitting a shared cost, comparing price per unit (total ÷ quantity), scaling a recipe by a ratio, linking distance, speed, and time, and tracking wages, savings goals, or a budget ceiling. Every time, start with the same habit: ask "What am I trying to find?" and give that unknown a letter before touching any numbers. After solving, put your answer back into the story to confirm it makes real-world sense — four shares of $21.50 indeed total $86.',
-            'A lo largo del curso volverás sobre cinco situaciones cotidianas: repartir un gasto en partes iguales, comparar el precio por unidad (total ÷ cantidad), escalar una receta con una proporción, relacionar distancia, velocidad y tiempo, y calcular ingresos, metas de ahorro o límites de presupuesto. Empieza siempre con el mismo hábito: pregúntate «¿qué quiero averiguar?» y dale una letra a esa incógnita antes de hacer operaciones. Al terminar, devuelve tu respuesta a la historia para verificar que tenga sentido: cuatro partes de $21.50 suman exactamente $86.'
+            'Every lesson in this course builds on the same habit: ask "What am I trying to find?" and name that unknown with a letter first. Once you solve, put the answer back into the story to confirm it makes real-world sense.',
+            'Cada lección de este curso parte del mismo hábito: pregúntate «¿qué quiero averiguar?» y dale una letra a esa incógnita primero. Al resolver, devuelve tu respuesta a la historia para verificar que tenga sentido en la vida real.'
           ),
+        ],
+        visuals: [
+          { after: 1, graphic: { kind: 'diagram', title: L('Translating a sentence into algebra', 'Traducir una frase al álgebra'), variant: 'translate' } },
+          {
+            after: 2,
+            graphic: {
+              kind: 'ladder',
+              title: L('Let x = each person\'s share', 'Sea x = lo que paga cada persona'),
+              steps: [
+                { parts: ['4x', '86'], op: '÷4', note: L('Divide both sides by 4', 'Divide ambos lados entre 4') },
+                { parts: ['x', '21.5'], badge: { tone: 'good', text: L('$21.50 each', '$21.50 cada uno') } },
+              ],
+              check: L('Check in the story: 4 × $21.50 = $86', 'Comprueba en la historia: 4 × $21.50 = $86'),
+            },
+          },
         ],
         keyPoints: [
           kp('Variable (x)', 'Variable (x)', 'A short label for the one quantity you do not know yet.', 'Una etiqueta corta para la cantidad que aún no conoces.'),
-          kp('Equals (=)', 'Igual (=)', 'Translates "is", "makes", or "totals" — both sides name the same amount.', 'Traduce «es», «forma» o «suma»: ambos lados representan la misma cantidad.'),
-          kp('Inequality (≤, ≥)', 'Desigualdad (≤, ≥)', 'Translates everyday limits like "at most $60" (a budget) or "at least 8 hours" (a goal).', 'Traduce límites cotidianos como «como máximo $60» (presupuesto) o «al menos 8 horas» (meta).'),
-          kp('Sense check', 'Comprobación real', 'Put the final number back into the situation to verify it matches every known fact.', 'Devuelve el número final a la situación para comprobar que cumple todos los datos.'),
+          kp('Equals (=)', 'Igual (=)', 'Translates "is", "makes", or "covers" — both sides name the same amount.', 'Traduce «es», «forma» o «cubre»: ambos lados representan la misma cantidad.'),
+          kp('Inequality (≤, ≥)', 'Desigualdad (≤, ≥)', 'Translates limits like "at most $60" (budget) or "at least 8 hours" (goal).', 'Traduce límites como «como máximo $60» (presupuesto) o «al menos 8 horas» (meta).'),
+          kp('Sense check', 'Comprobación real', 'Put the final number back into the story to verify it matches every fact.', 'Devuelve el número final a la historia para comprobar que cumple todos los datos.'),
         ],
         watchOut: L(
           'Do not let x stand for a number you already know. In "5 coworkers split a $120 bill", both 5 and $120 are given — x must name the unknown share each person pays, giving 5x = 120 and x = $24.',
-          'No uses x para un número que ya conoces. En «5 compañeros dividen una cuenta de $120», tanto 5 como $120 son datos conocidos: x debe nombrar la parte desconocida que paga cada persona, lo que da 5x = 120 y x = $24.'
+          'No uses x para un número que ya conoces. En «5 compañeros dividen una cuenta de $120», tanto 5 como $120 son datos conocidos: x debe nombrar la parte desconocida que paga cada persona, dando 5x = 120 y x = $24.'
         ),
         example: {
           title: L('Translate: "Four friends split an $86 bill equally"', 'Traduce: «Cuatro amigos dividen una cuenta de $86 en partes iguales»'),
@@ -67,27 +82,55 @@ export const CURRICULUM: Unit[] = [
         objective: L('Place, compare, order, and find distances between integers on a number line.', 'Ubicar, comparar, ordenar y hallar distancias entre enteros en la recta numérica.'),
         teach: [
           p(
-            'Integers are the whole numbers, zero, and their negative opposites: …, −3, −2, −1, 0, 1, 2, 3, …. Negative numbers measure values below a reference point — temperatures below 0°C, floors below ground, or a bank balance of −$40 (meaning $40 owed). On a horizontal number line, numbers increase from left to right. Any number farther to the right is greater, even among negatives: −2 > −5 because −2 sits closer to zero and to the right of −5.',
-            'Los enteros son los números naturales, el cero y sus opuestos negativos: …, −3, −2, −1, 0, 1, 2, 3, …. Los números negativos miden valores por debajo de una referencia: temperaturas bajo 0 °C, pisos subterráneos o un saldo bancario de −$40 (es decir, $40 de deuda). En una recta numérica horizontal, los números aumentan de izquierda a derecha. Cualquier número más a la derecha es mayor, incluso entre negativos: −2 > −5 porque −2 está más cerca de cero y a la derecha de −5.'
+            'Integers are the whole numbers, zero, and their negative opposites: …, −3, −2, −1, 0, 1, 2, 3, …. Negative numbers measure values below zero — cold temperatures (−9°C), depths below sea level, or money owed (−$40). On a number line, numbers always grow larger from left to right, so −2 > −5 because −2 sits closer to zero.',
+            'Los enteros son los números naturales, el cero y sus opuestos negativos: …, −3, −2, −1, 0, 1, 2, 3, …. Los negativos miden valores bajo cero: temperaturas frías (−9 °C), profundidades o dinero adeudado (−$40). En la recta numérica, los números siempre crecen de izquierda a derecha, así que −2 > −5 porque −2 está más cerca del cero.'
           ),
           p(
-            'To put a mixed list like 2, −1, and −5 in increasing order, picture where each number lands on the line and read from left to right. Every negative number sits to the left of zero, and every positive number sits to the right, so the list runs −5, −1, 2. Pairs like 4 and −4 are called opposites: they sit the exact same distance from zero on opposite sides, and together they add to zero (4 + (−4) = 0).',
-            'Para ordenar de menor a mayor una lista mixta como 2, −1 y −5, imagina dónde cae cada número en la recta y lee de izquierda a derecha. Todo número negativo está a la izquierda del cero y todo positivo a la derecha, así que el orden creciente es −5, −1, 2. Parejas como 4 y −4 se llaman opuestos: están a la misma distancia del cero en lados contrarios y juntos suman cero (4 + (−4) = 0).'
+            'To order a mixed list like 2, −1, −5 from least to greatest, read the line left to right: −5, −1, 2. Pairs like 4 and −4 are opposites — they sit the same distance from 0 on opposite sides and add to zero (4 + (−4) = 0). The absolute value |a| measures distance from zero, ignoring direction, so it is never negative: |−7| = 7 and |7| = 7.',
+            'Para ordenar de menor a mayor una lista mixta como 2, −1, −5, lee la recta de izquierda a derecha: −5, −1, 2. Parejas como 4 y −4 son opuestos: están a la misma distancia del 0 en lados contrarios y suman cero (4 + (−4) = 0). El valor absoluto |a| mide la distancia desde cero sin importar la dirección, por lo que nunca es negativo: |−7| = 7 y |7| = 7.'
           ),
           p(
-            'The absolute value |a| measures a number\'s distance from zero, ignoring direction, so it is never negative: |−7| = 7, |7| = 7, and |0| = 0. If your balance is −$40, the distance from zero — |−40| = $40 — is how much you must pay to reach $0. You can use the same step-counting idea to find the distance between any two integers. On the same side of zero, count the gap between them (from −9 to −4 is 5 steps). Across zero, add both distances to zero: from −2 to 3 is 2 steps to reach 0 plus 3 more steps to reach 3, giving 2 + 3 = 5.',
-            'El valor absoluto |a| mide la distancia de un número hasta el cero, sin importar la dirección, por lo que nunca es negativo: |−7| = 7, |7| = 7 y |0| = 0. Si tu saldo es −$40, la distancia hasta cero —|−40| = $40— es lo que debes pagar para volver a $0. Esa misma idea sirve para hallar la distancia entre dos enteros cualesquiera. Si ambos están del mismo lado del cero, cuenta la separación entre ellos (de −9 a −4 hay 5 pasos). Si cruzan el cero, suma ambas distancias hasta cero: de −2 a 3 son 2 pasos hasta 0 más 3 pasos hasta 3, en total 2 + 3 = 5.'
+            'The same step-counting idea finds the distance between any two integers. When two numbers sit on opposite sides of zero — like −2 and 3 — walk to 0 first and keep going, adding both distances together:',
+            'Esa misma idea de contar pasos halla la distancia entre dos enteros cualesquiera. Cuando dos números están en lados opuestos del cero —como −2 y 3—, camina primero hasta 0 y sigue adelante, sumando ambas distancias:'
           ),
+        ],
+        visuals: [
+          {
+            after: 1,
+            graphic: {
+              kind: 'compare',
+              title: L('Position vs distance from zero', 'Posición vs distancia desde cero'),
+              cols: [
+                {
+                  heading: L('Comparing negatives', 'Comparar negativos'),
+                  tone: 'accent',
+                  steps: [
+                    { parts: ['−2', '−5'], rel: '>', badge: { tone: 'good', text: L('−2 is farther right', '−2 está más a la derecha') } },
+                    { parts: ['−5, −1, 2'], note: L('Increasing: left to right', 'Creciente: izquierda a derecha') },
+                  ],
+                },
+                {
+                  heading: L('Absolute value = distance', 'Valor absoluto = distancia'),
+                  tone: 'accent2',
+                  steps: [
+                    { parts: ['|−7|', '7'], note: L('7 steps from 0', '7 pasos desde 0') },
+                    { parts: ['|−40|', '40'], note: L('$40 owed to reach $0', '$40 por pagar para llegar a $0') },
+                  ],
+                },
+              ],
+            },
+          },
+          { after: 2, graphic: { kind: 'numline', title: L('Distance across zero: from −2 to 3', 'Distancia cruzando el cero: de −2 a 3'), variant: 'distance' } },
         ],
         keyPoints: [
           kp('Order on the line', 'Orden en la recta', 'Farther right always means greater: −4 > −9 and 0 > −1.', 'Más a la derecha siempre significa mayor: −4 > −9 y 0 > −1.'),
-          kp('Opposites', 'Opuestos', 'Numbers like −6 and 6 have the same distance from 0 and add to 0.', 'Números como −6 y 6 están a la misma distancia de 0 y suman 0.'),
-          kp('Absolute value |a|', 'Valor absoluto |a|', 'Distance from zero — always positive or zero (|−12| = 12, |12| = 12).', 'Distancia desde cero: siempre es positiva o cero (|−12| = 12, |12| = 12).'),
-          kp('Distance across zero', 'Distancia cruzando el cero', 'From −2 to 3, walk 2 steps to 0 and 3 more to 3: distance = 5.', 'De −2 a 3, avanza 2 pasos hasta 0 y 3 más hasta 3: distancia = 5.'),
+          kp('Opposites', 'Opuestos', 'Numbers like −6 and 6 sit equally far from 0 and add to 0.', 'Números como −6 y 6 están a igual distancia de 0 y suman 0.'),
+          kp('Absolute value |a|', 'Valor absoluto |a|', 'Distance from zero — always positive or zero (|−12| = 12, |12| = 12).', 'Distancia desde cero: siempre positiva o cero (|−12| = 12, |12| = 12).'),
+          kp('Distance across zero', 'Distancia cruzando el cero', 'Add the two steps to zero: from −2 to 3 is 2 + 3 = 5.', 'Suma ambos trayectos al cero: de −2 a 3 son 2 + 3 = 5.'),
         ],
         watchOut: L(
-          'Do not judge negatives by the size of their digits alone, and never write a negative answer for absolute value. −8 is smaller than −3 (it sits farther left), and |−12| is 12, not −12.',
-          'No juzgues los negativos solo por el tamaño de sus cifras, ni escribas un resultado negativo para un valor absoluto. −8 es menor que −3 (está más a la izquierda) y |−12| es 12, no −12.'
+          'Do not judge negatives by digit size alone, and never write a negative answer for absolute value. −8 is smaller than −3 (farther left), and |−12| is 12, not −12.',
+          'No juzgues los negativos solo por el tamaño de sus cifras, ni escribas un resultado negativo para un valor absoluto. −8 es menor que −3 (más a la izquierda) y |−12| es 12, no −12.'
         ),
         example: {
           title: L('Compare −9 and −4', 'Compara −9 y −4'),
@@ -113,27 +156,82 @@ export const CURRICULUM: Unit[] = [
         objective: L('Evaluate expressions accurately using the standard order of operations (PEMDAS).', 'Evaluar expresiones con precisión usando el orden estándar de operaciones (PEMDAS).'),
         teach: [
           p(
-            'If two people evaluate 5 + 3 × 4 differently — one adds first to get 32, the other multiplies first to get 17 — spreadsheets, bills, and formulas would break. To guarantee everyone gets the same answer, mathematics uses a four-level hierarchy called PEMDAS: Parentheses first, then Exponents, then Multiplication and Division, and finally Addition and Subtraction. Multiplication outranks addition, so 5 + 3 × 4 = 5 + 12 = 17.',
-            'Si dos personas evalúan 5 + 3 × 4 de distinta manera —una suma primero y obtiene 32, la otra multiplica primero y obtiene 17—, las hojas de cálculo, las cuentas y las fórmulas dejarían de coincidir. Para que todos obtengan el mismo resultado, las matemáticas usan una jerarquía de cuatro niveles llamada PEMDAS: primero Paréntesis, luego Exponentes, después Multiplicación y División, y al final Suma y Resta. Como multiplicar tiene prioridad sobre sumar, 5 + 3 × 4 = 5 + 12 = 17.'
+            'To make sure every person, calculator, and spreadsheet gets the exact same answer from an expression, math uses a four-level order called PEMDAS: Parentheses first, then Exponents, then Multiplication and Division, and finally Addition and Subtraction.',
+            'Para que cualquier persona, calculadora u hoja de cálculo obtenga exactamente la misma respuesta, las matemáticas usan un orden de cuatro niveles llamado PEMDAS: primero Paréntesis, luego Exponentes, después Multiplicación y División, y al final Suma y Resta.'
           ),
           p(
-            'Notice there are four levels, not six: Multiplication and Division share the same rank, and Addition and Subtraction share the same rank. Whenever operations from the same level appear together, work strictly from left to right. In 20 ÷ 5 × 2, division sits on the left, so divide first to get 4 × 2 = 8 (not 20 ÷ 10 = 2). The same rule applies to 10 − 3 + 2: subtract first to get 7 + 2 = 9.',
-            'Fíjate en que hay cuatro niveles, no seis: la multiplicación y la división comparten el mismo rango, igual que la suma y la resta. Cuando aparecen juntas operaciones del mismo nivel, se resuelven estrictamente de izquierda a derecha. En 20 ÷ 5 × 2, la división está a la izquierda, así que divide primero para obtener 4 × 2 = 8 (no 20 ÷ 10 = 2). Lo mismo pasa en 10 − 3 + 2: resta primero para llegar a 7 + 2 = 9.'
+            'Notice there are four levels, not six: Multiplication and Division share the exact same rank, and Addition and Subtraction share the same rank. Whenever tied operations appear together, work strictly from left to right:',
+            'Fíjate en que son cuatro niveles, no seis: multiplicación y división comparten exactamente el mismo rango, igual que suma y resta. Cuando aparecen juntas operaciones del mismo nivel, opera estrictamente de izquierda a derecha:'
           ),
           p(
-            'Before computing, scan the whole expression for grouping symbols and exponents. Parentheses intentionally override the default order: compare 5 + 3 × 4 = 17 with (5 + 3) × 4 = 8 × 4 = 32. Also watch for hidden multiplication right next to parentheses: 10 − 2(3 + 1) means 10 − 2 × (3 + 1). Evaluate inside the parentheses first (4), multiply next (2 × 4 = 8), and subtract last (10 − 8 = 2).',
-            'Antes de calcular, recorre toda la expresión buscando símbolos de agrupación y exponentes. Los paréntesis cambian el orden a propósito: compara 5 + 3 × 4 = 17 con (5 + 3) × 4 = 8 × 4 = 32. También fíjate en la multiplicación implícita junto a un paréntesis: 10 − 2(3 + 1) significa 10 − 2 × (3 + 1). Primero resuelve el paréntesis (4), luego multiplica (2 × 4 = 8) y al final resta (10 − 8 = 2).'
+            'Parentheses deliberately override the default order to group numbers first, and a number right beside parentheses — like 2(3 + 1) — means multiplication. Scan for parentheses and exponents before computing:',
+            'Los paréntesis cambian el orden a propósito para agrupar primero, y un número pegado a un paréntesis —como 2(3 + 1)— significa multiplicar. Recorre primero la expresión buscando paréntesis y exponentes:'
           ),
+        ],
+        visuals: [
+          {
+            after: 1,
+            graphic: {
+              kind: 'compare',
+              title: L('Tied rank (× and ÷): work left to right', 'Mismo rango (× y ÷): de izquierda a derecha'),
+              cols: [
+                {
+                  heading: L('Left to right (correct)', 'De izquierda a derecha (correcto)'),
+                  tone: 'good',
+                  steps: [
+                    { parts: ['20 ÷ 5 × 2'], op: '20 ÷ 5 = 4', note: L('Divide first (leftmost)', 'Divide primero (izquierda)') },
+                    { parts: ['4 × 2'], op: '4 × 2 = 8' },
+                    { parts: ['8'], badge: { tone: 'good', text: L('Correct', 'Correcto') } },
+                  ],
+                },
+                {
+                  heading: L('Multiply first (wrong)', 'Multiplicar primero (error)'),
+                  tone: 'bad',
+                  steps: [
+                    { parts: ['20 ÷ 5 × 2'], op: '5 × 2 = 10', note: L('Skipped ÷ on the left', 'Saltó ÷ a la izquierda') },
+                    { parts: ['20 ÷ 10'], op: '20 ÷ 10 = 2' },
+                    { parts: ['2'], badge: { tone: 'bad', text: L('Wrong order', 'Orden incorrecto') } },
+                  ],
+                },
+              ],
+            },
+          },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('How parentheses and hidden × work', 'Cómo actúan los paréntesis y el × implícito'),
+              cols: [
+                {
+                  heading: L('Without vs with parentheses', 'Sin y con paréntesis'),
+                  tone: 'accent',
+                  steps: [
+                    { parts: ['5 + 3 × 4 = 5 + 12 = 17'], note: L('× before +', '× antes que +') },
+                    { parts: ['(5 + 3) × 4 = 8 × 4 = 32'], note: L('( ) first', '( ) primero') },
+                  ],
+                },
+                {
+                  heading: L('Implicit × in 10 − 2(3 + 1)', '× implícito en 10 − 2(3 + 1)'),
+                  tone: 'accent2',
+                  steps: [
+                    { parts: ['10 − 2(3 + 1)'], op: '3 + 1 = 4', note: L('Parentheses', 'Paréntesis') },
+                    { parts: ['10 − 2(4)'], op: '2 × 4 = 8', note: L('Multiply', 'Multiplica') },
+                    { parts: ['10 − 8 = 2'], badge: { tone: 'good', text: L('Answer: 2', 'Respuesta: 2') } },
+                  ],
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          kp('1. Parentheses ( )', '1. Paréntesis ( )', 'Simplify inside grouping symbols first; a number beside parentheses like 2(4) means multiply.', 'Simplifica primero lo que está agrupado; un número junto a un paréntesis como 2(4) significa multiplicar.'),
-          kp('2. Exponents', '2. Exponentes', 'Evaluate powers before multiplying: in 2 × 3², compute 3² = 9 first, then 2 × 9 = 18.', 'Evalúa las potencias antes de multiplicar: en 2 × 3², calcula 3² = 9 y luego 2 × 9 = 18.'),
-          kp('3. Multiply & divide', '3. Multiplicar y dividir', 'Tied rank — work left to right: 20 ÷ 5 × 2 = 4 × 2 = 8.', 'Mismo rango: trabaja de izquierda a derecha: 20 ÷ 5 × 2 = 4 × 2 = 8.'),
-          kp('4. Add & subtract', '4. Sumar y restar', 'Tied rank — work left to right after all higher levels are finished.', 'Mismo rango: trabaja de izquierda a derecha cuando termines los niveles superiores.'),
+          kp('1. Parentheses ( )', '1. Paréntesis ( )', 'Simplify inside grouping symbols first; 2(4) means 2 × 4.', 'Simplifica primero lo agrupado; 2(4) significa 2 × 4.'),
+          kp('2. Exponents', '2. Exponentes', 'Evaluate powers before multiplying: 2 × 3² = 2 × 9 = 18.', 'Evalúa potencias antes de multiplicar: 2 × 3² = 2 × 9 = 18.'),
+          kp('3. Multiply & divide', '3. Multiplicar y dividir', 'Tied rank — work strictly left to right (20 ÷ 5 × 2 = 8).', 'Mismo rango: trabaja de izquierda a derecha (20 ÷ 5 × 2 = 8).'),
+          kp('4. Add & subtract', '4. Sumar y restar', 'Tied rank — work left to right once higher levels are done.', 'Mismo rango: opera de izquierda a derecha al final.'),
         ],
         watchOut: L(
-          'Do not treat the M in PEMDAS as higher than D, and do not multiply before an exponent. In 20 ÷ 5 × 2, multiplying first wrongly gives 2 instead of 8; in 2 × 3², multiplying 2 × 3 first wrongly gives 6² = 36 instead of 18.',
-          'No pienses que la M de PEMDAS va siempre antes que la D, ni multipliques antes de aplicar un exponente. En 20 ÷ 5 × 2, multiplicar primero da mal 2 en lugar de 8; en 2 × 3², multiplicar 2 × 3 primero da mal 6² = 36 en lugar de 18.'
+          'Do not treat M in PEMDAS as higher than D, and do not multiply before an exponent. In 20 ÷ 5 × 2, multiplying first gives 2 instead of 8; in 2 × 3², squaring 2 × 3 gives 36 instead of 18.',
+          'No pongas la M por encima de la D, ni multipliques antes de un exponente. En 20 ÷ 5 × 2, multiplicar primero da 2 en lugar de 8; en 2 × 3², elevar 2 × 3 al cuadrado da 36 en lugar de 18.'
         ),
         example: {
           title: L('Evaluate 3 + 4 × 2²', 'Evalúa 3 + 4 × 2²'),
@@ -160,23 +258,62 @@ export const CURRICULUM: Unit[] = [
         objective: L('Write algebraic expressions from real situations and evaluate them by substituting values.', 'Escribir expresiones algebraicas desde situaciones reales y evaluarlas sustituyendo valores.'),
         teach: [
           p(
-            'A variable is a letter — such as x, g, or m — that stands for a number that can vary or is not known yet. An algebraic expression combines numbers, variables, and operations to describe a general rule. For instance, a phone plan charging a $50 flat fee plus $0.10 per gigabyte g is written as 50 + 0.10g. Notice there is no = sign: an expression is a formula waiting for an input, not an equation to solve.',
-            'Una variable es una letra —como x, g o m— que representa un número que puede cambiar o que aún no se conoce. Una expresión algebraica combina números, variables y operaciones para describir una regla general. Por ejemplo, un plan telefónico con tarifa base de $50 más $0.10 por gigabyte g se escribe 50 + 0.10g. Fíjate en que no lleva signo =: una expresión es una fórmula en espera de un valor, no una ecuación que resolver.'
+            'A variable is a letter — such as x, g, or m — standing for a number that can change. An algebraic expression combines numbers, variables, and operations into a reusable rule: a phone plan charging $50 base plus $0.10 per gigabyte g is 50 + 0.10g. With no = sign, an expression is evaluated by substituting a value:',
+            'Una variable es una letra —como x, g o m— que representa un número cambiante. Una expresión algebraica combina números, variables y operaciones en una regla reutilizable: un plan con $50 base más $0.10 por gigabyte g es 50 + 0.10g. Sin signo =, una expresión se evalúa sustituyendo un valor:'
           ),
           p(
-            'Every part of an expression has a clear job. In 50 + 0.10g, the pieces separated by + are called terms: 50 is a constant (a fixed fee that stays the same no matter how much data you use), and 0.10 is the coefficient multiplying the variable g (the per-unit rate). In algebra, writing a number right next to a variable means multiplication — 3x means 3 × x — so we never mix up the letter x with a multiplication sign. A lone variable like x has an invisible coefficient of 1.',
-            'Cada parte de una expresión cumple un papel preciso. En 50 + 0.10g, las piezas separadas por + se llaman términos: 50 es una constante (una tarifa fija que no cambia sin importar cuántos datos uses) y 0.10 es el coeficiente que multiplica a la variable g (la tarifa por unidad). En álgebra, escribir un número pegado a una variable significa multiplicar —3x quiere decir 3 × x— para no confundir la letra x con el signo de multiplicación. Una variable sola, como x, tiene un coeficiente invisible de 1.'
+            'Each piece of 50 + 0.10g has a name: 50 is a constant (the fixed part that never changes), and 0.10 is the coefficient multiplying g (the per-unit rate). Writing a number beside a variable — like 3x — means multiplication (3 × x), and a lone letter like x has an invisible coefficient of 1.',
+            'Cada pieza de 50 + 0.10g tiene nombre: 50 es una constante (la parte fija que no cambia) y 0.10 es el coeficiente que multiplica a g (la tasa por unidad). Escribir un número pegado a una variable —como 3x— significa multiplicar (3 × x), y una letra sola como x lleva un coeficiente invisible de 1.'
           ),
           p(
-            'To evaluate an expression, substitute the given number for the variable (inside parentheses) and follow order of operations. For g = 20, the phone bill is 50 + 0.10(20) = 50 + 2 = $52. Three everyday cases deserve care: when substituting a negative, keep its sign — for x + 7 with x = −3, compute (−3) + 7 = 4; when there is an exponent like 2x² with x = 3, square x first (3² = 9) and then multiply by 2 to get 18; and when an expression has a fraction bar like (x − 4)/2 with x = 10, compute the top first (10 − 4 = 6) before dividing by 2 to get 3.',
-            'Para evaluar una expresión, sustituye la variable por el número dado (entre paréntesis) y aplica el orden de operaciones. Si g = 20, la factura es 50 + 0.10(20) = 50 + 2 = $52. Tres casos merecen atención especial: al sustituir un negativo, conserva su signo —en x + 7 con x = −3, calcula (−3) + 7 = 4—; si hay un exponente como en 2x² con x = 3, eleva x al cuadrado primero (3² = 9) y luego multiplica por 2 para obtener 18; y si hay una barra de fracción como (x − 4)/2 con x = 10, calcula el numerador primero (10 − 4 = 6) antes de dividir entre 2 para llegar a 3.'
+            'When substituting, wrap the value in parentheses and follow PEMDAS carefully — especially with negative inputs, exponents on variables, and fraction bars that group the numerator:',
+            'Al sustituir, encierra el valor entre paréntesis y sigue PEMDAS con cuidado, sobre todo con valores negativos, exponentes sobre la variable y barras de fracción que agrupan el numerador:'
           ),
         ],
+        visuals: [
+          {
+            after: 0,
+            graphic: {
+              kind: 'ladder',
+              title: L('Evaluate 50 + 0.10g when g = 20', 'Evalúa 50 + 0.10g cuando g = 20'),
+              steps: [
+                { parts: ['50 + 0.10g'], op: 'g = 20', note: L('Substitute 20 in parentheses', 'Sustituye 20 entre paréntesis') },
+                { parts: ['50 + 0.10(20)'], op: '0.10 × 20 = 2', note: L('Multiply before adding', 'Multiplica antes de sumar') },
+                { parts: ['50 + 2 = 52'], badge: { tone: 'good', text: L('$52 total', '$52 en total') } },
+              ],
+            },
+          },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('Three substitution cases to master', 'Tres casos de sustitución clave'),
+              cols: [
+                {
+                  heading: L('Exponent on x: 2x², x = 3', 'Exponente en x: 2x², x = 3'),
+                  tone: 'accent',
+                  steps: [
+                    { parts: ['2(3)²'], op: '3² = 9', note: L('Square x first', 'Eleva x primero') },
+                    { parts: ['2(9) = 18'], badge: { tone: 'good', text: L('Not 6² = 36', 'No 6² = 36') } },
+                  ],
+                },
+                {
+                  heading: L('Fraction bar: (x − 4)/2, x = 10', 'Fracción: (x − 4)/2, x = 10'),
+                  tone: 'accent2',
+                  steps: [
+                    { parts: ['(10 − 4)/2'], op: '10 − 4 = 6', note: L('Numerator first', 'Numerador primero') },
+                    { parts: ['6/2 = 3'], badge: { tone: 'good', text: L('Answer: 3', 'Respuesta: 3') } },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
         keyPoints: [
-          kp('Constant vs coefficient', 'Constante vs coeficiente', 'In a taxi fare 2m + 3, 3 is the flat pickup fee (constant) and 2 is the per-mile rate (coefficient).', 'En una tarifa de taxi 2m + 3, 3 es la tarifa fija (constante) y 2 es el precio por milla (coeficiente).'),
+          kp('Constant vs coefficient', 'Constante vs coeficiente', 'In a taxi fare 2m + 3, 3 is the flat fee (constant) and 2 is the per-mile rate (coefficient).', 'En una tarifa de taxi 2m + 3, 3 es la tarifa fija (constante) y 2 es el precio por milla (coeficiente).'),
           kp('Side-by-side means multiply', 'Junto significa multiplicar', '4x means 4 × x, so when x = 5, 4x = 4(5) = 20.', '4x significa 4 × x, así que cuando x = 5, 4x = 4(5) = 20.'),
-          kp('Substitute in parentheses', 'Sustituye entre paréntesis', 'Wrapping the substituted value protects negative signs and exponents: 2(3)² = 2(9) = 18.', 'Escribir el valor sustituido entre paréntesis protege signos negativos y exponentes: 2(3)² = 2(9) = 18.'),
-          kp('Fraction bars group', 'La barra de fracción agrupa', 'In (x − 4)/2, simplify the numerator completely before dividing by 2.', 'En (x − 4)/2, simplifica por completo el numerador antes de dividir entre 2.'),
+          kp('Negative inputs', 'Entradas negativas', 'Keep the sign: for x + 7 when x = −3, compute (−3) + 7 = 4.', 'Conserva el signo: en x + 7 cuando x = −3, calcula (−3) + 7 = 4.'),
+          kp('Fraction bars group', 'La barra agrupa', 'In (x − 4)/2, simplify the numerator before dividing by 2.', 'En (x − 4)/2, simplifica el numerador antes de dividir entre 2.'),
         ],
         watchOut: L(
           'Do not glue digits together when substituting, and do not square the coefficient in 2x². For x = 5, 4x is 4 × 5 = 20 (never 45). For x = 3, 2x² is 2 × 9 = 18 (not (2 × 3)² = 36).',
@@ -207,23 +344,49 @@ export const CURRICULUM: Unit[] = [
         objective: L('Simplify expressions by combining like terms and applying the distributive property.', 'Simplificar expresiones combinando términos semejantes y aplicando la propiedad distributiva.'),
         teach: [
           p(
-            'Simplifying rewrites an expression in a cleaner, shorter form without changing its value for any number you substitute. Two terms are like terms only if they have the exact same variable raised to the exact same exponent. Because 3x and 5x count the same kind of object, you add their coefficients to get 8x (just as 3 boxes + 5 boxes = 8 boxes). By contrast, 3x and 3x² are not like terms — x represents a length while x² represents a square area — and 7y and 7x track different variables, so they cannot merge.',
-            'Simplificar consiste en escribir una expresión de forma más limpia y corta sin cambiar su valor para ningún número que sustituyas. Dos términos son semejantes solo si tienen exactamente la misma variable elevada al mismo exponente. Como 3x y 5x cuentan el mismo tipo de objeto, sumas sus coeficientes para obtener 8x (igual que 3 cajas + 5 cajas = 8 cajas). En cambio, 3x y 3x² no son semejantes —x representa una longitud mientras x² representa un área cuadrada— y 7y y 7x usan variables distintas, así que no se combinan.'
+            'Two terms are like terms only when they share the exact same variable raised to the exact same exponent. Because 3x and 5x count the same kind of quantity, they combine into 8x — whereas 3x and 3x² (length vs area) or 7y and 7x (different variables) stay separate. Remember that a lone x means 1x.',
+            'Dos términos son semejantes solo cuando comparten exactamente la misma variable elevada al mismo exponente. Como 3x y 5x cuentan el mismo tipo de cantidad, se combinan en 8x; en cambio, 3x y 3x² (longitud frente a área) o 7y y 7x (variables distintas) quedan separados. Recuerda que una x sola vale 1x.'
           ),
           p(
-            'When simplifying a longer expression such as 5x + 2 − 3x + 4, keep the sign in front of each term attached to it: the four terms are 5x, +2, −3x, and +4. Combine matching groups separately — 5x − 3x = 2x and 2 + 4 = 6 — to get 2x + 6. Also keep in mind the invisible coefficient of 1: x means 1x, so 4x + x = 5x, and 7y − y = 6y.',
-            'Al simplificar una expresión más larga como 5x + 2 − 3x + 4, conserva pegado el signo que precede a cada término: los cuatro términos son 5x, +2, −3x y +4. Combina cada grupo por separado —5x − 3x = 2x y 2 + 4 = 6— para obtener 2x + 6. Recuerda también el coeficiente invisible de 1: x significa 1x, así que 4x + x = 5x y 7y − y = 6y.'
+            'When simplifying a longer expression, keep the sign in front of each term attached to it, group matching terms together, and add their coefficients:',
+            'Al simplificar una expresión más larga, conserva pegado el signo que va delante de cada término, agrupa los términos semejantes y suma sus coeficientes:'
           ),
           p(
-            'The distributive property, a(b + c) = ab + ac, removes parentheses by multiplying the factor outside into every term inside. Buying 4 combo packs that each hold a $3 snack and a $2 drink costs 4(3 + 2) = 4·3 + 4·2 = $20: you receive 4 of each item. When the outside factor is negative, distribute its negative sign to every term inside too: in −3(2x − 5), −3 · 2x = −6x and −3 · (−5) = +15 (a negative times a negative is positive), giving −6x + 15. When an expression has both parentheses and extra terms, distribute first, then combine like terms.',
-            'La propiedad distributiva, a(b + c) = ab + ac, elimina los paréntesis multiplicando el factor de afuera por cada término de adentro. Comprar 4 paquetes que traen un bocadillo de $3 y una bebida de $2 cuesta 4(3 + 2) = 4·3 + 4·2 = $20: te llevas 4 de cada artículo. Cuando el factor exterior es negativo, distribuye también su signo a cada término: en −3(2x − 5), −3 · 2x = −6x y −3 · (−5) = +15 (negativo por negativo es positivo), lo que da −6x + 15. Si una expresión tiene paréntesis y términos extra, distribuye primero y luego combina términos semejantes.'
+            'The distributive property, a(b + c) = ab + ac, removes parentheses by multiplying the factor outside into EVERY term inside. When the outside factor is negative, its minus sign multiplies into every term too — flipping each sign:',
+            'La propiedad distributiva, a(b + c) = ab + ac, elimina los paréntesis multiplicando el factor de afuera por CADA término interior. Cuando el factor exterior es negativo, su signo menos también multiplica a cada término e invierte los signos:'
           ),
+        ],
+        visuals: [
+          {
+            after: 1,
+            graphic: {
+              kind: 'ladder',
+              title: L('Combine like terms with their signs', 'Combina términos semejantes con su signo'),
+              steps: [
+                { parts: ['5x + 2 − 3x + 4'], op: '(5x − 3x) + (2 + 4)', note: L('Group x-terms and constants with their signs', 'Agrupa términos x y constantes con su signo') },
+                { parts: ['(5x − 3x) + (2 + 4)'], op: '5 − 3 = 2,  2 + 4 = 6', note: L('Combine matching coefficients', 'Combina coeficientes semejantes') },
+                { parts: ['2x + 6'], badge: { tone: 'good', text: L('Simplified', 'Simplificado') } },
+              ],
+            },
+          },
+          {
+            after: 2,
+            graphic: {
+              kind: 'arcs',
+              title: L('Distributing a negative factor: −3(2x − 5)', 'Distribuir un factor negativo: −3(2x − 5)'),
+              factor: '−3',
+              terms: ['2x', '− 5'],
+              products: ['−3 · 2x', '−3 · (−5)'],
+              result: '−6x + 15',
+              caption: L('Negative × negative = positive: −3 · (−5) = +15. Always distribute first, then combine like terms.', 'Negativo × negativo = positivo: −3 · (−5) = +15. Distribuye siempre primero y luego combina semejantes.'),
+            },
+          },
         ],
         keyPoints: [
           kp('Like terms test', 'Prueba de términos semejantes', 'Match both variable and exponent: 7y and −2y combine; 7y, 7y², 7x, and 7 stay separate.', 'Coinciden variable y exponente: 7y y −2y se combinan; 7y, 7y², 7x y 7 quedan separados.'),
-          kp('Signs travel with terms', 'Cada término lleva su signo', 'Read 5x + 2 − 3x + 4 as (5x − 3x) + (2 + 4) = 2x + 6.', 'Lee 5x + 2 − 3x + 4 como (5x − 3x) + (2 + 4) = 2x + 6.'),
-          kp('Distribute to every term', 'Distribuye a cada término', 'a(b + c) = ab + ac — multiply every term inside the parentheses, never just the first.', 'a(b + c) = ab + ac: multiplica todos los términos dentro del paréntesis, nunca solo el primero.'),
-          kp('Negative multiplier', 'Multiplicador negativo', 'Distributing a negative flips every sign inside: −3(2x − 5) = −6x + 15.', 'Distribuir un negativo invierte todos los signos interiores: −3(2x − 5) = −6x + 15.'),
+          kp('Signs travel with terms', 'Cada término lleva su signo', 'In 5x + 2 − 3x + 4, the minus belongs to 3x, giving 2x + 6.', 'En 5x + 2 − 3x + 4, el menos pertenece a 3x, lo que da 2x + 6.'),
+          kp('Distribute to every term', 'Distribuye a cada término', 'a(b + c) = ab + ac — multiply every term inside, never skip the second (2(x + 6) = 2x + 12).', 'a(b + c) = ab + ac: multiplica cada término interior, nunca saltes el segundo (2(x + 6) = 2x + 12).'),
+          kp('Distribute, then combine', 'Distribuye y luego combina', 'Open parentheses first, then gather any like terms that appear.', 'Abre primero los paréntesis y luego reúne los términos semejantes que aparezcan.'),
         ],
         watchOut: L(
           'Two classic traps: forgetting to multiply the second term (2(x + 5) is 2x + 10, not 2x + 5) and missing a double negative (−3(2x − 5) is −6x + 15, not −6x − 15).',
