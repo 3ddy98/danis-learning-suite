@@ -134,12 +134,14 @@ export function change(s: Scene, lang: Lang): string {
     const many = (t: Txt[]) => t.length > 1
     if (same(pair[0], pair[1])) out.push(kind === 'leave'
       ? (es ? `${list(pair[0], lang)} ${many(pair[0]) ? 'salen' : 'sale'} de ambos platillos.` : `${list(pair[0], lang)} ${many(pair[0]) ? 'leave' : 'leaves'} both pans.`)
-      : (es ? `Llega ${list(pair[0], lang)} a ambos platillos.` : `${list(pair[0], lang)} ${many(pair[0]) ? 'arrive' : 'arrives'} on both pans.`))
+      : (es ? `${many(pair[0]) ? 'Llegan' : 'Llega'} ${list(pair[0], lang)} a ambos platillos.` : `${list(pair[0], lang)} ${many(pair[0]) ? 'arrive' : 'arrives'} on both pans.`))
     else pair.forEach((t, side) => {
       if (!t?.length) return
       const pan = es ? (side ? 'el platillo derecho' : 'el platillo izquierdo') : (side ? 'the right pan' : 'the left pan')
-      out.push(kind === 'leave' ? (es ? `${list(t, lang)} sale de ${pan}.` : `${list(t, lang)} ${many(t) ? 'leave' : 'leaves'} ${pan}.`)
-        : (es ? `Llega ${list(t, lang)} a ${pan}.` : `${list(t, lang)} ${many(t) ? 'arrive' : 'arrives'} on ${pan}.`))
+      // Spanish contracts de + el and a + el: "sale del platillo", "llega al platillo".
+      const esPan = pan.slice(3)
+      out.push(kind === 'leave' ? (es ? `${list(t, lang)} ${many(t) ? 'salen' : 'sale'} del ${esPan}.` : `${list(t, lang)} ${many(t) ? 'leave' : 'leaves'} ${pan}.`)
+        : (es ? `${many(t) ? 'Llegan' : 'Llega'} ${list(t, lang)} al ${esPan}.` : `${list(t, lang)} ${many(t) ? 'arrive' : 'arrives'} on ${pan}.`))
     })
   }
   moved(s.leave, 'leave')
