@@ -25,5 +25,5 @@ dist-ssr
 
 .env
 # Real learner accounts and progress (plus SQLite's -wal/-shm files) and local backups never go in git.
-data/
+/data/
 .snapshots/
