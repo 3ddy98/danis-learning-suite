@@ -21,7 +21,8 @@ export default function MoveChoices({ choices, lang, prompt, onRight, children }
       {choices.map(c => {
         const no = wrong.includes(c)
         // aria-disabled, not disabled: a keyboard user keeps focus on the chip they just tried.
-        return <button key={c.do.en} type="button" className={`btn ops-choice${no ? ' no' : ''}${no && c === last ? ' ops-shake' : ''}`} aria-disabled={no} onClick={() => pick(c)}>
+        // aria-label: typeset maths alone gives the button no accessible name in Chrome.
+        return <button key={c.do.en} type="button" className={`btn ops-choice${no ? ' no' : ''}${no && c === last ? ' ops-shake' : ''}`} aria-disabled={no} aria-label={c.do[lang]} onClick={() => pick(c)}>
           {no && <Icon name="x" size={16} />}<MathText text={c.do[lang]} />
         </button>
       })}
