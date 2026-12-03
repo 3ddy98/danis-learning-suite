@@ -3,6 +3,7 @@ import { CURRICULUM } from './curriculum'
 import { UNITS_2_6 } from './curriculum2'
 import { UNITS_4_6 } from './curriculum3'
 import { UNITS_7_12 } from './part2/index'
+import { withPart1 } from './part1/index'
 
 export interface Topic {
   id: string
@@ -24,7 +25,7 @@ export const TOPICS: Topic[] = [
     id: 'algebra-1', icon: '∑', status: 'available',
     title: L('Algebra I · Part 1: Equations & Lines', 'Álgebra I · Parte 1: ecuaciones y rectas'),
     description: L('Equations, inequalities, graphing, systems, exponents and factoring.', 'Ecuaciones, desigualdades, gráficas, sistemas, exponentes y factorización.'),
-    units: [...CURRICULUM, ...UNITS_2_6, ...UNITS_4_6],
+    units: withPart1([...CURRICULUM, ...UNITS_2_6, ...UNITS_4_6]),
   },
   {
     // Coming soon until every lesson is built and verified (docs/BUILD-PLAN.md wave 4); its lessons already open by URL.

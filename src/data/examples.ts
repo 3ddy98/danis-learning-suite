@@ -33,6 +33,19 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
       S('Compare', 'Compara', '−30 < 10', 'Any negative balance sits left of any positive one.', 'Todo saldo negativo está a la izquierda de cualquiera positivo.'),
     ]),
   ],
+  '1.2': [
+    E('Example: 2 + 3 × 4²', 'Ejemplo: 2 + 3 × 4²', [
+      S('The problem', 'El problema', '2 + 3 × 4²', 'First, scan the structure before touching numbers.', 'Primero observa la estructura antes de tocar números.'),
+      S('Evaluate the exponent', 'Evalúa el exponente', '2 + 3 × 16', 'Exponents outrank multiplication and addition.', 'Los exponentes superan a la multiplicación y la suma.'),
+      S('Multiply', 'Multiplica', '2 + 48', 'Multiplication comes before addition.', 'La multiplicación va antes que la suma.'),
+      S('Add', 'Suma', '= 50', 'Only addition remains.', 'Solo queda la suma.'),
+    ]),
+    E('Example: the classic trap', 'Ejemplo: la trampa clásica', [
+      S('The problem', 'El problema', '6 + 2 × 5', 'It invites you to add first, left to right.', 'Invita a sumar primero, de izquierda a derecha.'),
+      S('Resist and multiply first', 'Resiste y multiplica primero', '6 + 10', 'Multiplication has higher rank than addition, wherever it sits.', 'La multiplicación tiene mayor rango que la suma, esté donde esté.'),
+      S('Add', 'Suma', '= 16 (not 40)', 'Adding first would have given 40 — a different, wrong sentence.', 'Sumar primero habría dado 40: una frase distinta y errónea.'),
+    ]),
+  ],
   '1.3': [
     E('Example: a taxi fare', 'Ejemplo: una tarifa de taxi', [
       S('The situation', 'La situación', '$3 pickup + $2 per mile', 'Separate the flat part from the per-unit part.', 'Separa la parte fija de la parte por unidad.'),
@@ -66,6 +79,19 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
       S('The problem', 'El problema', '6x = 42', 'Six equal groups total 42.', 'Seis grupos iguales suman 42.'),
       S('Divide both sides by 6', 'Divide ambos lados entre 6', 'x = 7', 'Division undoes the multiplication, on both sides equally.', 'La división deshace la multiplicación, igual en ambos lados.'),
       S('Check', 'Comprueba', '6(7) = 42 ✓', 'Substitution confirms it.', 'La sustitución lo confirma.'),
+    ]),
+  ],
+  '2.2': [
+    E('Example: 4x − 3 = 17', 'Ejemplo: 4x − 3 = 17', [
+      S('The problem', 'El problema', '4x − 3 = 17', 'x wears two layers: ×4 and −3. Unwrap in reverse.', 'x lleva dos capas: ×4 y −3. Desenvuelve en reversa.'),
+      S('Add 3 to both sides', 'Suma 3 en ambos lados', '4x = 20', 'Undo the subtraction first (reverse PEMDAS).', 'Deshaz primero la resta (PEMDAS inverso).'),
+      S('Divide both sides by 4', 'Divide ambos lados entre 4', 'x = 5', 'Now undo the multiplication.', 'Ahora deshaz la multiplicación.'),
+      S('Check', 'Comprueba', '4(5) − 3 = 17 ✓', 'Substitute back into the original.', 'Sustituye de vuelta en la original.'),
+    ]),
+    E('Example: x/3 + 2 = 8', 'Ejemplo: x/3 + 2 = 8', [
+      S('The problem', 'El problema', 'x/3 + 2 = 8', 'Layers here: ÷3 then +2.', 'Las capas aquí: ÷3 y luego +2.'),
+      S('Subtract 2 from both sides', 'Resta 2 en ambos lados', 'x/3 = 6', 'Remove the added layer first.', 'Quita primero la capa sumada.'),
+      S('Multiply both sides by 3', 'Multiplica ambos lados por 3', 'x = 18', 'Multiplication undoes the division.', 'La multiplicación deshace la división.'),
     ]),
   ],
   '2.3': [
@@ -160,6 +186,18 @@ export const EXTRA_EXAMPLES: Record<string, ExtraExample[]> = {
     E('Example: a falling line', 'Ejemplo: una recta que baja', [
       S('Two points', 'Dos puntos', '(0, 6) and (3, 0)', 'y shrinks as x grows.', 'y decrece cuando x crece.'),
       S('Compute the slope', 'Calcula la pendiente', 'm = (0 − 6)/(3 − 0) = −2', 'A negative rise is a fall.', 'Una subida negativa es una caída.'),
+    ]),
+  ],
+  '4.3': [
+    E('Example: graph y = −x + 4', 'Ejemplo: grafica y = −x + 4', [
+      S('Read m and b', 'Lee m y b', 'm = −1, b = 4', '−x hides a coefficient of −1.', '−x esconde un coeficiente de −1.'),
+      S('Start at b', 'Empieza en b', '(0, 4)', 'The line is born on the y-axis.', 'La recta nace en el eje y.'),
+      S('Step by the slope', 'Avanza según la pendiente', 'right 1, down 1 → (1, 3) → (2, 2)', 'Negative slope steps downward.', 'La pendiente negativa avanza hacia abajo.'),
+    ]),
+    E('Example: read a line\'s equation', 'Ejemplo: lee la ecuación de una recta', [
+      S('Find where it crosses y', 'Halla dónde cruza y', 'crosses at (0, −2) → b = −2', 'The crossing point hands you b directly.', 'El punto de cruce te entrega b directamente.'),
+      S('Count rise over run', 'Cuenta subida entre avance', 'up 1 per right 2 → m = 1/2', 'Slope is a rate you can count on the grid.', 'La pendiente es una tasa que puedes contar en la cuadrícula.'),
+      S('Assemble', 'Arma la ecuación', 'y = (1/2)x − 2', 'm and b drop into their slots.', 'm y b caen en sus lugares.'),
     ]),
   ],
   '4.4': [

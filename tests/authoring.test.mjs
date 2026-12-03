@@ -8,8 +8,9 @@ registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } c
 const { TOPICS, allLessons } = await import('../src/data/topics.ts')
 
 const all = allLessons()
-// Units written in the new format: once their course is available (or with STRICT_CONTENT=1, which authors run while
-// writing), every lesson must have examples and a figure. Wave 4 extends this to every unit. Examples that exist are always checked.
+// Units written in the new format: once their course is available, every lesson must have examples and a figure, with a
+// wrong move (alt) on every step. STRICT_CONTENT=1, which authors run while writing, holds every unit to that, Part 1 too
+// (the retrofit). Wave 4 makes it the default. Examples that exist are always checked.
 const NEW_FORMAT = new Set(['u7', 'u8', 'u9', 'u10', 'u11', 'u12'])
 const STRICT = process.env.STRICT_CONTENT === '1'
 const KINDS = ['numberline', 'balance', 'graph', 'tiles', 'budget', 'machine', 'steps', 'translate']
@@ -145,10 +146,10 @@ test('quizzes: 5 questions, a valid answer, distinct choices, explanations in bo
 test('worked examples and figures follow the authoring rules', () => {
   const problems = []
   for (const { topic, unit, lesson: l } of all) {
-    const required = NEW_FORMAT.has(unit.id) && (STRICT || topic.status === 'available')
+    const required = STRICT || (NEW_FORMAT.has(unit.id) && topic.status === 'available')
     if (l.examples || required) {
       if (l.examples?.length !== 3) problems.push(`${l.id}: needs 3 examples, has ${l.examples?.length ?? 0}`)
-      ;(l.examples ?? []).forEach((ex, i) => problems.push(...exampleProblems(ex, `${l.id} example ${i + 1}`, NEW_FORMAT.has(unit.id))))
+      ;(l.examples ?? []).forEach((ex, i) => problems.push(...exampleProblems(ex, `${l.id} example ${i + 1}`, STRICT || NEW_FORMAT.has(unit.id))))
     }
     if (l.figure || required) {
       if (!l.figure) problems.push(`${l.id}: needs a figure`)
