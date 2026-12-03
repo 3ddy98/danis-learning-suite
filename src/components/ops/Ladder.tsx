@@ -50,7 +50,9 @@ export default function Ladder({ start, steps, lang, check, onRewind, parts, onP
   })
 
   /** One equation or expression's tokens with their marks, grouped so a focus box or a tappable part wraps whole runs. */
-  const run = (ts: Tok[], m: Marks, join: { l?: boolean; r?: boolean } = {}): ReactNode => {
+  // end: kept on the same row as the last token (the check tick must not wrap onto a line of its own).
+  const run = (ts: Tok[], m: Marks, join: { l?: boolean; r?: boolean } = {}, end?: ReactNode): ReactNode => {
+    if (!ts.length) return end
     const groups: { focus: boolean; part: number; ts: Tok[] }[] = []
     for (const t of ts) {
       const focus = m.focus.some(r => hits(t, r)), part = m.parts.findIndex(r => hits(t, r))
@@ -59,12 +61,25 @@ export default function Ladder({ start, steps, lang, check, onRewind, parts, onP
       else groups.push({ focus, part, ts: [t] })
     }
     return groups.map((g, gi) => {
-      const inner = g.ts.map((t, ti) => <Fragment key={t.at}>
-        {ti > 0 && ' '}
-        <span className={`ops-t ${tone(t, coloured)}${m.strike.some(r => hits(t, r)) ? ' ops-strike' : ''}${m.fresh.some(r => hits(t, r)) ? ' ops-new' : ''}`}>
-          {t.kind === 'term' ? <Term text={t.text} /> : t.text}
-        </span>
-      </Fragment>)
+      const tokEl = (t: Tok) => <span className={`ops-t ${tone(t, coloured)}${m.strike.some(r => hits(t, r)) ? ' ops-strike' : ''}${m.fresh.some(r => hits(t, r)) ? ' ops-new' : ''}`}>
+        {t.kind === 'term' ? <Term text={t.text} /> : t.text}
+      </span>
+      // A long side wraps only between whole terms: never inside brackets, and an operator stays with the term after it.
+      const words: Tok[][] = []
+      let depth = 0
+      for (const t of g.ts) {
+        const w = words.at(-1)
+        if (w && (depth > 0 || (w.length === 1 && w[0].kind === 'op'))) w.push(t); else words.push([t])
+        for (const ch of t.text) depth = Math.max(0, depth + ('([{'.includes(ch) ? 1 : ')]}'.includes(ch) ? -1 : 0))
+      }
+      const inner = words.map((w, wi) => {
+        const tail = end && gi === groups.length - 1 && wi === words.length - 1 ? end : null
+        const body = w.map((t, i) => <Fragment key={t.at}>{i > 0 && ' '}{tokEl(t)}</Fragment>)
+        return <Fragment key={w[0].at}>
+          {wi > 0 && ' '}
+          {w.length > 1 || tail ? <span className="ops-glue">{body}{tail}</span> : body}
+        </Fragment>
+      })
       const part = g.part >= 0 ? parts![g.part] : null
       // An operator part is read with its neighbours: "Work on 3 + 4", not "Work on +".
       const name = part !== null && g.ts.length === 1 && g.ts[0].kind === 'op'
@@ -85,7 +100,7 @@ export default function Ladder({ start, steps, lang, check, onRewind, parts, onP
     const end = tick && <span className="ops-tick"><Icon name="check" size={18} /></span>
     if (!s.rel) return <>
       <span className="ops-c0">{opCell}</span>
-      <span className={`ops-cx ${eqMode ? 'mid' : ''}`}>{run(s.right, m)}{end}</span>
+      <span className={`ops-cx ${eqMode ? 'mid' : ''}`}>{run(s.right, m, {}, end)}</span>
     </>
     // A focus across the relation is one box over three cells: each piece opens towards its neighbour.
     const on = (t?: Tok) => !!t && m.focus.some(r => hits(t, r))
@@ -94,7 +109,7 @@ export default function Ladder({ start, steps, lang, check, onRewind, parts, onP
       <span className="ops-c0">{opCell}</span>
       <span className="ops-cl">{run(s.left, m, { r: l && rel })}</span>
       <span className="ops-cr">{run([s.rel], m, { l: l && rel, r: rel && r })}</span>
-      <span className="ops-cr2">{run(s.right, m, { l: rel && r })}{end}</span>
+      <span className="ops-cr2">{run(s.right, m, { l: rel && r }, end)}</span>
       {sym && <>
         <span className="ops-c0" />
         <span className="ops-cl ops-symcell ops-rule"><span className="ops-sym">{sym}</span></span>

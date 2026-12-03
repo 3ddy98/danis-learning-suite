@@ -25,9 +25,12 @@
 .ops-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .72em; line-height: 1.1 }
 .ops-frac > span:last-child { border-top: 1.5px solid currentColor }
 
-/* ---------- the ladder: lines on shared columns, so the = signs line up ---------- */
+/* ---------- the ladder: lines on shared columns, so the = signs line up ----------
+   Each side is as wide as its longest line needs (a lopsided line takes room from the short side), and spare
+   width is shared out after that. Note rows don't count towards the widths (contain: inline-size). The = column is min-content, not max-content:
+   rows that span every column (branches, expressions) would otherwise pour their full width into it. */
 .ops-ladder {
-  display: grid; grid-template-columns: [c0] auto [l] minmax(0, 1fr) [rel] auto [r] minmax(0, 1fr);
+  display: grid; grid-template-columns: [c0] min-content [l] auto [rel] min-content [r] auto;
   column-gap: .4em; font: var(--fs-xl)/1.5 var(--font-read); color: var(--ink);
 }
 .ops-line, .ops-sub { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline }
@@ -41,8 +44,10 @@
 .ops-cur { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--accent) }
 .ops-past { cursor: pointer }
 .ops-past:hover { background: var(--surface-2) }
-.ops-branches { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr }
-.ops-branch { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; align-items: baseline; column-gap: .35em }
+/* Branches sit side by side in equal halves; when one would have to wrap, they stack instead, because a wrapped
+   side puts "= 0" beside its first row and misreads (49 − 42 = 0 / − 7). */
+.ops-branches { grid-column: 1 / -1; display: flex; flex-wrap: wrap; row-gap: 2px }
+.ops-branch { flex: 1 1 0; min-width: max-content; display: grid; grid-template-columns: repeat(4, auto); justify-content: center; align-items: baseline; column-gap: .35em }
 .ops-branch + .ops-branch { border-left: 2px solid var(--line) }
 
 /* how: the move under both sides, with the rule line, like handwritten working */
@@ -79,7 +84,7 @@
 .ops-enter { animation: ops-drop 280ms var(--ease) var(--ops-d3) both }
 .ops-new { box-shadow: inset 0 -2px 0 currentColor }
 .ops-note {
-  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2);
+  grid-column: 1 / -1; contain: inline-size; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2);
   margin: var(--sp-2) 0 2px; padding-left: var(--sp-2); font: 500 var(--fs-sm)/1.4 var(--font-ui); color: var(--muted);
   animation: ops-in var(--dur) var(--ease) both;
 }
@@ -87,6 +92,7 @@
 .ops-check { background: var(--good-soft); box-shadow: inset 0 0 0 1.5px var(--good) }
 .ops-check.ops-enter { animation-delay: var(--ops-d1) }
 .ops-tick { display: inline-flex; margin-left: .35em; color: var(--good); vertical-align: -2px }
+.ops-glue { white-space: nowrap }
 
 /* game parts: tap the chunk to work on next */
 .ops-part {
@@ -181,4 +187,5 @@
 .ops-cl, .ops-cr2, .ops-cx { overflow-wrap: normal }
 .ops-stage-work { container-type: inline-size; overflow-x: auto }
 @container (max-width: 420px) { .ops-ladder { font-size: var(--fs-lg) } }
+@container (max-width: 340px) { .ops-ladder { font-size: var(--fs-md) } }
 @container (min-width: 600px) { .xp .ops-stage { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) } }

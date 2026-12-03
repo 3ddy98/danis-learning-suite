@@ -118,5 +118,7 @@ test('signed roots, ± answers, letter-only formulas and function values', () =>
   assert.equal(mathify('Find f(1) first.'), 'Find \\(f(1)\\) first.')
   assert.equal(mathify('Quita primero el +5, luego divide.'), 'Quita primero el +5, luego divide.')
   assert.equal(mathify('Estricta (< o >)'), 'Estricta (< o >)')
+  assert.equal(mathify('The pen holds 100 m² of grass.'), 'The pen holds 100 m² of grass.')
+  assert.equal(mathify('Area = 36 cm²'), 'Area = 36 cm²')
   assert.equal(mathify('and (a + b)(a − b) on sight'), 'and \\((a + b)(a - b)\\) on sight')
 })

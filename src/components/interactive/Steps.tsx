@@ -59,7 +59,7 @@ function Play({ ex, lang, onState, onDone, next: nextExample, of }: {
   const scene = [ex.scene, ...steps.slice(0, i).map(s => s.scene)].filter(Boolean).pop()
   const others = [...steps.slice(i + 1), ...steps.slice(0, i)].map(s => s.do)
   return <div className="ops-lab">
-    {of && <p className="ops-logtitle">{es ? `Expresión ${of[0]} de ${of[1]}` : `Expression ${of[0]} of ${of[1]}`}</p>}
+    {of && <p className="ops-logtitle">{es ? `Problema ${of[0]} de ${of[1]}` : `Problem ${of[0]} of ${of[1]}`}</p>}
     <div className="ops-stage">
       <div className="ops-stage-work">
         <p className="ops-logtitle">{es ? 'Tus pasos' : 'Your moves'}</p>

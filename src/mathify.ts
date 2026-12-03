@@ -57,6 +57,8 @@ export function mathify(text: string): string {
     if (core.length < 2 && !new RegExp(`[${SUPS}^]`).test(core)) return m
     // Letters-only runs count when they are a formula: an equation, a script or a bracket product (d = rt, aₙ = a₁·rⁿ⁻¹, (a + b)(a − b)).
     if (!/[xy\d|]/.test(core) && !new RegExp(`=|\\)\\(|[${SUPS}${SUBS}]`).test(core)) return m
+    // Square and cubic units read as prose: 100 m², 36 cm³.
+    if (/^(?:[cmk]?m|ft|in|yd)[²³]$/.test(core)) return m
     // A lone number, even a signed one, reads fine as text.
     if (/^[-−+]?\d+(\.\d+)?$/.test(core)) return m
     // Never swallow English or Spanish words into TeX (TeX ignores spaces, squishing words together).
