@@ -62,7 +62,7 @@ function Shell({ cfg, lang, onComplete, onState, doneText }: Props) {
           <path d="M12 20.5l5.5 5.5L28.5 14" />
         </svg>
         <p><strong>{doneText ?? t(lang, 'goalMet')}</strong>{' '}
-          {es ? 'Puedes seguir explorando: cambia los valores y mira cómo cambia todo lo demás.' : 'You can keep exploring: change the values and watch everything else follow.'}</p>
+          {es ? 'Tus pasos quedan arriba como una solución resuelta. Empieza de nuevo para probar otro camino.' : 'Your moves stay above as a worked solution. Start over to try another path.'}</p>
         <button className="btn small ghost" onClick={() => setRun(run + 1)}>
           <Icon name="refresh" /> {es ? 'Empezar de nuevo' : 'Start over'}
         </button>

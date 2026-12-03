@@ -8,6 +8,7 @@ Decisions taken:
 - The six adult-specific bits of text are fixed in the source and go live with the next deploy.
 - Design the new examples and minigames while building Part 2, then retrofit Part 1 to the same design.
 - Deploying is not part of this request: I will ask before replacing the live app.
+- Work is split by lesson step with another engineer (your decision, 2026-12-03): they own lesson writing and the Learn step on `main`; this build owns worked examples, games, figures and Part 2 on the `part-2` branch. `main` is merged into `part-2` after the wave 1 review, keeping their text. Both sides should end on one shared ladder and op-chip component, so the Learn step and the examples look alike.
 
 ## 1. What is wrong today
 
@@ -191,22 +192,22 @@ All eight engines keep their `kind` ids, so saved progress and configs stay vali
 
 ### Config contracts per engine (content agents write these; engine agents implement them)
 - `balance`: `{ left: string[], right: string[] }`, e.g. `{ left: ['3x', '5'], right: ['20'] }`. Terms are `kx`, numbers, negatives (`−9`), fractions of x (`x/4`), or letter terms (`2l`, `P`). Optional: `solveFor` (default `x`).
-- `steps`: `{ example: Example }`, using `parts` and `alts` on each step.
+- `steps`: `{ example: Example }` or `{ examples: Example[] }` (played one after another, e.g. 12.4's four equations), using `parts` and `alts` on each step.
 - `numberline`:
   - `place`: `{ mode, min, max, targets: number[], distance?: boolean }`
   - `inequality`: `{ mode, min, max, rel: '<'|'≤'|'>'|'≥', value }`
   - `solve`: `{ mode, min, max, example: Example }`; the solution set is read from each step's `math`.
   - `interval`: `{ mode, min, max, from, to, closedFrom, closedTo }`
-  - `abs`: `{ mode, min, max, center, dist, region: 'eq'|'inside'|'outside' }`
-- `graph`:
+  - `abs`: `{ mode, min, max, center, dist, region: 'eq'|'inside'|'outside', strict? }` (`strict: true` means < or >, with open ends; the default is ≤ or ≥)
+- `graph` (every mode also takes optional `x` and `y` ranges, default `[-6, 6]`; in `line` mode with `handles: 'anchor'`, `anchor` is where the anchor handle starts, on the `start` line):
   - `point`: `{ mode, x, y }`
   - `line`: `{ mode, target: Fn, start: Fn, handles: 'intercept'|'anchor', anchor?: [x, y], stairs?: true }`
   - `system`: `{ mode, fixed: Fn, target: Fn, start: Fn }`
   - `tracer`: `{ mode, f: Fn, xs: number[] }`
-  - `segments`: `{ mode, path: [x, y][], ask: 'domain'|'range'|'both' }`
+  - `segments`: `{ mode, path: [x, y][], ask: 'domain'|'range'|'both', increasing? }` (`increasing: true` adds a last stage: mark the x-intervals where the graph rises)
   - `shade`: `{ mode, ineqs: { f: Fn, rel }[], point?: true }`
-  - `fit`: `{ mode, points: [x, y][], families: ('line'|'exp'|'quad')[], tolerance }`
-  - `curve`: `{ mode, target: Fn, start: Fn, sliders: string[] }`
+  - `fit`: `{ mode, points: [x, y][], families: ('line'|'exp'|'quad')[], tolerance }`, where the error is the RMS of the vertical residuals and `tolerance` is the largest RMS accepted
+  - `curve`: `{ mode, target: Fn, start: Fn, sliders: string[], points?: [x, y][] }` (`points` are data marks the curve should pass through): the parameters the learner controls. `['a','h','k']` on a `vertex` Fn is a draggable vertex plus an `a` slider; `['p','q']` on a `factored` Fn are two draggable zeros; other letters are plain sliders.
   - `trace`: `{ mode, f: Fn, ask: 'max'|'min', panel?: 'rectangle' }`
   - `discriminant`: `{ mode, start: Fn }`
 - `tiles`:
@@ -216,11 +217,11 @@ All eight engines keep their `kind` ids, so saved progress and configs stay vali
   - `gcf`: `{ mode, a, b, k }`
   - `difference`: `{ mode, n }` (x² − n²)
   - `complete`: `{ mode, b }`
-  - `square`: `{ mode, n }`
-- `machine`:
+  - `square`: `{ mode, n }`, where `n` may be a list played in order (e.g. `[36, 20]`: a perfect square, then one that is not)
+- `machine` (an op is `[symbol, number]`, with the symbol one of `'+'`, `'−'` (U+2212), `'×'`, `'÷'`, `'^'`):
   - `discover` and `notation`: `{ mode, ops: [op, value][], cards: [op, value][], name?: 'f' }`
-  - `relation`: `{ mode, machines: ({ ops } | { multi: true })[] }`
-  - `sequence`: `{ mode, kind: 'arith'|'geom', a1, d|r }`
+  - `relation`: `{ mode, machines: ({ ops } | { const: number } | { multi: true })[] }`, where `const` always outputs that number and `multi` is the ± square-root machine (9 → 3 or −3; feed it perfect squares)
+  - `sequence`: `{ mode, kind: 'arith'|'geom', a1, d|r, classify? }` (`classify: true` adds a last stage: the learner labels the table linear or exponential, with the differences or ratios shown)
   - `power`: `{ mode, base, from, to }`
   - `growth`: `{ mode, start, rate, years }`
 - `budget`:

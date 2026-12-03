@@ -1,9 +1,13 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useState } from 'react'
 import { t } from '../../i18n'
 import MathText from '../MathText'
 import Feedback, { type Fb } from './Feedback'
 import { num, str, useReport, type EngineProps } from './util'
 import { gcd, linear, splitTiles } from '../../interactiveLogic'
+import { AreaModel } from '../scene/tiles'
+
+// AreaModel moved to the scenes; re-exported here for existing imports.
+export { AreaModel }
 
 /* Algebra tiles: build equal groups, share tiles out to find a GCF, or reveal the regions of an area model. */
 
@@ -117,42 +121,6 @@ function Gcf({ cfg, lang, finish, onState }: EngineProps) {
     <div className="ia-actions"><button className="btn primary" onClick={check}>{t(lang, 'check')}</button></div>
     <Feedback fb={fb} />
   </div>
-}
-
-const XL = 108, UL = 30, X0 = 62, Y0 = 44
-
-/** The area model of (x + a)(x + b) as tiles; `shown` says which regions carry their area label. */
-export function AreaModel({ a, b, shown, onReveal, lang }: { a: number; b: number; shown: string[]; onReveal?: (id: string) => void; lang: 'en' | 'es' }) {
-  const es = lang === 'es'
-  const W = XL + b * UL, H = XL + a * UL
-  const regions = [
-    { id: 'x2', x: X0, y: Y0, cols: [XL], rows: [XL], text: 'x · x = x²', name: es ? 'x por x' : 'x times x' },
-    { id: 'xb', x: X0 + XL, y: Y0, cols: Array(b).fill(UL), rows: [XL], text: `x · ${b} = ${b}x`, name: es ? `x por ${b}` : `x times ${b}` },
-    { id: 'ax', x: X0, y: Y0 + XL, cols: [XL], rows: Array(a).fill(UL), text: `${a} · x = ${a}x`, name: es ? `${a} por x` : `${a} times x` },
-    { id: 'ab', x: X0 + XL, y: Y0 + XL, cols: Array(b).fill(UL), rows: Array(a).fill(UL), text: `${a} · ${b} = ${a * b}`, name: es ? `${a} por ${b}` : `${a} times ${b}` },
-  ]
-  const fill = (id: string) => id === 'x2' ? 'var(--info-soft)' : id === 'ab' ? 'var(--accent2-soft)' : 'var(--accent-soft)'
-  const key = (id: string) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onReveal?.(id) } }
-  return <svg viewBox={`0 0 ${X0 + W + 16} ${Y0 + H + 12}`} className="figsvg ia-svg ia-area" role={onReveal ? 'group' : 'img'}
-    aria-label={es ? `Rectángulo de área de (x + ${a})(x + ${b})` : `Area rectangle for (x + ${a})(x + ${b})`}>
-    <g fontSize="15" fill="var(--ink)" textAnchor="middle">
-      <text x={X0 + XL / 2} y={Y0 - 12} fontStyle="italic">x</text>
-      {Array.from({ length: b }, (_, i) => <text key={i} x={X0 + XL + UL * i + UL / 2} y={Y0 - 12}>1</text>)}
-      <text x={X0 - 16} y={Y0 + XL / 2 + 5} fontStyle="italic">x</text>
-      {Array.from({ length: a }, (_, i) => <text key={i} x={X0 - 16} y={Y0 + XL + UL * i + UL / 2 + 5}>1</text>)}
-    </g>
-    {regions.map(r => {
-      const on = shown.includes(r.id)
-      const w = r.cols.reduce((s, c) => s + c, 0), h = r.rows.reduce((s, c) => s + c, 0)
-      return <g key={r.id} className={onReveal ? 'ia-region' : undefined} role={onReveal ? 'button' : undefined} tabIndex={onReveal ? 0 : undefined}
-        aria-pressed={onReveal ? on : undefined} aria-label={onReveal ? r.name : undefined} onClick={onReveal && (() => onReveal(r.id))} onKeyDown={onReveal && key(r.id)}>
-        {r.rows.map((rh, ri) => r.cols.map((cw, ci) => <rect key={ri + '-' + ci} x={r.x + r.cols.slice(0, ci).reduce((s, c) => s + c, 0)} y={r.y + r.rows.slice(0, ri).reduce((s, c) => s + c, 0)}
-          width={cw} height={rh} fill={on ? fill(r.id) : 'var(--surface-2)'} stroke={on ? 'var(--ink)' : 'var(--muted)'} strokeWidth="1.5" strokeDasharray={on ? undefined : '4 3'} />))}
-        <rect className="ia-ring" x={r.x + 3} y={r.y + 3} width={w - 6} height={h - 6} fill="none" />
-        <text x={r.x + w / 2} y={r.y + h / 2 + 6} textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--ink)" stroke={on ? fill(r.id) : 'var(--surface-2)'} strokeWidth="4" paintOrder="stroke">{on ? r.text : '?'}</text>
-      </g>
-    })}
-  </svg>
 }
 
 function Area({ cfg, lang, finish, onState }: EngineProps) {

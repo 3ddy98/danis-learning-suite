@@ -91,7 +91,7 @@ export default function Landing({ lang, setLang, onAuth }: { lang: Lang; setLang
   const minutes = lessons.map(l => l.minutes)
   const demo = findLesson('2.2')!.lesson
   const p = demo.interactive.params
-  const demoEq = `${p.a}x + ${p.b} = ${p.c}`
+  const demoEq = `${(p.left as string[]).join(' + ')} = ${(p.right as string[]).join(' + ')}`
   const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
   const toDemo = () => document.getElementById('try')?.scrollIntoView({ behavior: smooth() })
 
@@ -248,8 +248,8 @@ export default function Landing({ lang, setLang, onAuth }: { lang: Lang; setLang
             <p className="landing-eyebrow">{es ? 'Pruébalo ahora' : 'Try it now'}</p>
             <h2 id="try-title">{es ? 'Haz un ejercicio, sin crear cuenta' : 'Do one exercise, no account needed'}</h2>
             <p className="landing-prose">{es
-              ? `Este es el paso práctico de la lección «${demo.title.es}». Elige el paso que mantiene la balanza equilibrada.`
-              : `This is the hands-on step from the lesson “${demo.title.en}”. Choose the step that keeps the scale balanced.`}</p>
+              ? `Este es el paso práctico de la lección «${demo.title.es}». Quita pesas de los platillos, siempre lo mismo de ambos para que la balanza siga nivelada, hasta que x quede sola.`
+              : `This is the hands-on step from the lesson “${demo.title.en}”. Take weights off the pans, the same from both so the scale stays level, until x is on its own.`}</p>
             <p className="landing-prose muted">{es
               ? 'Equivocarse está bien: la balanza te muestra por qué y puedes volver a intentarlo.'
               : 'Wrong choices are fine: the scale shows you why, and you can try again.'}</p>

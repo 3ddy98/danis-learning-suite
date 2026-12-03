@@ -1,48 +1,85 @@
 import { useState } from 'react'
+import type { Example } from '../../types'
 import Icon from '../Icon'
 import MathText from '../MathText'
 import Feedback, { type Fb } from './Feedback'
 import { useReport, type EngineProps } from './util'
+import Ladder from '../ops/Ladder'
+import OpChip from '../ops/OpChip'
+import MoveChoices from '../ops/MoveChoices'
+import Announce from '../ops/Announce'
+import { moveChoices } from '../ops/logic'
+import SceneView from '../scene/SceneView'
 
-/* Order of operations as an incomplete worked example: choose each next step and the expression rewrites itself. */
-export default function Steps({ lang, finish, onState }: EngineProps) {
+/* Expression Lab: a worked example the learner drives. Each move is either a tap on the part of the line to work on
+   (a step's `parts`, its `focus` the right one) or a pick among move chips (its `do` and `alts`). A wrong part or chip
+   shakes and names the rule (the matching alt's `why`). The ladder is the move log; the step's picture sits beside it.
+   Config { example } or { examples } (played one after another). */
+export default function Steps({ cfg, lang, finish, onState }: EngineProps) {
+  const p = cfg.params
+  const list = ((Array.isArray(p.examples) ? p.examples : [p.example]) as (Example | undefined)[]).filter(e => !!e?.steps?.length) as Example[]
+  const [j, setJ] = useState(0)
+  if (!list.length) return null
+  const last = j === list.length - 1
+  return <Play key={j} ex={list[j]} lang={lang} onState={onState} onDone={last ? finish : undefined}
+    next={last ? undefined : () => setJ(j + 1)} of={list.length > 1 ? [j + 1, list.length] : undefined} />
+}
+
+function Play({ ex, lang, onState, onDone, next: nextExample, of }: {
+  ex: Example; lang: EngineProps['lang']; onState: EngineProps['onState']; onDone?: () => void; next?: () => void; of?: [number, number]
+}) {
   const es = lang === 'es'
-  const stages = [
-    { expr: '3 + 4 × 2²', choices: [
-      { label: es ? 'Suma primero: 3 + 4 = 7' : 'Add first: 3 + 4 = 7', why: es ? 'Sumar primero daría 28, la respuesta incorrecta clásica. La estructura manda: exponente → multiplicación → suma.' : 'Adding first would give 28, the classic wrong answer. Structure rules: exponent → multiplication → addition.' },
-      { label: es ? 'Evalúa el exponente: 2² = 4' : 'Evaluate the exponent: 2² = 4', valid: true, why: es ? 'Los exponentes van antes que multiplicar y sumar.' : 'Exponents come before multiplication and addition.' },
-      { label: es ? 'Multiplica primero: 4 × 2 = 8' : 'Multiply first: 4 × 2 = 8', why: es ? 'Casi: pero el exponente 2² se evalúa antes de esa multiplicación.' : 'Close: but the exponent 2² is evaluated before that multiplication.' },
-    ] },
-    { expr: '3 + 4 × 4', choices: [
-      { label: es ? 'Suma: 3 + 4 = 7' : 'Add: 3 + 4 = 7', why: es ? 'La suma espera: aún queda una multiplicación.' : 'Addition waits: a multiplication is still pending.' },
-      { label: es ? 'Multiplica: 4 × 4 = 16' : 'Multiply: 4 × 4 = 16', valid: true, why: es ? 'La multiplicación va antes que la suma.' : 'Multiplication comes before addition.' },
-    ] },
-    { expr: '3 + 16', choices: [
-      { label: es ? 'Suma: 3 + 16 = 19' : 'Add: 3 + 16 = 19', valid: true, why: es ? 'Último paso. El orden correcto da 19; sumar primero habría dado 28.' : 'Final step. The correct order gives 19; adding first would have given 28.' },
-    ] },
-    { expr: '19', choices: [] },
-  ]
-  const [stage, setStage] = useState(0)
+  const steps = ex.steps, n = steps.length
+  const [i, setI] = useState(0)
   const [fb, setFb] = useState<Fb>(null)
-  const cur = stages[stage]
-  useReport({ expression: cur.expr, stage }, onState)
-  const choose = (c: { valid?: boolean; why: string }) => {
-    setFb({ tone: c.valid ? 'good' : 'bad', text: c.why })
-    if (!c.valid) return
-    setStage(stage + 1)
-    if (stage + 1 === stages.length - 1) finish()
+  const [shake, setShake] = useState<string | null>(null)
+  const [said, say] = useState('')
+  const done = i === n
+  useReport({ expression: i ? steps[i - 1].math : ex.start, movesDone: i, done, example: of?.[0] }, onState)
+
+  const step = steps[i]
+  const next = () => {
+    const k = i + 1, s = steps[i]
+    setI(k)
+    setFb({ tone: 'good', text: <MathText text={s.why[lang]} /> })
+    say(`${es ? 'Paso' : 'Step'} ${k}: ${s.do[lang]}. ${es ? 'Ahora' : 'Now'}: ${s.math}`)
+    if (k === n) onDone?.()
   }
-  return <div>
-    <ol className="ia-log ia-rewrites" aria-label={es ? 'Reescrituras' : 'Rewrites'}>
-      {stages.slice(0, stage).map(s => <li key={s.expr} className="muted"><MathText text={s.expr} /></li>)}
-    </ol>
-    <p className="ia-bigeq"><MathText text={stage ? `= ${cur.expr}` : cur.expr} /></p>
-    {cur.choices.length > 0 && <div className="ia-choices" role="group" aria-label={es ? 'Elige el siguiente paso' : 'Choose the next step'}>
-      {cur.choices.map(c => <button key={c.label} className="btn" onClick={() => choose(c)}>{c.label}</button>)}
-    </div>}
-    <p className="ia-sentence">{cur.choices.length
-      ? (es ? 'Ejemplo resuelto incompleto: en cada etapa eliges el siguiente paso y la expresión se reescribe. Predecir el paso es como se aprende la estructura.' : 'An incomplete worked example: at each stage you choose the next step and the expression rewrites itself. Predicting the step is how the structure is learned.')
-      : <><Icon name="check" size={16} /> {es ? 'Exponente → multiplicación → suma: 3 + 4 × 2² = 19.' : 'Exponent → multiplication → addition: 3 + 4 × 2² = 19.'}</>}</p>
+  // A wrong part maps to the alt at the same place among the wrong parts.
+  const pickPart = (part: string) => {
+    if (part === step.focus) return next()
+    const alt = step.alts?.[step.parts!.filter(p => p !== step.focus).indexOf(part)]
+    setFb({ tone: 'bad', text: alt
+      ? <><strong><MathText text={alt.do[lang]} /></strong>{'. '}<MathText text={alt.why[lang]} /></>
+      : (es ? `${part} todavía no: busca lo que va primero.` : `Not ${part} yet: look for what comes first.`) })
+    setShake(part)
+    setTimeout(() => setShake(null), 400)
+  }
+
+  const scene = [ex.scene, ...steps.slice(0, i).map(s => s.scene)].filter(Boolean).pop()
+  const others = [...steps.slice(i + 1), ...steps.slice(0, i)].map(s => s.do)
+  return <div className="ops-lab">
+    {of && <p className="ops-logtitle">{es ? `Expresión ${of[0]} de ${of[1]}` : `Expression ${of[0]} of ${of[1]}`}</p>}
+    <div className="ops-stage">
+      <div className="ops-stage-work">
+        <p className="ops-logtitle">{es ? 'Tus pasos' : 'Your moves'}</p>
+        {!done && step.parts && <p className="ops-how ops-prompt">{es ? 'Toca la parte que se calcula primero.' : 'Tap the part to work out first.'}</p>}
+        <Ladder start={ex.start} steps={steps.slice(0, i)} lang={lang} check={done ? ex.check : null}
+          parts={done ? undefined : step.parts} onPart={pickPart} shake={shake} label={es ? 'Tus pasos' : 'Your moves'} />
+        {done && <>
+          <p className="ops-answer"><strong>{es ? 'Respuesta: ' : 'Answer: '}</strong><MathText text={ex.answer[lang]} /></p>
+          <p className="ops-logtitle ops-did">{es ? 'Lo que hiciste' : 'What you did'}</p>
+          <ol className="xp-path">{steps.map((s, k) => <li key={k}><OpChip step={s} lang={lang} small /></li>)}</ol>
+        </>}
+      </div>
+      {scene && <div className="ops-stage-pic"><SceneView scene={scene} lang={lang} caption /></div>}
+    </div>
+    {!done && !step.parts && <MoveChoices key={i} choices={moveChoices(step, others)} lang={lang} onRight={next}
+      prompt={i === 0 ? (es ? '¿Cuál es el primer paso?' : 'What is the first move?') : (es ? '¿Cuál es el siguiente paso?' : 'What is the next move?')} />}
     <Feedback fb={fb} />
+    {done && nextExample && <button type="button" className="btn primary" onClick={nextExample}>
+      {es ? 'Siguiente' : 'Next'} <Icon name="arrow-right" size={16} />
+    </button>}
+    <Announce text={said} />
   </div>
 }

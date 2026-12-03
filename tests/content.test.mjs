@@ -8,8 +8,10 @@ registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } c
 const { TOPICS, allLessons } = await import('../src/data/topics.ts')
 
 const all = allLessons()
-// Part 2 is written in the new format from the start; Part 1 joins this list as it is retrofitted (wave 3), then the rule covers everything (wave 4).
+// Units written in the new format: once their course is available (or with STRICT_CONTENT=1, which authors run while
+// writing), every lesson must have examples and a figure. Wave 4 extends this to every unit. Examples that exist are always checked.
 const NEW_FORMAT = new Set(['u7', 'u8', 'u9', 'u10', 'u11', 'u12'])
+const STRICT = process.env.STRICT_CONTENT === '1'
 const KINDS = ['numberline', 'balance', 'graph', 'tiles', 'budget', 'machine', 'steps', 'translate']
 const OPS = ['both', 'evaluate', 'substitute', 'distribute', 'combine', 'factor', 'rewrite', 'split', 'eliminate', 'graph', 'check']
 const SCENES = ['balance', 'numberline', 'tiles', 'area', 'plane', 'table', 'flow', 'bar', 'mapping']
@@ -72,7 +74,8 @@ function sceneProblems(s, where) {
 }
 
 /** Problems with one worked example. */
-function exampleProblems(ex, where) {
+// strict (new-format units): every step also needs at least one authored wrong move, so predictions are real choices.
+function exampleProblems(ex, where, strict = false) {
   const out = []
   const bad = msg => out.push(`${where}: ${msg}`)
   if (!isLText(ex.title)) bad('title in both languages')
@@ -93,6 +96,7 @@ function exampleProblems(ex, where) {
     else if (wordy(st.math)) out.push(`${w}: math holds words: "${st.math}" (words go in "do" and "why")`)
     if (st.focus !== undefined && !String(prev).includes(st.focus)) out.push(`${w}: focus "${st.focus}" is not in the previous line "${prev}"`)
     if (st.parts && st.focus !== undefined && !st.parts.includes(st.focus)) out.push(`${w}: parts must include the focus`)
+    if (strict && !st.alts?.length) out.push(`${w}: needs at least one alt (a tempting wrong move with its why)`)
     if (st.alts && (st.alts.length > 2 || st.alts.some(a => !isLText(a.do) || !isLText(a.why)))) out.push(`${w}: up to 2 alts, each with do and why in both languages`)
     if (st.scene) out.push(...sceneProblems(st.scene, `${w} scene`))
     prev = st.math
@@ -140,11 +144,11 @@ test('quizzes: 5 questions, a valid answer, distinct choices, explanations in bo
 
 test('worked examples and figures follow the authoring rules', () => {
   const problems = []
-  for (const { unit, lesson: l } of all) {
-    const required = NEW_FORMAT.has(unit.id)
+  for (const { topic, unit, lesson: l } of all) {
+    const required = NEW_FORMAT.has(unit.id) && (STRICT || topic.status === 'available')
     if (l.examples || required) {
       if (l.examples?.length !== 3) problems.push(`${l.id}: needs 3 examples, has ${l.examples?.length ?? 0}`)
-      ;(l.examples ?? []).forEach((ex, i) => problems.push(...exampleProblems(ex, `${l.id} example ${i + 1}`)))
+      ;(l.examples ?? []).forEach((ex, i) => problems.push(...exampleProblems(ex, `${l.id} example ${i + 1}`, NEW_FORMAT.has(unit.id))))
     }
     if (l.figure || required) {
       if (!l.figure) problems.push(`${l.id}: needs a figure`)
@@ -165,6 +169,7 @@ test('the rules catch the slips they are for', () => {
   assert.match(exampleProblems({ ...ok, steps: [{ ...step, focus: '+ 7', math: '3x = 15' }, ok.steps[1]] }, 'x').join(), /focus "\+ 7" is not in the previous line/)
   assert.match(exampleProblems({ ...ok, steps: [{ ...step, math: 'then x = 5' }, ok.steps[1]] }, 'x').join(), /holds words/)
   assert.match(exampleProblems({ ...ok, check: undefined }, 'x').join(), /check row/)
+  assert.match(exampleProblems(ok, 'x', true).join(), /needs at least one alt/)
   assert.match(sceneProblems({ kind: 'numberline', min: 0, max: 10, points: [{ v: 12 }] }, 'nl').join(), /outside/)
   assert.match(sceneProblems({ kind: 'mapping', inputs: ['1'], outputs: ['2'], arrows: [[0, 1]] }, 'm').join(), /outside the lists/)
 })

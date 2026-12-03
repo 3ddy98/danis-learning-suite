@@ -1,0 +1,110 @@
+/* Scenes (src/components/scene): one picture language for figures, worked examples and games.
+   Letters and x-terms teal, constants amber, focus dashed, removed things struck. New things animate in after the
+   move's first beat (--ops-d1); the resting state is always the final one, so reduced motion shows it at once. */
+
+.scn { margin: 0 }
+.scn-svg { display: block; width: 100%; height: auto; max-width: 520px; margin: 0 auto; font-family: var(--font-ui); overflow: visible; user-select: none; -webkit-user-select: none }
+.scn-caption { margin: var(--sp-2) auto 0; max-width: 40ch; text-align: center; font-size: var(--fs-sm); line-height: 1.45; color: var(--muted) }
+.scn-label { font-size: 18px; font-weight: 700; fill: var(--ink); stroke: var(--paper); stroke-width: 4px; paint-order: stroke }
+.scn-pop { animation: scn-in 250ms var(--ease) var(--ops-d1) both }
+
+/* balance */
+.scn-post { stroke: var(--ink); stroke-width: 5 }
+.scn-foot { fill: var(--ink) }
+.scn-beam path { stroke: var(--ink); stroke-width: 5; stroke-linecap: round }
+.scn-beam, .scn-pan { transition: transform 300ms var(--ease) }
+.scn-pivot { fill: var(--card); stroke: var(--ink); stroke-width: 2.5 }
+.scn-hanger { stroke: var(--muted); stroke-width: 2 }
+.scn-bowl { fill: var(--surface-2); stroke: var(--ink); stroke-width: 2 }
+.scn-block rect { stroke-width: 2 }
+.scn-block text { font-size: 20px; font-weight: 700; fill: var(--ink) }
+.scn-block.x rect { fill: var(--accent-soft); stroke: var(--accent) }
+.scn-block.k rect { fill: var(--accent2-soft); stroke: var(--accent2) }
+.scn-block.neg rect { fill: var(--card); stroke-dasharray: 5 3 }
+.scn-ghost { opacity: .28; animation: scn-ghost 400ms var(--ease) var(--ops-d2) both }
+.scn-divider { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 4; animation: scn-in 200ms var(--ease) var(--ops-d1) both }
+.scn-rest rect { fill: var(--bad-soft); stroke: var(--bad); stroke-dasharray: 4 3 }
+.scn-leave { opacity: .55; animation: scn-leave 600ms var(--ease) var(--ops-d1) both }
+.scn-strike { stroke: var(--ink); stroke-width: 2.5; animation: scn-in 200ms var(--ease) var(--ops-d2) both }
+.scn-arrive { animation: scn-arrive 400ms var(--ease) var(--ops-d1) both }
+.scn-arrive rect, .scn-held rect { stroke-dasharray: 5 3 }
+.scn-held { animation: scn-lift 300ms var(--ease) both }
+.scn-take { cursor: pointer; outline: none }
+.scn-hit { fill: transparent }
+.scn-take:hover .scn-hit, .scn-take:focus-visible .scn-hit { fill: var(--info-soft); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4 }
+.scn-pulse rect:not(.scn-hit) { stroke-width: 4; stroke-dasharray: 6 3; animation: scn-pulse 900ms ease-in-out infinite alternate }
+.scn-shake { animation: ops-shake 360ms var(--ease) }
+.scn-total { font-size: 18px; font-weight: 700; fill: var(--good) }
+
+/* plane */
+.scn-grid line { stroke: var(--line) }
+.scn-axis { fill: none; stroke: var(--ink); stroke-width: 2 }
+.scn-arrow { fill: var(--ink) }
+.scn-ticks text { font-size: 17px; fill: var(--muted) }
+.scn-axisname { font-size: 20px; font-weight: 700; font-style: italic; fill: var(--ink) }
+.scn-fn { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round }
+.scn-fn.dashed { stroke-dasharray: 8 6 }
+.scn-fn.ghost { opacity: .35; stroke-width: 2.5 }
+.scn-draw { stroke-dasharray: 1; animation: scn-draw 600ms var(--ease) var(--ops-d1) both }
+.scn-seg { stroke-width: 3; stroke-linecap: round }
+.scn-stairs, .scn-walk { fill: none; stroke: var(--accent2); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round }
+.scn-stairdot { fill: var(--accent2) }
+.scn-point { stroke-width: 3 }
+
+/* number line */
+.scn-nlaxis { stroke: var(--ink); stroke-width: 2.5 }
+.scn-tick { font-size: 15px; fill: var(--ink) }
+
+/* tiles and area */
+.scn-group { fill: var(--paper); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4 }
+.scn-tile rect { stroke-width: 1.5 }
+.scn-tile.x rect { fill: var(--accent-soft); stroke: var(--accent) }
+.scn-tile.k rect { fill: var(--accent2-soft); stroke: var(--accent2) }
+.scn-tile.neg rect { fill: var(--bad-soft); stroke: var(--bad) }
+.scn-tile text { font-size: 14px; font-weight: 700; fill: var(--bad) }
+.scn-result { fill: var(--accent) }
+.scn-cell rect { stroke: var(--ink); stroke-width: 1.5 }
+.scn-cell.x rect { fill: var(--accent-soft) }
+.scn-cell.k rect { fill: var(--accent2-soft) }
+.scn-cell.missing rect { fill: var(--surface-2); stroke-dasharray: 4 3 }
+.scn-cell.on rect { fill: var(--info-soft); stroke-width: 2.5; stroke-dasharray: 6 4 }
+.scn-cell text { font-size: 16px; font-weight: 700; fill: var(--ink) }
+
+/* bar */
+.scn-part rect { stroke-width: 2 }
+.scn-part.unknown rect { stroke-dasharray: 6 4 }
+.scn-part text { font-size: 15px; font-weight: 700; fill: var(--ink) }
+
+/* mapping */
+.scn-oval { fill: var(--paper); stroke: var(--line); stroke-width: 2 }
+.scn-maparrow { stroke-width: 2.5 }
+
+/* flow: steps top to bottom, the current one boxed */
+.scn-flow { display: grid; gap: 14px; max-width: 420px; margin: 0 auto; padding: 0; list-style: none; font-family: var(--font-ui) }
+.scn-node {
+  position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-3);
+  padding: var(--sp-2) var(--sp-3); border: 1.5px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius-sm);
+  background: var(--paper); font-weight: 600; line-height: 1.35;
+}
+.scn-node + .scn-node::before { content: ''; position: absolute; top: -13px; left: 50%; border: 6px solid transparent; border-top: 7px solid var(--muted); transform: translateX(-50%) }
+.scn-node.on { background: var(--info-soft); outline: 2px dashed var(--ink); outline-offset: 2px; animation: ops-focus var(--dur) var(--ease) both }
+.scn-node-value { font: 600 var(--fs-md) var(--font-read) }
+
+/* table */
+.scn-tablewrap { overflow-x: auto }
+.scn-table { margin: 0 auto; border-collapse: collapse; font: var(--fs-lg)/1.4 var(--font-read) }
+.scn-table th, .scn-table td { padding: 4px 16px; border: 1px solid var(--line); text-align: center }
+.scn-table .on { background: var(--info-soft); outline: 2px dashed var(--ink); outline-offset: -3px }
+.scn-diffs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); margin: var(--sp-2) 0 0; color: var(--accent2) }
+
+@keyframes scn-in { from { opacity: 0 } }
+@keyframes scn-ghost { from { opacity: 1 } }
+@keyframes scn-leave { from { opacity: 1; transform: translateY(52px) } }
+@keyframes scn-arrive { from { opacity: 0; transform: translateY(-24px) } }
+@keyframes scn-lift { from { transform: translateY(52px) } }
+@keyframes scn-pulse { to { stroke-width: 2; opacity: .75 } }
+@keyframes scn-draw { from { stroke-dashoffset: 1 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scn *, .scn-svg * { animation: none !important; transition: none !important }
+}

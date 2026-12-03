@@ -1,67 +1,13 @@
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { t } from '../../i18n'
 import MathText from '../MathText'
 import Feedback, { type Fb } from './Feedback'
 import { drag, gx, gy, num, O, R, str, U, useReport, type EngineProps } from './util'
-import { clamp, crossing, fmt, keyStep, labelX, linear } from '../../interactiveLogic'
+import { clamp, crossing, fmt, keyStep, linear } from '../../interactiveLogic'
+import { Plane, Line, Label, LineLabel, RiseRunLabels } from '../scene/plane'
 
-/* Coordinate plane shared with the lesson figures: lines are clipped to the plot, never clamped. */
-
-export function Plane({ label, lines, children, interactive = false, className = '', yScale = 1 }: { label: string; lines?: ReactNode; children?: ReactNode; interactive?: boolean; className?: string; yScale?: number }) {
-  const clip = 'plot' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  const ticks = Array.from({ length: 2 * R + 1 }, (_, i) => i - R)
-  return <svg viewBox="0 0 400 400" className={`figsvg ia-svg ia-plane ${className}`} role={interactive ? 'group' : 'img'} aria-label={label}>
-    <defs><clipPath id={clip}><rect x={gx(-R)} y={gy(R)} width={2 * R * U} height={2 * R * U} /></clipPath></defs>
-    {ticks.map(v => <g key={v} stroke="var(--line)">
-      <line x1={gx(v)} y1={gy(R)} x2={gx(v)} y2={gy(-R)} />
-      <line x1={gx(-R)} y1={gy(v)} x2={gx(R)} y2={gy(v)} />
-    </g>)}
-    <path d={`M${gx(-R)} ${O} H392 M${O} ${gy(-R)} V8`} stroke="var(--ink)" strokeWidth="2" />
-    <path d={`M394 ${O} l-10 -5 v10 z M${O} 6 l-5 10 h10 z`} fill="var(--ink)" />
-    <g fontSize="16" fill="var(--muted)">
-      {ticks.filter(v => v && v % 2 === 0 && Math.abs(v) < R).map(v => <g key={v}>
-        <text x={gx(v)} y={O + 20} textAnchor="middle">{fmt(v)}</text>
-        <text x={O - 7} y={gy(v) + 5} textAnchor="end">{fmt(v * yScale)}</text>
-      </g>)}
-    </g>
-    <text x="384" y={O - 10} fontSize="18" fontWeight="700" fontStyle="italic" fill="var(--ink)">x</text>
-    <text x={O + 10} y="20" fontSize="18" fontWeight="700" fontStyle="italic" fill="var(--ink)">y</text>
-    <g clipPath={`url(#${clip})`}>{lines}</g>
-    {children}
-  </svg>
-}
-
-/** The true line y = mx + b, drawn past the plot edges; the Plane's clip path trims it. */
-export function Line({ m, b, color = 'var(--accent)', dashed = false, width = 3 }: { m: number; b: number; color?: string; dashed?: boolean; width?: number }) {
-  const x = R + 1
-  return <line x1={gx(-x)} y1={gy(-m * x + b)} x2={gx(x)} y2={gy(m * x + b)} stroke={color} strokeWidth={width} strokeDasharray={dashed ? '8 6' : undefined} strokeLinecap="round" />
-}
-
-/** A text label with a paper-coloured halo so it stays readable over grid lines. */
-export function Label({ x, y, children, color = 'var(--ink)', anchor = 'start' }: { x: number; y: number; children: ReactNode; color?: string; anchor?: 'start' | 'middle' | 'end' }) {
-  return <text x={x} y={y} textAnchor={anchor} fontSize="17" fontWeight="700" fill={color} stroke="var(--paper)" strokeWidth="4" paintOrder="stroke">{children}</text>
-}
-
-/** A line's name placed on the clear side of the line, inside the plot. `at` picks the x it sits next to. */
-export function LineLabel({ m, b, color, text, at }: { m: number; b: number; color: string; text: string; at?: number }) {
-  const lx = at ?? labelX(m, b, R), px = gx(lx), py = gy(m * lx + b)
-  return px + 12 + text.length * 9.5 <= 394
-    ? <Label x={px + 12} y={py + (m > 0 ? 18 : -8)} color={color}>{text}</Label>
-    : <Label x={px - 12} y={py + (m >= 0 ? -12 : 24)} anchor="end" color={color}>{text}</Label>
-}
-
-/** Rise/run labels: "rise m" beside the vertical leg at x = 1, "run 1" on the side of the horizontal leg away from the line. */
-export function RiseRunLabels({ m, b, es }: { m: number; b: number; es: boolean }) {
-  // A paper tag behind each label keeps it readable where it crosses an axis or tick numbers.
-  const tag = (x: number, y: number, text: string) => <g>
-    <rect x={x - 3} y={y - 15} width={text.length * 9.5 + 6} height="20" rx="3" fill="var(--paper)" opacity="0.9" />
-    <Label x={x} y={y} color="var(--accent2)">{text}</Label>
-  </g>
-  return <>
-    {m !== 0 && tag(gx(1) + 12, gy(b + m / 2) + 6, `${es ? 'subida' : 'rise'} ${fmt(m)}`)}
-    {tag(gx(0) + 14, gy(b) + (m < 0 ? -8 : 22), es ? 'avance 1' : 'run 1')}
-  </>
-}
+// The plane pieces moved to the scenes; re-exported here for existing imports.
+export { Plane, Line, Label, LineLabel, RiseRunLabels }
 
 const B = 5, M = 3 // ranges for the intercept and slope handles
 

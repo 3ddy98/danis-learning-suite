@@ -10,6 +10,7 @@ import MathText from '../components/MathText'
 import Icon from '../components/Icon'
 import LessonFigure from '../components/LessonFigure'
 import AnimatedExample, { type AnimExample } from '../components/AnimatedExample'
+import ExamplePlayer from '../components/ExamplePlayer'
 import { EXTRA_EXAMPLES } from '../data/examples'
 import { STEPS, nextAfter, resumeStep, titlePool, type Step } from '../components/lesson/logic'
 
@@ -29,6 +30,8 @@ function buildExample1(example: NonNullable<Lesson['example']>, lang: Lang): Ani
 
 function ExamplesStep({ lesson, lang }: { lesson: Lesson; lang: Lang }) {
   const [idx, setIdx] = useState(0)
+  if (lesson.examples) return <section className="card"><ExamplePlayer examples={lesson.examples} lang={lang} /></section>
+  // Old format, until every lesson has `examples` (docs/BUILD-PLAN.md wave 4).
   const all = [...(lesson.example ? [buildExample1(lesson.example, lang)] : []), ...(EXTRA_EXAMPLES[lesson.id] || [])]
   const pool = titlePool(all)
   return <section className="card">
@@ -40,6 +43,12 @@ function ExamplesStep({ lesson, lang }: { lesson: Lesson; lang: Lang }) {
       <AnimatedExample key={idx} example={all[idx]} lang={lang} pool={pool} />
     </div>
   </section>
+}
+/** The worked examples as the tutor reads them: each move in words with the line it gives. */
+function exampleText(lesson: Lesson, lang: Lang) {
+  if (!lesson.examples) return (lesson.example?.steps ?? []).map(x => x[lang]).join('\n')
+  return lesson.examples.map(ex => [ex.title[lang], ex.start, ...ex.steps.map(s => `${s.do[lang]}: ${s.math}`),
+    ...(ex.check ? [`${lang === 'es' ? 'Comprobación' : 'Check'}: ${ex.check.math}`] : []), ex.answer[lang]].join('\n')).join('\n\n')
 }
 
 function Stepper({ step, lang, done, locked, go }: { step: Step; lang: Lang; done: (s: Step) => boolean; locked: (s: Step) => boolean; go: (s: Step) => void }) {
@@ -78,7 +87,7 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
   const step = chosen ?? resumeStep(row, interactiveDone)
 
   useEffect(() => {
-    if (found) setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: found.lesson.id, lessonTitle: found.lesson.title[lang], step, objective: found.lesson.objective[lang], visibleText: found.lesson.teach.map(x => x[lang]).join('\n') + '\n' + (found.lesson.example?.steps ?? []).map(x => x[lang]).join('\n'), currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
+    if (found) setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: found.lesson.id, lessonTitle: found.lesson.title[lang], step, objective: found.lesson.objective[lang], visibleText: found.lesson.teach.map(x => x[lang]).join('\n') + '\n' + exampleText(found.lesson, lang), currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
   }, [found?.lesson.id, step, lang, curQ, lastAns]) // eslint-disable-line
 
   if (!found) return <p>{es ? 'No se encontró la lección.' : 'Lesson not found.'}</p>

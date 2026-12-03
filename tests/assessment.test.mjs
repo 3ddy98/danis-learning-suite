@@ -93,6 +93,7 @@ test('pass marks', () => {
 const js = s => s.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/(\d)²/g, '$1**2').replace(/(\d)\s*([x(])/g, '$1*$2').replace(/-x/g, '-1*x')
 const holds = (eq, x) => { const [l, r] = eq.split('=').map(side => new Function('x', `return ${js(side)}`)(x)); return Math.abs(l - r) < 1e-9 }
 
+// Part 2 generators are re-solved by their own unit tests (tests/part2-*.test.mjs); the shape checks here cover all of them.
 test('each generator states an answer that solves its question', () => {
   const r = seeded(7)
   for (const [skill, gen] of Object.entries(PRACTICE)) {
@@ -108,7 +109,7 @@ test('each generator states an answer that solves its question', () => {
         assert.ok(!holds(eq, ans + 1), `${eq} has one solution`)
       } else if (p.startsWith('Evaluate: ')) {
         assert.equal(new Function(`return ${js(p.slice(10))}`)(), ans, p)
-      } else {
+      } else if (skill === 'slope') {
         const [x1, y1, x2, y2] = p.match(/−?\d+/g).map(v => Number(v.replace('−', '-')))
         assert.ok(Math.abs((y2 - y1) / (x2 - x1) - ans) < 1e-9, p)
       }
