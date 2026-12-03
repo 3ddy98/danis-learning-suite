@@ -40,7 +40,9 @@ export function NumberLineDraw({ min, max, step: s, alt, points = [], shade = []
   const live = !!handles?.length
   // A point's or handle's own value label (under the line) hides the tick labels it would cover.
   const crowded = (v: number) => points.some(p => p.label === undefined && Math.abs(x(p.v) - x(v)) < 22) // a handle on or beside a valued point leaves the label to the point
-  const valued = [...points.filter(p => p.label === undefined), ...(handles ?? []).filter(h => !crowded(h.v))].map(p => x(p.v))
+  // A labelled point where a hop starts or lands puts its label under the line: above it, the arc's arrowhead lands.
+  const under = (p: NLPoint) => p.label !== undefined && hops.some(h => h.from === p.v || h.to === p.v)
+  const valued = [...points.filter(p => p.label === undefined || under(p)), ...(handles ?? []).filter(h => !crowded(h.v))].map(p => x(p.v))
 
   // The tap or drag position as the nearest whole step on the line.
   const valueAt = (e: PointerEvent) => {
@@ -102,7 +104,7 @@ export function NumberLineDraw({ min, max, step: s, alt, points = [], shade = []
         {points.map((p, i) => <g key={i} className="scn-pop">
           <circle cx={x(p.v)} cy={Y} r="8" fill={p.open || p.ring ? 'var(--card)' : toneVar(p.tone, 'accent')} stroke={toneVar(p.tone, 'accent')} strokeWidth="3" strokeDasharray={p.ring ? '4 3' : undefined} />
           {p.label !== undefined
-            ? <Label x={x(p.v)} y={Y - 18} anchor="middle" color={toneVar(p.tone, 'accent')}>{p.label}</Label>
+            ? <Label x={x(p.v)} y={under(p) ? Y + 26 : Y - 18} anchor="middle" color={toneVar(p.tone, 'accent')}>{p.label}</Label>
             : <text x={x(p.v)} y={Y + 24} textAnchor="middle" className="lm-val" fill={toneVar(p.tone, 'accent')}>{num(p.v)}</text>}
         </g>)}
       </g>
