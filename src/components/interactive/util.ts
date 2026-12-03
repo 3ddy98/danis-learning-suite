@@ -1,10 +1,10 @@
 import { useEffect, useSyncExternalStore, type PointerEvent } from 'react'
-import type { Interactive, Lang } from '../../types'
+import type { Interactive, Lang, Param } from '../../types'
 
 /** What the shell hands every engine. */
 export interface EngineProps { cfg: Interactive; lang: Lang; finish: () => void; onState: (s: unknown) => void }
 
-type P = number | number[] | string | undefined
+type P = Param
 export const str = (v: P, d = '') => (v === undefined ? d : String(v))
 export const num = (v: P, d = 0) => (typeof v === 'number' ? v : d)
 

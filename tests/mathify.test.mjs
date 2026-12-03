@@ -67,10 +67,37 @@ test('a sign after a Spanish "y" or "o" is a negative number, not subtraction', 
   assert.equal(mathify('3x+5 = 20'), '\\(3x+5 = 20\\)')
 })
 
-test('subscripted variables stay text rather than splitting', () => {
-  assert.equal(mathify('m = (y₂−y₁)/(x₂−x₁)'), 'm = (y₂−y₁)/(x₂−x₁)')
+test('subscripted variables typeset as one expression', () => {
+  assert.equal(mathify('m = (y₂−y₁)/(x₂−x₁)'), '\\(m = (y_2-y_1)/(x_2-x_1)\\)')
 })
 
 test('units are not variables', () => {
   assert.equal(mathify('180 lb + x lb'), '180 lb + x lb')
+})
+
+test('roots, signs and scripts for Part 2', () => {
+  assert.equal(toTex('√50'), '\\sqrt{50}')
+  assert.equal(toTex('5√2'), '5\\sqrt{2}')
+  assert.equal(toTex('√(b² − 4ac)'), '\\sqrt{b^2 - 4ac}')
+  assert.equal(toTex('x⁻²'), 'x^{-2}')
+  assert.equal(toTex('10⁻⁴'), '10^{-4}')
+  assert.equal(toTex('aₙ₋₁'), 'a_{n-1}')
+  assert.equal(toTex('x = ±5'), 'x = \\pm 5')
+  assert.equal(mathify('Simplify √72 to 6√2.'), 'Simplify \\(\\sqrt{72}\\) to \\(6\\sqrt{2}\\).')
+  assert.equal(mathify('so x = 2 ± √3 here'), 'so \\(x = 2 \\pm  \\sqrt{3}\\) here')
+  assert.equal(mathify('x = (7 ± √37)/6'), '\\(x = (7 \\pm  \\sqrt{37})/6\\)')
+  assert.equal(mathify('aₙ = a₁ + (n − 1)d'), '\\(a_n = a_1 + (n - 1)d\\)')
+  assert.equal(mathify('Write 0.00072 as 7.2 × 10⁻⁴.'), 'Write 0.00072 as \\(7.2 \\times  10^{-4}\\).')
+})
+
+test('function notation and bracketed products stay one expression', () => {
+  assert.equal(mathify('so f(4) = 14.'), 'so \\(f(4) = 14\\).')
+  assert.equal(mathify('(x + 2)(x + 3) = x² + 5x + 6'), '\\((x + 2)(x + 3) = x^2 + 5x + 6\\)')
+  assert.equal(mathify('Check: 3(5) + 5 = 20'), 'Check: \\(3(5) + 5 = 20\\)')
+  assert.equal(mathify('b = 10 (en x=0)'), '\\(b = 10\\) (en \\(x=0\\))')
+})
+
+test('× and ÷ are operators, not letters; a signed result stays in the expression', () => {
+  assert.equal(mathify('after t years, ×1.05ᵗ.'), 'after t years, ×\\(1.05^t\\).')
+  assert.equal(mathify('−2·(−4) = +8: so'), '\\(-2\\cdot (-4) = +8\\): so')
 })

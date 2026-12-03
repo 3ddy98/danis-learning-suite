@@ -18,9 +18,71 @@ export interface Interactive {
   kind: InteractiveKind
   goal: LText
   hint: LText
-  // generic params interpreted per kind
-  params: Record<string, number | number[] | string>
+  /** Interpreted per kind; the contract for each engine mode is in docs/BUILD-PLAN.md section 6. */
+  params: Record<string, Param>
 }
+/** A game config value: plain values, words, functions, whole examples, and lists or records of them. */
+export type Param = number | string | boolean | undefined | LText | Fn | Example | Param[] | { [key: string]: Param }
+
+/* ---------- Pictures and worked examples (docs/BUILD-PLAN.md section 5) ---------- */
+
+/** A label in a picture: plain maths text, or words in both languages. */
+export type Txt = string | LText
+export type Tone = 'accent' | 'accent2' | 'good' | 'bad' | 'muted' | 'ink'
+
+export type Fn =
+  | { type: 'line'; m: number; b: number }
+  | { type: 'quad'; a: number; b: number; c: number }
+  | { type: 'vertex'; a: number; h: number; k: number }
+  | { type: 'factored'; a: number; p: number; q: number } // a(x − p)(x − q)
+  | { type: 'exp'; a: number; b: number } // a·bˣ
+  | { type: 'abs'; a: number; h: number; k: number } // a|x − h| + k
+
+/** One picture of the maths: a lesson's figure, an example step's picture, a game's board. `label` is its text alternative. */
+export type Scene = { label?: LText } & (
+  | { kind: 'balance'; left: Txt[]; right: Txt[]; leave?: [Txt[], Txt[]]; arrive?: [Txt[], Txt[]]; groups?: number; tilt?: -1 | 0 | 1 }
+  | { kind: 'numberline'; min: number; max: number; step?: number; points?: { v: number; label?: Txt; open?: boolean; tone?: Tone }[];
+      shade?: { from?: number; to?: number; tone?: Tone }[]; hops?: { from: number; to: number; label?: Txt }[];
+      spans?: { from: number; to: number; label: Txt }[]; mirror?: boolean }
+  | { kind: 'tiles'; groups: { x2?: number; x?: number; u?: number; nx2?: number; nx?: number; nu?: number; label?: Txt }[]; pairs?: number; result?: Txt }
+  | { kind: 'area'; rows: Txt[]; cols: Txt[]; cells?: Txt[][]; focus?: [number, number][]; missing?: [number, number][] }
+  | { kind: 'plane'; x?: [number, number]; y?: [number, number]; yScale?: number;
+      fns?: { f: Fn; label?: Txt; tone?: Tone; dashed?: boolean; ghost?: boolean; from?: number; to?: number }[];
+      points?: { x: number; y: number; label?: Txt; tone?: Tone; hollow?: boolean }[];
+      segments?: { from: [number, number]; to: [number, number]; tone?: Tone }[];
+      stairs?: { x: number; y: number; run: number; rise: number; count?: number };
+      shade?: { f: Fn; side: 'above' | 'below'; tone?: Tone }[]; walk?: { x: number; y: number }; trace?: { f: Fn; x: number };
+      residuals?: Fn; brackets?: { axis: 'x' | 'y'; from: number; to: number; label?: Txt }[] }
+  | { kind: 'table'; head: Txt[]; rows: Txt[][]; focus?: { row?: number; col?: number }; diffs?: { label: Txt; values: Txt[] }[] }
+  | { kind: 'flow'; nodes: { label: Txt; value?: Txt; tone?: Tone }[]; focus?: number }
+  | { kind: 'bar'; bars: { label?: Txt; parts: { label: Txt; size: number; tone?: Tone; unknown?: boolean }[] }[];
+      total?: { size: number; label: Txt }; limit?: { size: number; label: Txt } }
+  | { kind: 'mapping'; inputs: Txt[]; outputs: Txt[]; arrows: [number, number][]; flag?: number[] }
+)
+export type SceneKind = Scene['kind']
+
+export type OpKind = 'both' | 'evaluate' | 'substitute' | 'distribute' | 'combine' | 'factor' | 'rewrite' | 'split' | 'eliminate' | 'graph' | 'check'
+
+export type ExampleStep = {
+  op: OpKind
+  /** The move in words: "Subtract 5 from both sides". */
+  do: LText
+  /** The move in symbols, drawn under both sides for `both`: "−5", "÷3", "×(−1)". */
+  sym?: string
+  /** The part of the previous line the move acts on; must appear in that line. */
+  focus?: string
+  /** Games only: clickable chunks of the previous line (`focus` is the right one). */
+  parts?: string[]
+  /** The line after the move, maths only. Branches of a `split` are separated by " | ". */
+  math: string
+  /** One sentence: why this move is allowed, or why now. */
+  why: LText
+  /** The picture after the move; omitted means unchanged. */
+  scene?: Scene
+  /** Up to two tempting wrong moves, each with why it is wrong or worse. */
+  alts?: { do: LText; why: LText }[]
+}
+export type Example = { title: LText; start: string; scene?: Scene; steps: ExampleStep[]; check?: { math: string; why: LText }; answer: LText }
 
 export interface Lesson {
   id: string
@@ -30,7 +92,12 @@ export interface Lesson {
   minutes: number
   skill: string
   teach: LText[] // paragraphs
-  example: { title: LText; steps: LText[]; answer: LText }
+  /** Old format, removed once every lesson has `examples` (docs/BUILD-PLAN.md wave 4). */
+  example?: { title: LText; steps: LText[]; answer: LText }
+  /** Three worked examples: the main one first. */
+  examples?: Example[]
+  /** The reference picture on the Learn step. */
+  figure?: { scene: Scene; caption: LText }
   callout: LText
   interactive: Interactive
   quiz: Question[]

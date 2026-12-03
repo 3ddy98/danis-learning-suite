@@ -15,21 +15,21 @@ import { STEPS, nextAfter, resumeStep, titlePool, type Step } from '../component
 
 /** Example 1 is the lesson's own worked example. "Subtract 5: 3x = 15" splits into a step title and its line;
  *  a colon after an equation ("x = 8. Check: …") is not a title. */
-function buildExample1(lesson: Lesson, lang: Lang): AnimExample {
+function buildExample1(example: NonNullable<Lesson['example']>, lang: Lang): AnimExample {
   const split = (s: string) => {
     const c = s.indexOf(':')
     return c > 0 && !s.slice(0, c).includes('=') ? [s.slice(0, c), s.slice(c + 1).trim()] : ['', s]
   }
   return {
-    title: lesson.example.title,
-    answer: lesson.example.answer,
-    steps: lesson.example.steps.map(s => ({ title: { en: split(s.en)[0], es: split(s.es)[0] }, math: split(s[lang])[1] })),
+    title: example.title,
+    answer: example.answer,
+    steps: example.steps.map(s => ({ title: { en: split(s.en)[0], es: split(s.es)[0] }, math: split(s[lang])[1] })),
   }
 }
 
 function ExamplesStep({ lesson, lang }: { lesson: Lesson; lang: Lang }) {
   const [idx, setIdx] = useState(0)
-  const all = [buildExample1(lesson, lang), ...(EXTRA_EXAMPLES[lesson.id] || [])]
+  const all = [...(lesson.example ? [buildExample1(lesson.example, lang)] : []), ...(EXTRA_EXAMPLES[lesson.id] || [])]
   const pool = titlePool(all)
   return <section className="card">
     {all.length > 1 && <div className="extabs" role="tablist" aria-label={t(lang, 'examples')}>
@@ -78,7 +78,7 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
   const step = chosen ?? resumeStep(row, interactiveDone)
 
   useEffect(() => {
-    if (found) setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: found.lesson.id, lessonTitle: found.lesson.title[lang], step, objective: found.lesson.objective[lang], visibleText: found.lesson.teach.map(x => x[lang]).join('\n') + '\n' + found.lesson.example.steps.map(x => x[lang]).join('\n'), currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
+    if (found) setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: found.lesson.id, lessonTitle: found.lesson.title[lang], step, objective: found.lesson.objective[lang], visibleText: found.lesson.teach.map(x => x[lang]).join('\n') + '\n' + (found.lesson.example?.steps ?? []).map(x => x[lang]).join('\n'), currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
   }, [found?.lesson.id, step, lang, curQ, lastAns]) // eslint-disable-line
 
   if (!found) return <p>{es ? 'No se encontró la lección.' : 'Lesson not found.'}</p>

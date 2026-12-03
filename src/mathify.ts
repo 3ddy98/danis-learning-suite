@@ -1,24 +1,49 @@
 // Plain-text maths to TeX for MathJax. Pure functions, no React, so Node tests can import them.
 
-// Convert a plain-text math fragment to TeX for MathJax (tex-svg, bundled locally via the `mathjax` npm package).
+const SUP: Record<string, string> = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+', 'ⁿ': 'n', 'ˣ': 'x', 'ᵗ': 't' }
+const SUB: Record<string, string> = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', 'ₙ': 'n', '₊': '+', '₋': '-' }
+/** Superscript and subscript characters, for regex classes elsewhere (the lesson line splitter uses them too). */
+export const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿˣᵗ', SUBS = '₀₁₂₃₄₅₆₇₈₉ₙ₊₋'
+// One character stays bare (x^2, as before); a run is braced (x^{-2}, r^{n-1}).
+const script = (mark: string, map: Record<string, string>) => (run: string) => {
+  const s = [...run].map(c => map[c]).join('')
+  return s.length === 1 ? `${mark}${s}` : `${mark}{${s}}`
+}
+
+/** Convert a plain-text maths fragment to TeX (MathJax tex-svg, bundled locally). The only converter: examples and prose both use it. */
 export function toTex(s: string): string {
   return s
+    .replace(/[$%&#]/g, '\\$&')
+    .replace(/√\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√(\d+(?:\.\d+)?|[A-Za-z])/g, '\\sqrt{$1}')
     .replace(/−/g, '-').replace(/×/g, '\\times ').replace(/÷/g, '\\div ').replace(/·/g, '\\cdot ')
-    .replace(/≤/g, '\\le ').replace(/≥/g, '\\ge ').replace(/≠/g, '\\ne ')
-    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/ᵗ/g, '^t').replace(/√/g, '\\sqrt ')
+    .replace(/≤/g, '\\le ').replace(/≥/g, '\\ge ').replace(/≠/g, '\\ne ').replace(/±/g, '\\pm ').replace(/∓/g, '\\mp ')
+    .replace(/→/g, '\\to ').replace(/←/g, '\\leftarrow ').replace(/…/g, '\\ldots ').replace(/°/g, '^\\circ ')
+    .replace(new RegExp(`[${SUPS}]+`, 'g'), script('^', SUP)).replace(new RegExp(`[${SUBS}]+`, 'g'), script('_', SUB))
     .replace(/([xy])\s*\/\s*(\d+)/g, '\\frac{$1}{$2}')
     .replace(/(\d+)\s*\/\s*(\d+)(?![\d}])/g, '\\frac{$1}{$2}')
 }
 
+// Accented letters are À-Ö, Ø-ö, ø-ÿ: the plain À-ÿ range also holds × and ÷.
 // Short English and Spanish words and units: prose, never a variable. (Single letters such as a, y stay variables.)
 const WORDS = 'lb|kg|km|cm|ft|oz|an|the|and|or|is|of|to|in|on|per|each|when|with|from|by|at|as|if|then|than|are|was|has|have|not|but|all|any|can|get|let|set|put|add|sum|how|why|now|new|one|two|so|it|be|do|no|up|us|we|me|my|he|el|la|lo|le|de|al|en|es|un|si|se|su|mi|tu|ya|ni'
-const LETTERS = String.raw`(?!(?:${WORDS})(?![A-Za-zÀ-ÿ]))[a-zA-Z]`
-// A term is a number, a number+variable, or a 1-2 letter variable NOT embedded in a longer word (nor subscripted, like y₁).
-const TERM = String.raw`GCF|\(?[-−]?\d*\.?\d*${LETTERS}{1,2}(?![A-Za-zÀ-ÿ₀-₉])(?:\^?\d|²|³)?\)?|\(?[-−]?${LETTERS}(?![A-Za-zÀ-ÿ₀-₉])(?:\^?\d|²|³)?\)?|[-−]?\d+(?:\.\d+)?(?:²|³|\^\d+)?`
+const LETTERS = String.raw`(?!(?:${WORDS})(?![A-Za-zÀ-ÖØ-öø-ÿ]))[a-zA-Z]`
+const POW = `(?:\\^?\\d|[${SUPS}]+)`
+// A bracketed group holds only maths: symbols, numbers and 1-2 letter variables, never a word ("(en x=0)" stays prose).
+const GROUP = String.raw`\((?:[^()A-Za-zÀ-ÖØ-öø-ÿ]|${LETTERS}{1,2}(?![A-Za-zÀ-ÖØ-öø-ÿ]))+\)`
+// A term is a number, a number+variable (subscripts allowed: aₙ, a₁₂), a variable NOT embedded in a longer word,
+// bracketed groups with an optional factor or function name in front and a letter after (3(5), f(4), (x + 2)(x + 3), (n − 1)d), or a square root.
+const TERM = [
+  String.raw`[-−]?\d*(?:${LETTERS})?(?:${GROUP}${POW}?)+(?:${LETTERS}{1,2}(?![A-Za-zÀ-ÖØ-öø-ÿ]))?`,
+  String.raw`\d*√(?:${GROUP}|\d+(?:\.\d+)?|${LETTERS})`,
+  'GCF',
+  String.raw`\(?[-−]?\d*\.?\d*${LETTERS}{1,2}[${SUBS}]*(?![A-Za-zÀ-ÖØ-öø-ÿ${SUBS}])${POW}?\)?`,
+  String.raw`[-−+]?\d+(?:\.\d+)?${POW}?`,
+].join('|')
 // Terms join only through real operators. A + or − with a space before but not after is a sign ("y −4" is "and −4"), so it does not join.
 // (String.raw keeps `\-` literal: unescaped, `+-−` was a range spanning every ASCII letter, so words joined in.)
-const OP = String.raw`\s*(?:[×÷·=<>/≠]|<=|>=|≤|≥)\s*|\s+[+\-−]\s+|[+\-−]\s*`
-const MATH_RE = new RegExp(String.raw`(?<![A-Za-zÀ-ÿ])(?:${TERM})(?:(?:${OP})(?:${TERM}))*`, 'gi')
+const OP = String.raw`\s*(?:[×÷·=<>/≠±∓]|<=|>=|≤|≥)\s*|\s+[+\-−±]\s+|[+\-−±]\s*`
+const MATH_RE = new RegExp(String.raw`(?<![A-Za-zÀ-ÖØ-öø-ÿ])(?:${TERM})(?:(?:${OP})(?:${TERM}))*`, 'gi')
+const LOOKS_MATH = new RegExp(String.raw`\d[a-zA-Z]|[a-zA-Z]\d|[+\-−×÷·=<>≤≥≠±√^]|[${SUPS}${SUBS}]`)
 
 export function mathify(text: string): string {
   // Protect currency amounts ($50, $1,000) from TeX delimiter parsing.
@@ -28,11 +53,11 @@ export function mathify(text: string): string {
     if (core.length < 2 && !/[²³^]/.test(core)) return m
     if (!/[xy\d]/.test(core)) return m
     // A lone number, even a signed one, reads fine as text.
-    if (/^[-−]?\d+(\.\d+)?$/.test(core)) return m
+    if (/^[-−+]?\d+(\.\d+)?$/.test(core)) return m
     // Never swallow English words into TeX (TeX ignores spaces, squishing words together).
     if (/[A-Za-z]{3,}/.test(core.replace(/GCF/g, ''))) return m
-    // Must look like math: contains a digit-letter combo, an operator, an exponent, or a variable with an operator nearby.
-    if (!/(\d[a-zA-Z]|[a-zA-Z]\d|[+\-−×÷·=<>≤≥≠]|\^|²|³)/.test(core)) return m
+    // Must look like math: a digit-letter combo, an operator, an exponent, a root or a subscript.
+    if (!LOOKS_MATH.test(core)) return m
     const lead = m.slice(0, m.indexOf(core)); const trail = m.slice(m.indexOf(core) + core.length)
     return `${lead}\\(${toTex(core)}\\)${trail}`
   })

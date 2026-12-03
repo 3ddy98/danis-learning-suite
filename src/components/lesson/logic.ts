@@ -1,5 +1,8 @@
 // Pure lesson-player logic (type-only imports, so `node --test` can load it).
 import type { Lang, LText, ProgressRow } from '../../types'
+import { toTex, SUPS, SUBS } from '../../mathify.ts'
+
+export { toTex } // one converter for examples and prose
 
 export const STEPS = ['teach', 'examples', 'interact', 'quiz'] as const
 export type Step = (typeof STEPS)[number]
@@ -26,17 +29,11 @@ export function nextAfter(list: { lesson: { id: string }; unit: { id: string } }
 export interface LinePart { text: string; tex: string | null; moved: boolean }
 
 const OPERATOR = /^[=+\-−×÷<>≤≥→←·|]+$/
-const STRONG = /\d|[=+×÷<>≤≥²³√−]/
+const STRONG = new RegExp(`\\d|[=+×÷<>≤≥√−±${SUPS}${SUBS}]`)
 // A lone letter is a variable only next to maths ("x = 5"), not in prose ("a la izquierda").
-const LETTER = /^[(|−-]?[b-zA-Z][²³₁₂]?[),.:;|]?$/
+const LETTER = new RegExp(`^[(|−-]?[b-zA-Z][${SUPS}${SUBS}]*[),.:;|]?$`)
 // Spanish "and"/"or" (y, e, o, u): a variable only beside an operator ("6 + y"), prose between terms ("4x² y 2x").
 const CONJ = /^[yeou]$/i
-const TEX: [RegExp, string][] = [
-  [/[$%&#]/g, '\\$&'], [/−/g, '-'], [/×/g, '\\times '], [/÷/g, '\\div '], [/≤/g, '\\le '], [/≥/g, '\\ge '], [/≠/g, '\\ne '],
-  [/→/g, '\\to '], [/←/g, '\\leftarrow '], [/·/g, '\\cdot '], [/…/g, '\\ldots '], [/²/g, '^2'], [/³/g, '^3'], [/ᵗ/g, '^t'],
-  [/√/g, '\\sqrt '], [/°/g, '^\\circ '], [/₁/g, '_1'], [/₂/g, '_2'],
-]
-export const toTex = (tok: string) => TEX.reduce((s, [re, to]) => s.replace(re, to), tok)
 const bare = (tok: string) => tok.replace(/[,.;:]+$/, '')
 
 /** Split a line into maths and prose tokens. Terms that are new since `prev` are marked moved, but only when that

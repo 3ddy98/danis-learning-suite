@@ -84,11 +84,11 @@ export default function Landing({ lang, setLang, onAuth }: { lang: Lang; setLang
   const [demoDone, setDemoDone] = useState(false)
   const doneRef = useRef<HTMLDivElement>(null)
   const es = lang === 'es'
-  const course = TOPICS.find(tp => tp.status === 'available')!
+  const courses = TOPICS.filter(tp => tp.status === 'available')
   const later = TOPICS.filter(tp => tp.status !== 'available')
-  const lessons = course.units.flatMap(u => u.lessons)
+  const units = courses.flatMap(tp => tp.units)
+  const lessons = units.flatMap(u => u.lessons)
   const minutes = lessons.map(l => l.minutes)
-  const hours = Math.round(minutes.reduce((s, m) => s + m, 0) / 60)
   const demo = findLesson('2.2')!.lesson
   const p = demo.interactive.params
   const demoEq = `${p.a}x + ${p.b} = ${p.c}`
@@ -114,8 +114,8 @@ export default function Landing({ lang, setLang, onAuth }: { lang: Lang; setLang
       icon: 'book',
       title: es ? 'Un curso completo de Álgebra I' : 'A complete Algebra I course',
       text: es
-        ? `${lessons.length} lecciones cortas en ${course.units.length} unidades: de números y expresiones a ecuaciones, desigualdades, gráficas, sistemas, exponentes y factorización.`
-        : `${lessons.length} short lessons in ${course.units.length} units, from numbers and expressions to equations, inequalities, graphing, systems, exponents and factoring.`,
+        ? `${lessons.length} lecciones cortas en ${units.length} unidades: de números y expresiones a ecuaciones, desigualdades, gráficas, sistemas, exponentes y factorización.`
+        : `${lessons.length} short lessons in ${units.length} units, from numbers and expressions to equations, inequalities, graphing, systems, exponents and factoring.`,
     },
     {
       icon: 'home',
@@ -274,23 +274,28 @@ export default function Landing({ lang, setLang, onAuth }: { lang: Lang; setLang
         <section className="shell landing-section" aria-labelledby="topics-title">
           <p className="landing-eyebrow">{t(lang, 'topics')}</p>
           <h2 id="topics-title">{es ? 'Empieza con Álgebra I' : 'Start with Algebra I'}</h2>
-          <div className="card landing-course">
-            <div className="landing-course-head">
-              <h3>{course.title[lang]}</h3>
-              <span className="pill">{es ? 'Disponible' : 'Available now'}</span>
+          {courses.map(course => {
+            const cl = course.units.flatMap(u => u.lessons)
+            const ch = Math.round(cl.reduce((sum, l) => sum + l.minutes, 0) / 60)
+            const first = units.indexOf(course.units[0]) // units are numbered across courses, as on the dashboard
+            return <div className="card landing-course" key={course.id}>
+              <div className="landing-course-head">
+                <h3>{course.title[lang]}</h3>
+                <span className="pill">{es ? 'Disponible' : 'Available now'}</span>
+              </div>
+              <p className="muted">{course.description[lang]} {es
+                ? `${course.units.length} unidades · ${cl.length} lecciones · unas ${ch} horas en total.`
+                : `${course.units.length} units · ${cl.length} lessons · about ${ch} hours in all.`}</p>
+              <ol className="landing-units" start={first + 1}>
+                {course.units.map((u, i) => (
+                  <li key={u.id}>
+                    <span>{es ? 'Unidad' : 'Unit'} {first + i + 1} · {u.lessons.length} {t(lang, 'lessons')}</span>
+                    <strong>{u.title[lang]}</strong>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <p className="muted">{course.description[lang]} {es
-              ? `${course.units.length} unidades · ${lessons.length} lecciones · unas ${hours} horas en total.`
-              : `${course.units.length} units · ${lessons.length} lessons · about ${hours} hours in all.`}</p>
-            <ol className="landing-units">
-              {course.units.map((u, i) => (
-                <li key={u.id}>
-                  <span>{es ? 'Unidad' : 'Unit'} {i + 1} · {u.lessons.length} {t(lang, 'lessons')}</span>
-                  <strong>{u.title[lang]}</strong>
-                </li>
-              ))}
-            </ol>
-          </div>
+          })}
           <p className="landing-soon">
             <span className="pill">{es ? 'Próximamente' : 'Coming soon'}</span>{' '}
             {later.map(tp => tp.title[lang]).join(' · ')}

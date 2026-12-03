@@ -139,7 +139,8 @@ export default function LessonFigure({ lesson, lang }: { lesson: Lesson; lang: L
     default: fig = lesson.interactive.kind === 'graph' ? <Graph lines={[{ m: Number(p.m ?? 1), b: Number(p.b ?? 0), label: 'y = mx + b' }]} lang={lang} />
       : lesson.interactive.kind === 'numberline' ? <NumberLine min={Number(p.min ?? -10)} max={Number(p.max ?? 10)} marks={[{ v: Number(p.target ?? 0), label: '★' }]} />
       : lesson.interactive.kind === 'balance' ? <BalanceSvg left={['ax', 'b']} right={['c']} label="ax + b = c" />
-      : <Flow steps={[{ title: lang === 'es' ? 'El problema' : 'The problem', body: lesson.example.title[lang] }, { title: lang === 'es' ? 'La solución' : 'The solution', body: lesson.example.answer[lang] }]} />
+      : lesson.example ? <Flow steps={[{ title: lang === 'es' ? 'El problema' : 'The problem', body: lesson.example.title[lang] }, { title: lang === 'es' ? 'La solución' : 'The solution', body: lesson.example.answer[lang] }]} />
+      : null
   }
   const cap = CAPTIONS[skill]
   return <figure className="lessonfig">
