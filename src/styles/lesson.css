@@ -85,12 +85,21 @@
 
 /* ---------- Inline Learn operation visuals ---------- */
 .lvis { max-width: var(--measure); margin: 0 0 var(--sp-5); padding: var(--sp-4); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius) }
-.lvis-head { margin: 0 0 var(--sp-3); font: 700 var(--fs-xs)/1.3 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+.lvis-bar { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3) }
+.lvis-head { margin: 0; font: 700 var(--fs-xs)/1.3 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+.lvis-toggle { display: inline-grid; place-items: center; margin-left: auto; flex: none; width: 28px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); color: var(--muted); cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease) }
+.lvis-toggle:hover { background: var(--surface-2); color: var(--ink); border-color: color-mix(in srgb, var(--ink) 30%, var(--card)) }
 .lvis-svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto }
 .lvis-cap { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--muted); text-align: center }
 .ladder { display: grid; gap: var(--sp-1) }
 .lad-block { display: grid; gap: 4px }
-.lad-row, .lad-oprow { display: grid; align-items: center; gap: var(--sp-2) }
+.lad-row, .lad-oprow { display: grid; align-items: center; gap: var(--sp-2); padding: 2px 4px; border-radius: var(--radius-sm); transition: opacity 320ms var(--ease), transform 320ms var(--ease), background-color 320ms var(--ease) }
+.lad-wait { opacity: .14; transform: translateY(-4px) }
+.lad-now { opacity: 1; transform: none }
+.lad-done { opacity: 1; transform: none }
+.lad-row.lad-now { background: color-mix(in srgb, var(--accent-soft) 72%, transparent) }
+.lad-oprow.lad-now .opchip { background: var(--accent2); color: var(--on-accent); animation: lvis-pop 320ms var(--ease) both }
+@keyframes lvis-pop { from { transform: scale(.86); opacity: .4 } to { transform: none; opacity: 1 } }
 .ladder-1 .lad-row, .ladder-1 .lad-oprow { grid-template-columns: auto 1fr; justify-items: start }
 .ladder-2 .lad-row, .ladder-2 .lad-oprow { grid-template-columns: 7.2em 1.5em 7.2em 1fr }
 .ladder-3 .lad-row, .ladder-3 .lad-oprow { grid-template-columns: 3.4em 1.3em 5.4em 1.3em 3.4em 1fr }
@@ -99,14 +108,15 @@
 .lad-rhs, .lad-expr, .lad-c1, .lad-c2, .lad-c3 { font-family: var(--font-read); font-size: var(--fs-lg); font-weight: 600; white-space: nowrap }
 .lad-c1, .lad-c2, .lad-c3 { text-align: center }
 .lad-rel { text-align: center; font-weight: 700; color: var(--muted) }
-.opchip { display: inline-block; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--tutor-bg); color: var(--tutor-ink); font: 700 var(--fs-xs)/1.4 var(--font-ui); white-space: nowrap }
+.opchip { display: inline-block; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--tutor-bg); color: var(--tutor-ink); font: 700 var(--fs-xs)/1.4 var(--font-ui); white-space: nowrap; transition: background-color 280ms var(--ease), color 280ms var(--ease) }
 .lad-note { font: 500 var(--fs-sm)/1.4 var(--font-ui); color: var(--muted); padding-left: var(--sp-2) }
-.lad-rule { margin: 2px 0 4px; border: 0; border-top: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); max-width: 17em }
+.lad-rule { margin: 2px 0 4px; border: 0; border-top: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); max-width: 17em; transform: scaleX(0); transform-origin: left; opacity: .2; transition: transform 380ms var(--ease), opacity 300ms var(--ease) }
+.lad-rule.on { transform: scaleX(1); opacity: 1 }
 .lad-badge { display: inline-flex; align-items: center; gap: 4px; justify-self: start; padding: 2px 10px; border-radius: var(--radius-pill); font: 700 var(--fs-xs)/1.4 var(--font-ui); margin-left: var(--sp-2) }
 .lad-badge.good { background: var(--good-soft); color: var(--good) }
 .lad-badge.bad { background: var(--bad-soft); color: var(--bad) }
 .lad-badge.info { background: var(--accent-soft); color: var(--accent) }
-.lad-check { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: var(--sp-2) var(--sp-3); background: var(--good-soft); color: var(--good); border-radius: var(--radius-sm); font: 600 var(--fs-sm)/1.4 var(--font-ui) }
+.lad-check { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: var(--sp-2) var(--sp-3); background: var(--good-soft); color: var(--good); border-radius: var(--radius-sm); font: 600 var(--fs-sm)/1.4 var(--font-ui); transition: opacity 340ms var(--ease), transform 340ms var(--ease) }
 .lvis-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--sp-3) }
 .lvis-col { padding: var(--sp-3); background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--radius-sm) }
 .lvis-col.accent2 { border-top-color: var(--accent2) }
@@ -117,7 +127,19 @@
 .lvis-col .lad-note, .lvis-col .lad-badge { grid-column: 1 / -1; justify-self: center; padding-left: 0; margin-left: 0; font-size: var(--fs-xs) }
 .lvis-col .lad-rule { max-width: none }
 .lvis-colhead { margin: 0 0 var(--sp-2); font: 700 var(--fs-sm)/1.3 var(--font-ui); color: var(--ink) }
-.lvis-foot { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); color: var(--muted); line-height: 1.45 }
+.lvis-foot { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); color: var(--muted); line-height: 1.45; opacity: .2; transition: opacity 340ms var(--ease) }
+.lvis-foot.on { opacity: 1 }
+.svg-step { opacity: .14; transition: opacity 380ms var(--ease) }
+.svg-step.on { opacity: 1 }
+.svg-draw { stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; transition: stroke-dashoffset 520ms var(--ease), opacity 180ms var(--ease) }
+.svg-draw.on { stroke-dashoffset: 0; opacity: 1 }
+.svg-wipe { transition: width 480ms var(--ease) }
+@media (prefers-reduced-motion: reduce) {
+  .lad-wait, .lvis-foot, .svg-step { opacity: 1; transform: none }
+  .lad-rule { transform: none; opacity: 1 }
+  .svg-draw { stroke-dashoffset: 0; opacity: 1 }
+  .lad-oprow.lad-now .opchip { animation: none }
+}
 @media (max-width: 640px) {
   .lvis { padding: var(--sp-3) }
   .ladder-2 .lad-row, .ladder-2 .lad-oprow { grid-template-columns: minmax(4.5em, 1fr) 1.2em minmax(4.5em, 1fr) }

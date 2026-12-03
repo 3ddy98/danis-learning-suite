@@ -158,12 +158,12 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
           {step === 'teach' && <section className="card learn">
             <h2 className="sect">{t(lang, 'coreIdea')}</h2>
             <p className="read"><MathText text={lesson.teach[0][lang]} /></p>
-            {lesson.visuals?.filter(v => v.after === 0).map((v, k) => <LearnVisual key={`v0-${k}`} graphic={v.graphic} lang={lang} />)}
+            {lesson.visuals?.filter(v => v.after === 0).map((v, k) => <LearnVisual key={`${lesson.id}-v0-${k}`} graphic={v.graphic} lang={lang} />)}
             {lesson.teach[1] && <>
               <h2 className="sect">{t(lang, 'goingDeeper')}</h2>
               {lesson.teach.slice(1).map((para, n) => <div key={n}>
                 <p className="read"><MathText text={para[lang]} /></p>
-                {lesson.visuals?.filter(v => v.after === n + 1).map((v, k) => <LearnVisual key={`v${n + 1}-${k}`} graphic={v.graphic} lang={lang} />)}
+                {lesson.visuals?.filter(v => v.after === n + 1).map((v, k) => <LearnVisual key={`${lesson.id}-v${n + 1}-${k}`} graphic={v.graphic} lang={lang} />)}
               </div>)}
             </>}
             {lesson.keyPoints?.length ? <>
