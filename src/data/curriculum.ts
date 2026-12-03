@@ -8,6 +8,99 @@ const p = (en: string, es: string) => L(en, es)
 
 function lesson(partial: Omit<Lesson, 'quiz'> & { quiz: Question[] }): Lesson { return partial }
 
+/* ---------- 1.2 in the new format: the order of operations as a flow, one rule lit per step ---------- */
+type Scene = NonNullable<Lesson['figure']>['scene']
+const RULES = [L('Parentheses ( )', 'Paréntesis ( )'), L('Exponents', 'Exponentes'), L('Multiply and divide', 'Multiplica y divide'), L('Add and subtract', 'Suma y resta')]
+/** The four ranks top to bottom; `at` lights the rule in use and shows the work done with it. */
+const pemdas = (at?: number, work?: string): Scene => ({ kind: 'flow', nodes: RULES.map((label, i) => ({ label, ...(i === at && work ? { value: work } : {}) })), focus: at })
+const ORDER: NonNullable<Lesson['examples']> = [
+  {
+    title: L('Evaluate 3 + 4 × 2²', 'Evalúa 3 + 4 × 2²'),
+    start: '3 + 4 × 2²',
+    scene: pemdas(),
+    steps: [
+      {
+        op: 'evaluate', do: L('Evaluate the exponent: 2² = 4', 'Evalúa el exponente: 2² = 4'), focus: '2²', parts: ['+', '×', '2²'], math: '3 + 4 × 4',
+        why: L('There are no parentheses, so exponents come first: 2² = 2 × 2 = 4.', 'No hay paréntesis, así que los exponentes van primero: 2² = 2 × 2 = 4.'),
+        scene: pemdas(1, '2² = 4'),
+        alts: [
+          { do: L('Add first: 3 + 4 = 7', 'Suma primero: 3 + 4 = 7'), why: L('Adding first leads to 7 × 4 = 28, the classic wrong answer. Addition waits until the end.', 'Sumar primero lleva a 7 × 4 = 28, la respuesta incorrecta clásica. La suma espera hasta el final.') },
+          { do: L('Multiply first: 4 × 2 = 8', 'Multiplica primero: 4 × 2 = 8'), why: L('The 2 belongs to 2², and the exponent is worked out before any multiplication.', 'El 2 pertenece a 2², y el exponente se calcula antes de cualquier multiplicación.') },
+        ],
+      },
+      {
+        op: 'evaluate', do: L('Multiply: 4 × 4 = 16', 'Multiplica: 4 × 4 = 16'), focus: '4 × 4', parts: ['+', '4 × 4'], math: '3 + 16',
+        why: L('Multiplication comes before addition.', 'La multiplicación va antes que la suma.'),
+        scene: pemdas(2, '4 × 4 = 16'),
+        alts: [{ do: L('Add: 3 + 4 = 7', 'Suma: 3 + 4 = 7'), why: L('Addition waits while a multiplication is still pending: 7 × 4 would give 28.', 'La suma espera mientras quede una multiplicación: 7 × 4 daría 28.') }],
+      },
+      {
+        op: 'evaluate', do: L('Add: 3 + 16 = 19', 'Suma: 3 + 16 = 19'), focus: '3 + 16', parts: ['3 + 16'], math: '19',
+        why: L('Only the addition is left.', 'Solo queda la suma.'),
+        scene: pemdas(3, '3 + 16 = 19'),
+      },
+    ],
+    check: { math: '3 + 4 × 2² = 19', why: L('A calculator that follows the order of operations gives 19 too. Adding first would have given 28.', 'Una calculadora que sigue el orden de operaciones también da 19. Sumar primero habría dado 28.') },
+    answer: L('19', '19'),
+  },
+  {
+    title: L('Evaluate 2 + 3 × 4²', 'Evalúa 2 + 3 × 4²'),
+    start: '2 + 3 × 4²',
+    scene: pemdas(),
+    steps: [
+      {
+        op: 'evaluate', do: L('Evaluate the exponent: 4² = 16', 'Evalúa el exponente: 4² = 16'), focus: '4²', math: '2 + 3 × 16',
+        why: L('Exponents outrank multiplication and addition: 4² = 4 × 4 = 16.', 'Los exponentes van antes que la multiplicación y la suma: 4² = 4 × 4 = 16.'),
+        scene: pemdas(1, '4² = 16'),
+        alts: [
+          { do: L('Add first: 2 + 3 = 5', 'Suma primero: 2 + 3 = 5'), why: L('That gives 5 × 16 = 80. Addition comes last.', 'Eso da 5 × 16 = 80. La suma va al final.') },
+          { do: L('Multiply first: 3 × 4 = 12', 'Multiplica primero: 3 × 4 = 12'), why: L('The 4 is part of 4², so square it first. Multiplying first would give 2 + 12² = 146.', 'El 4 es parte de 4², así que elévalo primero. Multiplicar primero daría 2 + 12² = 146.') },
+        ],
+      },
+      {
+        op: 'evaluate', do: L('Multiply: 3 × 16 = 48', 'Multiplica: 3 × 16 = 48'), focus: '3 × 16', math: '2 + 48',
+        why: L('Multiplication comes before addition.', 'La multiplicación va antes que la suma.'),
+        scene: pemdas(2, '3 × 16 = 48'),
+        alts: [{ do: L('Add: 2 + 3 = 5', 'Suma: 2 + 3 = 5'), why: L('The multiplication is not done yet; 5 × 16 = 80 is a different calculation.', 'La multiplicación aún no está hecha; 5 × 16 = 80 es otro cálculo.') }],
+      },
+      {
+        op: 'evaluate', do: L('Add: 2 + 48 = 50', 'Suma: 2 + 48 = 50'), focus: '2 + 48', math: '50',
+        why: L('Only the addition is left.', 'Solo queda la suma.'),
+        scene: pemdas(3, '2 + 48 = 50'),
+      },
+    ],
+    check: { math: '2 + 3 × 4² = 50', why: L('Typed into a calculator exactly as written, it gives 50 too.', 'Escrito en una calculadora tal cual, también da 50.') },
+    answer: L('50', '50'),
+  },
+  {
+    title: L('The classic trap: 6 + 2 × 5', 'La trampa clásica: 6 + 2 × 5'),
+    start: '6 + 2 × 5',
+    scene: pemdas(),
+    steps: [
+      {
+        op: 'evaluate', do: L('Multiply first: 2 × 5 = 10', 'Multiplica primero: 2 × 5 = 10'), focus: '2 × 5', math: '6 + 10',
+        why: L('Multiplication outranks addition, wherever it sits in the line.', 'La multiplicación va antes que la suma, esté donde esté en la línea.'),
+        scene: pemdas(2, '2 × 5 = 10'),
+        alts: [{ do: L('Add first: 6 + 2 = 8', 'Suma primero: 6 + 2 = 8'), why: L('Left to right only applies within the same rank. Adding first gives 8 × 5 = 40, a different answer.', 'De izquierda a derecha solo vale dentro del mismo rango. Sumar primero da 8 × 5 = 40, otra respuesta.') }],
+      },
+      {
+        op: 'evaluate', do: L('Add: 6 + 10 = 16', 'Suma: 6 + 10 = 16'), focus: '6 + 10', math: '16',
+        why: L('Only the addition is left.', 'Solo queda la suma.'),
+        scene: pemdas(3, '6 + 10 = 16'),
+      },
+    ],
+    check: { math: '6 + 2 × 5 = 16', why: L('A calculator gives 16, not 40.', 'Una calculadora da 16, no 40.') },
+    answer: L('16, not 40', '16, no 40'),
+  },
+]
+const ORDER_FIGURE: Lesson['figure'] = {
+  scene: { kind: 'flow', nodes: [
+    { label: RULES[0], value: '(1 + 2) × 3 = 9' }, { label: RULES[1], value: '2 × 3² = 18' },
+    { label: RULES[2], value: '8 ÷ 2 × 3 = 12' }, { label: RULES[3], value: '7 − 2 + 1 = 6' },
+  ] },
+  caption: L('Work from the top rule down. Multiply and divide share a rank, and so do add and subtract: within a rank, go left to right.', 'Trabaja de la regla de arriba hacia abajo. Multiplicar y dividir tienen el mismo rango, igual que sumar y restar: dentro de un rango, ve de izquierda a derecha.'),
+}
+
 export const CURRICULUM: Unit[] = [
   {
     id: 'u1', title: L('Foundations: Numbers & Expressions', 'Fundamentos: números y expresiones'),
@@ -55,7 +148,8 @@ export const CURRICULUM: Unit[] = [
         p('Multiplication and division have equal rank — work left to right. Splitting a restaurant bill, a spreadsheet formula, and a recipe scaled for guests all silently depend on this order.', 'La multiplicación y la división tienen igual rango: se trabaja de izquierda a derecha. Dividir la cuenta de un restaurante, una fórmula de hoja de cálculo y escalar una receta dependen de este orden.')],
         example: { title: L('Evaluate 3 + 4 × 2²', 'Evalúa 3 + 4 × 2²'), steps: [L('Exponent: 2² = 4 → 3 + 4 × 4', 'Exponente: 2² = 4 → 3 + 4 × 4'), L('Multiply: 4 × 4 = 16 → 3 + 16', 'Multiplica: 4 × 4 = 16 → 3 + 16'), L('Add: 19', 'Suma: 19')], answer: L('19', '19') },
         callout: L('Trap: 3 + 4 × 2 is 11, not 14. Multiplication happens before addition.', 'Trampa: 3 + 4 × 2 es 11, no 14. La multiplicación va antes que la suma.'),
-        interactive: { kind: 'steps', goal: L('Evaluate 3 + 4 × 2² one step at a time. Before each step, choose what to do next — the expression rewrites itself so you can see why the order matters.', 'Evalúa 3 + 4 × 2² paso a paso. Antes de cada paso, elige qué hacer a continuación: la expresión se reescribe para que veas por qué importa el orden.'), hint: L('Precise language helps: say "evaluate the exponent", not "do the little number". Exponents and multiplication come before addition.', 'El lenguaje preciso ayuda: di «evalúa el exponente», no «haz el numerito». Exponentes y multiplicación van antes que la suma.'), params: { target: 19, a: 3, b: 4, c: 2 } },
+        interactive: { kind: 'steps', goal: L('Evaluate 3 + 4 × 2² one step at a time. Before each step, choose what to do next — the expression rewrites itself so you can see why the order matters.', 'Evalúa 3 + 4 × 2² paso a paso. Antes de cada paso, elige qué hacer a continuación: la expresión se reescribe para que veas por qué importa el orden.'), hint: L('Precise language helps: say "evaluate the exponent", not "do the little number". Exponents and multiplication come before addition.', 'El lenguaje preciso ayuda: di «evalúa el exponente», no «haz el numerito». Exponentes y multiplicación van antes que la suma.'), params: { example: ORDER[0] } },
+        examples: ORDER, figure: ORDER_FIGURE,
         quiz: [
           q('order-of-operations', 'Evaluate: 5 + 3 × 4', 'Evalúa: 5 + 3 × 4', [['32', '32'], ['17', '17'], ['20', '20'], ['12', '12']], 1, 'Multiply first: 3×4=12, then 5+12=17.', 'Primero multiplica: 3×4=12, luego 5+12=17.'),
           q('order-of-operations', 'Evaluate: (5 + 3) × 4', 'Evalúa: (5 + 3) × 4', [['17', '17'], ['32', '32'], ['27', '27'], ['20', '20']], 1, 'Parentheses first: 8×4=32.', 'Paréntesis primero: 8×4=32.'),

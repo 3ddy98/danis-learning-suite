@@ -2,6 +2,7 @@ import { L, type LText, type Unit } from '../types'
 import { CURRICULUM } from './curriculum'
 import { UNITS_2_6 } from './curriculum2'
 import { UNITS_4_6 } from './curriculum3'
+import { UNITS_7_12 } from './part2/index'
 
 export interface Topic {
   id: string
@@ -21,9 +22,16 @@ export interface Topic {
 export const TOPICS: Topic[] = [
   {
     id: 'algebra-1', icon: '∑', status: 'available',
-    title: L('Algebra I', 'Álgebra I'),
+    title: L('Algebra I · Part 1: Equations & Lines', 'Álgebra I · Parte 1: ecuaciones y rectas'),
     description: L('Equations, inequalities, graphing, systems, exponents and factoring.', 'Ecuaciones, desigualdades, gráficas, sistemas, exponentes y factorización.'),
     units: [...CURRICULUM, ...UNITS_2_6, ...UNITS_4_6],
+  },
+  {
+    // Coming soon until every lesson is built and verified (docs/BUILD-PLAN.md wave 4); its lessons already open by URL.
+    id: 'algebra-1-part-2', icon: 'ƒ', status: 'coming-soon',
+    title: L('Algebra I · Part 2: Functions & Quadratics', 'Álgebra I · Parte 2: funciones y cuadráticas'),
+    description: L('Functions, linear models, exponents and radicals, exponential growth, factoring and quadratics.', 'Funciones, modelos lineales, exponentes y radicales, crecimiento exponencial, factorización y cuadráticas.'),
+    units: UNITS_7_12,
   },
   {
     id: 'geometry-basics', icon: '△', status: 'coming-soon',

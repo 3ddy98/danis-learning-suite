@@ -1,27 +1,9 @@
 // Endless practice: fresh typed-answer questions for skills where generating them is natural. Records nothing.
 import type { Question } from '../types'
 import type { Rand } from '../assessmentLogic'
+import { PRACTICE_7_12 } from './part2/index'
 
-const int = (rand: Rand, lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1))
-const nonZero = (rand: Rand, lo: number, hi: number) => { let v = 0; while (v === 0) v = int(rand, lo, hi); return v }
-// Numbers written the way the lessons write them: Unicode minus.
-const n = (v: number) => (v < 0 ? `−${-v}` : `${v}`)
-const term = (v: number) => (v < 0 ? ` − ${-v}` : v ? ` + ${v}` : '')
-// A negative number after a minus sign gets parentheses: 3 − (−2).
-const par = (v: number) => (v < 0 ? `(${n(v)})` : n(v))
-const coef = (k: number) => (k === 1 ? '' : k === -1 ? '−' : n(k))
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a))
-
-let seq = 0
-const make = (skill: string, prompt: [string, string], answer: string, why: [string, string]): Question => ({
-  id: `practice-${++seq}`, skill, prompt: { en: prompt[0], es: prompt[1] },
-  choices: [{ en: answer, es: answer }], answer: 0, explanation: { en: why[0], es: why[1] }, difficulty: 2,
-})
-const solve = (eq: string): [string, string] => [`Solve: ${eq}`, `Resuelve: ${eq}`]
-// "Subtract 5 from both sides" / "Add 5 to both sides" to undo `+ b`.
-const undo = (b: number): [string, string] => b > 0
-  ? [`Subtract ${b} from both sides`, `Resta ${b} a ambos lados`]
-  : [`Add ${-b} to both sides`, `Suma ${-b} a ambos lados`]
+import { int, nonZero, n, term, par, coef, gcd, make, solve, undo } from './practiceKit'
 
 function oneStep(rand: Rand = Math.random): Question {
   const s = 'one-step-equations', x = int(rand, -6, 15), a = int(rand, 2, 9)
@@ -106,4 +88,5 @@ export const PRACTICE: Partial<Record<string, (rand?: Rand) => Question>> = {
   'multi-step-equations': multiStep,
   'order-of-operations': orderOfOps,
   slope,
+  ...PRACTICE_7_12,
 }

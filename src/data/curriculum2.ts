@@ -12,7 +12,7 @@ interface Spec {
   exTitle: [string, string]; exSteps: [string, string][]; exAnswer: string
   callout: [string, string]
   kind: Lesson['interactive']['kind']; goal: [string, string]; hint: [string, string]
-  params: Record<string, number | number[] | string>
+  params: Lesson['interactive']['params']
   quiz: Question[]
 }
 function mk(s: Spec): Lesson {
@@ -29,6 +29,97 @@ function mk(s: Spec): Lesson {
 // Equation quiz factory: solve ax+b=c etc.
 const eqQuiz = (skill: string, items: [string, string, string[], number, string, string][]): Question[] =>
   items.map(([en, es, ch, a, xe, xs], i) => q(skill, en, es, ch.map(C) as [string, string][], a, xe, xs, (Math.min(3, i + 1)) as 1 | 2 | 3))
+
+/* ---------- 2.2 in the new format: three worked examples on the balance (the template in docs/AUTHORING.md) ---------- */
+const TWO_STEP: Lesson['examples'] = [
+  {
+    title: L('Solve 3x + 5 = 20', 'Resuelve 3x + 5 = 20'),
+    start: '3x + 5 = 20',
+    scene: { kind: 'balance', left: ['3x', '5'], right: ['20'] },
+    steps: [
+      {
+        op: 'both', do: L('Subtract 5 from both sides', 'Resta 5 en ambos lados'), sym: '−5', focus: '+ 5', math: '3x = 15',
+        why: L('The 5 was added to 3x. Taking 5 off both pans removes it and keeps the scale level.', 'El 5 se sumó a 3x. Quitar 5 de ambos platillos lo elimina y mantiene la balanza nivelada.'),
+        scene: { kind: 'balance', left: ['3x'], right: ['15'], leave: [['5'], ['5']] },
+        alts: [
+          { do: L('Divide both sides by 3', 'Divide ambos lados entre 3'), why: L('Allowed, but it splits the 5 as well: x + 5/3 = 20/3. Take the 5 off first and the numbers stay whole.', 'Se puede, pero también parte el 5: x + 5/3 = 20/3. Quita primero el 5 y los números siguen enteros.') },
+          { do: L('Subtract 5 from the left side only', 'Resta 5 solo del lado izquierdo'), why: L('Then the sides are no longer equal and the scale tips. Whatever you do to one side, do to the other.', 'Entonces los lados dejan de ser iguales y la balanza se inclina. Lo que hagas a un lado, hazlo también al otro.') },
+        ],
+      },
+      {
+        op: 'both', do: L('Divide both sides by 3', 'Divide ambos lados entre 3'), sym: '÷3', focus: '3x', math: 'x = 5',
+        why: L('3x is three equal groups of x. Sharing both pans into 3 equal groups leaves one x balancing 5.', '3x son tres grupos iguales de x. Repartir ambos platillos en 3 grupos iguales deja una x equilibrando 5.'),
+        scene: { kind: 'balance', left: ['x'], right: ['5'], groups: 3 },
+        alts: [
+          { do: L('Subtract 3 from both sides', 'Resta 3 en ambos lados'), why: L('3x means 3 times x, not 3 plus x: taking away 3 gives 3x − 3 = 12, and x is still multiplied by 3.', '3x significa 3 por x, no 3 más x: restar 3 da 3x − 3 = 12, y x sigue multiplicada por 3.') },
+          { do: L('Multiply both sides by 3', 'Multiplica ambos lados por 3'), why: L('That gives 9x = 45, further from x on its own. Undo × 3 with ÷ 3.', 'Eso da 9x = 45, más lejos de x sola. Deshaz el × 3 con ÷ 3.') },
+        ],
+      },
+    ],
+    check: { math: '3(5) + 5 = 20', why: L('Put 5 back in for x: 3 × 5 + 5 = 15 + 5 = 20, the same as the right side.', 'Sustituye x por 5: 3 × 5 + 5 = 15 + 5 = 20, igual que el lado derecho.') },
+    answer: L('x = 5', 'x = 5'),
+  },
+  {
+    title: L('Solve 4x − 3 = 17', 'Resuelve 4x − 3 = 17'),
+    start: '4x − 3 = 17',
+    scene: { kind: 'balance', left: ['4x', '−3'], right: ['17'] },
+    steps: [
+      {
+        op: 'both', do: L('Add 3 to both sides', 'Suma 3 en ambos lados'), sym: '+3', focus: '− 3', math: '4x = 20',
+        why: L('Adding 3 cancels the −3, because −3 + 3 = 0. Add the same 3 on the right to keep the balance.', 'Sumar 3 anula el −3, porque −3 + 3 = 0. Suma el mismo 3 a la derecha para mantener el equilibrio.'),
+        scene: { kind: 'balance', left: ['4x'], right: ['20'], arrive: [['3'], ['3']], leave: [['−3'], []],
+          label: L('3 is added to both pans. On the left, +3 and −3 make zero, so only 4x is left; on the right, 17 + 3 = 20.', 'Se añade 3 a ambos platillos. A la izquierda, +3 y −3 suman cero y solo queda 4x; a la derecha, 17 + 3 = 20.') },
+        alts: [
+          { do: L('Subtract 3 from both sides', 'Resta 3 en ambos lados'), why: L('That makes 4x − 6 = 14: the −3 grows instead of disappearing. Undo subtracting with adding.', 'Eso da 4x − 6 = 14: el −3 crece en vez de desaparecer. Deshaz la resta con una suma.') },
+          { do: L('Divide both sides by 4', 'Divide ambos lados entre 4'), why: L('Allowed, but it gives x − 3/4 = 17/4: fractions. Clear the −3 first.', 'Se puede, pero da x − 3/4 = 17/4: fracciones. Quita primero el −3.') },
+        ],
+      },
+      {
+        op: 'both', do: L('Divide both sides by 4', 'Divide ambos lados entre 4'), sym: '÷4', focus: '4x', math: 'x = 5',
+        why: L('4x is four equal groups of x. Sharing both pans into 4 groups leaves one x balancing 5.', '4x son cuatro grupos iguales de x. Repartir ambos platillos en 4 grupos deja una x equilibrando 5.'),
+        scene: { kind: 'balance', left: ['x'], right: ['5'], groups: 4 },
+        alts: [
+          { do: L('Subtract 4 from both sides', 'Resta 4 en ambos lados'), why: L('4x is 4 times x: subtracting 4 does not undo a multiplication.', '4x es 4 por x: restar 4 no deshace una multiplicación.') },
+          { do: L('Add 3 to both sides again', 'Suma 3 otra vez en ambos lados'), why: L('The −3 is already gone. Adding 3 again gives 4x + 3 = 23: a new layer, not progress.', 'El −3 ya no está. Sumar 3 otra vez da 4x + 3 = 23: una capa nueva, no un avance.') },
+        ],
+      },
+    ],
+    check: { math: '4(5) − 3 = 17', why: L('4 × 5 − 3 = 20 − 3 = 17, the same as the right side.', '4 × 5 − 3 = 20 − 3 = 17, igual que el lado derecho.') },
+    answer: L('x = 5', 'x = 5'),
+  },
+  {
+    title: L('Solve x/3 + 2 = 8', 'Resuelve x/3 + 2 = 8'),
+    start: 'x/3 + 2 = 8',
+    scene: { kind: 'balance', left: ['x/3', '2'], right: ['8'] },
+    steps: [
+      {
+        op: 'both', do: L('Subtract 2 from both sides', 'Resta 2 en ambos lados'), sym: '−2', focus: '+ 2', math: 'x/3 = 6',
+        why: L('Take off the layer that was added last, the + 2, from both pans.', 'Quita de ambos platillos la capa que se añadió al final, el + 2.'),
+        scene: { kind: 'balance', left: ['x/3'], right: ['6'], leave: [['2'], ['2']] },
+        alts: [
+          { do: L('Multiply both sides by 3', 'Multiplica ambos lados por 3'), why: L('Allowed, but then the 2 is multiplied too: x + 6 = 24. That is one more step than needed.', 'Se puede, pero entonces el 2 también se multiplica: x + 6 = 24. Es un paso más de lo necesario.') },
+          { do: L('Divide both sides by 3', 'Divide ambos lados entre 3'), why: L('x is already divided by 3. Dividing again gives x/9: undo ÷ with ×.', 'x ya está dividida entre 3. Dividir otra vez da x/9: deshaz ÷ con ×.') },
+        ],
+      },
+      {
+        op: 'both', do: L('Multiply both sides by 3', 'Multiplica ambos lados por 3'), sym: '×3', focus: 'x/3', math: 'x = 18',
+        why: L('x/3 is a third of x. Three copies of each pan make a whole x on the left and 3 × 6 = 18 on the right.', 'x/3 es un tercio de x. Tres copias de cada platillo forman una x entera a la izquierda y 3 × 6 = 18 a la derecha.'),
+        scene: { kind: 'balance', left: ['x'], right: ['18'], arrive: [['x/3', 'x/3'], ['6', '6']],
+          label: L('Two more copies arrive on each pan: three x/3 make x, and three 6s make 18.', 'Llegan dos copias más a cada platillo: tres x/3 forman x, y tres 6 forman 18.') },
+        alts: [
+          { do: L('Subtract 3 from both sides', 'Resta 3 en ambos lados'), why: L('x is divided by 3, not reduced by 3. Undo ÷ 3 with × 3.', 'x está dividida entre 3, no disminuida en 3. Deshaz ÷ 3 con × 3.') },
+          { do: L('Divide both sides by 3', 'Divide ambos lados entre 3'), why: L('That gives x/9 = 2, further from x on its own.', 'Eso da x/9 = 2, más lejos de x sola.') },
+        ],
+      },
+    ],
+    check: { math: '18/3 + 2 = 8', why: L('18 ÷ 3 = 6, and 6 + 2 = 8, the same as the right side.', '18 ÷ 3 = 6, y 6 + 2 = 8, igual que el lado derecho.') },
+    answer: L('x = 18', 'x = 18'),
+  },
+]
+const TWO_STEP_FIGURE: Lesson['figure'] = {
+  scene: { kind: 'balance', left: ['3x', '5'], right: ['20'] },
+  caption: L('Both pans weigh the same. Take 5 off both pans, then share each pan into 3 equal groups: one x balances 5.', 'Ambos platillos pesan lo mismo. Quita 5 de ambos platillos y luego reparte cada uno en 3 grupos iguales: una x equilibra 5.'),
+}
 
 export const UNITS_2_6: Unit[] = [
   {
@@ -51,14 +142,14 @@ export const UNITS_2_6: Unit[] = [
           ['You had some money, spent $8, and have $17 left. Equation for the start?', 'Tenías dinero, gastaste $8 y te quedan $17. ¿Ecuación del inicio?', ['x + 8 = 17', 'x − 8 = 17', '8x = 17', 'x/8 = 17'], 1, 'Start minus spent equals left: x − 8 = 17 (x = $25).', 'Inicio menos gasto es lo que queda: x − 8 = 17 (x = $25).'],
         ]),
       }),
-      mk({
+      { ...mk({
         id: '2.2', unitId: 'u2', skill: 'two-step-equations', minutes: 14,
         title: ['Two-Step Equations', 'Ecuaciones de dos pasos'], objective: ['Solve ax + b = c by undoing addition, then multiplication.', 'Resolver ax + b = c deshaciendo la suma y luego la multiplicación.'],
         teachEn: 'Undo operations in reverse order — like unwrapping: first remove what was added/subtracted, then what was multiplied/divided. For 3x + 5 = 20, subtract 5, then divide by 3.', teachEs: 'Deshaz las operaciones en orden inverso, como desenvolver: primero lo sumado/restado, luego lo multiplicado/dividido. Para 3x + 5 = 20, resta 5 y luego divide entre 3.',
         teach2En: 'Think of x dressed in layers: ×3 then +5. Undress in reverse: −5, then ÷3. Each step keeps both sides equal.', teach2Es: 'Piensa en x con capas: ×3 y luego +5. Quítalas en reversa: −5, luego ÷3. Cada paso mantiene la igualdad.',
         exTitle: ['Solve 3x + 5 = 20', 'Resuelve 3x + 5 = 20'], exSteps: [['Subtract 5: 3x = 15', 'Resta 5: 3x = 15'], ['Divide by 3: x = 5. Check: 3(5)+5 = 20 ✓', 'Divide entre 3: x = 5. Comprobación: 3(5)+5 = 20 ✓']], exAnswer: 'x = 5',
         callout: ['Reverse PEMDAS: deal with +/− before ×/÷ when isolating x.', 'PEMDAS inverso: al aislar x, atiende +/− antes que ×/÷.'],
-        kind: 'balance', goal: ['Isolate x in 3x + 5 = 20 using two inverse steps.', 'Aísla x en 3x + 5 = 20 con dos pasos inversos.'], hint: ['First remove the +5, then split into 3 groups.', 'Primero quita el +5, luego divide en 3 grupos.'], params: { a: 3, b: 5, c: 20 },
+        kind: 'balance', goal: ['Isolate x in 3x + 5 = 20 using two inverse steps.', 'Aísla x en 3x + 5 = 20 con dos pasos inversos.'], hint: ['First remove the +5, then split into 3 groups.', 'Primero quita el +5, luego divide en 3 grupos.'], params: { left: ['3x', '5'], right: ['20'] },
         quiz: eqQuiz('two-step-equations', [
           ['Solve: 2x + 4 = 14', 'Resuelve: 2x + 4 = 14', ['x = 5', 'x = 9', 'x = 7', 'x = 4'], 0, '2x = 10, so x = 5.', '2x = 10, así que x = 5.'],
           ['Solve: 5x − 3 = 12', 'Resuelve: 5x − 3 = 12', ['x = 3', 'x = 9', 'x = 1.8', 'x = 5'], 0, '5x = 15, so x = 3.', '5x = 15, así que x = 3.'],
@@ -66,7 +157,7 @@ export const UNITS_2_6: Unit[] = [
           ['Solve: −2x + 8 = 0', 'Resuelve: −2x + 8 = 0', ['x = −4', 'x = 4', 'x = 8', 'x = 0'], 1, '−2x = −8, so x = 4.', '−2x = −8, así que x = 4.'],
           ['A gym: $20 sign-up + $10/month = $70 total. Months?', 'Gimnasio: $20 inscripción + $10/mes = $70 total. ¿Meses?', ['9', '5', '7', '2'], 1, '20 + 10m = 70 → 10m = 50 → m = 5.', '20 + 10m = 70 → 10m = 50 → m = 5.'],
         ]),
-      }),
+      }), examples: TWO_STEP, figure: TWO_STEP_FIGURE },
       mk({
         id: '2.3', unitId: 'u2', skill: 'multi-step-equations', minutes: 16,
         title: ['Multi-Step & Variables on Both Sides', 'Varios pasos y variables en ambos lados'], objective: ['Collect variables on one side and solve.', 'Reunir las variables en un lado y resolver.'],
