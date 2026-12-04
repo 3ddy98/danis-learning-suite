@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { TOPICS, findLesson } from '../data/topics'
+import { findRadioPool, subelementLabel } from '../data/radio/index'
 import { L, type LText, type Lang, type User } from '../types'
 import { t } from '../i18n'
 import { api } from '../api'
@@ -273,8 +274,28 @@ export default function Landing({ lang, setLang, onAuth }: { lang: Lang; setLang
 
         <section className="shell landing-section" aria-labelledby="topics-title">
           <p className="landing-eyebrow">{t(lang, 'topics')}</p>
-          <h2 id="topics-title">{es ? 'Empieza con Álgebra I' : 'Start with Algebra I'}</h2>
+          <h2 id="topics-title">{es ? 'SAT Digital y Licencias FCC de Radioaficionado' : 'Digital SAT & FCC Amateur Radio Licensing'}</h2>
           {courses.map(course => {
+            const pool = course.radioPool ? findRadioPool(course.radioPool) : undefined
+            if (pool) {
+              return <div className="card landing-course" key={course.id}>
+                <div className="landing-course-head">
+                  <h3>{course.title[lang]}</h3>
+                  <span className="pill">{es ? 'Disponible' : 'Available now'}</span>
+                </div>
+                <p className="muted">{course.description[lang]} {es
+                  ? `${pool.pool_size} preguntas oficiales NCVEC · ${pool.subelements.length} subelementos · simulacro FCC de ${pool.exam_questions} preguntas (${pool.passing_score} para aprobar).`
+                  : `${pool.pool_size} official NCVEC questions · ${pool.subelements.length} subelements · ${pool.exam_questions}-question FCC exam (${pool.passing_score} to pass).`}</p>
+                <ol className="landing-units">
+                  {pool.subelements.map(sub => (
+                    <li key={sub.id}>
+                      <span>{sub.id} · {sub.pool_questions} {es ? 'preg.' : 'Qs'} ({sub.exam_questions} {es ? 'en examen' : 'on exam'})</span>
+                      <strong>{subelementLabel(sub)[lang]}</strong>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            }
             const cl = course.units.flatMap(u => u.lessons)
             const ch = Math.round(cl.reduce((sum, l) => sum + l.minutes, 0) / 60)
             const first = units.indexOf(course.units[0]) // units are numbered across courses, as on the dashboard

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
-import { SAT_TRACKS, TOPICS, topicLessons, type SatTrack, type Topic } from '../data/topics'
+import { CATEGORIES, SAT_TRACKS, TOPICS, topicLessons, type CatalogCategory, type SatTrack, type Topic } from '../data/topics'
+import { findRadioPool, subelementLabel } from '../data/radio/index'
+import { radioTopicSummary } from '../radioLogic'
 import type { PageProps } from '../types'
 import { t } from '../i18n'
 import Icon from '../components/Icon'
 
-type Filter = 'all' | SatTrack | 'available' | 'subscribed'
+type Filter = 'all' | CatalogCategory | SatTrack | 'available' | 'subscribed'
 
-export default function CatalogPage({ lang, progress, subscriptions, subscribeTopic, unsubscribeTopic, loaded, setTutorCtx }: PageProps) {
+export default function CatalogPage({ lang, progress, attempts, subscriptions, subscribeTopic, unsubscribeTopic, loaded, setTutorCtx }: PageProps) {
   const es = lang === 'es'
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
@@ -16,6 +18,8 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
   const subSet = new Set(subscriptions)
   const counts: Record<Filter, number> = {
     all: TOPICS.length,
+    sat: TOPICS.filter(tp => tp.category === 'sat').length,
+    radio: TOPICS.filter(tp => tp.category === 'radio').length,
     math: TOPICS.filter(tp => tp.sat.track === 'math').length,
     rw: TOPICS.filter(tp => tp.sat.track === 'rw').length,
     strategy: TOPICS.filter(tp => tp.sat.track === 'strategy').length,
@@ -26,17 +30,20 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
   useEffect(() => {
     setTutorCtx({
       step: 'catalog',
-      visibleText: `SAT 1600 Roadmap Catalog. ${TOPICS.length} topics across SAT Math (200–800), SAT Reading & Writing (200–800), and 1600 Strategy. Available now: ${TOPICS.filter(tp => tp.status === 'available').map(tp => tp.title[lang]).join('; ')}. Subscribed: ${subscriptions.join(', ') || 'none'}.`,
+      visibleText: `Topic Catalog. Categories: Digital SAT Prep (${counts.sat} topics) and FCC Amateur Radio Licensing (${counts.radio} license classes: Technician, General, Amateur Extra). Available now: ${TOPICS.filter(tp => tp.status === 'available').map(tp => tp.title[lang]).join('; ')}. Subscribed: ${subscriptions.join(', ') || 'none'}.`,
     })
-  }, [lang, subscriptions, setTutorCtx])
+  }, [lang, subscriptions, counts.sat, counts.radio, setTutorCtx])
 
   const q = query.trim().toLowerCase()
   const matches = (tp: Topic) => {
-    if (filter === 'math' || filter === 'rw' || filter === 'strategy') {
+    if (filter === 'sat' || filter === 'radio') {
+      if (tp.category !== filter) return false
+    } else if (filter === 'math' || filter === 'rw' || filter === 'strategy') {
       if (tp.sat.track !== filter) return false
     } else if (filter === 'available' && tp.status !== 'available') return false
     else if (filter === 'subscribed' && !(tp.status === 'available' && subSet.has(tp.id))) return false
     if (!q) return true
+    const pool = tp.radioPool ? findRadioPool(tp.radioPool) : undefined
     const hay = [
       tp.title.en, tp.title.es,
       tp.description.en, tp.description.es,
@@ -44,6 +51,10 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
       tp.sat.weight.en, tp.sat.weight.es,
       ...tp.sat.skills.flatMap(s => [s.en, s.es]),
       ...tp.units.flatMap(u => [u.title.en, u.title.es]),
+      ...(pool ? [
+        pool.license_class, `element ${pool.element}`, pool.pool, 'ham radio', 'fcc', 'ncvec',
+        ...pool.subelements.flatMap(s => [s.id, s.title, ...s.topics.flatMap(g => [g.group, g.title])]),
+      ] : []),
     ].join(' ').toLowerCase()
     return hay.includes(q)
   }
@@ -65,10 +76,10 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
   if (!loaded) return <p className="muted">{es ? 'Cargando…' : 'Loading…'}</p>
 
   const FILTERS: [Filter, string][] = [
-    ['all', es ? 'Ruta completa' : 'Full roadmap'],
+    ['all', es ? 'Todo el catálogo' : 'All topics'],
+    ['sat', es ? 'SAT Digital' : 'SAT Prep'],
+    ['radio', es ? 'Licencias de Radio' : 'Radio Licensing'],
     ['math', es ? 'SAT Matemáticas' : 'SAT Math'],
-    ['rw', es ? 'Lectura y Redacción' : 'Reading & Writing'],
-    ['strategy', es ? 'Estrategia 1600' : '1600 Strategy'],
     ['available', es ? 'Disponibles ahora' : 'Available now'],
     ['subscribed', t(lang, 'myTopics')],
   ]
@@ -76,18 +87,23 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
   const renderCard = (tp: Topic) => {
     const available = tp.status === 'available'
     const isSub = available && subSet.has(tp.id)
+    const pool = tp.radioPool ? findRadioPool(tp.radioPool) : undefined
+    const radioStat = pool ? radioTopicSummary(pool, progress, attempts) : null
     const lessons = topicLessons(tp)
     const passed = lessons.filter(l => (progress[l.id]?.quiz_best ?? 0) >= 80).length
     const started = lessons.filter(l => !!progress[l.id]).length
     const totalMin = lessons.reduce((sum, l) => sum + l.minutes, 0)
     const hours = Math.max(1, Math.round(totalMin / 60))
     const busy = busyId === tp.id
+    const stepLabel = pool
+      ? (es ? `Licencia ${tp.sat.step}` : `License ${tp.sat.step}`)
+      : (es ? `Paso ${tp.sat.step}` : `Step ${tp.sat.step}`)
 
-    return <article key={tp.id} className={`card catcard${isSub ? ' sub' : ''}${!available ? ' soon' : ''}`}>
+    return <article key={tp.id} className={`card catcard${isSub ? ' sub' : ''}${!available ? ' soon' : ''}${pool ? ' radiocard' : ''}`}>
       <div className="cattop">
         <div className="cattop-left">
-          <span className="topicicon" aria-hidden="true">{tp.icon}</span>
-          <span className="stepbadge">{es ? `Paso ${tp.sat.step}` : `Step ${tp.sat.step}`}</span>
+          <span className={`topicicon${pool ? ' radio' : ''}`} aria-hidden="true">{tp.icon}</span>
+          <span className="stepbadge">{stepLabel}</span>
         </div>
         {isSub
           ? <span className="pill subpill"><Icon name="check" size={13} /> {es ? 'En tu panel' : 'On dashboard'}</span>
@@ -104,7 +120,22 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
       <h3 className="cattitle">{tp.title[lang]}</h3>
       <p className="catdesc">{tp.description[lang]}</p>
 
-      {available ? <>
+      {pool && radioStat ? <>
+        <p className="catmeta">
+          <span><Icon name="clipboard" size={14} /> {pool.pool_size} {es ? 'preguntas oficiales' : 'official Qs'} · {pool.subelements.length} {es ? 'subelementos' : 'subelements'}</span>
+          <span><Icon name="target" size={14} /> {pool.passing_score}/{pool.exam_questions} ({radioStat.passPct}%) {es ? 'para aprobar' : 'to pass'}</span>
+        </p>
+        <ul className="catunits" aria-label={es ? 'Subelementos del examen' : 'Exam subelements'}>
+          {pool.subelements.map(s => <li key={s.id}>{s.id} · {subelementLabel(s)[lang]}</li>)}
+        </ul>
+        {(radioStat.startedSubs > 0 || radioStat.bestExam) && <div className="catprog">
+          <span className="pbar" aria-hidden="true"><span style={{ width: `${radioStat.pct}%` }} /></span>
+          <span className="small muted">
+            {radioStat.passedSubs} {es ? 'de' : 'of'} {radioStat.totalSubs} {es ? 'subelementos aprobados' : 'subelements passed'}
+            {radioStat.bestExam && ` · ${es ? 'Mejor examen' : 'Best exam'}: ${radioStat.bestExam.score}%`}
+          </span>
+        </div>}
+      </> : available ? <>
         <p className="catmeta">
           <span><Icon name="book" size={14} /> {tp.units.length} {t(lang, 'units')} · {lessons.length} {t(lang, 'lessons')}</span>
           <span><Icon name="clock" size={14} /> ~{hours} {es ? 'h' : 'hrs'}</span>
@@ -124,7 +155,7 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
 
       <div className="catfoot">
         {available ? (isSub ? <>
-          <a className="btn primary" href={`#/topic/${tp.id}`}>{es ? 'Abrir tema' : 'Open topic'} <Icon name="arrow-right" size={16} /></a>
+          <a className="btn primary" href={`#/topic/${tp.id}`}>{pool ? (es ? 'Abrir preparación' : 'Open exam prep') : (es ? 'Abrir tema' : 'Open topic')} <Icon name="arrow-right" size={16} /></a>
           <button type="button" className="btn ghost small" disabled={busy} onClick={() => toggle(tp.id, false)}>
             {busy ? '…' : t(lang, 'unsubscribe')}
           </button>
@@ -132,7 +163,7 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
           <button type="button" className="btn primary" disabled={busy} onClick={() => toggle(tp.id, true)}>
             <Icon name="plus" size={16} /> {busy ? '…' : t(lang, 'subscribe')}
           </button>
-          <a className="btn ghost small" href={`#/topic/${tp.id}`}>{es ? 'Ver lecciones' : 'Preview lessons'}</a>
+          <a className="btn ghost small" href={`#/topic/${tp.id}`}>{pool ? (es ? 'Explorar banco' : 'Preview pool') : (es ? 'Ver lecciones' : 'Preview lessons')}</a>
         </>) : <>
           <a className="btn small" href={`#/topic/${tp.id}`}>{es ? 'Ver temario del SAT' : 'View SAT syllabus'} <Icon name="arrow-right" size={14} /></a>
           <span className="small muted">{es ? 'En desarrollo' : 'In development'}</span>
@@ -142,18 +173,59 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
   }
 
   const showGrouped = filter === 'all' && !q
+  const showSatTracks = filter === 'sat' || filter === 'math' || filter === 'rw' || filter === 'strategy'
 
   return <div className="catalogpage">
     <header className="cathead">
-      <p className="kicker">{es ? 'Ruta oficial del SAT Digital · Meta 1600' : 'Official Digital SAT Roadmap · Target 1600'}</p>
-      <h1>{es ? 'Catálogo hacia un SAT perfecto' : 'Roadmap to a Perfect 1600 SAT'}</h1>
+      <p className="kicker">{es ? 'Catálogo de aprendizaje · SAT y Radioafición FCC' : 'Learning Catalog · Digital SAT & FCC Radio Licensing'}</p>
+      <h1>{es ? 'Explora categorías y temas' : 'Explore Categories & Topics'}</h1>
       <p className="dashlede">{es
-        ? 'Basado en el marco oficial de College Board: 98 preguntas en 2 h 14 min (4 módulos adaptativos). Suscríbete a los temas disponibles para añadirlos a tu panel y seguir tu progreso.'
-        : 'Built directly from the College Board Digital SAT Assessment Framework: 98 questions in 2h 14m across 4 adaptive modules. Subscribe to available topics to add them to your dashboard and track mastery.'}</p>
+        ? 'Elige una categoría para empezar: prepara un SAT de 1600 puntos o aprueba tus licencias FCC de radioaficionado (Technician, General y Amateur Extra) con los bancos oficiales NCVEC.'
+        : 'Pick a category to study: build toward a 1600 Digital SAT score or pass your FCC Amateur Radio exams (Technician, General, and Amateur Extra) with official NCVEC question pools.'}</p>
     </header>
 
-    <section className="card satbanner" aria-label={es ? 'Estructura del SAT de 1600 puntos' : 'Digital SAT 1600 structure'}>
-      <div className="sattracks">
+    <section className="card satbanner" aria-label={es ? 'Categorías de estudio' : 'Study categories'}>
+      <div className="catcards">
+        {CATEGORIES.map(cat => {
+          const catTopics = TOPICS.filter(tp => tp.category === cat.id)
+          const avail = catTopics.filter(tp => tp.status === 'available')
+          const active = filter === cat.id || (cat.id === 'sat' && (filter === 'math' || filter === 'rw' || filter === 'strategy'))
+          let statText = ''
+          if (cat.id === 'radio') {
+            const totalQ = avail.reduce((s, tp) => s + (findRadioPool(tp.radioPool ?? '')?.pool_size ?? 0), 0)
+            const passedExams = avail.filter(tp => {
+              const p = findRadioPool(tp.radioPool ?? '')
+              return p ? radioTopicSummary(p, progress, attempts).passedExams > 0 : false
+            }).length
+            statText = es
+              ? `${avail.length} licencias listas · ${totalQ} preguntas oficiales${passedExams ? ` · ${passedExams}/${avail.length} exámenes aprobados` : ''}`
+              : `${avail.length} licenses ready · ${totalQ} official questions${passedExams ? ` · ${passedExams}/${avail.length} exams passed` : ''}`
+          } else {
+            const lessons = avail.flatMap(topicLessons)
+            const passed = lessons.filter(l => (progress[l.id]?.quiz_best ?? 0) >= 80).length
+            statText = es
+              ? `${avail.length} de ${catTopics.length} temas listos · ${passed}/${lessons.length} lecciones aprobadas`
+              : `${avail.length} of ${catTopics.length} topics ready · ${passed}/${lessons.length} lessons passed`
+          }
+          return <button
+            key={cat.id}
+            type="button"
+            className={`sattrack catpick${active ? ' on' : ''}`}
+            aria-pressed={active}
+            onClick={() => setFilter(filter === cat.id ? 'all' : cat.id)}
+          >
+            <span className="sattrack-top">
+              <span className="sattrack-title"><span className={`topicicon sm${cat.id === 'radio' ? ' radio' : ''}`} aria-hidden="true">{cat.icon}</span> {cat.title[lang]}</span>
+              <span className="pill">{cat.badge[lang]}</span>
+            </span>
+            <span className="sattrack-sub">{cat.subtitle[lang]}</span>
+            <span className="sattrack-desc">{cat.summary[lang]}</span>
+            <span className="sattrack-foot">{statText}</span>
+          </button>
+        })}
+      </div>
+
+      {showSatTracks && <div className="sattracks sattracks-sub" role="group" aria-label={es ? 'Secciones del SAT' : 'SAT sections'}>
         {SAT_TRACKS.map(track => {
           const trackTopics = TOPICS.filter(tp => tp.sat.track === track.id)
           const avail = trackTopics.filter(tp => tp.status === 'available')
@@ -165,26 +237,21 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
             type="button"
             className={`sattrack${active ? ' on' : ''}`}
             aria-pressed={active}
-            onClick={() => setFilter(active ? 'all' : track.id)}
+            onClick={() => setFilter(active ? 'sat' : track.id)}
           >
             <span className="sattrack-top">
               <span className="sattrack-title">{track.title[lang]}</span>
               <span className="pill">{track.points[lang]}</span>
             </span>
             <span className="sattrack-sub">{track.subtitle[lang]}</span>
-            <span className="sattrack-desc">{track.summary[lang]}</span>
             <span className="sattrack-foot">
               {avail.length > 0
-                ? (es
-                  ? `${avail.length} de ${trackTopics.length} temas listos · ${passed}/${lessons.length} lecciones aprobadas`
-                  : `${avail.length} of ${trackTopics.length} topics ready · ${passed}/${lessons.length} lessons passed`)
-                : (es
-                  ? `${trackTopics.length} ${trackTopics.length === 1 ? 'tema planificado' : 'temas planificados'}`
-                  : `${trackTopics.length} ${trackTopics.length === 1 ? 'topic planned' : 'topics planned'}`)}
+                ? (es ? `${avail.length}/${trackTopics.length} listos · ${passed}/${lessons.length} aprobadas` : `${avail.length}/${trackTopics.length} ready · ${passed}/${lessons.length} passed`)
+                : (es ? `${trackTopics.length} planificados` : `${trackTopics.length} planned`)}
             </span>
           </button>
         })}
-      </div>
+      </div>}
     </section>
 
     <div className="catbar">
@@ -202,14 +269,14 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
         ))}
       </div>
       <label className="catsearch">
-        <span className="sr-only">{es ? 'Buscar temas o habilidades del SAT' : 'Search topics or SAT skills'}</span>
+        <span className="sr-only">{es ? 'Buscar temas, habilidades o subelementos de radio' : 'Search topics, SAT skills, or radio subelements'}</span>
         <Icon name="search" size={16} />
         <input
           type="search"
           className="input"
           value={query}
           onChange={e => setQuery(e.target.value)}
-          placeholder={es ? 'Buscar temas o habilidades…' : 'Search topics or skills…'}
+          placeholder={es ? 'Buscar temas, habilidades o FCC…' : 'Search topics, skills, or FCC…'}
         />
       </label>
     </div>
@@ -221,16 +288,29 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
       <p className="muted">{filter === 'subscribed' && !q
         ? (es ? 'Todavía no te has suscrito a ningún tema. Cambia a «Disponibles ahora» para elegir uno.' : 'You are not subscribed to any topics yet. Switch to Available now to pick one.')
         : (es ? 'Prueba con otro término de búsqueda o limpia los filtros.' : 'Try another search term or clear your filters.')}</p>
-      <button type="button" className="btn" onClick={() => { setFilter('all'); setQuery('') }}>{es ? 'Mostrar toda la ruta' : 'Show full roadmap'}</button>
+      <button type="button" className="btn" onClick={() => { setFilter('all'); setQuery('') }}>{es ? 'Mostrar todo el catálogo' : 'Show full catalog'}</button>
     </section> : showGrouped ? (
       <div className="catphases">
+        <section className="catphase" aria-labelledby="cat-radio">
+          <div className="catphase-head">
+            <div>
+              <p className="kicker">{es ? 'Categoría · Licencias FCC de Radioaficionado' : 'Category · FCC Amateur Radio Licensing'}</p>
+              <h2 id="cat-radio">{es ? 'Exámenes de Licencia de Radio (NCVEC)' : 'Amateur Radio License Exams (NCVEC)'}</h2>
+              <p className="small muted">{es
+                ? 'Progresión oficial FCC: Technician (Elemento 2) → General (Elemento 3) → Amateur Extra (Elemento 4) con diagramas oficiales.'
+                : 'Official FCC license progression: Technician (Element 2) → General (Element 3) → Amateur Extra (Element 4) with official schematics.'}</p>
+            </div>
+          </div>
+          <div className="catgrid">{visible.filter(tp => tp.category === 'radio').map(renderCard)}</div>
+        </section>
+
         {SAT_TRACKS.map((track, idx) => {
           const group = visible.filter(tp => tp.sat.track === track.id)
           if (!group.length) return null
           return <section key={track.id} className="catphase" aria-labelledby={`phase-${track.id}`}>
             <div className="catphase-head">
               <div>
-                <p className="kicker">{es ? `Fase ${idx + 1}` : `Phase ${idx + 1}`} · {track.points[lang]}</p>
+                <p className="kicker">{es ? `SAT Digital · Fase ${idx + 1}` : `Digital SAT · Phase ${idx + 1}`} · {track.points[lang]}</p>
                 <h2 id={`phase-${track.id}`}>{track.title[lang]}</h2>
                 <p className="small muted">{track.subtitle[lang]}</p>
               </div>
@@ -245,6 +325,6 @@ export default function CatalogPage({ lang, progress, subscriptions, subscribeTo
 
     <p className="small muted catnote">{es
       ? 'Quitar un tema solo lo oculta de tu panel: tu progreso y tus notas se conservan si vuelves a suscribirte.'
-      : 'Unsubscribing only hides a topic from your dashboard — your lesson progress and quiz scores are always kept.'}</p>
+      : 'Unsubscribing only hides a topic from your dashboard — your progress and exam scores are always kept.'}</p>
   </div>
 }

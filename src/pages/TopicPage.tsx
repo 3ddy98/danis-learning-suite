@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { SAT_TRACKS, TOPICS, findLesson, findTopic, topicLessons, unitNumber } from '../data/topics'
+import { findRadioPool } from '../data/radio/index'
 import type { PageProps } from '../types'
 import { t } from '../i18n'
 import { nav } from '../nav'
@@ -7,12 +8,15 @@ import Icon from '../components/Icon'
 import MathText from '../components/MathText'
 import { LevelLabel, LevelMark } from '../components/dashboard/Mastery'
 import { masteryLevel, nextLesson } from '../learning'
+import RadioTopicView from './RadioTopicView'
 
 const STEPS = ['teach', 'examples', 'interact', 'quiz']
 
-export default function TopicPage({ id, lang, progress, review, attempts, subscriptions, subscribeTopic, unsubscribeTopic, loaded, setTutorCtx }: PageProps & { id: string }) {
+export default function TopicPage(pageProps: PageProps & { id: string }) {
+  const { id, lang, progress, review, attempts, subscriptions, subscribeTopic, unsubscribeTopic, loaded, setTutorCtx } = pageProps
   const es = lang === 'es'
   const topic = findTopic(id)
+  const radioPool = topic?.radioPool ? findRadioPool(topic.radioPool) : undefined
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -22,9 +26,11 @@ export default function TopicPage({ id, lang, progress, review, attempts, subscr
     setTutorCtx({
       topicId: topic.id,
       step: 'topic',
-      visibleText: `Topic overview: ${topic.title[lang]}. ${topic.description[lang]}. Units: ${topic.units.map(u => u.title[lang]).join(', ')}.`,
+      visibleText: radioPool
+        ? `FCC Amateur Radio License overview: ${topic.title[lang]}. Element ${radioPool.element} (${radioPool.pool}), ${radioPool.pool_size} official questions, ${radioPool.exam_questions}-question exam (${radioPool.passing_score} to pass). Subelements: ${radioPool.subelements.map(s => `${s.id} ${s.title}`).join(', ')}.`
+        : `Topic overview: ${topic.title[lang]}. ${topic.description[lang]}. Units: ${topic.units.map(u => u.title[lang]).join(', ')}.`,
     })
-  }, [topic?.id, lang, setTutorCtx]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [topic?.id, radioPool?.id, lang, setTutorCtx]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!loaded) return <p className="muted">{es ? 'Cargando…' : 'Loading…'}</p>
   if (!topic) return <section className="card emptycard">
@@ -64,6 +70,12 @@ export default function TopicPage({ id, lang, progress, review, attempts, subscr
     }
   }
 
+  if (radioPool) {
+    return <RadioTopicView {...pageProps} topic={topic} pool={radioPool} busy={busy} err={err} toggleSub={toggleSub} />
+  }
+
+  const satTotal = TOPICS.filter(tp => tp.category === 'sat').length
+
   return <div className="dash topicpage">
     <nav className="crumbs" aria-label={es ? 'Ruta' : 'Breadcrumb'}>
       <button type="button" className="link" onClick={() => nav('')}>{t(lang, 'dashboard')}</button>
@@ -76,7 +88,7 @@ export default function TopicPage({ id, lang, progress, review, attempts, subscr
         <span className="topicicon lg" aria-hidden="true">{topic.icon}</span>
         <div className="topichead-copy">
           <p className="satmeta">
-            <span className="stepbadge">{es ? `Paso ${topic.sat.step} de ${TOPICS.length}` : `Step ${topic.sat.step} of ${TOPICS.length}`}</span>
+            <span className="stepbadge">{es ? `Paso ${topic.sat.step} de ${satTotal}` : `Step ${topic.sat.step} of ${satTotal}`}</span>
             {trackInfo && <span className="satdomain">{trackInfo.title[lang]} · {topic.sat.domain[lang]}</span>}
             <span className="satweight">{topic.sat.weight[lang]}</span>
           </p>

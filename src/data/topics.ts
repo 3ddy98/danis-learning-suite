@@ -5,8 +5,20 @@ import { UNITS_4_6 } from './curriculum3'
 import { UNITS_7_12 } from './part2/index'
 import { UNITS_ADV_MATH_2, UNITS_GEO_TRIG, UNITS_PSDA } from './sat-math/index'
 import { withPart1 } from './part1/index'
+import { RADIO_POOLS, subelementLabel, type RadioPoolId } from './radio/index'
 
+export type CatalogCategory = 'sat' | 'radio'
 export type SatTrack = 'math' | 'rw' | 'strategy'
+export type TopicTrack = SatTrack | 'radio'
+
+export interface CategoryInfo {
+  id: CatalogCategory
+  icon: string
+  badge: LText
+  title: LText
+  subtitle: LText
+  summary: LText
+}
 
 export interface SatTrackInfo {
   id: SatTrack
@@ -17,7 +29,7 @@ export interface SatTrackInfo {
 }
 
 export interface SatMeta {
-  track: SatTrack
+  track: TopicTrack
   step: number
   domain: LText
   weight: LText
@@ -26,13 +38,42 @@ export interface SatMeta {
 
 export interface Topic {
   id: string
+  category: CatalogCategory
   icon: string
   title: LText
   description: LText
   status: 'available' | 'coming-soon'
   sat: SatMeta
   units: Unit[]
+  /** Present for FCC Amateur Radio license-exam topics backed by official NCVEC question pools. */
+  radioPool?: RadioPoolId
 }
+
+/** Top-level catalog categories (SAT 1600 prep + FCC Amateur Radio licensing). */
+export const CATEGORIES: CategoryInfo[] = [
+  {
+    id: 'sat',
+    icon: '∑',
+    badge: L('Target 1600 · 10 steps', 'Meta 1600 · 10 pasos'),
+    title: L('Digital SAT Prep', 'Preparación SAT Digital'),
+    subtitle: L('College Board blueprint · Math (87 lessons ready), Reading & Writing, 1600 Strategy', 'Marco College Board · Matemáticas (87 lecciones listas), Lectura y Redacción, Estrategia 1600'),
+    summary: L(
+      'Step-by-step interactive math lessons, worked examples, labs, and quizzes mapped directly to the Digital SAT domains.',
+      'Lecciones interactivas paso a paso, ejemplos guiados, laboratorios y cuestionarios alineados con el SAT Digital.',
+    ),
+  },
+  {
+    id: 'radio',
+    icon: '((•))',
+    badge: L('FCC Elements 2–4 · 1,431 Qs', 'Elementos FCC 2–4 · 1431 preg.'),
+    title: L('Amateur Radio Licensing', 'Licencias de Radioaficionado'),
+    subtitle: L('Official NCVEC question pools · Technician, General & Amateur Extra · Diagrams included', 'Bancos oficiales NCVEC · Technician, General y Amateur Extra · Diagramas incluidos'),
+    summary: L(
+      'Pass your FCC ham radio exams with authentic 1-per-group practice tests, subelement drills, official NCVEC schematics, and searchable study pools.',
+      'Aprueba tus exámenes FCC de radioaficionado con simulacros reales (1 por grupo), práctica por subelemento, diagramas NCVEC y banco de estudio.',
+    ),
+  },
+]
 
 /** Official Digital SAT 1600 blueprint tracks (College Board Assessment Framework). */
 export const SAT_TRACKS: SatTrackInfo[] = [
@@ -75,9 +116,10 @@ export const SAT_TRACKS: SatTrackInfo[] = [
  * read directly from this registry.
  */
 export const TOPICS: Topic[] = [
+  /* ==================== Category 1: Digital SAT Prep (1600 Roadmap) ==================== */
   /* -------------------- Track 1: SAT Math (200–800 pts) -------------------- */
   {
-    id: 'algebra-1', icon: '∑', status: 'available',
+    id: 'algebra-1', category: 'sat', icon: '∑', status: 'available',
     title: L('Algebra I · Part 1: Equations & Lines', 'Álgebra I · Parte 1: ecuaciones y rectas'),
     description: L(
       'Master linear equations, inequalities, graphing, and linear systems — the highest-yield foundation of SAT Math.',
@@ -99,7 +141,7 @@ export const TOPICS: Topic[] = [
     units: withPart1([...CURRICULUM, ...UNITS_2_6, ...UNITS_4_6]),
   },
   {
-    id: 'algebra-1-part-2', icon: 'ƒ', status: 'available',
+    id: 'algebra-1-part-2', category: 'sat', icon: 'ƒ', status: 'available',
     title: L('Algebra I · Part 2: Functions & Quadratics', 'Álgebra I · Parte 2: funciones y cuadráticas'),
     description: L(
       'Build nonlinear fluency with functions, absolute value, exponents, radicals, exponentials, factoring, and quadratics.',
@@ -122,7 +164,7 @@ export const TOPICS: Topic[] = [
     units: UNITS_7_12,
   },
   {
-    id: 'sat-advanced-math-2', icon: 'xⁿ', status: 'available',
+    id: 'sat-advanced-math-2', category: 'sat', icon: 'xⁿ', status: 'available',
     title: L('Advanced Math: Polynomials, Rationals & Nonlinear Systems', 'Matemáticas avanzadas: polinomios, racionales y sistemas no lineales'),
     description: L(
       'Conquer the hardest Module 2 algebra questions: higher-degree polynomials, rational/radical equations, and nonlinear systems.',
@@ -145,7 +187,7 @@ export const TOPICS: Topic[] = [
     units: UNITS_ADV_MATH_2,
   },
   {
-    id: 'sat-problem-solving-data', icon: 'σ', status: 'available',
+    id: 'sat-problem-solving-data', category: 'sat', icon: 'σ', status: 'available',
     title: L('Problem-Solving & Data Analysis', 'Resolución de problemas y análisis de datos'),
     description: L(
       'Reason quantitatively with ratios, percentages, scatterplots, distributions, conditional probability, and statistical inference.',
@@ -168,7 +210,7 @@ export const TOPICS: Topic[] = [
     units: UNITS_PSDA,
   },
   {
-    id: 'sat-geometry-trig', icon: '△', status: 'available',
+    id: 'sat-geometry-trig', category: 'sat', icon: '△', status: 'available',
     title: L('Geometry & Trigonometry', 'Geometría y trigonometría'),
     description: L(
       'Master angles, similar and special right triangles, right-triangle trig, coordinate circles, and 2D/3D measurement.',
@@ -193,7 +235,7 @@ export const TOPICS: Topic[] = [
 
   /* -------------------- Track 2: SAT Reading & Writing (200–800 pts) -------------------- */
   {
-    id: 'sat-craft-structure', icon: 'Aa', status: 'coming-soon',
+    id: 'sat-craft-structure', category: 'sat', icon: 'Aa', status: 'coming-soon',
     title: L('Craft & Structure', 'Estructura y estilo del texto'),
     description: L(
       'Decode high-utility vocabulary in context, dissect rhetorical purpose and passage structure, and compare paired texts.',
@@ -214,7 +256,7 @@ export const TOPICS: Topic[] = [
     units: [],
   },
   {
-    id: 'sat-information-ideas', icon: '¶', status: 'coming-soon',
+    id: 'sat-information-ideas', category: 'sat', icon: '¶', status: 'coming-soon',
     title: L('Information & Ideas', 'Información e ideas'),
     description: L(
       'Pinpoint central ideas, evaluate textual and quantitative evidence from graphs/tables, and draw airtight inferences.',
@@ -235,7 +277,7 @@ export const TOPICS: Topic[] = [
     units: [],
   },
   {
-    id: 'sat-english-conventions', icon: ';', status: 'coming-soon',
+    id: 'sat-english-conventions', category: 'sat', icon: ';', status: 'coming-soon',
     title: L('Standard English Conventions', 'Convenciones del inglés estándar'),
     description: L(
       'Lock in fast, guaranteed points on clause boundaries, punctuation rules, subject–verb agreement, tenses, and modifiers.',
@@ -257,7 +299,7 @@ export const TOPICS: Topic[] = [
     units: [],
   },
   {
-    id: 'sat-expression-ideas', icon: '→', status: 'coming-soon',
+    id: 'sat-expression-ideas', category: 'sat', icon: '→', status: 'coming-soon',
     title: L('Expression of Ideas', 'Expresión de ideas'),
     description: L(
       'Choose exact logical transitions and synthesize bulleted research notes to fulfill specific rhetorical goals cleanly.',
@@ -280,7 +322,7 @@ export const TOPICS: Topic[] = [
 
   /* -------------------- Track 3: 1600 Perfect-Score Capstone -------------------- */
   {
-    id: 'sat-1600-mastery', icon: '★', status: 'coming-soon',
+    id: 'sat-1600-mastery', category: 'sat', icon: '★', status: 'coming-soon',
     title: L('1600 Strategy, Desmos & Adaptive Practice', 'Estrategia 1600, Desmos y práctica adaptativa'),
     description: L(
       'Close the final gap from 1400 to 1600: built-in Desmos workflows, Harder Module 2 pacing, trap elimination, and full simulations.',
@@ -301,6 +343,31 @@ export const TOPICS: Topic[] = [
     },
     units: [],
   },
+
+  /* ==================== Category 2: FCC Amateur Radio Licensing ==================== */
+  ...RADIO_POOLS.map((pool): Topic => ({
+    id: pool.topicId,
+    category: 'radio',
+    icon: pool.id === 'technician' ? 'T2' : pool.id === 'general' ? 'G3' : 'E4',
+    status: 'available',
+    title: pool.title,
+    description: pool.privileges,
+    radioPool: pool.id,
+    sat: {
+      track: 'radio',
+      step: pool.step,
+      domain: L(`FCC Element ${pool.element} · ${pool.pool}`, `Elemento FCC ${pool.element} · ${pool.pool}`),
+      weight: L(
+        `${pool.exam_questions} Qs · ${pool.passing_score} to pass · ${pool.pool_size} pool`,
+        `${pool.exam_questions} preg. · ${pool.passing_score} para aprobar · banco ${pool.pool_size}`,
+      ),
+      skills: pool.subelements.map(sub => {
+        const lbl = subelementLabel(sub)
+        return L(`${sub.id} ${lbl.en} (${sub.exam_questions} Qs)`, `${sub.id} ${lbl.es} (${sub.exam_questions} preg.)`)
+      }),
+    },
+    units: [],
+  })),
 ]
 
 export const allLessons = () => TOPICS.flatMap(t => t.units.flatMap(u => u.lessons.map(l => ({ topic: t, unit: u, lesson: l }))))
