@@ -17,6 +17,7 @@ const PATHS = {
   'chevron-down': 'M6 9l6 6 6-6',
   'arrow-right': 'M5 12h14M13 6l6 6-6 6',
   'arrow-left': 'M19 12H5M11 6l-6 6 6 6',
+  'arrow-up': 'M12 19V5M6 11l6-6 6 6',
   menu: 'M4 6h16M4 12h16M4 18h16',
   flame: 'M12 3c.5 3 2.5 5 4 6.5S19 13 19 15a7 7 0 0 1-14 0c0-2 1-3.5 2-4.5 0 2 1 3.5 2.5 3.5C9.5 11 10 6 12 3z',
   refresh: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',

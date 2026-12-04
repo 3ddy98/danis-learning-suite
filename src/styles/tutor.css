@@ -115,7 +115,7 @@
 .tutor-mact.pinned{color:var(--t-accent);opacity:.9;cursor:default}
 
 .tutor-jump{
-  position:absolute;right:var(--sp-4);bottom:76px;z-index:3;
+  position:absolute;right:var(--sp-4);bottom:92px;z-index:3;
   display:inline-flex;align-items:center;gap:4px;padding:5px 10px;
   border:1px solid var(--t-line-strong);border-radius:var(--radius-pill);
   background:var(--tutor-bg);color:var(--tutor-ink);font-size:12px;font-weight:600;
@@ -136,25 +136,67 @@
 .tutor-fail p{margin:0 0 var(--sp-2);line-height:1.5}
 .tutor-fail .btn{display:inline-flex;align-items:center;gap:6px}
 
-/* Highlighted excerpt quote chip */
+/* Composer & docked highlight excerpt */
+.tutor-foot{
+  padding:10px var(--sp-3) 10px;
+  border-top:1px solid color-mix(in srgb,var(--tutor-ink) 10%,transparent);
+  background:color-mix(in srgb,var(--tutor-bg) 94%,#000);
+}
+.tutor-compose{
+  display:flex;flex-direction:column;gap:6px;
+  padding:7px 7px 7px 14px;
+  border-radius:18px;
+  border:1px solid color-mix(in srgb,var(--tutor-ink) 18%,transparent);
+  background:color-mix(in srgb,var(--tutor-ink) 7%,var(--tutor-bg));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tutor-ink) 6%,transparent),0 4px 14px rgba(0,0,0,.18);
+  transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease),box-shadow var(--dur) var(--ease);
+}
+.tutor-compose:hover{border-color:color-mix(in srgb,var(--tutor-ink) 28%,transparent)}
+.tutor-compose:focus-within{
+  border-color:color-mix(in srgb,var(--t-accent) 80%,transparent);
+  background:color-mix(in srgb,var(--tutor-ink) 9%,var(--tutor-bg));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--t-accent) 18%,transparent),0 4px 18px rgba(0,0,0,.24);
+}
+.tutor-compose-row{display:flex;align-items:flex-end;gap:8px}
+.tutor-compose textarea{
+  flex:1;min-width:0;resize:none;max-height:150px;overflow-y:auto;
+  border:0;outline:none;background:transparent;color:var(--tutor-ink);
+  font:inherit;font-size:14.5px;line-height:1.45;padding:6px 0;
+  scrollbar-width:thin;scrollbar-color:var(--t-line-strong) transparent;
+}
+.tutor-compose textarea::placeholder{color:color-mix(in srgb,var(--tutor-ink) 52%,var(--tutor-bg))}
+@media (pointer:coarse){
+  .tutor-compose textarea{font-size:16px}
+  .tutor-compose-hint{display:none}
+}
+.tutor-send{
+  flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;
+  border-radius:50%;border:0;
+  background:var(--t-accent);color:#05211c;cursor:pointer;
+  box-shadow:0 2px 8px color-mix(in srgb,var(--t-accent) 32%,transparent);
+  transition:transform var(--dur) var(--ease),background var(--dur) var(--ease),color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);
+}
+.tutor-send:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.tutor-send:active:not(:disabled){transform:translateY(0)}
+.tutor-send:disabled{
+  background:color-mix(in srgb,var(--tutor-ink) 10%,transparent);
+  color:color-mix(in srgb,var(--tutor-ink) 36%,transparent);
+  box-shadow:none;cursor:default;
+}
+.tutor-send.stop{background:#ef4444;color:#fff;box-shadow:0 2px 8px rgba(239,68,68,.35)}
+.tutor-compose-hint{margin:6px 0 0;text-align:center;font-size:11px;color:var(--t-muted);opacity:.62;user-select:none}
+
+/* Highlighted excerpt quote chip (docked inside composer) */
 .tutor-quote{
   display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
-  margin:0 var(--sp-3) 0;padding:8px 10px;border:1px solid var(--t-line-strong);border-left:3px solid var(--t-accent);
-  border-radius:var(--radius-sm);background:var(--t-soft);font-size:12px;
+  margin:0 0 2px -6px;padding:7px 9px;
+  border:1px solid var(--t-line);border-left:3px solid var(--t-accent);
+  border-radius:11px;background:color-mix(in srgb,var(--tutor-ink) 5%,var(--tutor-bg));font-size:12px;
 }
 .tutor-quote-body{min-width:0;flex:1}
-.tutor-quote-lbl{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--t-accent);margin-bottom:2px}
+.tutor-quote-lbl{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--t-accent);margin-bottom:2px}
 .tutor-quote p{margin:0;color:var(--tutor-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
 .tutor-quote-acts{display:flex;align-items:center;gap:6px;flex:none}
-
-/* Composer */
-.tutor-compose{display:flex;align-items:flex-end;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4) var(--sp-4);border-top:1px solid var(--t-line)}
-.tutor-compose textarea{flex:1;min-width:0;resize:none;max-height:160px;overflow-y:auto;font:inherit;font-size:var(--fs-md);line-height:1.4;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--t-line-strong);background:color-mix(in srgb,var(--tutor-ink) 7%,var(--tutor-bg));color:var(--tutor-ink)}
-.tutor-compose textarea::placeholder{color:var(--t-muted)}
-.tutor-compose textarea:focus-visible{outline:2px solid var(--t-accent);border-color:var(--t-accent)}
-.tutor-send{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:var(--radius);border:0;background:var(--accent);color:var(--on-accent);cursor:pointer}
-.tutor-send.stop{background:#dc2626;color:#fff}
-.tutor-send:disabled{opacity:.45;cursor:not-allowed}
 
 /* Saved Notes & Recent Threads Tab */
 .tutor-saved{flex:1;overflow-y:auto;padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-5);scrollbar-width:thin;scrollbar-color:var(--t-line-strong) transparent}

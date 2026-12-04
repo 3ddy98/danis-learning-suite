@@ -528,43 +528,47 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
           </button>
         )}
 
-        {quote && (
-          <div className="tutor-quote">
-            <div className="tutor-quote-body">
-              <span className="tutor-quote-lbl">{tr('Selected excerpt', 'Fragmento seleccionado')}</span>
-              <p>“{quote}”</p>
+        <div className="tutor-foot">
+          <form className={`tutor-compose${quote ? ' has-quote' : ''}`} onSubmit={e => { e.preventDefault(); submit() }}>
+            {quote && (
+              <div className="tutor-quote">
+                <div className="tutor-quote-body">
+                  <span className="tutor-quote-lbl">{tr('Selected excerpt', 'Fragmento seleccionado')}</span>
+                  <p>“{quote}”</p>
+                </div>
+                <div className="tutor-quote-acts">
+                  <button type="button" className="tutor-linkbtn" onClick={() => send(tr('Explain this excerpt clearly', 'Explica este fragmento con claridad'))}>
+                    {tr('Explain this', 'Explicar')}
+                  </button>
+                  <button type="button" className="tutor-ibtn sm" onClick={() => setQuote('')} aria-label={tr('Remove excerpt', 'Quitar fragmento')}>
+                    <Icon name="x" size={14} />
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="tutor-compose-row">
+              <textarea
+                ref={box}
+                rows={1}
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }}
+                placeholder={quote ? tr('Ask about this excerpt…', 'Pregunta sobre este fragmento…') : t(lang, 'ask')}
+                aria-label={t(lang, 'ask')}
+              />
+              {busy ? (
+                <button type="button" className="tutor-send stop" onClick={stop} aria-label={tr('Stop generating', 'Detener respuesta')} title={tr('Stop', 'Detener')}>
+                  <Icon name="stop" size={13} />
+                </button>
+              ) : (
+                <button type="submit" className="tutor-send" disabled={!input.trim()} aria-label={t(lang, 'send')} title={t(lang, 'send')}>
+                  <Icon name="arrow-up" size={17} />
+                </button>
+              )}
             </div>
-            <div className="tutor-quote-acts">
-              <button type="button" className="tutor-linkbtn" onClick={() => send(tr('Explain this excerpt clearly', 'Explica este fragmento con claridad'))}>
-                {tr('Explain this', 'Explicar')}
-              </button>
-              <button type="button" className="tutor-ibtn sm" onClick={() => setQuote('')} aria-label={tr('Remove excerpt', 'Quitar fragmento')}>
-                <Icon name="x" size={14} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        <form className="tutor-compose" onSubmit={e => { e.preventDefault(); submit() }}>
-          <textarea
-            ref={box}
-            rows={1}
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }}
-            placeholder={quote ? tr('Ask about this excerpt…', 'Pregunta sobre este fragmento…') : t(lang, 'ask')}
-            aria-label={t(lang, 'ask')}
-          />
-          {busy ? (
-            <button type="button" className="tutor-send stop" onClick={stop} aria-label={tr('Stop generating', 'Detener respuesta')} title={tr('Stop', 'Detener')}>
-              <Icon name="stop" size={16} />
-            </button>
-          ) : (
-            <button type="submit" className="tutor-send" disabled={!input.trim()} aria-label={t(lang, 'send')} title={t(lang, 'send')}>
-              <Icon name="arrow-right" size={18} />
-            </button>
-          )}
-        </form>
+          </form>
+          <p className="tutor-compose-hint">{tr('Enter to send · Shift+Enter for new line', 'Enter para enviar · Shift+Enter nueva línea')}</p>
+        </div>
       </> : (
         <div className="tutor-saved">
           <section className="tutor-saved-sec">
