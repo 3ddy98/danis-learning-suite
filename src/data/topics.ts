@@ -28,8 +28,7 @@ export const TOPICS: Topic[] = [
     units: withPart1([...CURRICULUM, ...UNITS_2_6, ...UNITS_4_6]),
   },
   {
-    // Coming soon until every lesson is built and verified (docs/BUILD-PLAN.md wave 4); its lessons already open by URL.
-    id: 'algebra-1-part-2', icon: 'ƒ', status: 'coming-soon',
+    id: 'algebra-1-part-2', icon: 'ƒ', status: 'available',
     title: L('Algebra I · Part 2: Functions & Quadratics', 'Álgebra I · Parte 2: funciones y cuadráticas'),
     description: L('Functions, linear models, exponents and radicals, exponential growth, factoring and quadratics.', 'Funciones, modelos lineales, exponentes y radicales, crecimiento exponencial, factorización y cuadráticas.'),
     units: UNITS_7_12,
