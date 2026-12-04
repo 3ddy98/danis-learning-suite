@@ -59,6 +59,8 @@ export function mathify(text: string): string {
     if (!/[xy\d|]/.test(core) && !new RegExp(`=|\\)\\(|[${SUPS}${SUBS}]`).test(core)) return m
     // Square and cubic units read as prose: 100 m², 36 cm³.
     if (/^(?:[cmk]?m|ft|in|yd)[²³]$/.test(core)) return m
+    // Ordinals read as prose: the 20th term, the 1st step.
+    if (/^\d+(?:st|nd|rd|th)$/.test(core)) return m
     // A lone number, even a signed one, reads fine as text.
     if (/^[-−+]?\d+(\.\d+)?$/.test(core)) return m
     // Never swallow English or Spanish words into TeX (TeX ignores spaces, squishing words together).

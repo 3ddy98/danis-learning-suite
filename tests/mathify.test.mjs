@@ -21,6 +21,12 @@ test('currency stays text with an escaped dollar', () => {
   assert.equal(mathify('A $1,000 budget'), 'A \\$1,000 budget')
 })
 
+test('ordinals stay prose', () => {
+  assert.equal(mathify('the 20th term'), 'the 20th term')
+  assert.equal(mathify('Stopping at n − 1 = 19 gives the 19th.'), 'Stopping at \\(n - 1 = 19\\) gives the 19th.')
+  assert.equal(mathify('the 1st, 2nd and 3rd steps'), 'the 1st, 2nd and 3rd steps')
+})
+
 test('fractions', () => {
   assert.equal(mathify('x/2 = 6'), '\\(\\frac{x}{2} = 6\\)')
   assert.equal(mathify('m = 6/2 = 3'), '\\(m = \\frac{6}{2} = 3\\)')

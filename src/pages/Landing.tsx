@@ -114,8 +114,8 @@ export default function Landing({ lang, setLang, onAuth }: { lang: Lang; setLang
       icon: 'book',
       title: es ? 'Un curso completo de Álgebra I' : 'A complete Algebra I course',
       text: es
-        ? `${lessons.length} lecciones cortas en ${units.length} unidades: de números y expresiones a ecuaciones, desigualdades, gráficas, sistemas, exponentes y factorización.`
-        : `${lessons.length} short lessons in ${units.length} units, from numbers and expressions to equations, inequalities, graphing, systems, exponents and factoring.`,
+        ? `${lessons.length} lecciones cortas en ${units.length} unidades: de números y expresiones a ecuaciones, desigualdades, gráficas, sistemas, funciones, crecimiento exponencial, factorización y cuadráticas.`
+        : `${lessons.length} short lessons in ${units.length} units, from numbers and expressions to equations, inequalities, graphing, systems, functions, exponential growth, factoring and quadratics.`,
     },
     {
       icon: 'home',
@@ -248,8 +248,8 @@ export default function Landing({ lang, setLang, onAuth }: { lang: Lang; setLang
             <p className="landing-eyebrow">{es ? 'Pruébalo ahora' : 'Try it now'}</p>
             <h2 id="try-title">{es ? 'Haz un ejercicio, sin crear cuenta' : 'Do one exercise, no account needed'}</h2>
             <p className="landing-prose">{es
-              ? `Este es el paso práctico de la lección «${demo.title.es}». Quita pesas de los platillos, siempre lo mismo de ambos para que la balanza siga nivelada, hasta que x quede sola.`
-              : `This is the hands-on step from the lesson “${demo.title.en}”. Take weights off the pans, the same from both so the scale stays level, until x is on its own.`}</p>
+              ? `Este es el paso práctico de la lección «${demo.title.es}». Quita lo mismo de ambos platillos para que la balanza siga nivelada y luego reparte lo que queda en grupos iguales, hasta que x quede sola.`
+              : `This is the hands-on step from the lesson “${demo.title.en}”. Take the same off both pans so the scale stays level, then split what is left into equal groups, until x is on its own.`}</p>
             <p className="landing-prose muted">{es
               ? 'Equivocarse está bien: la balanza te muestra por qué y puedes volver a intentarlo.'
               : 'Wrong choices are fine: the scale shows you why, and you can try again.'}</p>
