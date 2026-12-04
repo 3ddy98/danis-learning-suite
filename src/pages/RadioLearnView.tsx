@@ -120,26 +120,28 @@ export default function RadioLearnView({
     </header>
 
     {guide ? <article className="card learn radio-guide-card">
-      <section className="radio-guide-intro">
-        <h2 className="sect">{tr(lang, '1 · Big picture', '1 · Panorama general')}</h2>
-        <p className="read">{guide.overview[lang]}</p>
+      <h2 className="sect">{tr(lang, '1 · Big picture', '1 · Panorama general')}</h2>
+      <div className="radio-sections">
+        <section className="radio-sec radio-guide-overview">
+          <p className="read">{guide.overview[lang]}</p>
 
-        <nav className="radio-toc" aria-label={tr(lang, 'Jump to syllabus group', 'Ir al grupo del temario')}>
-          <span className="small muted">{tr(lang, 'Jump to topic group:', 'Ir al grupo:')}</span>
-          <div className="radio-toc-pills">
-            {sub.topics.map(tp => (
-              <button
-                key={tp.group}
-                type="button"
-                className={`filterchip${focusGroup === tp.group ? ' on' : ''}`}
-                onClick={() => jumpTo(tp.group)}
-              >
-                {tp.group}
-              </button>
-            ))}
-          </div>
-        </nav>
-      </section>
+          <nav className="radio-toc" aria-label={tr(lang, 'Jump to syllabus group', 'Ir al grupo del temario')}>
+            <span className="small muted">{tr(lang, 'Jump to topic group:', 'Ir al grupo:')}</span>
+            <div className="radio-toc-pills">
+              {sub.topics.map(tp => (
+                <button
+                  key={tp.group}
+                  type="button"
+                  className={`filterchip${focusGroup === tp.group ? ' on' : ''}`}
+                  onClick={() => jumpTo(tp.group)}
+                >
+                  {tp.group}
+                </button>
+              ))}
+            </div>
+          </nav>
+        </section>
+      </div>
 
       <h2 className="sect">{tr(lang, '2 · Concepts, rules & exam essentials', '2 · Conceptos, reglas y claves del examen')}</h2>
 

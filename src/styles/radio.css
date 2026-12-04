@@ -248,11 +248,23 @@
   text-align-last: left;
   hyphens: auto;
 }
-.radio-guide-card .sect,
 .radio-guide-card .radio-sec-head {
   max-width: var(--measure);
   margin-inline: auto;
 }
+/* Numbered section labels are real h2 headings, aligned to the card edge. */
+.radio-guide-card .sect {
+  margin: var(--sp-6) 0 var(--sp-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  text-align: left;
+  color: var(--ink);
+}
+.radio-guide-card .sect:first-child { margin-top: 0 }
 .radio-toc {
   display: flex;
   flex-wrap: wrap;
