@@ -1,14 +1,22 @@
-// End-to-end API smoke test: signup(2 learners) -> login -> progress isolation -> quiz -> test diagnosis -> review queue -> learners privacy -> tutor no-key state -> tutor history (fake AI)
-// Run: node tests/smoke.mjs  (starts its own server on SMOKE_PORT, default 8799, in a throwaway folder with an empty database — never data/app.db)
+// End-to-end API smoke test: signup(2 learners) -> login -> subscriptions -> progress -> quiz -> test diagnosis -> review queue -> learners privacy -> tutor (no-key, JSON, SSE stream, exam guardrail, threads, clear history, pinned notes).
+// Run: node tests/smoke.mjs (isolated SQLite in /tmp by default, or pass SMOKE_DATABASE_URL=postgres://... to test against PostgreSQL).
 import { spawn } from 'node:child_process'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+
 const PORT = process.env.SMOKE_PORT || '8799'
 const BASE = `http://localhost:${PORT}`
-// The server keeps its database under <cwd>/data, so a temp cwd isolates the run. No AI key: the tutor check must not call out.
+const SMOKE_DB_URL = process.env.SMOKE_DATABASE_URL || ''
+const EXPECT_DRIVER = SMOKE_DB_URL ? 'postgres' : 'sqlite'
+
+// The server keeps SQLite under <cwd>/data, so a temp cwd isolates the run and never touches data/app.db.
 const dir = mkdtempSync(join(tmpdir(), 'dls-smoke-')); mkdirSync(join(dir, 'data'))
-const start = (args = [], key = '') => spawn('node', [...args, resolve('server/index.mjs')], { cwd: dir, env: { ...process.env, PORT, OPENROUTER_API_KEY: key }, stdio: 'pipe' })
+const start = (args = [], key = '') => spawn('node', [...args, resolve('server/index.mjs')], {
+  cwd: dir,
+  env: { ...process.env, PORT, OPENROUTER_API_KEY: key, DATABASE_URL: SMOKE_DB_URL },
+  stdio: 'pipe',
+})
 let child = start()
 const wait = ms => new Promise(r => setTimeout(r, ms))
 let failures = 0
@@ -21,7 +29,7 @@ const ready = async () => { for (let i = 0; i < 40; i++) { try { const h = await
 const history = async (lessonId, token) => (await call(`/api/tutor/history?lessonId=${lessonId}`, {}, token)).data.messages
 try {
   await ready()
-  const h = await call('/api/health'); check('health ok + sqlite', h.data.ok && h.data.db === 'sqlite')
+  const h = await call('/api/health'); check(`health ok + ${EXPECT_DRIVER}`, h.data.ok && h.data.db === EXPECT_DRIVER, `db=${h.data.db}`)
   const stamp = Date.now()
   const s1 = await call('/api/auth/signup', { method: 'POST', body: { name: 'Ana Learner', email: `ana${stamp}@test.local`, password: 'secret1', locale: 'es' } })
   check('signup learner 1', s1.status === 201 && !!s1.data.token && s1.data.user.name === 'Ana Learner')
@@ -62,16 +70,30 @@ try {
   check('learners list includes both', ['Ana Learner', 'Ben Learner'].every(n => learners.some(l => l.name === n)))
   check('learners list exposes only id and name', learners.every(l => Object.keys(l).sort().join() === 'id,name'), JSON.stringify(learners[0]))
 
-  // Same database, restarted with a stand-in for OpenRouter preloaded: the smoke test must never reach a real AI service.
+  // Same database, restarted with a stand-in for OpenRouter preloaded (supports both JSON and SSE streaming).
   child.kill(); await new Promise(r => child.once('exit', r))
   const fake = join(dir, 'fake-ai.mjs')
   writeFileSync(fake, `globalThis.fetch = async (url, opts) => {
-    const last = JSON.parse(opts.body).messages.at(-1).content
-    return last === 'fail' ? Response.json({ error: { message: 'down' } }, { status: 500 }) : Response.json({ choices: [{ message: { content: 'echo: ' + last } }] })
+    const reqBody = JSON.parse(opts.body)
+    const last = reqBody.messages.at(-1).content
+    if (last === 'fail') return Response.json({ error: { message: 'down' } }, { status: 500 })
+    if (reqBody.stream) {
+      const enc = new TextEncoder()
+      const stream = new ReadableStream({
+        start(ctrl) {
+          ctrl.enqueue(enc.encode('data: ' + JSON.stringify({ choices: [{ delta: { content: 'stream: ' } }] }) + '\\n\\n'))
+          ctrl.enqueue(enc.encode('data: ' + JSON.stringify({ choices: [{ delta: { content: last } }] }) + '\\n\\n'))
+          ctrl.enqueue(enc.encode('data: [DONE]\\n\\n'))
+          ctrl.close()
+        },
+      })
+      return new Response(stream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } })
+    }
+    return Response.json({ choices: [{ message: { content: 'echo: ' + last } }] })
   }`)
   child = start(['--import', fake], 'fake-key'); await ready()
   check('subscriptions persist across server restart without re-adding unsubscribed topic', (await call('/api/subscriptions', {}, t1)).data.subscriptions.join(',') === 'algebra-1-part-2')
-  const ask = (content, lessonId, token) => call('/api/tutor/chat', { method: 'POST', body: { lang: 'en', messages: [{ role: 'user', content }], context: { lessonId } } }, token)
+  const ask = (content, lessonId, token, extra = {}) => call('/api/tutor/chat', { method: 'POST', body: { lang: 'en', messages: [{ role: 'user', content }], context: { lessonId, ...(extra.ctx || {}) }, ...extra.body } }, token)
   const ok = await ask('What is a variable?', '1.1', t1)
   check('tutor (fake AI) replies', ok.status === 200 && ok.data.reply === 'echo: What is a variable?', `status=${ok.status}`)
   const h1 = await history('1.1', t1)
@@ -80,6 +102,34 @@ try {
   check('history is per lesson', (await history('1.2', t1)).length === 0)
   check('history is per learner', (await history('1.1', t2)).length === 0)
   check('unauth history rejected', (await call('/api/tutor/history?lessonId=1.1')).status === 401)
+
+  // Exam guardrail locks mode='explain' -> 'coach' when step === 'test'
+  const guarded = await ask('Give me a hint', 'radio:T1', t1, { ctx: { step: 'test' }, body: { mode: 'explain' } })
+  check('exam guardrail locks tutor mode to coach during test', guarded.status === 200 && guarded.data.mode === 'coach', JSON.stringify(guarded.data))
+
+  // SSE streaming check
+  const sseRes = await fetch(BASE + '/api/tutor/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', Authorization: `Bearer ${t1}` },
+    body: JSON.stringify({ lang: 'en', mode: 'explain', stream: true, messages: [{ role: 'user', content: 'Ohm law' }], context: { lessonId: 'radio:T5', step: 'teach' } }),
+  })
+  const sseText = await sseRes.text()
+  check('SSE streaming forwards token deltas and persists reply', sseRes.status === 200 && sseText.includes('"delta":"stream: "') && sseText.includes('"done":true') && (await history('radio:T5', t1)).at(-1)?.content === 'stream: Ohm law')
+
+  // Threads list + Clear history
+  const threads1 = (await call('/api/tutor/threads', {}, t1)).data.threads
+  check('tutor threads lists per-learner conversations', threads1.some(th => th.lessonId === 'radio:T5') && threads1.some(th => th.lessonId === '1.1'), JSON.stringify(threads1.map(th => th.lessonId)))
+  check('tutor threads isolated per learner', (await call('/api/tutor/threads', {}, t2)).data.threads.length === 0)
+  const clr = await call('/api/tutor/history?lessonId=radio:T1', { method: 'DELETE' }, t1)
+  check('clear tutor history removes only that thread', clr.status === 200 && (await history('radio:T1', t1)).length === 0 && (await history('radio:T5', t1)).length === 2)
+
+  // Pinned study notes CRUD + isolation
+  const nAdd = await call('/api/tutor/notes', { method: 'POST', body: { lessonId: 'radio:T5', topicId: 'radio-technician', title: 'T5 Electrical Principles', content: 'E = I × R and P = E × I' } }, t1)
+  check('pin tutor note creates note', nAdd.status === 201 && nAdd.data.note?.id > 0)
+  check('pinned notes listed for owner and isolated from learner 2', (await call('/api/tutor/notes', {}, t1)).data.notes.length === 1 && (await call('/api/tutor/notes', {}, t2)).data.notes.length === 0)
+  const nDel = await call(`/api/tutor/notes/${nAdd.data.note.id}`, { method: 'DELETE' }, t1)
+  check('delete pinned note removes it', nDel.status === 200 && (await call('/api/tutor/notes', {}, t1)).data.notes.length === 0)
+
   for (let i = 0; i < 30; i++) await ask(`q${i}`, '2.1', t1)
   const h2 = await history('2.1', t1)
   check('history capped at the latest 50', h2.length === 50 && h2[0].content === 'q5' && h2.at(-1).content === 'echo: q29', `len=${h2.length} first=${h2[0]?.content} last=${h2.at(-1)?.content}`)

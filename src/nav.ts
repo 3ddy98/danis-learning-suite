@@ -7,6 +7,10 @@ export function useHashRoute() {
 }
 export const nav = (p: string) => { location.hash = '#/' + p }
 
-// Any page can hand a question to the tutor without prop drilling: the tutor panel listens, opens and sends it.
+export type AskTutorPayload = string | { text?: string; quote?: string; send?: boolean }
+
+// Any page can hand a question (or highlighted excerpt) to the tutor without prop drilling.
 export const ASK_TUTOR = 'dls-ask-tutor'
-export const askTutor = (text: string) => { dispatchEvent(new CustomEvent<string>(ASK_TUTOR, { detail: text })) }
+export const askTutor = (detail: AskTutorPayload) => {
+  dispatchEvent(new CustomEvent<AskTutorPayload>(ASK_TUTOR, { detail }))
+}

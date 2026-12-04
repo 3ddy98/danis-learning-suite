@@ -1,3 +1,5 @@
+import type { TutorMessage, TutorNote, TutorThread } from './types'
+
 const TOKEN = 'dls-token'
 export const getToken = () => localStorage.getItem(TOKEN)
 export const setToken = (t: string | null) => t ? localStorage.setItem(TOKEN, t) : localStorage.removeItem(TOKEN)
@@ -9,6 +11,69 @@ async function call(path: string, opts: RequestInit = {}) {
   if (!res.ok) throw Object.assign(new Error(data.error || `HTTP ${res.status}`), { status: res.status })
   return data
 }
+
+export interface TutorStreamDone {
+  reply: string
+  model?: string
+  mode?: string
+  messageId?: number
+  aborted?: boolean
+}
+
+async function tutorStream(
+  payload: Record<string, unknown>,
+  opts: { onDelta?: (delta: string) => void; signal?: AbortSignal } = {},
+): Promise<TutorStreamDone> {
+  const res = await fetch('/api/tutor/chat', {
+    method: 'POST',
+    signal: opts.signal,
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+      ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+    },
+    body: JSON.stringify({ ...payload, stream: true }),
+  })
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(data.error || `HTTP ${res.status}`), { status: res.status })
+  }
+  const ctype = res.headers.get('content-type') || ''
+  if (!ctype.includes('text/event-stream') || !res.body) {
+    const data = await res.json()
+    if (data.reply) opts.onDelta?.(data.reply)
+    return { reply: data.reply || '', model: data.model, mode: data.mode }
+  }
+  const reader = res.body.getReader()
+  const dec = new TextDecoder()
+  let buf = ''
+  let reply = ''
+  let doneMeta: TutorStreamDone = { reply: '' }
+  while (true) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buf += dec.decode(value, { stream: true })
+    const lines = buf.split('\n')
+    buf = lines.pop() ?? ''
+    for (const raw of lines) {
+      const line = raw.trim()
+      if (!line.startsWith('data:')) continue
+      const body = line.slice(5).trim()
+      if (!body) continue
+      const parsed = JSON.parse(body) as { delta?: string; done?: boolean; reply?: string; model?: string; mode?: string; messageId?: number; aborted?: boolean; error?: string }
+      if (parsed.error) throw Object.assign(new Error(parsed.error), { status: 502 })
+      if (typeof parsed.delta === 'string' && parsed.delta) {
+        reply += parsed.delta
+        opts.onDelta?.(parsed.delta)
+      }
+      if (parsed.done) {
+        doneMeta = { reply: parsed.reply ?? reply, model: parsed.model, mode: parsed.mode, messageId: parsed.messageId, aborted: parsed.aborted }
+      }
+    }
+  }
+  return { ...doneMeta, reply: doneMeta.reply || reply }
+}
+
 export const api = {
   health: () => call('/api/health'),
   signup: (name: string, email: string, password: string, locale: string) => call('/api/auth/signup', { method: 'POST', body: JSON.stringify({ name, email, password, locale }) }),
@@ -25,6 +90,12 @@ export const api = {
   attempts: () => call('/api/attempts'),
   review: () => call('/api/review'),
   tutor: (b: unknown) => call('/api/tutor/chat', { method: 'POST', body: JSON.stringify(b) }),
+  tutorStream,
   /** The caller's saved thread for one lesson ('' = pages outside a lesson), oldest first, latest 50. */
-  tutorHistory: (lessonId: string): Promise<{ messages: { role: 'user' | 'assistant'; content: string; created_at: string }[] }> => call(`/api/tutor/history?lessonId=${encodeURIComponent(lessonId)}`),
+  tutorHistory: (lessonId: string): Promise<{ messages: TutorMessage[] }> => call(`/api/tutor/history?lessonId=${encodeURIComponent(lessonId)}`),
+  clearTutorHistory: (lessonId: string): Promise<{ ok: boolean }> => call(`/api/tutor/history?lessonId=${encodeURIComponent(lessonId)}`, { method: 'DELETE' }),
+  tutorThreads: (): Promise<{ threads: TutorThread[] }> => call('/api/tutor/threads'),
+  tutorNotes: (): Promise<{ notes: TutorNote[] }> => call('/api/tutor/notes'),
+  addTutorNote: (b: { lessonId: string; topicId: string; title: string; content: string }): Promise<{ note: TutorNote }> => call('/api/tutor/notes', { method: 'POST', body: JSON.stringify(b) }),
+  deleteTutorNote: (id: number): Promise<{ ok: boolean }> => call(`/api/tutor/notes/${id}`, { method: 'DELETE' }),
 }

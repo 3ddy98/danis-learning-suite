@@ -169,7 +169,11 @@ export type Progress = Record<string, ProgressRow> // keyed by lesson id
 export interface ReviewFlag { lesson_id: string; skill: string }
 /** created_at is SQLite UTC 'YYYY-MM-DD HH:MM:SS'. answers_json holds the per-lesson breakdown [{lessonId, skill, correct, total, pct}]. */
 export interface Attempt { ref_type: string; ref_id: string; score: number; passed: number; created_at: string; answers_json?: string }
-export interface Health { aiConfigured: boolean; model: string }
+export interface Health { aiConfigured: boolean; model: string; db?: string }
+export type TutorMode = 'coach' | 'explain' | 'quiz'
+export interface TutorMessage { id?: number; role: 'user' | 'assistant'; content: string; created_at?: string; aborted?: boolean }
+export interface TutorThread { lessonId: string; count: number; updatedAt: string; preview: string }
+export interface TutorNote { id: number; lessonId: string; topicId: string; title: string; content: string; createdAt: string }
 export interface TutorContext { topicId?: string; unitId?: string; lessonId?: string; lessonTitle?: string; step?: string; objective?: string; visibleText?: string; currentQuestion?: string; lastAnswer?: string; interactiveState?: unknown }
 
 /** Passed to every page by App; a page destructures only what it needs. */

@@ -1,10 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Lang, LText, TutorContext } from '../types'
-import { L } from '../types'
+import type { Lang, TutorContext, TutorMessage, TutorMode, TutorNote, TutorThread } from '../types'
 import { t } from '../i18n'
 import { api } from '../api'
-import { ASK_TUTOR } from '../nav'
-import { findUnit } from '../data/topics'
+import { ASK_TUTOR, type AskTutorPayload } from '../nav'
+import {
+  TUTOR_DEFAULT_W,
+  TUTOR_MODE_KEY,
+  TUTOR_MODES,
+  TUTOR_WIDE_W,
+  TUTOR_WIDTH_KEY,
+  clampTutorWidth,
+  effectiveTutorMode,
+  isExamLocked,
+  mergeHistoryMessages,
+  relativeTime,
+  resolveThreadTarget,
+  tutorFollowUpChips,
+  tutorLocationLabel,
+  tutorStarterChips,
+} from '../tutorLogic'
 import Icon from './Icon'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -18,163 +32,594 @@ export function ChatMessage({ content }: { content: string }) {
 
 export type { TutorContext } from '../types'
 
-type Msg = { role: 'user' | 'assistant'; content: string }
-
 // Below this width the panel is an overlay drawer; App reserves --tutor-w for it at 1100px and up.
 const DRAWER = '(max-width: 1099.98px)'
 
-const STEPS = ['teach', 'examples', 'interact', 'quiz']
-
-const CHIPS: Record<string, LText[]> = {
-  teach: [L('Explain this idea another way', 'Explícame esta idea de otra forma'), L('Give me a real-life example', 'Dame un ejemplo de la vida real')],
-  examples: [L('Why does this step work?', '¿Por qué funciona este paso?'), L('Show me a similar example', 'Muéstrame un ejemplo parecido')],
-  interact: [L('Give me a hint, not the answer', 'Dame una pista, no la respuesta'), L('What should I notice here?', '¿En qué debería fijarme aquí?')],
-  quiz: [L('Remind me of the key idea', 'Recuérdame la idea clave')],
-  test: [L('Remind me of a key idea from this unit', 'Recuérdame una idea clave de esta unidad'), L('How can I check an answer on my own?', '¿Cómo puedo comprobar una respuesta por mi cuenta?')],
-  general: [L('What is a variable?', '¿Qué es una variable?'), L('How should I study with this course?', '¿Cómo debería estudiar con este curso?')],
+function readSavedWidth(): number {
+  try {
+    const raw = localStorage.getItem(TUTOR_WIDTH_KEY)
+    return raw ? clampTutorWidth(Number(raw)) : TUTOR_DEFAULT_W
+  } catch { return TUTOR_DEFAULT_W }
 }
 
-function suggestions(context: TutorContext): LText[] {
-  const step = context.step || ''
-  const quiz = step === 'quiz' || step === 'review'
-  if (quiz && context.lastAnswer) return [L('Why is my answer wrong?', '¿Por qué mi respuesta es incorrecta?'), ...CHIPS.quiz]
-  if (quiz) return CHIPS.quiz
-  if (step.startsWith('test')) return CHIPS.test
-  return CHIPS[step] || CHIPS.general
-}
-
-function where(lang: Lang, context: TutorContext): string {
-  const es = lang === 'es'
-  if (context.lessonId) {
-    const step = context.step && STEPS.includes(context.step) ? ` · ${t(lang, context.step)}` : ''
-    return `${context.step === 'review' ? (es ? 'Repaso · ' : 'Review · ') : ''}${es ? 'Lección' : 'Lesson'} ${context.lessonId}${step}`
-  }
-  const unit = context.unitId && findUnit(context.unitId)
-  if (unit) return `${t(lang, 'unitTest')} · ${unit.unit.title[lang]}`
-  return es ? 'Preguntas generales' : 'General questions'
+function readSavedMode(): TutorMode {
+  try {
+    const raw = localStorage.getItem(TUTOR_MODE_KEY)
+    return raw === 'explain' || raw === 'quiz' ? raw : 'coach'
+  } catch { return 'coach' }
 }
 
 export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lang; context: TutorContext; open: boolean; setOpen: (o: boolean) => void }) {
   const es = lang === 'es'
-  const lessonId = context.lessonId || ''
-  const [msgs, setMsgs] = useState<Msg[]>([])
+  const tr = (en: string, sp: string) => (es ? sp : en)
+  const pageLessonId = context.lessonId || ''
+
+  const [tab, setTab] = useState<'chat' | 'saved'>('chat')
+  const [viewLessonId, setViewLessonId] = useState<string | null>(null)
+  const activeLessonId = viewLessonId ?? pageLessonId
+
+  const [msgs, setMsgs] = useState<TutorMessage[]>([])
+  const [streamingText, setStreamingText] = useState('')
   const [input, setInput] = useState('')
+  const [quote, setQuote] = useState('')
+  const [mode, setMode] = useState<TutorMode>(readSavedMode)
+  const [width, setWidth] = useState<number>(readSavedWidth)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<'setup' | 'service' | null>(null)
-  // Which lesson's thread is on screen, so a late reply or history load never lands in another lesson's thread.
-  const thread = useRef(lessonId)
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null)
+  const [pinnedSet, setPinnedSet] = useState<Set<string>>(() => new Set())
+  const [notes, setNotes] = useState<TutorNote[]>([])
+  const [threads, setThreads] = useState<TutorThread[]>([])
+  const [atBottom, setAtBottom] = useState(true)
+
+  const thread = useRef(activeLessonId)
+  const abortRef = useRef<AbortController | null>(null)
   const panel = useRef<HTMLElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLTextAreaElement>(null)
   const opener = useRef<HTMLElement | null>(null)
 
-  // A different lesson starts from a clean slate; its saved thread loads below.
-  const [shownFor, setShownFor] = useState(lessonId)
-  if (shownFor !== lessonId) { setShownFor(lessonId); setMsgs([]); setFailure(null); setBusy(false) }
-  useEffect(() => {
-    thread.current = lessonId
-    let live = true
-    api.tutorHistory(lessonId)
-      .then(r => { if (live) setMsgs(cur => [...r.messages.map(({ role, content }) => ({ role, content })), ...cur]) })
-      .catch(() => { /* offline: start with an empty thread */ })
-    return () => { live = false }
-  }, [lessonId])
+  const examLocked = isExamLocked(context) && viewLessonId === null
+  const activeMode = effectiveTutorMode(mode, examLocked ? context : { ...context, step: 'teach' })
+  const isWide = width >= 480
 
-  const send = async (text: string, before: Msg[] = msgs) => {
+  // Sync sidebar width CSS custom property so the main shell smoothly reflows beside the panel.
+  useEffect(() => {
+    document.documentElement.style.setProperty('--tutor-w', `${width}px`)
+    try { localStorage.setItem(TUTOR_WIDTH_KEY, String(width)) } catch { /* ignore */ }
+  }, [width])
+
+  useEffect(() => {
+    try { localStorage.setItem(TUTOR_MODE_KEY, mode) } catch { /* ignore */ }
+  }, [mode])
+
+  // Navigating to a new lesson resets any manually-inspected past thread back to the current page's thread.
+  const [prevPageLesson, setPrevPageLesson] = useState(pageLessonId)
+  if (prevPageLesson !== pageLessonId) {
+    setPrevPageLesson(pageLessonId)
+    setViewLessonId(null)
+    setConfirmClear(false)
+  }
+
+  // Switching the active thread resets the visible log and cancels any in-flight stream cleanly.
+  const [shownFor, setShownFor] = useState(activeLessonId)
+  if (shownFor !== activeLessonId) {
+    setShownFor(activeLessonId)
+    setMsgs([])
+    setStreamingText('')
+    setFailure(null)
+    setBusy(false)
+    setConfirmClear(false)
+  }
+
+  useEffect(() => {
+    abortRef.current?.abort()
+    abortRef.current = null
+    thread.current = activeLessonId
+    let live = true
+    api.tutorHistory(activeLessonId)
+      .then(r => { if (live) setMsgs(cur => mergeHistoryMessages(r.messages, cur)) })
+      .catch(() => { /* offline: start with empty thread */ })
+    return () => { live = false }
+  }, [activeLessonId])
+
+  const loadSaved = () => {
+    api.tutorNotes().then(r => {
+      setNotes(r.notes)
+      setPinnedSet(new Set(r.notes.map(n => n.content)))
+    }).catch(() => { /* offline */ })
+    api.tutorThreads().then(r => setThreads(r.threads)).catch(() => { /* offline */ })
+  }
+
+  useEffect(() => {
+    if (open) loadSaved()
+  }, [open, tab])
+
+  const send = async (text: string, opts: { before?: TutorMessage[]; quoteOverride?: string } = {}) => {
     const content = text.trim()
     if (!content || busy) return
-    const key = lessonId
-    const next: Msg[] = [...before, { role: 'user', content }]
-    setMsgs(next); setBusy(true); setFailure(null)
+    const key = activeLessonId
+    const usedQuote = opts.quoteOverride ?? quote
+    const before = opts.before ?? msgs
+    const next: TutorMessage[] = [...before, { role: 'user', content, created_at: new Date().toISOString().slice(0, 19).replace('T', ' ') }]
+    setTab('chat')
+    setMsgs(next)
+    setStreamingText('')
+    setQuote('')
+    setBusy(true)
+    setFailure(null)
+    setAtBottom(true)
+
+    const ac = new AbortController()
+    abortRef.current = ac
+    const reqContext: TutorContext = viewLessonId !== null
+      ? { lessonId: viewLessonId, lessonTitle: resolveThreadTarget(lang, viewLessonId).label, step: 'teach' }
+      : context
+
     try {
-      const r = await api.tutor({ lang, messages: next, context })
-      if (thread.current === key) setMsgs([...next, { role: 'assistant', content: r.reply }])
+      let acc = ''
+      const done = await api.tutorStream(
+        {
+          lang,
+          mode: activeMode,
+          quote: usedQuote || undefined,
+          messages: next.map(({ role, content: c }) => ({ role, content: c })),
+          context: reqContext,
+        },
+        {
+          signal: ac.signal,
+          onDelta: delta => {
+            if (thread.current !== key) return
+            acc += delta
+            setStreamingText(acc)
+          },
+        },
+      )
+      if (thread.current === key) {
+        const finalReply = done.reply || acc
+        if (finalReply) {
+          setMsgs([...next, {
+            id: done.messageId,
+            role: 'assistant',
+            content: finalReply,
+            aborted: done.aborted,
+            created_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
+          }])
+        }
+        setStreamingText('')
+      }
     } catch (e) {
-      if (thread.current === key) setFailure((e as { status?: number }).status === 503 ? 'setup' : 'service')
+      if ((e as { name?: string })?.name === 'AbortError') {
+        if (thread.current === key && streamingText.trim()) {
+          setMsgs([...next, { role: 'assistant', content: streamingText, aborted: true }])
+        }
+        setStreamingText('')
+      } else if (thread.current === key) {
+        setStreamingText('')
+        setFailure((e as { status?: number }).status === 503 ? 'setup' : 'service')
+      }
     } finally {
+      if (abortRef.current === ac) abortRef.current = null
       if (thread.current === key) setBusy(false)
     }
   }
-  const submit = () => { if (busy || !input.trim()) return; send(input); setInput('') }
-  const retry = () => send(msgs[msgs.length - 1].content, msgs.slice(0, -1))
 
-  // Re-subscribed every render so the handler always sees the current thread and context.
+  const stop = () => {
+    abortRef.current?.abort()
+    abortRef.current = null
+    setBusy(false)
+    if (streamingText.trim()) {
+      setMsgs(cur => [...cur, { role: 'assistant', content: streamingText, aborted: true }])
+      setStreamingText('')
+    }
+  }
+
+  const submit = () => {
+    if (busy || !input.trim()) return
+    const text = input
+    setInput('')
+    send(text)
+  }
+
+  const retry = () => {
+    const last = msgs[msgs.length - 1]
+    if (last?.role === 'user') send(last.content, { before: msgs.slice(0, -1) })
+  }
+
+  const clearThread = async () => {
+    if (!confirmClear) { setConfirmClear(true); return }
+    setConfirmClear(false)
+    try {
+      await api.clearTutorHistory(activeLessonId)
+      setMsgs([])
+      setStreamingText('')
+      setFailure(null)
+      loadSaved()
+    } catch { /* ignore */ }
+  }
+
+  const copyMsg = async (content: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(content)
+      setCopiedIdx(idx)
+      setTimeout(() => setCopiedIdx(c => (c === idx ? null : c)), 1600)
+    } catch { /* clipboard unavailable */ }
+  }
+
+  const pinMsg = async (content: string) => {
+    if (pinnedSet.has(content)) return
+    const title = viewLessonId !== null ? resolveThreadTarget(lang, viewLessonId).label : tutorLocationLabel(lang, context)
+    try {
+      const r = await api.addTutorNote({ lessonId: activeLessonId, topicId: context.topicId || '', title, content })
+      setNotes(n => [r.note, ...n])
+      setPinnedSet(s => new Set([...s, content]))
+    } catch { /* offline */ }
+  }
+
+  const removeNote = async (id: number, content: string) => {
+    try {
+      await api.deleteTutorNote(id)
+      setNotes(n => n.filter(x => x.id !== id))
+      setPinnedSet(s => { const next = new Set(s); next.delete(content); return next })
+    } catch { /* offline */ }
+  }
+
+  // Listen for askTutor(...) from any page or from SelectionAsk highlight pill.
   useEffect(() => {
-    const f = (e: Event) => { setOpen(true); const text = (e as CustomEvent<string>).detail; if (busy) setInput(text); else send(text) }
+    const f = (e: Event) => {
+      const detail = (e as CustomEvent<AskTutorPayload>).detail
+      setOpen(true)
+      setTab('chat')
+      setViewLessonId(null)
+      if (typeof detail === 'string') {
+        if (busy) setInput(detail)
+        else send(detail)
+      } else if (detail) {
+        if (detail.quote) setQuote(detail.quote)
+        if (detail.text && detail.send !== false) {
+          if (busy) setInput(detail.text)
+          else send(detail.text, { quoteOverride: detail.quote })
+        } else {
+          if (detail.text) setInput(detail.text)
+          requestAnimationFrame(() => box.current?.focus())
+        }
+      }
+    }
     addEventListener(ASK_TUTOR, f)
     return () => removeEventListener(ASK_TUTOR, f)
   })
 
+  // Focus restoration on open/close.
   useEffect(() => {
     if (open) { opener.current = document.activeElement as HTMLElement | null; box.current?.focus() }
     else opener.current?.focus()
   }, [open])
 
+  // Escape closes drawer or focused panel; Ctrl/Cmd + / toggles sidebar from anywhere.
   useEffect(() => {
-    if (!open) return
     const f = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && (matchMedia(DRAWER).matches || panel.current?.contains(document.activeElement))) setOpen(false)
+      if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+        e.preventDefault()
+        setOpen(!open)
+        return
+      }
+      if (open && e.key === 'Escape' && (matchMedia(DRAWER).matches || panel.current?.contains(document.activeElement))) {
+        setOpen(false)
+      }
     }
     addEventListener('keydown', f)
     return () => removeEventListener('keydown', f)
   }, [open, setOpen])
 
-  useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight }, [msgs, busy, failure, open])
+  // Keep scrolled to bottom while streaming unless learner intentionally scrolled up.
+  useEffect(() => {
+    if (atBottom && log.current) log.current.scrollTop = log.current.scrollHeight
+  }, [msgs, streamingText, busy, failure, open, atBottom])
 
   useEffect(() => {
     const el = box.current
     if (el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px` }
-  }, [input, open])
+  }, [input, open, tab])
+
+  const startResize = (e: React.PointerEvent) => {
+    e.preventDefault()
+    const startX = e.clientX
+    const startW = width
+    document.body.style.userSelect = 'none'
+    const onMove = (ev: PointerEvent) => setWidth(clampTutorWidth(startW + (startX - ev.clientX)))
+    const onUp = () => {
+      document.body.style.userSelect = ''
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+  }
+
+  const onLogScroll = () => {
+    const el = log.current
+    if (!el) return
+    setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 48)
+  }
+
+  const scrollToLatest = () => {
+    if (!log.current) return
+    log.current.scrollTop = log.current.scrollHeight
+    setAtBottom(true)
+  }
 
   if (!open) return null
+
+  const subtitle = viewLessonId !== null
+    ? resolveThreadTarget(lang, viewLessonId).label
+    : tutorLocationLabel(lang, context)
+  const starters = tutorStarterChips(viewLessonId !== null ? { lessonId: viewLessonId, step: 'teach' } : context)
+  const followUps = tutorFollowUpChips(examLocked ? context : { ...context, step: 'teach' })
+  const currentNotes = notes.filter(n => n.lessonId === activeLessonId)
+  const otherNotes = notes.filter(n => n.lessonId !== activeLessonId)
+
   return <>
     <div className="tutor-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />
     <aside className="tutor" aria-label={t(lang, 'tutor')} ref={panel}>
+      <div
+        className="tutor-resizer"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={tr('Resize tutor sidebar', 'Cambiar ancho del tutor')}
+        tabIndex={0}
+        onPointerDown={startResize}
+        onKeyDown={e => {
+          if (e.key === 'ArrowLeft') setWidth(w => clampTutorWidth(w + 24))
+          else if (e.key === 'ArrowRight') setWidth(w => clampTutorWidth(w - 24))
+        }}
+      />
+
       <header className="tutor-head">
-        <Icon name="chat" size={20} />
+        <Icon name="sparkles" size={19} />
         <div className="tutor-title">
           <h2>{t(lang, 'tutor')}</h2>
-          <p>{where(lang, context)}</p>
+          <p title={subtitle}>{subtitle}</p>
         </div>
-        <button className="tutor-close" onClick={() => setOpen(false)} aria-label={es ? 'Cerrar tutor' : 'Close tutor'} title={es ? 'Cerrar' : 'Close'}>
-          <Icon name="x" size={18} />
-        </button>
+        <div className="tutor-head-acts">
+          <button
+            type="button"
+            className="tutor-ibtn tutor-widebtn"
+            onClick={() => setWidth(isWide ? TUTOR_DEFAULT_W : TUTOR_WIDE_W)}
+            aria-label={isWide ? tr('Compact sidebar', 'Reducir barra') : tr('Expand sidebar', 'Ampliar barra')}
+            title={isWide ? tr('Compact width', 'Ancho normal') : tr('Expand width', 'Ampliar ancho')}
+          >
+            <Icon name={isWide ? 'minimize' : 'maximize'} size={15} />
+          </button>
+          {tab === 'chat' && msgs.length > 0 && (
+            <button
+              type="button"
+              className={`tutor-ibtn${confirmClear ? ' danger' : ''}`}
+              onClick={clearThread}
+              onBlur={() => setConfirmClear(false)}
+              aria-label={confirmClear ? tr('Confirm clear chat', 'Confirmar borrar chat') : tr('Clear chat', 'Borrar chat')}
+              title={confirmClear ? tr('Click again to clear', 'Pulsa de nuevo para borrar') : tr('Clear chat', 'Borrar chat')}
+            >
+              {confirmClear ? <span className="tutor-confirm">{tr('Clear?', '¿Borrar?')}</span> : <Icon name="trash" size={15} />}
+            </button>
+          )}
+          <button type="button" className="tutor-ibtn" onClick={() => setOpen(false)} aria-label={tr('Close tutor', 'Cerrar tutor')} title={tr('Close (Esc)', 'Cerrar (Esc)')}>
+            <Icon name="x" size={17} />
+          </button>
+        </div>
       </header>
 
-      <div className="tutor-log" ref={log} role="log" aria-live="polite">
-        {msgs.length === 0 && !busy && <div className="tutor-empty">
-          <p>{t(lang, 'tutorHint')}</p>
-          <div className="tutor-chips">
-            {suggestions(context).map(c => <button key={c.en} className="tutor-chip" onClick={() => send(c[lang])}>{c[lang]}</button>)}
-          </div>
-        </div>}
-        {msgs.map((m, i) => <div key={i} className={`bubble ${m.role}`}>{m.role === 'user' ? m.content : <ChatMessage content={m.content} />}</div>)}
-        {busy && <div className="tutor-thinking"><span className="dots" aria-hidden="true"><i /><i /><i /></span>{t(lang, 'thinking')}</div>}
-        {failure && <div className="tutor-fail" role="alert">
-          <Icon name="alert" size={18} />
-          <div>
-            <p>{failure === 'setup'
-              ? (es ? 'El tutor todavía no está configurado en este dispositivo. El resto de la aplicación funciona con normalidad.' : 'The tutor isn’t set up on this device yet. Everything else in the app works as usual.')
-              : (es ? 'El tutor no pudo responder ahora mismo. Inténtalo de nuevo en un momento.' : 'The tutor couldn’t answer just now. Please try again in a moment.')}</p>
-            <button className="btn small" onClick={retry}><Icon name="refresh" size={16} /> {es ? 'Reintentar' : 'Try again'}</button>
-          </div>
-        </div>}
+      <div className="tutor-tabs" role="tablist" aria-label={tr('Tutor views', 'Vistas del tutor')}>
+        <button type="button" role="tab" aria-selected={tab === 'chat'} className={`tutor-tab${tab === 'chat' ? ' on' : ''}`} onClick={() => setTab('chat')}>
+          <Icon name="chat" size={14} /> {tr('Chat', 'Chat')}
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'saved'} className={`tutor-tab${tab === 'saved' ? ' on' : ''}`} onClick={() => setTab('saved')}>
+          <Icon name="pin" size={14} /> {tr('Notes & Threads', 'Notas e historial')}
+          {notes.length > 0 && <span className="tutor-tbadge">{notes.length}</span>}
+        </button>
       </div>
 
-      <form className="tutor-compose" onSubmit={e => { e.preventDefault(); submit() }}>
-        <textarea
-          ref={box}
-          rows={1}
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }}
-          placeholder={t(lang, 'ask')}
-          aria-label={t(lang, 'ask')}
-        />
-        <button className="tutor-send" disabled={busy || !input.trim()} aria-label={t(lang, 'send')} title={t(lang, 'send')}>
-          <Icon name="arrow-right" size={18} />
-        </button>
-      </form>
+      {tab === 'chat' ? <>
+        {viewLessonId !== null && (
+          <div className="tutor-banner">
+            <span>{tr('Viewing past thread', 'Viendo conversación anterior')}</span>
+            <button type="button" className="tutor-linkbtn" onClick={() => setViewLessonId(null)}>
+              {tr('Back to current page', 'Volver a esta página')}
+            </button>
+          </div>
+        )}
+
+        <div className="tutor-modebar" role="group" aria-label={tr('Tutoring style', 'Modo del tutor')}>
+          {TUTOR_MODES.map(m => {
+            const on = activeMode === m.id
+            const disabled = examLocked && m.id !== 'coach'
+            return (
+              <button
+                key={m.id}
+                type="button"
+                className={`tutor-mode${on ? ' on' : ''}`}
+                disabled={disabled}
+                aria-pressed={on}
+                title={disabled ? tr('Locked to Coach during active exams', 'Bloqueado en Guía durante exámenes') : m.desc[lang]}
+                onClick={() => setMode(m.id)}
+              >
+                {m.label[lang]}
+              </button>
+            )
+          })}
+        </div>
+
+        {examLocked && (
+          <div className="tutor-guard" role="note">
+            <Icon name="lock" size={13} />
+            <span>{tr('Exam mode — conceptual hints & rules only, no direct answers.', 'Modo examen: solo pistas y reglas, sin respuestas directas.')}</span>
+          </div>
+        )}
+
+        <div className="tutor-log" ref={log} role="log" aria-live="polite" onScroll={onLogScroll}>
+          {msgs.length === 0 && !busy && <div className="tutor-empty">
+            <p>{t(lang, 'tutorHint')}</p>
+            <div className="tutor-chips">
+              {starters.map(c => (
+                <button key={c.en} type="button" className="tutor-chip" onClick={() => send(c[lang])}>{c[lang]}</button>
+              ))}
+            </div>
+            <p className="tutor-shortcut-tip">
+              {tr('Tip: highlight text on any lesson or study guide to ask about it, or press Ctrl/Cmd + / anytime.', 'Consejo: selecciona texto en cualquier lección o guía para preguntar sobre él, o pulsa Ctrl/Cmd + /.')}
+            </p>
+          </div>}
+
+          {msgs.map((m, i) => {
+            const isLastAssistant = m.role === 'assistant' && i === msgs.length - 1 && !busy
+            const pinned = m.role === 'assistant' && pinnedSet.has(m.content)
+            const stamp = relativeTime(m.created_at, lang)
+            return <div key={m.id ?? `${m.role}-${i}`} className={`tutor-msg ${m.role}`}>
+              <div className={`bubble ${m.role}`}>
+                {m.role === 'user' ? m.content : <ChatMessage content={m.content} />}
+                {m.aborted && <p className="tutor-stopped">{tr('Stopped early', 'Detenido')}</p>}
+              </div>
+              <div className="tutor-mmeta">
+                {stamp && <span className="tutor-time">{stamp}</span>}
+                {m.role === 'assistant' && <span className="tutor-macts">
+                  <button type="button" className="tutor-mact" onClick={() => copyMsg(m.content, i)}>
+                    <Icon name={copiedIdx === i ? 'check' : 'copy'} size={13} />
+                    {copiedIdx === i ? tr('Copied', 'Copiado') : tr('Copy', 'Copiar')}
+                  </button>
+                  <button type="button" className={`tutor-mact${pinned ? ' pinned' : ''}`} disabled={pinned} onClick={() => pinMsg(m.content)}>
+                    <Icon name="pin" size={13} />
+                    {pinned ? tr('Saved', 'Guardada') : tr('Pin note', 'Guardar')}
+                  </button>
+                </span>}
+              </div>
+              {isLastAssistant && <div className="tutor-followups">
+                {followUps.map(c => (
+                  <button key={c.en} type="button" className="tutor-chip sm" onClick={() => send(c[lang])}>{c[lang]}</button>
+                ))}
+              </div>}
+            </div>
+          })}
+
+          {busy && (streamingText ? (
+            <div className="tutor-msg assistant">
+              <div className="bubble assistant streaming">
+                <ChatMessage content={streamingText} />
+                <span className="tutor-cursor" aria-hidden="true" />
+              </div>
+            </div>
+          ) : (
+            <div className="tutor-thinking"><span className="dots" aria-hidden="true"><i /><i /><i /></span>{t(lang, 'thinking')}</div>
+          ))}
+
+          {failure && <div className="tutor-fail" role="alert">
+            <Icon name="alert" size={18} />
+            <div>
+              <p>{failure === 'setup'
+                ? tr('The tutor isn’t set up on this device yet. Everything else in the app works as usual.', 'El tutor todavía no está configurado en este dispositivo. El resto de la aplicación funciona con normalidad.')
+                : tr('The tutor couldn’t answer just now. Please try again in a moment.', 'El tutor no pudo responder ahora mismo. Inténtalo de nuevo en un momento.')}</p>
+              <button type="button" className="btn small" onClick={retry}><Icon name="refresh" size={16} /> {tr('Try again', 'Reintentar')}</button>
+            </div>
+          </div>}
+        </div>
+
+        {!atBottom && msgs.length > 2 && (
+          <button type="button" className="tutor-jump" onClick={scrollToLatest}>
+            <Icon name="chevron-down" size={15} /> {tr('Latest', 'Último')}
+          </button>
+        )}
+
+        {quote && (
+          <div className="tutor-quote">
+            <div className="tutor-quote-body">
+              <span className="tutor-quote-lbl">{tr('Selected excerpt', 'Fragmento seleccionado')}</span>
+              <p>“{quote}”</p>
+            </div>
+            <div className="tutor-quote-acts">
+              <button type="button" className="tutor-linkbtn" onClick={() => send(tr('Explain this excerpt clearly', 'Explica este fragmento con claridad'))}>
+                {tr('Explain this', 'Explicar')}
+              </button>
+              <button type="button" className="tutor-ibtn sm" onClick={() => setQuote('')} aria-label={tr('Remove excerpt', 'Quitar fragmento')}>
+                <Icon name="x" size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <form className="tutor-compose" onSubmit={e => { e.preventDefault(); submit() }}>
+          <textarea
+            ref={box}
+            rows={1}
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }}
+            placeholder={quote ? tr('Ask about this excerpt…', 'Pregunta sobre este fragmento…') : t(lang, 'ask')}
+            aria-label={t(lang, 'ask')}
+          />
+          {busy ? (
+            <button type="button" className="tutor-send stop" onClick={stop} aria-label={tr('Stop generating', 'Detener respuesta')} title={tr('Stop', 'Detener')}>
+              <Icon name="stop" size={16} />
+            </button>
+          ) : (
+            <button type="submit" className="tutor-send" disabled={!input.trim()} aria-label={t(lang, 'send')} title={t(lang, 'send')}>
+              <Icon name="arrow-right" size={18} />
+            </button>
+          )}
+        </form>
+      </> : (
+        <div className="tutor-saved">
+          <section className="tutor-saved-sec">
+            <h3>{tr('Pinned Study Notes', 'Notas guardadas')} <span className="tutor-tbadge">{notes.length}</span></h3>
+            {notes.length === 0 ? (
+              <p className="tutor-saved-empty">{tr('Pin any helpful explanation from a chat to build your personal cheat sheet.', 'Guarda cualquier explicación útil del chat para armar tu hoja de repaso.')}</p>
+            ) : <>
+              {currentNotes.length > 0 && <p className="tutor-subkicker">{tr('This page', 'Esta página')}</p>}
+              {[...currentNotes, ...(otherNotes.length && currentNotes.length ? [{ id: -1, lessonId: '', topicId: '', title: '__DIV__', content: '', createdAt: '' }] : []), ...otherNotes].map(n => {
+                if (n.id === -1) return <p key="div" className="tutor-subkicker">{tr('Other lessons', 'Otras lecciones')}</p>
+                const target = resolveThreadTarget(lang, n.lessonId, n.title)
+                return <article key={n.id} className="tutor-notecard">
+                  <div className="tutor-notehead">
+                    {target.href
+                      ? <a className="tutor-notelink" href={target.href}>{target.label}</a>
+                      : <span className="tutor-notetitle">{target.label}</span>}
+                    <button type="button" className="tutor-ibtn sm" onClick={() => removeNote(n.id, n.content)} aria-label={tr('Delete note', 'Eliminar nota')}>
+                      <Icon name="trash" size={13} />
+                    </button>
+                  </div>
+                  <div className="tutor-notebody"><ChatMessage content={n.content} /></div>
+                </article>
+              })}
+            </>}
+          </section>
+
+          <section className="tutor-saved-sec">
+            <h3>{tr('Recent Conversations', 'Conversaciones recientes')} <span className="tutor-tbadge">{threads.length}</span></h3>
+            {threads.length === 0 ? (
+              <p className="tutor-saved-empty">{tr('Your lesson and radio study chats will appear here automatically.', 'Tus chats de lecciones y radio aparecerán aquí automáticamente.')}</p>
+            ) : <ul className="tutor-threadlist">
+              {threads.map(th => {
+                const target = resolveThreadTarget(lang, th.lessonId)
+                const isCurrent = th.lessonId === activeLessonId
+                return <li key={th.lessonId || '__general'}>
+                  <button
+                    type="button"
+                    className={`tutor-threadbtn${isCurrent ? ' on' : ''}`}
+                    onClick={() => {
+                      setViewLessonId(th.lessonId === pageLessonId ? null : th.lessonId)
+                      setTab('chat')
+                    }}
+                  >
+                    <span className="tutor-threadtop">
+                      <strong>{target.label}</strong>
+                      <span className="tutor-time">{relativeTime(th.updatedAt, lang)}</span>
+                    </span>
+                    <span className="tutor-threadprev">{th.preview.replace(/\s+/g, ' ').slice(0, 96)}</span>
+                    <span className="tutor-threadmeta">{th.count} {tr('messages', 'mensajes')}</span>
+                  </button>
+                </li>
+              })}
+            </ul>}
+          </section>
+        </div>
+      )}
     </aside>
   </>
 }

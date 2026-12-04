@@ -8,8 +8,8 @@ const PASS = 80
 const GAPS = [1, 3, 7, 14] // review gap in days after a lesson has been passed on 1, 2, 3, 4+ separate days
 
 const pad = (n: number) => String(n).padStart(2, '0')
-/** Parses SQLite UTC 'YYYY-MM-DD HH:MM:SS' into a Date. */
-export const parseUtc = (createdAt: string) => new Date(createdAt.replace(' ', 'T') + 'Z')
+/** Parses SQLite UTC 'YYYY-MM-DD HH:MM:SS' or ISO-8601 UTC timestamps into a Date. */
+export const parseUtc = (createdAt: string) => new Date(/(?:Z|[+-]\d\d:?\d\d)$/.test(createdAt) ? createdAt : createdAt.replace(' ', 'T') + 'Z')
 /** Local calendar day of a Date as 'YYYY-MM-DD'. */
 export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 /** Local calendar day of a SQLite UTC timestamp. */

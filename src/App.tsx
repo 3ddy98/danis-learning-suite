@@ -4,6 +4,7 @@ import { t } from './i18n'
 import { api, getToken, setToken } from './api'
 import { nav, useHashRoute } from './nav'
 import TutorPanel from './components/Tutor'
+import SelectionAsk from './components/SelectionAsk'
 import LangSwitch from './components/LangSwitch'
 import { ThemeToggle } from './components/ThemeSwitch'
 import Icon from './components/Icon'
@@ -151,6 +152,7 @@ export default function App() {
         </div>
       </header>
       <main className="shell main">{page}</main>
+      <SelectionAsk lang={lang} />
       <TutorPanel lang={lang} context={tutorCtx} open={tutorOpen} setOpen={setTutorOpen} />
     </div>
   )

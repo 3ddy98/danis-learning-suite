@@ -67,7 +67,7 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
       ].join('\n')
       setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: l.id, lessonTitle: l.title[lang], step, objective: l.objective[lang], visibleText, currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
     }
-  }, [found?.lesson.id, step, lang, curQ, lastAns]) // eslint-disable-line
+  }, [found?.lesson.id, step, lang, curQ, lastAns, istate]) // eslint-disable-line
 
   if (!found) return <p>{es ? 'No se encontró la lección.' : 'Lesson not found.'}</p>
   const { lesson, unit, topic } = found

@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:latest
+    container_name: dls-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dls}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dls_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-danis_learning_suite}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - dls-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dls} -d ${POSTGRES_DB:-danis_learning_suite}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  dls-pgdata:
+    external: true
