@@ -18,6 +18,8 @@ export function toTex(s: string): string {
     .replace(/−/g, '-').replace(/×/g, '\\times ').replace(/÷/g, '\\div ').replace(/·/g, '\\cdot ')
     .replace(/≤/g, '\\le ').replace(/≥/g, '\\ge ').replace(/≠/g, '\\ne ').replace(/±/g, '\\pm ').replace(/∓/g, '\\mp ')
     .replace(/→/g, '\\to ').replace(/←/g, '\\leftarrow ').replace(/…/g, '\\ldots ').replace(/°/g, '^\\circ ')
+    .replace(/π/g, '\\pi ').replace(/θ/g, '\\theta ')
+    .replace(/\b(sin|cos|tan)\b/g, '\\$1')
     .replace(new RegExp(`[${SUPS}]+`, 'g'), script('^', SUP)).replace(new RegExp(`[${SUBS}]+`, 'g'), script('_', SUB))
     .replace(/([xy])\s*\/\s*(\d+)/g, '\\frac{$1}{$2}')
     .replace(/(\d+)\s*\/\s*(\d+)(?![\d}])/g, '\\frac{$1}{$2}')
@@ -31,40 +33,42 @@ const LETTERS = String.raw`(?!(?:${WORDS})(?![A-Za-zÀ-ÖØ-öø-ÿ]))[a-zA-Z]`
 const POW = `(?:\\^?\\d|[${SUPS}]+)`
 // A bracketed group holds only maths and no '=': symbols, numbers and 1-2 letter variables, never a word, so prose
 // parentheses stay prose ("(en x=0)", "(2x = 8)" typeset only what is inside).
-const GROUP = String.raw`\((?:[^()=${ALPHA}]|${LETTERS}{1,2}[${SUBS}]*(?![${ALPHA}${SUBS}]))+\)`
+const GROUP = String.raw`\((?:[^()=${ALPHA}]|[πθ]|${LETTERS}{1,2}[${SUBS}]*(?![${ALPHA}${SUBS}]))+\)`
 // A term is a number, a number+variable (subscripts allowed: aₙ, a₁₂), a variable NOT embedded in a longer word,
-// bracketed groups with an optional factor or function name in front and a letter after (3(5), 0.5(x), f(4), (x + 2)(x + 3), (n − 1)d),
+// bracketed groups with an optional factor or function name in front and a letter after (3(5), 0.5(x), f(4), sin(30°), (x + 2)(x + 3), (n − 1)d),
 // a square root, or an absolute value with an optional factor (|−7|, |x − 3|, 2|x + 1|).
 const TERM = [
+  String.raw`[-−]?\d*(?:\.\d+)?(?:sin|cos|tan)${GROUP}`,
   String.raw`[-−]?\d*(?:\.\d+)?(?:${LETTERS})?(?:${GROUP}${POW}?)+(?:${LETTERS}{1,2}(?![${ALPHA}]))?`,
   String.raw`[-−±]?\d*√(?:${GROUP}|\d+(?:\.\d+)?|${LETTERS})`,
   String.raw`\d*\|(?:[^|${ALPHA}]|${LETTERS}{1,2}(?![${ALPHA}]))+\|`,
   'GCF',
+  String.raw`[-−]?\d*\.?\d*[πθ]${POW}?`,
   String.raw`[-−]?\d*\.?\d*${LETTERS}{1,2}[${SUBS}]*(?![${ALPHA}${SUBS}])${POW}?`,
-  String.raw`[-−+±]?\d+(?:\.\d+)?${POW}?`,
+  String.raw`[-−+±]?\d+(?:\.\d+)?°?${POW}?`,
 ].join('|')
 // Terms join only through real operators. A + or − with a space before but not after is a sign ("y −4" is "and −4"), so it does not join.
 // (String.raw keeps `\-` literal: unescaped, `+-−` was a range spanning every ASCII letter, so words joined in.)
 const OP = String.raw`\s*(?:[×÷·=<>/≠±∓]|<=|>=|≤|≥)\s*|\s+[+\-−±]\s+|[+\-−±]\s*`
 const MATH_RE = new RegExp(String.raw`(?<![${ALPHA}])(?:${TERM})(?:(?:${OP})(?:${TERM}))*`, 'gi')
-const LOOKS_MATH = new RegExp(String.raw`\d[a-zA-Z]|[a-zA-Z]\d|[a-zA-Z]\(|[+\-−×÷·=<>≤≥≠±√|^]|[${SUPS}${SUBS}]`)
+const LOOKS_MATH = new RegExp(String.raw`\d[a-zA-Zπθ]|[a-zA-Zπθ]\d|[a-zA-Z]\(|[+\-−×÷·=<>≤≥≠±√|^πθ]|[${SUPS}${SUBS}]`)
 
 export function mathify(text: string): string {
   // Protect currency amounts ($50, $1,000) from TeX delimiter parsing.
   const protectedText = text.replace(/\$(?=\d)/g, '＄')
   const out = protectedText.replace(MATH_RE, (m) => {
     const core = m.trim()
-    if (core.length < 2 && !new RegExp(`[${SUPS}^]`).test(core)) return m
+    if (core.length < 2 && !new RegExp(`[${SUPS}^πθ]`).test(core)) return m
     // Letters-only runs count when they are a formula: an equation, a script or a bracket product (d = rt, aₙ = a₁·rⁿ⁻¹, (a + b)(a − b)).
-    if (!/[xy\d|]/.test(core) && !new RegExp(`=|\\)\\(|[${SUPS}${SUBS}]`).test(core)) return m
+    if (!/[xy\d|πθ]/.test(core) && !new RegExp(`=|\\)\\(|[${SUPS}${SUBS}]`).test(core)) return m
     // Square and cubic units read as prose: 100 m², 36 cm³.
     if (/^(?:[cmk]?m|ft|in|yd)[²³]$/.test(core)) return m
     // Ordinals read as prose: the 20th term, the 1st step.
     if (/^\d+(?:st|nd|rd|th)$/.test(core)) return m
     // A lone number, even a signed one, reads fine as text.
-    if (/^[-−+]?\d+(\.\d+)?$/.test(core)) return m
+    if (/^[-−+]?\d+(\.\d+)?°?$/.test(core)) return m
     // Never swallow English or Spanish words into TeX (TeX ignores spaces, squishing words together).
-    if (/[A-Za-z]{3,}/.test(core.replace(/GCF/g, ''))) return m
+    if (/[A-Za-z]{3,}/.test(core.replace(/\b(?:GCF|sin|cos|tan)\b/g, ''))) return m
     // Must look like math: a digit-letter combo, an operator, bars, an exponent, a root or a subscript.
     if (!LOOKS_MATH.test(core)) return m
     const lead = m.slice(0, m.indexOf(core)); const trail = m.slice(m.indexOf(core) + core.length)

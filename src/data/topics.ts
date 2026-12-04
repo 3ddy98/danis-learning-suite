@@ -3,6 +3,7 @@ import { CURRICULUM } from './curriculum'
 import { UNITS_2_6 } from './curriculum2'
 import { UNITS_4_6 } from './curriculum3'
 import { UNITS_7_12 } from './part2/index'
+import { UNITS_ADV_MATH_2, UNITS_GEO_TRIG, UNITS_PSDA } from './sat-math/index'
 import { withPart1 } from './part1/index'
 
 export type SatTrack = 'math' | 'rw' | 'strategy'
@@ -121,7 +122,7 @@ export const TOPICS: Topic[] = [
     units: UNITS_7_12,
   },
   {
-    id: 'sat-advanced-math-2', icon: 'xⁿ', status: 'coming-soon',
+    id: 'sat-advanced-math-2', icon: 'xⁿ', status: 'available',
     title: L('Advanced Math: Polynomials, Rationals & Nonlinear Systems', 'Matemáticas avanzadas: polinomios, racionales y sistemas no lineales'),
     description: L(
       'Conquer the hardest Module 2 algebra questions: higher-degree polynomials, rational/radical equations, and nonlinear systems.',
@@ -141,10 +142,10 @@ export const TOPICS: Topic[] = [
         L('Function transformations & nonlinear parameter constants', 'Transformaciones de funciones y constantes en modelos no lineales'),
       ],
     },
-    units: [],
+    units: UNITS_ADV_MATH_2,
   },
   {
-    id: 'sat-problem-solving-data', icon: 'σ', status: 'coming-soon',
+    id: 'sat-problem-solving-data', icon: 'σ', status: 'available',
     title: L('Problem-Solving & Data Analysis', 'Resolución de problemas y análisis de datos'),
     description: L(
       'Reason quantitatively with ratios, percentages, scatterplots, distributions, conditional probability, and statistical inference.',
@@ -164,10 +165,10 @@ export const TOPICS: Topic[] = [
         L('Sample inference, margin of error & observational studies vs. experiments', 'Inferencia muestral, margen de error y estudios vs. experimentos'),
       ],
     },
-    units: [],
+    units: UNITS_PSDA,
   },
   {
-    id: 'sat-geometry-trig', icon: '△', status: 'coming-soon',
+    id: 'sat-geometry-trig', icon: '△', status: 'available',
     title: L('Geometry & Trigonometry', 'Geometría y trigonometría'),
     description: L(
       'Master angles, similar and special right triangles, right-triangle trig, coordinate circles, and 2D/3D measurement.',
@@ -187,7 +188,7 @@ export const TOPICS: Topic[] = [
         L('Area of polygons & volume of cylinders, cones, spheres & pyramids', 'Área de polígonos y volumen de cilindros, conos, esferas y pirámides'),
       ],
     },
-    units: [],
+    units: UNITS_GEO_TRIG,
   },
 
   /* -------------------- Track 2: SAT Reading & Writing (200–800 pts) -------------------- */

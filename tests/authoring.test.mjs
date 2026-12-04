@@ -16,9 +16,9 @@ const SCENES = ['balance', 'numberline', 'tiles', 'area', 'plane', 'table', 'flo
 
 const isLText = v => v && typeof v === 'object' && typeof v.en === 'string' && typeof v.es === 'string' && v.en.trim() !== '' && v.es.trim() !== ''
 const isTxt = v => (typeof v === 'string' && v.trim() !== '') || isLText(v)
-// Maths lines hold no words: a run of 3+ letters is prose (GCF/MCD are the only abbreviations used as maths).
+// Maths lines hold no words: a run of 3+ letters is prose (GCF/MCD and trig sin/cos/tan are the only abbreviations used as maths).
 const WORDY = /[A-Za-zÀ-ÖØ-öø-ÿ]{3,}/
-const wordy = s => WORDY.test(s.replace(/GCF|MCD/g, ''))
+const wordy = s => WORDY.test(s.replace(/\b(?:GCF|MCD|sin|cos|tan)\b/g, ''))
 
 /** Problems with one picture, as short strings (empty when fine). */
 function sceneProblems(s, where) {

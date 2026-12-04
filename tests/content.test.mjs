@@ -5,13 +5,16 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
-const { SAT_TRACKS, TOPICS, findTopic, topicLessons, unitNumber } = await import('../src/data/topics.ts')
+const { SAT_TRACKS, TOPICS, allLessons, findTopic, topicLessons, unitNumber } = await import('../src/data/topics.ts')
 const { HISTORY } = await import('../src/data/history.ts')
 const { mathify } = await import('../src/mathify.ts')
 
 const part1 = TOPICS.find(t => t.id === 'algebra-1').units.flatMap(u => u.lessons)
 const part2 = TOPICS.find(t => t.id === 'algebra-1-part-2').units.flatMap(u => u.lessons)
-const lessons = [...part1, ...part2]
+const advMath2 = TOPICS.find(t => t.id === 'sat-advanced-math-2').units.flatMap(u => u.lessons)
+const psda = TOPICS.find(t => t.id === 'sat-problem-solving-data').units.flatMap(u => u.lessons)
+const geoTrig = TOPICS.find(t => t.id === 'sat-geometry-trig').units.flatMap(u => u.lessons)
+const lessons = allLessons().map(x => x.lesson)
 const wc = s => s.trim().split(/\s+/).length
 const splitTitle = s => { const c = s.indexOf(':'); return c > 0 && !s.slice(0, c).includes('=') ? s.slice(0, c).trim() : '' }
 const exampleText = (l, lang) => (l.examples ?? []).map(ex => [ex.title[lang], ex.start, ...ex.steps.map(s => `${s.do[lang]}: ${s.math}`),
@@ -72,9 +75,21 @@ function checkSceneFrame(s, where) {
   }
 }
 
-test('all 51 Algebra I lessons (Part 1 + Part 2) have concise teaching prose, inline visuals, and complete bilingual content within tutor limits', () => {
+test('all 87 SAT Math lessons (Steps 1–5) have concise teaching prose, inline visuals, and complete bilingual content within tutor limits', () => {
   assert.equal(part1.length, 25)
   assert.equal(part2.length, 26)
+  assert.equal(advMath2.length, 12)
+  assert.equal(psda.length, 12)
+  assert.equal(geoTrig.length, 12)
+  assert.equal(lessons.length, 87)
+  // Every newly authored SAT Math expansion lesson (Units 13–21) also enforces 2 authored alts per worked-example step.
+  for (const l of [...advMath2, ...psda, ...geoTrig]) {
+    for (const [ei, ex] of (l.examples ?? []).entries()) {
+      for (const [si, st] of ex.steps.entries()) {
+        assert.equal(st.alts?.length, 2, `${l.id} ex${ei + 1} step ${si + 1}: expected 2 authored alts`)
+      }
+    }
+  }
   for (const l of lessons) {
     assert.ok(l.teach.length >= 3, `${l.id}: expected at least 3 teach paragraphs`)
     assert.ok(l.visuals && l.visuals.length >= 1, `${l.id}: expected at least 1 inline visual`)
@@ -124,7 +139,7 @@ test('all quizzes have 5 valid questions with no untranslated English prose in S
       assert.equal(new Set(q.choices.map(c => c.es)).size, q.choices.length, `${l.id} ${q.id}: duplicate ES choices`)
       for (const c of q.choices) {
         if (c.en === c.es && !c.en.includes(' / ')) {
-          assert.ok(!/[a-zA-Z]{3,}/.test(c.en), `${l.id} ${q.id}: untranslated prose choice "${c.en}"`)
+          assert.ok(!/[a-zA-Z]{3,}/.test(c.en.replace(/\b(?:GCF|MCD|sin|cos|tan)\b/g, '')), `${l.id} ${q.id}: untranslated prose choice "${c.en}"`)
         }
       }
     }
@@ -132,7 +147,7 @@ test('all quizzes have 5 valid questions with no untranslated English prose in S
 })
 
 test('mathify produces balanced TeX without bare currency delimiters, stray carets, or swallowed prose', () => {
-  const TEX_CMDS = /\\(times|div|cdot|le|ge|ne|pm|mp|to|leftarrow|ldots|circ|frac|sqrt)|GCF/g
+  const TEX_CMDS = /\\(times|div|cdot|le|ge|ne|pm|mp|to|leftarrow|ldots|circ|frac|sqrt|sin|cos|tan|pi|theta)|GCF/g
   for (const l of lessons) {
     for (const lang of ['en', 'es']) {
       const texts = [
@@ -164,7 +179,7 @@ test('mathify produces balanced TeX without bare currency delimiters, stray care
 
 test('every lesson has a unique, complete bilingual math-history sidebar note', () => {
   const ids = new Set(lessons.map(l => l.id))
-  assert.deepEqual(Object.keys(HISTORY).sort(), [...ids].sort(), 'HISTORY keys must match the 51 lesson ids exactly')
+  assert.deepEqual(Object.keys(HISTORY).sort(), [...ids].sort(), `HISTORY keys must match the ${lessons.length} lesson ids exactly`)
   const seenEn = new Set(), seenEs = new Set()
   for (const l of lessons) {
     const h = HISTORY[l.id]

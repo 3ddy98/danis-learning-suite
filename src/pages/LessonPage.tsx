@@ -105,6 +105,13 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
         : <button type="button" className="btn primary" onClick={() => nav('topic/' + topic.id)}>{topic.title[lang]}</button>
 
   const hasHistory = !!HISTORY[lesson.id]
+  const historyTitle = topic.id.startsWith('algebra')
+    ? (es ? 'Historia del álgebra' : 'Algebra in history')
+    : topic.sat.track === 'math'
+      ? (es ? 'Historia de las matemáticas' : 'Math in history')
+      : topic.sat.track === 'rw'
+        ? (es ? 'Historia del lenguaje y la retórica' : 'Language & rhetoric in history')
+        : (es ? 'Claves e historia del SAT' : 'SAT history & insights')
 
   return <div className="lesson">
     <header className="lessonhead">
@@ -126,10 +133,10 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
 
     <div className="lessonwrap">
       <div className={`lessonbody${hasHistory ? '' : ' no-ref'}`}>
-        {hasHistory && <aside className={`refdrawer ${refOpen ? 'open' : ''}`} aria-label={es ? 'Historia del álgebra' : 'Algebra in history'}>
+        {hasHistory && <aside className={`refdrawer ${refOpen ? 'open' : ''}`} aria-label={historyTitle}>
           <button type="button" className="refhead" aria-expanded={refOpen} aria-controls="lesson-ref" onClick={() => setRefChoice(!refOpen)}>
             <Icon name="book" />
-            <span>{es ? 'Historia del álgebra' : 'Algebra in history'}</span>
+            <span>{historyTitle}</span>
             <span className="refchev"><Icon name="chevron-down" /></span>
           </button>
           {refOpen && <div id="lesson-ref" className="refbody"><LessonHistory lessonId={lesson.id} lang={lang} /></div>}

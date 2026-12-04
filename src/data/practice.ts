@@ -2,6 +2,7 @@
 import type { Question } from '../types'
 import type { Rand } from '../assessmentLogic'
 import { PRACTICE_7_12 } from './part2/index'
+import { PRACTICE_SAT_MATH } from './sat-math/index'
 
 import { int, nonZero, n, term, par, coef, gcd, make, solve, undo } from './practiceKit'
 
@@ -89,4 +90,5 @@ export const PRACTICE: Partial<Record<string, (rand?: Rand) => Question>> = {
   'order-of-operations': orderOfOps,
   slope,
   ...PRACTICE_7_12,
+  ...PRACTICE_SAT_MATH,
 }

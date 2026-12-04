@@ -1,4 +1,5 @@
 import { L, type HistoryNote } from '../types'
+import { HISTORY_SAT_MATH } from './sat-math/index'
 
 const note = (
   era: [string, string],
@@ -787,4 +788,5 @@ export const HISTORY: Record<string, HistoryNote> = {
       'Como la segunda diferencia Δ²y de una cuadrática es constante, ¡la máquina de latón de Babbage calculaba x² + bx + c usando SOLO engranajes de suma, sin multiplicar!',
     ],
   ),
+  ...HISTORY_SAT_MATH,
 }
