@@ -120,7 +120,7 @@ export default function RadioLearnView({
     </header>
 
     {guide ? <article className="card learn radio-guide-card">
-      <h2 className="sect">{tr(lang, '1 · Big picture', '1 · Panorama general')}</h2>
+      <h2 className="sect"><span className="sect-num">1</span>{tr(lang, 'Big picture', 'Panorama general')}</h2>
       <div className="radio-sections">
         <section className="radio-sec radio-guide-overview">
           <p className="read">{guide.overview[lang]}</p>
@@ -143,7 +143,7 @@ export default function RadioLearnView({
         </section>
       </div>
 
-      <h2 className="sect">{tr(lang, '2 · Concepts, rules & exam essentials', '2 · Conceptos, reglas y claves del examen')}</h2>
+      <h2 className="sect"><span className="sect-num">2</span>{tr(lang, 'Concepts, rules & exam essentials', 'Conceptos, reglas y claves del examen')}</h2>
 
       <div className="radio-sections">
         {(() => {
@@ -216,7 +216,7 @@ export default function RadioLearnView({
         })()}
       </div>
 
-      <h2 className="sect">{tr(lang, '3 · Key exam facts', '3 · Datos clave para el examen')}</h2>
+      <h2 className="sect"><span className="sect-num">3</span>{tr(lang, 'Key exam facts', 'Datos clave para el examen')}</h2>
       <ul className="learnlist">
         {guide.keyPoints.map((kp, i) => <li key={i}><strong>{kp.label[lang]}:</strong> {kp.text[lang]}</li>)}
       </ul>
