@@ -234,6 +234,23 @@
 }
 .radio-learn-quick { display: flex; flex-wrap: wrap; gap: var(--sp-2) }
 .radio-guide-card { padding: var(--sp-6); min-width: 0; max-width: 100% }
+/* Study-guide prose fills the card and reads as justified text. Without this the
+   paragraphs inherit the 68ch lesson measure and leave a large empty right column. */
+.radio-guide-card .read {
+  max-width: 100%;
+  text-align: justify;
+  text-align-last: center;
+  hyphens: auto;
+}
+.radio-guide-card .callout {
+  max-width: 100%;
+  text-align: justify;
+  text-align-last: center;
+}
+.radio-guide-card .sect,
+.radio-guide-card .radio-sec-head h3,
+.radio-guide-card .radio-table-title { text-align: center }
+.radio-guide-card .learnlist { max-width: 100% }
 .radio-toc {
   display: flex;
   flex-wrap: wrap;
