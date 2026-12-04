@@ -234,23 +234,25 @@
 }
 .radio-learn-quick { display: flex; flex-wrap: wrap; gap: var(--sp-2) }
 .radio-guide-card { padding: var(--sp-6); min-width: 0; max-width: 100% }
-/* Study-guide prose fills the card and reads as justified text. Without this the
-   paragraphs inherit the 68ch lesson measure and leave a large empty right column. */
-.radio-guide-card .read {
-  max-width: 100%;
+/* Keep prose in a readable column centered inside the wide card: equal margins
+   to both walls, with justified text inside the column. */
+.radio-guide-card .read,
+.radio-guide-card .callout,
+.radio-guide-card .learnlist {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.radio-guide-card .read,
+.radio-guide-card .callout {
   text-align: justify;
-  text-align-last: center;
+  text-align-last: left;
   hyphens: auto;
 }
-.radio-guide-card .callout {
-  max-width: 100%;
-  text-align: justify;
-  text-align-last: center;
-}
 .radio-guide-card .sect,
-.radio-guide-card .radio-sec-head h3,
-.radio-guide-card .radio-table-title { text-align: center }
-.radio-guide-card .learnlist { max-width: 100% }
+.radio-guide-card .radio-sec-head {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
 .radio-toc {
   display: flex;
   flex-wrap: wrap;
@@ -277,7 +279,7 @@
 }
 .radio-sec.active { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent) }
 .radio-sec-head h3 { margin: var(--sp-1) 0 var(--sp-3); font-size: var(--fs-xl); line-height: 1.25 }
-.radio-sec .read { margin: 0 0 var(--sp-3) }
+.radio-sec .read { margin: 0 auto var(--sp-3) }
 
 .radio-table-wrap { margin: var(--sp-4) 0; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch }
 .radio-table-title { margin: 0 0 var(--sp-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
