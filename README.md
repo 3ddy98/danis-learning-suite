@@ -116,6 +116,7 @@ The app is driven by one registry, [`src/data/topics.ts`](src/data/topics.ts). D
 
 Authoring references:
 
+- [`.skills/README.md`](.skills/README.md) — modular AI agent skills for building new catalog modules, question-pool exams, interactive labs, AI tutor hooks, and full-stack features.
 - [`docs/AUTHORING.md`](docs/AUTHORING.md) — schemas, engine contracts and copy-paste templates.
 - [`src/data/AGENTS.md`](src/data/AGENTS.md) — the non-negotiables for lessons, examples, games and quizzes.
 - `tests/authoring.test.mjs` and the `verify-*.test.mjs` suites — executable examples of the content contract.
