@@ -29,7 +29,8 @@
 .scn-cell.on > rect:first-child { fill: var(--info-soft); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 6 4 }
 .scn-cell.tiles:not(.neg) > rect:first-child { animation: tb-in 300ms var(--ease) both }
 .scn-cell.scn-take:hover > rect:first-child, .scn-cell.scn-take:focus-visible > rect:first-child { fill: var(--info-soft); stroke: var(--ink); stroke-width: 3; stroke-dasharray: 6 4 }
-.scn-ctext, .scn-tile .scn-ctext { font: 700 16px var(--font-read); fill: var(--ink); stroke: var(--paper); stroke-width: 4px; paint-order: stroke }
+/* A wide, round halo, so the tile grid lines under a label never cut through it. */
+.scn-ctext, .scn-tile .scn-ctext { font: 700 16px var(--font-read); fill: var(--ink); stroke: var(--paper); stroke-width: 7px; stroke-linejoin: round; paint-order: stroke }
 .scn-ctext.small { font-size: 12px; stroke-width: 3px }
 .scn-side { fill: var(--accent) }
 .scn-brace { fill: none; stroke: var(--ink); stroke-width: 2 }

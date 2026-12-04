@@ -132,7 +132,7 @@ export interface Lesson {
   visuals?: LearnVisualItem[] // inline operation graphics paired with teach paragraphs
   keyPoints?: KeyPoint[] // concise rules, patterns, or translation cues
   watchOut?: LText // concrete common mistake and why it goes wrong
-  /** Old format, removed once every lesson has `examples` (docs/BUILD-PLAN.md wave 4). */
+  /** Old format, still set by the Part 1 curriculum files; the UI no longer reads it (it shows `examples`). */
   example?: { title: LText; steps: LText[]; answer: LText }
   /** Three worked examples: the main one first. */
   examples?: Example[]

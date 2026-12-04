@@ -14,13 +14,8 @@ const line = (m, b) => ({ type: 'line', m, b })
 const ev = s => Function(`return ${s.replace(/−/g, '-').replace(/·/g, '*').replace(/(\d|\))\(/g, '$1*(').replace(/\)\(/g, ')*(').replace(/\|([^|]+)\|/g, 'Math.abs($1)')
   .replace(/([\d.]+|\([^()]+\))²/g, '(($1)**2)').replace(/([\d.]+)([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (_, b, e) => `(${b})**(${[...e].map(c => c === '⁻' ? '-' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')})`)}`)()
 
-test('old Part 1 configs map onto the new modes', () => {
-  assert.deepEqual(graphCfg({ mode: 'point', targetX: 3, targetY: 2, m: 0, b: 0 }), { mode: 'point', x: 3, y: 2, win: { x: [-6, 6], y: [-6, 6] } })
-  const l = graphCfg({ targetM: 2, targetB: 1, m: 1, b: 0 })
-  assert.equal(l.mode, 'line'); assert.deepEqual([l.target, l.start, l.handles, l.stairs], [line(2, 1), line(1, 0), 'intercept', true])
-  const s = graphCfg({ targetM: -1, targetB: 3, m: 1, b: 1, fixedM: 1, fixedB: 1 })
-  assert.equal(s.mode, 'system'); assert.deepEqual([s.fixed, s.target, s.start], [line(1, 1), line(-1, 3), line(1, 1)])
-  assert.deepEqual(graphCfg({ mode: 'point', x: -2, y: 4, y2: 0 }).x, -2)
+test('a point config keeps its target and the ±6 window', () => {
+  assert.deepEqual(graphCfg({ mode: 'point', x: 3, y: 2 }), { mode: 'point', x: 3, y: 2, win: { x: [-6, 6], y: [-6, 6] } })
 })
 
 test('the window fits what must show; explicit ranges win', () => {

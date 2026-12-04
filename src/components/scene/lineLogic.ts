@@ -1,5 +1,5 @@
 // Pure logic for the Number Line and Function Machine games (and their scenes): reading inequality lines as sets,
-// the configs of every mode (old Part 1 configs included), machine pipelines, sequences. Node-testable:
+// the configs of every mode, machine pipelines, sequences. Node-testable:
 // tests/line-machine.test.mjs.
 import type { Example, LText, Param } from '../../types'
 import { parseNumber } from '../../assessmentLogic.ts'
@@ -114,38 +114,25 @@ export type LineConfig = { min: number; max: number } & (
   | { mode: 'interval'; from: number; to: number; closedFrom: boolean; closedTo: boolean }
   | { mode: 'abs'; center: number; dist: number; region: Region3; strict: boolean })
 
-/** A game config as one of today's modes. Old Part 1 configs are still read (wave 3 rewrites them): `place2` is a
- *  place with two targets, the old interval was closed on the left and open on the right, and an old `inequality`
- *  whose goal says "Solve …" becomes a solve with a generated example. */
-export function lineConfig(p: Record<string, Param>, goalEn = ''): LineConfig {
+/** A game config as one of its modes (docs/BUILD-PLAN.md section 6). */
+export function lineConfig(p: Record<string, Param>): LineConfig {
   const min = n(p.min, -10), max = n(p.max, 10)
   const mode = String(p.mode ?? 'place')
   const rel = (v: Param, d: Rel): Rel => (typeof v === 'string' && isRel(v) && v !== '=' ? v : d)
   switch (mode) {
-    case 'inequality': {
-      if (p.rel === undefined && typeof p.target === 'number') {
-        // shortcut: the old 3.2 config names its inequality only in the goal; wave 3 gives it a real example.
-        const m = /Solve (.+?[<>≤≥].+?)(?= and |[.,]|$)/.exec(goalEn)
-        const ex = m ? exampleFor(m[1]) : null
-        if (ex) return { mode: 'solve', min, max, example: ex }
-        return { mode: 'inequality', min, max, rel: rel(p.op, '>'), value: p.target }
-      }
-      return { mode: 'inequality', min, max, rel: rel(p.rel, '>'), value: n(p.value, 0) }
-    }
+    case 'inequality': return { mode: 'inequality', min, max, rel: rel(p.rel, '>'), value: n(p.value, 0) }
     case 'solve': {
       const ex = obj(p.example) as unknown as Example
       return { mode: 'solve', min, max, example: Array.isArray(ex.steps) && typeof ex.start === 'string' ? ex : { title: L('', ''), start: 'x > 0', steps: [], answer: L('', '') } }
     }
     case 'interval':
-      if (p.from === undefined && typeof p.target === 'number') return { mode: 'interval', min, max, from: p.target, to: n(p.target2, p.target + 1), closedFrom: true, closedTo: false }
       return { mode: 'interval', min, max, from: n(p.from, 0), to: n(p.to, 1), closedFrom: p.closedFrom !== false, closedTo: p.closedTo !== false }
     case 'abs': {
       const region = p.region === 'inside' || p.region === 'outside' ? p.region : 'eq'
       return { mode: 'abs', min, max, center: n(p.center, 0), dist: Math.abs(n(p.dist, 1)), region, strict: p.strict === true }
     }
     default: {
-      if (mode === 'place2') return { mode: 'place', min, max, targets: [n(p.target, 0), n(p.target2, 0)], distance: true }
-      const targets = Array.isArray(p.targets) ? p.targets.filter((t): t is number => typeof t === 'number') : [n(p.target, 0)]
+      const targets = (Array.isArray(p.targets) ? p.targets : []).filter((t): t is number => typeof t === 'number')
       return { mode: 'place', min, max, targets: targets.length ? targets : [0], distance: p.distance === true }
     }
   }
@@ -155,52 +142,6 @@ export function lineConfig(p: Record<string, Param>, goalEn = ''): LineConfig {
 export function absLine(c: { center: number; dist: number; region: Region3; strict: boolean }) {
   const rel = c.region === 'eq' ? '=' : c.region === 'inside' ? (c.strict ? '<' : '≤') : (c.strict ? '>' : '≥')
   return `${absText(c.center)} ${rel} ${num(c.dist)}`
-}
-
-/** A worked example for a one- or two-step linear inequality ax + b < c (used for old configs). null if it is not one. */
-export function exampleFor(ineq: string): Example | null {
-  const m = /^([−-]?\d*(?:\.\d+)?)x(?: ([+−-]) (\d+(?:\.\d+)?))? ([<>≤≥]) ([−-]?\d+(?:\.\d+)?)$/.exec(ineq.trim())
-  if (!m) return null
-  const a = m[1] === '' ? 1 : m[1] === '−' || m[1] === '-' ? -1 : parseNumber(m[1])!
-  const b = m[2] ? (m[2] === '+' ? 1 : -1) * Number(m[3]) : 0
-  const rel = m[4] as Rel, c = parseNumber(m[5])!
-  if (!a) return null
-  const ax = a === 1 ? 'x' : a === -1 ? '−x' : `${num(a)}x`
-  const steps: Example['steps'] = []
-  if (b) {
-    const k = num(Math.abs(b))
-    steps.push({
-      op: 'both', sym: b > 0 ? `−${k}` : `+${k}`, focus: b > 0 ? `+ ${k}` : `− ${k}`, math: `${ax} ${rel} ${num(c - b)}`,
-      do: b > 0 ? L(`Subtract ${k} from both sides`, `Resta ${k} en ambos lados`) : L(`Add ${k} to both sides`, `Suma ${k} en ambos lados`),
-      why: L('Adding or subtracting slides every number the same way, so the order stays and the sign does not flip.', 'Sumar o restar desplaza todos los números igual, así que el orden se mantiene y el signo no se invierte.'),
-      alts: [{ do: L(`Divide both sides by ${num(a)}`, `Divide ambos lados entre ${num(a)}`), why: L(`Allowed, but it divides the ${k} too and gives fractions. Undo the ${k} first.`, `Se puede, pero también divide el ${k} y da fracciones. Deshaz primero el ${k}.`) }],
-    })
-  }
-  const v = (c - b) / a, last: Rel = a < 0 ? flipRel(rel) : rel
-  if (a !== 1) {
-    const by = a < 0 ? `(${num(a)})` : num(a)
-    steps.push({
-      op: 'both', sym: `÷${by}`, focus: ax, math: `x ${last} ${frac(v)}`,
-      do: L(`Divide both sides by ${num(a)}`, `Divide ambos lados entre ${num(a)}`),
-      why: a < 0
-        ? L('Dividing by a negative mirrors the line about 0: left and right swap, so the sign flips.', 'Dividir entre un negativo refleja la recta respecto al 0: izquierda y derecha se intercambian, así que el signo se invierte.')
-        : L('Dividing by a positive number squeezes the line toward 0 but keeps the order, so the sign stays.', 'Dividir entre un positivo encoge la recta hacia el 0 pero mantiene el orden, así que el signo se queda.'),
-      alts: a < 0
-        ? [{ do: L(`Divide both sides by ${num(-a)}`, `Divide ambos lados entre ${num(-a)}`), why: L(`That leaves −x, not x: the minus is part of the ${num(a)}.`, `Eso deja −x, no x: el signo menos es parte del ${num(a)}.`) }]
-        : [{ do: L(`Subtract ${num(a)} from both sides`, `Resta ${num(a)} en ambos lados`), why: L(`${ax} means ${num(a)} times x, so dividing undoes it, not subtracting.`, `${ax} significa ${num(a)} por x: lo deshace dividir, no restar.`) }],
-    })
-  }
-  const set = [ray(last, v)], t = sample(set) ?? 0
-  const at = a === 1 ? num(t) : a === -1 ? `−(${num(t)})` : `${num(a)}(${num(t)})`
-  const lhs = a * t + b
-  return {
-    title: L(`Solve ${ineq}`, `Resuelve ${ineq}`), start: ineq, steps,
-    check: {
-      math: `${at}${b ? ` ${b > 0 ? '+' : '−'} ${num(Math.abs(b))}` : ''} ${rel} ${num(c)}`,
-      why: L(`Test ${num(t)}, a shaded number: the left side is ${num(lhs)}, and ${num(lhs)} ${rel} ${num(c)} is true.`, `Prueba ${num(t)}, un número sombreado: el lado izquierdo vale ${num(lhs)}, y ${num(lhs)} ${rel} ${num(c)} es cierto.`),
-    },
-    answer: L(`x ${last} ${frac(v)}`, `x ${last} ${frac(v)}`),
-  }
 }
 
 /* ---------- function machine ---------- */
@@ -254,10 +195,9 @@ export type MachineConfig =
 
 const uniq = (ops: Op[]) => ops.filter((o, i) => ops.findIndex(q => q[0] === o[0] && q[1] === o[1]) === i)
 
-/** A game config as one of today's modes. The old Part 1 configs are still read (wave 3 rewrites them):
- *  { rule: '3x+2', a, b } is a discover machine for ax + b, and { rule: 'growth' } grows 100 by 5% a year. */
+/** A game config as one of its modes (docs/BUILD-PLAN.md section 6). */
 export function machineConfig(p: Record<string, Param>): MachineConfig {
-  const mode = String(p.mode ?? (p.rule === 'growth' ? 'growth' : 'discover'))
+  const mode = String(p.mode ?? 'discover')
   switch (mode) {
     case 'relation': {
       const ms = (Array.isArray(p.machines) ? p.machines : []).map(obj).flatMap((m): MachineSpec[] =>
@@ -270,18 +210,10 @@ export function machineConfig(p: Record<string, Param>): MachineConfig {
     }
     case 'power': return { mode, base: n(p.base, 2), from: n(p.from, 3), to: n(p.to, -2) }
     case 'growth':
-      if (p.rule === 'growth') return { mode, start: 100, rate: 0.05, years: 5 }
       return { mode, start: n(p.start, 100), rate: n(p.rate, 0.05), years: Math.max(1, Math.round(n(p.years, 5))) }
     default: {
-      let ops = readOps(p.ops)
-      if (!ops.length) { const a = n(p.a, 3), b = n(p.b, 2); ops = [['×', a], ['+', b]] }
-      let cards = readOps(p.cards)
-      if (!cards.length) {
-        // The old engine's wrong rules were bx + a and ax − b: their cards are the distractors.
-        const [[, a], [, b]] = [...ops, ['+', 0] as Op]
-        cards = uniq([...ops, ['×', b], ['+', a], ['−', b]])
-      }
-      return { mode: mode === 'notation' ? 'notation' : 'discover', ops, cards: uniq([...ops, ...cards]), name: typeof p.name === 'string' ? p.name : mode === 'notation' ? 'f' : '' }
+      const ops = readOps(p.ops)
+      return { mode: mode === 'notation' ? 'notation' : 'discover', ops, cards: uniq([...ops, ...readOps(p.cards)]), name: typeof p.name === 'string' ? p.name : mode === 'notation' ? 'f' : '' }
     }
   }
 }

@@ -1,6 +1,6 @@
 import type { Lang, Scene } from '../../types'
 import { txt } from './logic'
-import { keyGo, layTiles, tappable, tileSize, type Cell, type Counts, type Laid } from './tileLogic'
+import { layTiles, tappable, tileSize, type Cell, type Counts, type Laid } from './tileLogic'
 
 const PAD = 8
 
@@ -134,7 +134,18 @@ export function AreaDraw({ rows, cols, cells, alt, sides }: { rows: string[]; co
   const xs = C.reduce<number[]>((a, c) => [...a, a[a.length - 1] + c.len], [X0]), ys = R.reduce<number[]>((a, r) => [...a, a[a.length - 1] + r.len], [Y0])
   const W = xs[xs.length - 1], H = ys[ys.length - 1]
   const live = cells.some(r => r.some(c => c.take))
-  return <svg viewBox={`0 0 ${W + 10} ${H + 10}`} className="figsvg scn-svg scn-area" role={live ? 'group' : 'img'} aria-label={alt}>
+  // Cell labels keep their full size. One too wide or tall for its strip sits just outside the box, beside that strip:
+  // right of a last column, else below a last row (a middle strip keeps it inside, over its neighbours, on its halo).
+  const labelW = (t: string) => [...t].length * 10 + 8
+  const label = (ri: number, ci: number) => (cells[ri]?.[ci]?.state === 'missing' ? '?' : cells[ri]?.[ci]?.text ?? '')
+  const where = rows.map((_r, ri) => cols.map((_c, ci) => {
+    const t = label(ri, ci)
+    if (!t || (labelW(t) <= C[ci].len && R[ri].len >= 18)) return 'in'
+    return ci === cols.length - 1 ? 'right' : ri === rows.length - 1 ? 'below' : 'in'
+  }))
+  const padR = Math.max(10, ...rows.flatMap((_r, ri) => cols.map((_c, ci) => (where[ri][ci] === 'right' ? labelW(label(ri, ci)) + 4 : 0))))
+  const padB = where.flat().includes('below') ? 30 : 10
+  return <svg viewBox={`0 0 ${W + padR} ${H + padB}`} className="figsvg scn-svg scn-area" role={live ? 'group' : 'img'} aria-label={alt}>
     {sides && <>
       <text x={(X0 + W) / 2} y={18} textAnchor="middle" className="scn-label scn-side">{sides[1]}</text>
       <path d={`M${X0} 30 v-5 H${W} v5`} className="scn-brace" />
@@ -149,13 +160,13 @@ export function AreaDraw({ rows, cols, cells, alt, sides }: { rows: string[]; co
       const state = cell.state ?? 'tiles'
       const neg = cell.neg ?? /^[−-]/.test(t)
       const grid = prop && state !== 'missing' && (R[ri].segs > 1 || C[ci].segs > 1)
-      const small = Math.min(w, h) < 30
+      const at = where[ri][ci], tx = at === 'right' ? W + 6 : x + w / 2, ty = at === 'below' ? H + 22 : y + h / 2 + 6
       return <g key={ri + '-' + ci} className={`scn-cell ${/[A-Za-z]/.test(t) || (!t && (piece(rows[ri]).x || piece(cols[ci]).x)) ? 'x' : 'k'}${neg ? ' neg' : ''} ${state}${cell.focus ? ' on' : ''}${cell.bad ? ' bad' : ''}${cell.shake ? ' scn-shake' : ''}${cell.take ? ' scn-take' : ''}`}
         {...tappable(cell)}>
         <rect x={x} y={y} width={w} height={h} />
         {grid && Array.from({ length: R[ri].segs }, (_, a) => Array.from({ length: C[ci].segs }, (_b, b) =>
           <rect key={a + '-' + b} className="scn-sub" x={x + (b * w) / C[ci].segs} y={y + (a * h) / R[ri].segs} width={w / C[ci].segs} height={h / R[ri].segs} />))}
-        {(state === 'missing' || t) && <text x={x + w / 2} y={y + h / 2 + (small ? 4.5 : 6)} textAnchor="middle" className={`scn-ctext${small ? ' small' : ''}`}>{state === 'missing' ? '?' : t}</text>}
+        {(state === 'missing' || t) && <text x={tx} y={ty} textAnchor={at === 'right' ? 'start' : 'middle'} className="scn-ctext">{state === 'missing' ? '?' : t}</text>}
       </g>
     }))}
   </svg>
@@ -174,48 +185,4 @@ export function AreaScene({ scene, lang, alt }: { scene: Extract<Scene, { kind: 
   const more = scene.label ? '' : (shown.length ? ` ${es ? 'Celdas' : 'Cells'}: ${shown.join(', ')}.` : '')
     + (gaps ? (es ? ` Faltan ${gaps} ${gaps === 1 ? 'pieza' : 'piezas'}.` : ` ${gaps} ${gaps === 1 ? 'piece is' : 'pieces are'} missing.`) : '')
   return <AreaDraw rows={rows} cols={cols} cells={cells} alt={alt + more} />
-}
-
-const XL = 108, UL = 30, AX0 = 62, AY0 = 44
-
-/** The area model of (x + a)(x + b) as tiles; `shown` says which regions carry their area label. (Legacy: LessonFigure's switch, removed in wave 4.) */
-export function AreaModel({ a, b, shown, onReveal, lang }: { a: number; b: number; shown: string[]; onReveal?: (id: string) => void; lang: 'en' | 'es' }) {
-  const es = lang === 'es'
-  const W = XL + b * UL, H = XL + a * UL
-  const regions = [
-    { id: 'x2', x: AX0, y: AY0, cols: [XL], rows: [XL], text: 'x · x = x²', name: es ? 'x por x' : 'x times x' },
-    { id: 'xb', x: AX0 + XL, y: AY0, cols: Array(b).fill(UL), rows: [XL], text: `x · ${b} = ${b}x`, name: es ? `x por ${b}` : `x times ${b}` },
-    { id: 'ax', x: AX0, y: AY0 + XL, cols: [XL], rows: Array(a).fill(UL), text: `${a} · x = ${a}x`, name: es ? `${a} por x` : `${a} times x` },
-    { id: 'ab', x: AX0 + XL, y: AY0 + XL, cols: Array(b).fill(UL), rows: Array(a).fill(UL), text: `${a} · ${b} = ${a * b}`, name: es ? `${a} por ${b}` : `${a} times ${b}` },
-  ]
-  const fill = (id: string) => id === 'x2' ? 'var(--info-soft)' : id === 'ab' ? 'var(--accent2-soft)' : 'var(--accent-soft)'
-  return <svg viewBox={`0 0 ${AX0 + W + 16} ${AY0 + H + 12}`} className="figsvg ia-svg ia-area" role={onReveal ? 'group' : 'img'}
-    aria-label={es ? `Rectángulo de área de (x + ${a})(x + ${b})` : `Area rectangle for (x + ${a})(x + ${b})`}>
-    <g fontSize="15" fill="var(--ink)" textAnchor="middle">
-      <text x={AX0 + XL / 2} y={AY0 - 12} fontStyle="italic">x</text>
-      {Array.from({ length: b }, (_, i) => <text key={i} x={AX0 + XL + UL * i + UL / 2} y={AY0 - 12}>1</text>)}
-      <text x={AX0 - 16} y={AY0 + XL / 2 + 5} fontStyle="italic">x</text>
-      {Array.from({ length: a }, (_, i) => <text key={i} x={AX0 - 16} y={AY0 + XL + UL * i + UL / 2 + 5}>1</text>)}
-    </g>
-    {regions.map(r => {
-      const on = shown.includes(r.id)
-      const w = r.cols.reduce((s, c) => s + c, 0), h = r.rows.reduce((s, c) => s + c, 0)
-      return <g key={r.id} className={onReveal ? 'ia-region' : undefined} role={onReveal ? 'button' : undefined} tabIndex={onReveal ? 0 : undefined}
-        aria-pressed={onReveal ? on : undefined} aria-label={onReveal ? r.name : undefined} onClick={onReveal && (() => onReveal(r.id))} onKeyDown={onReveal && keyGo(() => onReveal(r.id))}>
-        {r.rows.map((rh, ri) => r.cols.map((cw, ci) => <rect key={ri + '-' + ci} x={r.x + r.cols.slice(0, ci).reduce((s, c) => s + c, 0)} y={r.y + r.rows.slice(0, ri).reduce((s, c) => s + c, 0)}
-          width={cw} height={rh} fill={on ? fill(r.id) : 'var(--surface-2)'} stroke={on ? 'var(--ink)' : 'var(--muted)'} strokeWidth="1.5" strokeDasharray={on ? undefined : '4 3'} />))}
-        <rect className="ia-ring" x={r.x + 3} y={r.y + 3} width={w - 6} height={h - 6} fill="none" />
-        <text x={r.x + w / 2} y={r.y + h / 2 + 6} textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--ink)" stroke={on ? fill(r.id) : 'var(--surface-2)'} strokeWidth="4" paintOrder="stroke">{on ? r.text : '?'}</text>
-      </g>
-    })}
-  </svg>
-}
-
-/** Legacy figure (the per-skill switch in LessonFigure, removed in wave 4): groups of x + 2. */
-export function TilesFig({ groups, groupLabel, result }: { groups: number; groupLabel: string; result: string }) {
-  const ACC = 'var(--accent)', AMB = 'var(--accent2)'
-  return <svg viewBox="0 0 400 140" className="figsvg ia-svg" role="img">
-    {Array.from({ length: groups }, (_, g) => <g key={g}><rect x={10 + g * 130} y="10" width="120" height="78" rx="7" fill="var(--paper)" stroke="var(--line)" /><rect x={22 + g * 130} y="20" width="34" height="58" rx="3" fill="var(--accent-soft)" stroke={ACC} strokeWidth="1.5" /><text x={39 + g * 130} y="55" textAnchor="middle" fontSize="16" fontWeight="700" fontStyle="italic" fill="var(--ink)">x</text>{[0, 1].map(u => <g key={u}><rect x={64 + g * 130 + u * 30} y="20" width="26" height="26" rx="3" fill="var(--accent2-soft)" stroke={AMB} strokeWidth="1.5" /><text x={77 + g * 130 + u * 30} y="38" textAnchor="middle" fontSize="15" fill="var(--ink)">1</text></g>)}<text x={70 + g * 130} y="108" textAnchor="middle" fontSize="16" fill="var(--ink)">{groupLabel}</text></g>)}
-    <text x="200" y="134" textAnchor="middle" fontSize="17" fontWeight="700" fill={ACC}>{result}</text>
-  </svg>
 }

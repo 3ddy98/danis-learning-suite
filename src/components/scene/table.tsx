@@ -67,16 +67,3 @@ export function MappingScene({ scene, lang, alt }: { scene: Extract<Scene, { kin
         stroke={flag.includes(a) ? 'var(--bad)' : 'var(--ink)'} strokeDasharray={flag.includes(a) ? '6 4' : undefined} />)}
   </svg>
 }
-
-/** Legacy figure (the per-skill switch in LessonFigure, removed in wave 4): numbered steps, each title above its bubble. */
-export function FlowFig({ steps }: { steps: { title: string; body: string }[] }) {
-  const ROW = 84, AMB = 'var(--accent2)', ACC = 'var(--accent)'
-  return <svg viewBox={`0 0 400 ${steps.length * ROW}`} className="figsvg ia-svg" role="img">
-    {steps.map((s, i) => <g key={i}>
-      <text x="200" y={18 + i * ROW} textAnchor="middle" fontSize="16" fontWeight="700" fill={AMB}>{`${i + 1}. ${s.title}`}</text>
-      <rect x="6" y={28 + i * ROW} width="388" height="42" rx="7" fill={i === steps.length - 1 ? 'var(--accent-soft)' : 'var(--paper)'} stroke={ACC} strokeWidth="1.8" />
-      <text x="200" y={55 + i * ROW} textAnchor="middle" fontSize="16" fontWeight={i === steps.length - 1 ? 700 : 500} fill="var(--ink)">{s.body}</text>
-      {i < steps.length - 1 && <path d={`M200 ${71 + i * ROW} v10 m0 0 l-5 -6 m5 6 l5 -6`} stroke={AMB} strokeWidth="2.5" fill="none" />}
-    </g>)}
-  </svg>
-}

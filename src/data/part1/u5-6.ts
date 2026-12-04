@@ -774,13 +774,13 @@ const GCF: Example[] = [
       {
         op: 'rewrite', do: L('Find the GCF, 3x, and write each term as 3x times something', 'Halla el MCD, 3x, y escribe cada término como 3x por algo'), focus: '3x² − 6x', math: '3x · x − 3x · 2',
         why: L('3 divides 3 and 6, and both terms have x (lowest power x¹): the GCF is 3x. The minus sign stays between the terms.', '3 divide a 3 y a 6, y los dos términos tienen x (menor potencia x¹): el MCD es 3x. El signo menos se queda entre los términos.'),
-        scene: { kind: 'area', rows: ['3x'], cols: ['x', '−2'], cells: [['3x · x', '3x · (−2)']] },
+        scene: { kind: 'area', rows: ['x', '−2'], cols: ['3x'], cells: [['3x · x'], ['3x · (−2)']] },
         alts: [{ do: L('Use 3x² as the GCF', 'Usa 3x² como MCD'), why: L('6x has only one x, so the power both terms share is x¹: the GCF is 3x.', '6x tiene una sola x, así que la potencia que comparten es x¹: el MCD es 3x.') }],
       },
       {
         op: 'factor', do: L('Take 3x out in front of a bracket', 'Saca 3x delante de un paréntesis'), math: '3x(x − 2)',
-        why: L('3x leaves x from the first term and −2 from the second. In the picture, 3x is the height of the box and x − 2 its width.', '3x deja x del primer término y −2 del segundo. En el dibujo, 3x es la altura de la caja y x − 2 su anchura.'),
-        scene: { kind: 'area', rows: ['3x'], cols: ['x', '−2'], cells: [['3x²', '−6x']] },
+        why: L('3x leaves x from the first term and −2 from the second. In the picture, 3x is the width of the box and x − 2 its height.', '3x deja x del primer término y −2 del segundo. En el dibujo, 3x es la anchura de la caja y x − 2 su altura.'),
+        scene: { kind: 'area', rows: ['x', '−2'], cols: ['3x'], cells: [['3x²'], ['−6x']] },
         alts: [{ do: L('Write 3x(x + 2)', 'Escribe 3x(x + 2)'), why: L('The second term is −6x, and −6x ÷ 3x = −2: the minus stays.', 'El segundo término es −6x, y −6x ÷ 3x = −2: el menos se queda.') }],
       },
     ],

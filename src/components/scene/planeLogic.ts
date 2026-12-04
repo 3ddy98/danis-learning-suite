@@ -50,19 +50,12 @@ export type GraphMode =
   | { mode: 'discriminant'; start: Fn }
 export type GraphCfg = GraphMode & { win: { x: XY; y: XY } }
 
-const n = (v: Param, d = 0) => (typeof v === 'number' ? v : d)
 const line = (m: number, b: number): Fn => ({ type: 'line', m, b })
 
-/** The config in its new shape. Part 1's old configs still work: { mode: 'point', targetX, targetY } and
- *  { targetM, targetB, m, b, fixedM?, fixedB? } (a line to match; with fixedM, a second line to cross). */
+/** The config with its window. In point mode x and y are the target point, so the window stays ±6. */
 export function graphCfg(p: Record<string, Param>): GraphCfg {
   const range = (v: Param) => (Array.isArray(v) && v.length === 2 ? v as XY : undefined)
-  let c: GraphMode
-  if (p.mode === 'point') c = { mode: 'point', x: n(p.x, n(p.targetX, 3)), y: n(p.y, n(p.targetY, 2)) }
-  else if (p.mode === undefined) {
-    const target = line(n(p.targetM, n(p.target, 2)), n(p.targetB)), start = line(n(p.m, 1), n(p.b))
-    c = typeof p.fixedM === 'number' ? { mode: 'system', fixed: line(p.fixedM, n(p.fixedB)), target, start } : { mode: 'line', target, start, handles: 'intercept', stairs: true }
-  } else c = p as unknown as GraphMode
+  const c = p as unknown as GraphMode
   // What must be on screen decides the window when the config gives none.
   const pts: XY[] = c.mode === 'fit' || c.mode === 'curve' ? [...(c.points ?? [])]
     : c.mode === 'segments' ? c.path

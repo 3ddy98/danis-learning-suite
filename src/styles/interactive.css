@@ -37,17 +37,12 @@
 .ia-seglabel{font-weight:600;flex-basis:100%;font-size:var(--fs-sm);color:var(--muted)}
 
 /* ---------- diagrams ---------- */
-.ia-svg{max-width:520px;font-family:var(--font-ui);user-select:none;-webkit-user-select:none;overflow:visible}
-.ia-nl{max-width:560px}
-.ia-area{max-width:380px}
 .ia-drag,.ia-hit,.ia-handle{touch-action:none}
 .ia-hit{cursor:pointer}
 .ia-handle{cursor:grab;outline:none}
 .ia-handle:active{cursor:grabbing}
 .ia-ring{fill:none;stroke:var(--accent2);stroke-width:3;opacity:0}
-.ia-handle:focus-visible .ia-ring,.ia-region:focus-visible .ia-ring{opacity:1}
-.ia-region{cursor:pointer;outline:none}
-.ia-region:hover rect{stroke:var(--ink)}
+.ia-handle:focus-visible .ia-ring{opacity:1}
 
 /* Balance Lab and Expression Lab are styled in ops.css (tools, move log) and scene.css (the scale). */
 .ia-rewrites{text-align:center;font-size:var(--fs-lg)}

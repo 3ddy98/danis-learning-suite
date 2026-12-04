@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { L, type Lang, type Param } from '../../../types'
-import { num as param, str, useReport, type EngineProps } from '../util'
+import { str, useReport, type EngineProps } from '../util'
 import { AreaDraw, TilesDraw, type AreaCell } from '../../scene/tiles'
 import { factorPairs, factorText, fillLine, gapTiles, linear, poly, productText, regions, termsText, tileText, type RegionId, type TileKind } from '../../scene/tileLogic'
 import { num } from '../../scene/logic'
@@ -21,8 +21,8 @@ const X = 2
 export function Area(props: EngineProps) {
   const p = props.cfg.params
   const pair = (v: Param, d: [number, number]) => (Array.isArray(v) && v.length === 2 && v.every(n => typeof n === 'number') ? v as [number, number] : d)
-  // The new config is f1 = [a, c], f2 = [b, d] for (ax + c)(bx + d); lessons 6.2 and 6.4 still give { a, b } for (x + a)(x + b).
-  const [a, c] = pair(p.f1, [1, param(p.a, 2)]), [b, d] = pair(p.f2, [1, param(p.b, 3)])
+  // f1 = [a, c], f2 = [b, d] for (ax + c)(bx + d).
+  const [a, c] = pair(p.f1, [1, 2]), [b, d] = pair(p.f2, [1, 3])
   // shortcut: factoring needs positive c and d (no zero pairs to add); other factor configs play as products.
   return str(p.ask) === 'factors' && c > 0 && d > 0 ? <Factors {...props} f={[a, c, b, d]} /> : <Product {...props} f={[a, c, b, d]} />
 }

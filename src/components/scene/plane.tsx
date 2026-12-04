@@ -1,81 +1,12 @@
 import { useId, type ReactNode } from 'react'
 import type { Fn, Lang, Scene } from '../../types'
-import { gx, gy, O, R, U } from '../interactive/util'
-import { fmt, labelX } from '../../interactiveLogic'
+import { fmt } from '../../interactiveLogic'
 import { fnAt, num, sampleFn, toneVar, txt } from './logic'
 import { A, B, describeMore, frame, niceStep, pointTones, type Frame } from './planeLogic'
-
-/* ---------- The fixed ±6 plane shared with the Graph engine (moved here from interactive/Graph.tsx) ---------- */
-
-/** Coordinate plane, ±6 units; lines are clipped to the plot, never clamped. */
-export function Plane({ label, lines, children, interactive = false, className = '', yScale = 1 }: { label: string; lines?: ReactNode; children?: ReactNode; interactive?: boolean; className?: string; yScale?: number }) {
-  const clip = 'plot' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  const ticks = Array.from({ length: 2 * R + 1 }, (_, i) => i - R)
-  return <svg viewBox="0 0 400 400" className={`figsvg ia-svg ia-plane ${className}`} role={interactive ? 'group' : 'img'} aria-label={label}>
-    <defs><clipPath id={clip}><rect x={gx(-R)} y={gy(R)} width={2 * R * U} height={2 * R * U} /></clipPath></defs>
-    {ticks.map(v => <g key={v} stroke="var(--line)">
-      <line x1={gx(v)} y1={gy(R)} x2={gx(v)} y2={gy(-R)} />
-      <line x1={gx(-R)} y1={gy(v)} x2={gx(R)} y2={gy(v)} />
-    </g>)}
-    <path d={`M${gx(-R)} ${O} H392 M${O} ${gy(-R)} V8`} stroke="var(--ink)" strokeWidth="2" />
-    <path d={`M394 ${O} l-10 -5 v10 z M${O} 6 l-5 10 h10 z`} fill="var(--ink)" />
-    <g fontSize="16" fill="var(--muted)">
-      {ticks.filter(v => v && v % 2 === 0 && Math.abs(v) < R).map(v => <g key={v}>
-        <text x={gx(v)} y={O + 20} textAnchor="middle">{fmt(v)}</text>
-        <text x={O - 7} y={gy(v) + 5} textAnchor="end">{fmt(v * yScale)}</text>
-      </g>)}
-    </g>
-    <text x="384" y={O - 10} fontSize="18" fontWeight="700" fontStyle="italic" fill="var(--ink)">x</text>
-    <text x={O + 10} y="20" fontSize="18" fontWeight="700" fontStyle="italic" fill="var(--ink)">y</text>
-    <g clipPath={`url(#${clip})`}>{lines}</g>
-    {children}
-  </svg>
-}
-
-/** The true line y = mx + b, drawn past the plot edges; the Plane's clip path trims it. */
-export function Line({ m, b, color = 'var(--accent)', dashed = false, width = 3 }: { m: number; b: number; color?: string; dashed?: boolean; width?: number }) {
-  const x = R + 1
-  return <line x1={gx(-x)} y1={gy(-m * x + b)} x2={gx(x)} y2={gy(m * x + b)} stroke={color} strokeWidth={width} strokeDasharray={dashed ? '8 6' : undefined} strokeLinecap="round" />
-}
 
 /** A text label with a paper-coloured halo so it stays readable over grid lines. */
 export function Label({ x, y, children, color = 'var(--ink)', anchor = 'start' }: { x: number; y: number; children: ReactNode; color?: string; anchor?: 'start' | 'middle' | 'end' }) {
   return <text x={x} y={y} textAnchor={anchor} fontSize="17" fontWeight="700" fill={color} stroke="var(--paper)" strokeWidth="4" paintOrder="stroke">{children}</text>
-}
-
-/** A line's name placed on the clear side of the line, inside the plot. `at` picks the x it sits next to. */
-export function LineLabel({ m, b, color, text, at }: { m: number; b: number; color: string; text: string; at?: number }) {
-  const lx = at ?? labelX(m, b, R), px = gx(lx), py = gy(m * lx + b)
-  return px + 12 + text.length * 9.5 <= 394
-    ? <Label x={px + 12} y={py + (m > 0 ? 18 : -8)} color={color}>{text}</Label>
-    : <Label x={px - 12} y={py + (m >= 0 ? -12 : 24)} anchor="end" color={color}>{text}</Label>
-}
-
-/** Rise/run labels: "rise m" beside the vertical leg at x = 1, "run 1" on the side of the horizontal leg away from the line. */
-export function RiseRunLabels({ m, b, es }: { m: number; b: number; es: boolean }) {
-  // A paper tag behind each label keeps it readable where it crosses an axis or tick numbers.
-  const tag = (x: number, y: number, text: string) => <g>
-    <rect x={x - 3} y={y - 15} width={text.length * 9.5 + 6} height="20" rx="3" fill="var(--paper)" opacity="0.9" />
-    <Label x={x} y={y} color="var(--accent2)">{text}</Label>
-  </g>
-  return <>
-    {m !== 0 && tag(gx(1) + 12, gy(b + m / 2) + 6, `${es ? 'subida' : 'rise'} ${fmt(m)}`)}
-    {tag(gx(0) + 14, gy(b) + (m < 0 ? -8 : 22), es ? 'avance 1' : 'run 1')}
-  </>
-}
-
-/** Legacy figure (the per-skill switch in LessonFigure, removed in wave 4): lines, a point, a rise/run triangle, a small table. */
-export function GraphFig({ lines, point, riseRun, table, yScale, lang }: { lines: { m: number; b: number; color?: string; label: string; at?: number }[]; point?: { x: number; y: number; label: string; pos?: 'left' | 'below' | 'upleft' | 'upright' }; riseRun?: boolean; table?: boolean; yScale?: number; lang: Lang }) {
-  const l0 = lines[0], es = lang === 'es', ACC = 'var(--accent)', AMB = 'var(--accent2)'
-  return <Plane yScale={yScale} label={lines.map(l => l.label).join(', ') || (point?.label ?? '')} lines={<>
-    {lines.map((l, i) => <Line key={i} m={l.m} b={l.b} color={l.color || ACC} />)}
-    {riseRun && <path d={`M${gx(0)} ${gy(l0.b)} H${gx(1)} V${gy(l0.b + l0.m)}`} stroke={AMB} strokeWidth="3" fill="none" />}
-  </>}>
-    {lines.map((l, i) => <LineLabel key={i} m={l.m} b={l.b} at={l.at} color={l.color || ACC} text={l.label} />)}
-    {riseRun && <RiseRunLabels m={l0.m} b={l0.b} es={es} />}
-    {point && <g><circle cx={gx(point.x)} cy={gy(point.y)} r="7" fill={AMB} stroke="var(--card)" strokeWidth="2" /><Label x={gx(point.x) + ({ left: -12, upleft: -12, below: 0, upright: 12 }[point.pos!] ?? 12)} y={gy(point.y) + ({ left: 6, upleft: -10, below: 30, upright: -8 }[point.pos!] ?? 20)} anchor={point.pos === 'below' ? 'middle' : point.pos === 'left' || point.pos === 'upleft' ? 'end' : 'start'} color={AMB}>{point.label}</Label></g>}
-    {table && <g fontSize="16"><rect x="24" y="24" width="130" height="84" rx="4" fill="var(--card)" stroke="var(--line)" />{[['x', '0', '1', '2'], ['y', '10', '25', '40']].map((r, ri) => r.map((c, ci) => <text key={ri + '-' + ci} x={36 + ci * 34} y={54 + ri * 34} fontWeight={ci === 0 ? 700 : 400} fill="var(--ink)">{c}</text>))}<Label x={24} y={132} color={AMB}>{es ? '+15 por paso' : '+15 each step'}</Label></g>}
-  </Plane>
 }
 
 /* ---------- The plane scene: any window, any function ---------- */
@@ -213,7 +144,7 @@ export function PlaneScene({ scene, lang, alt, children }: { scene: PlaneS; lang
   </svg>
 }
 
-/** Label with a paper halo, as on the legacy plane. */
+/** A plane label (scn-label draws its paper halo). */
 function PlaneLabel(props: { x: number; y: number; anchor: 'start' | 'middle' | 'end'; color: string; children: ReactNode }) {
   return <text x={props.x} y={props.y} textAnchor={props.anchor} className="scn-label" fill={props.color}>{props.children}</text>
 }

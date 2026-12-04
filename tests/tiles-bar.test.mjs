@@ -6,7 +6,6 @@ import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
 const T = await import('../src/components/scene/tileLogic.ts')
-const { DEFAULT_SCENES } = await import('../src/components/interactive/phrases/scenes.ts')
 const { allLessons } = await import('../src/data/topics.ts')
 
 const terms = list => list.map(s => T.parseTile(s))
@@ -71,7 +70,10 @@ test('squares, the crossing and the usage step', () => {
 })
 
 test('phrase slots fill the equation', () => {
-  const sc = DEFAULT_SCENES[0]
+  const L = (en, es) => ({ en, es })
+  const sc = { say: L('Splitting a bill', 'Dividir una cuenta'), build: '4x = 86', unknown: L('what each friend pays', 'lo que paga cada amigo'),
+    parts: [{ text: L('Four friends', 'Cuatro amigos'), sym: '4' }, { text: L('each pay the same share,', 'pagan la misma parte cada uno,'), sym: 'x' },
+      { text: L('and together that makes', 'y entre todos eso hace') }, { text: L('the $86 bill.', 'la cuenta de $86.'), sym: '86' }] }
   const slots = T.phraseSlots(sc.build, sc.parts.map(p => p.sym))
   const none = sc.parts.map(() => false)
   assert.equal(T.slotLine(sc.build, slots, none), '? = ?')
@@ -95,14 +97,14 @@ const CHECKS = {
   tiles: (p, goal) => {
     const mode = p.mode ?? 'build'
     if (mode === 'build') {
-      const k = p.k ?? p.groups, x = p.x ?? p.xt / p.groups, u = p.u ?? p.ut / p.groups
+      const { k, x, u } = p
       const extra = [{ k: 'x', c: p.extra?.x ?? 0 }, { k: 'u', c: p.extra?.u ?? 0 }].filter(t => t.c)
       assert.ok(Number.isInteger(k) && k >= 2 && [x, u, ...extra.map(t => t.c)].every(Number.isInteger), 'whole groups and extra tiles')
       assert.ok(goal.includes(T.buildText(k, x, u, extra)), `goal names ${T.buildText(k, x, u, extra)}`)
     } else if (mode === 'combine') {
       assert.ok((p.terms ?? []).every(s => T.parseTile(String(s))), 'terms are tiles')
     } else if (mode === 'area') {
-      const [a, c] = p.f1 ?? [1, p.a], [b, d] = p.f2 ?? [1, p.b]
+      const [a, c] = p.f1, [b, d] = p.f2
       const A = a * b, B = a * d + b * c, C = c * d
       if (p.ask === 'factors') {
         assert.ok(c > 0 && d > 0, 'factors needs positive whole numbers')
@@ -128,21 +130,20 @@ const CHECKS = {
   budget: (p, goal) => {
     const fixed = p.fixed ?? 0
     if (p.mode === 'equation') {
-      const x = ((p.total ?? p.target) - fixed) / p.per
+      const x = (p.total - fixed) / p.per
       assert.ok(x > 0 && Number.isInteger(x), `whole answer, got ${x}`)
-      assert.ok(goal.includes(`$${p.total ?? p.target}`), 'goal names the total')
+      assert.ok(goal.includes(`$${p.total}`), 'goal names the total')
     } else if (p.mode === 'ceiling') {
-      assert.ok(Math.floor(((p.limit ?? p.target) - fixed) / p.per) >= 1, 'at least one fits')
-      assert.ok(goal.includes(`$${p.limit ?? p.target}`), 'goal names the limit')
+      assert.ok(Math.floor((p.limit - fixed) / p.per) >= 1, 'at least one fits')
+      assert.ok(goal.includes(`$${p.limit}`), 'goal names the limit')
     } else if (p.mode === 'compare') {
-      const a = p.a ?? { fixed: 30, per: 0.1 }, b = p.b ?? { fixed: 50, per: 0.05 }
-      const cross = T.crossing(a, b)
+      const cross = T.crossing(p.a, p.b)
       assert.ok(cross && cross.x > 0, 'the plans cross')
       assert.ok(close(cross.x % T.usageStep(cross.x), 0), 'the stepper lands on the crossing')
-      if (!p.a && p.target !== undefined) assert.equal(cross.x, p.target)
+      assert.ok(en(p.unit).trim(), 'the usage has a unit')
     } else assert.fail(`unknown budget mode ${p.mode}`)
   },
-  translate: p => (p.scenes ?? DEFAULT_SCENES).forEach(sceneOk),
+  translate: p => { assert.ok(p.scenes?.length, 'scenes'); p.scenes.forEach(sceneOk) },
 }
 
 test('every Tile Lab, Bar Model and Phrase Builder config adds up', () => {
@@ -154,10 +155,4 @@ test('every Tile Lab, Bar Model and Phrase Builder config adds up', () => {
     try { CHECKS[ia.kind](ia.params ?? {}, en(ia.goal).replace(/\\[a-z]+/g, '')) } catch (e) { e.message = `${lesson.id}: ${e.message}`; throw e }
   }
   assert.ok(n >= 13, `found ${n} lessons`)
-})
-
-test('the default phrase scenes solve to sensible numbers', () => {
-  DEFAULT_SCENES.forEach(sceneOk)
-  const solve = b => { const [l, r] = b.split(' = '); return /x$/.test(l) && l !== 'x' ? Number(r) / Number(l.slice(0, -1)) : Function(`return ${r.replace('×', '*')}`)() }
-  assert.deepEqual(DEFAULT_SCENES.map(s => solve(s.build)), [21.5, 1.4, 450, 3, 20])
 })

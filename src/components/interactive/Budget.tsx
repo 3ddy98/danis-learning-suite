@@ -11,8 +11,7 @@ import { useLab } from './tiles/lab'
 /* Bar Model: the word problem as a tape. A fixed-fee block (amber) plus the per-unit part (teal), whose equation is
    written from the bar in the same colours. equation: take the fee off the bar and the total, then cut the rest into
    per-unit blocks. ceiling: the same against a limit line the bar must not cross. compare: two plans' bars side by side
-   as the usage grows, with the crossing marked on a small graph. Configs: docs/BUILD-PLAN.md section 6; lessons 2.4,
-   3.4 and 5.4's old configs (target, fixed, per) still work. */
+   as the usage grows, with the crossing marked on a small graph. Configs: docs/BUILD-PLAN.md section 6. */
 
 export default function Budget(props: EngineProps) {
   return str(props.cfg.params.mode, 'equation') === 'compare' ? <Compare {...props} /> : <Solve {...props} />
@@ -24,7 +23,7 @@ function Solve({ cfg, lang, finish, onState }: EngineProps) {
   const es = lang === 'es', p = cfg.params
   const ceiling = str(p.mode) === 'ceiling'
   const fixed = param(p.fixed, 0), per = param(p.per, 10)
-  const R = ceiling ? param(p.limit, param(p.target, 60)) : param(p.total, param(p.target, 60))
+  const R = ceiling ? param(p.limit, 60) : param(p.total, 60)
   const rel = ceiling ? '≤' : '='
   const rest = R - fixed, ans = rest / per, whole = Math.floor(ans + 1e-9)
   const ansText = termText({ c: ans, v: '' })
@@ -83,14 +82,11 @@ function Solve({ cfg, lang, finish, onState }: EngineProps) {
 
 /* ---------- compare: two plans ---------- */
 
-const plan = (v: Param, d: { fixed: number; per: number }) =>
-  v && typeof v === 'object' && !Array.isArray(v) && 'fixed' in v ? { fixed: param(v.fixed as Param, d.fixed), per: param(v.per as Param, d.per) } : d
+const plan = (v: Param) => { const q = v as Record<string, Param>; return { fixed: param(q.fixed), per: param(q.per) } }
 
 function Compare({ cfg, lang, finish, onState }: EngineProps) {
   const es = lang === 'es', p = cfg.params
-  // Lesson 5.4's old config carried no plans: its two phone plans are the default.
-  const A = plan(p.a, { fixed: 30, per: 0.1 }), B = plan(p.b, { fixed: 50, per: 0.05 })
-  const u = p.unit && typeof p.unit === 'object' && 'en' in p.unit ? (p.unit as LText) : L('minutes', 'minutos')
+  const A = plan(p.a), B = plan(p.b), u = p.unit as LText
   const cross = crossing(A, B) ?? { x: 10, cost: A.fixed + A.per * 10 }
   const step = usageStep(cross.x), top = Math.round((2 * cross.x) / step)
   const lab = useLab<number[]>([], lang)

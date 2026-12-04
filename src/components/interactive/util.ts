@@ -31,11 +31,6 @@ export function drag(move: (p: { x: number; y: number }) => void) {
   }
 }
 
-/** Coordinate plane geometry (Graph engine and lesson figures): ±R units, U SVG units per unit, origin at (O, O). */
-export const R = 6, U = 30, O = 200
-export const gx = (x: number) => O + x * U
-export const gy = (y: number) => O - y * U
-
 const narrowQuery = typeof window === 'undefined' ? null : window.matchMedia('(max-width: 600px)')
 /** True on phone-width screens, where number lines use a tighter viewBox so their labels stay large. */
 export function useNarrow() {

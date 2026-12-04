@@ -21,7 +21,7 @@ import { Cards, Pipe, Predict } from './machine/Pipe'
      input with two outputs.
    - sequence, power, growth: one step machine run again and again (+d, ×r, ÷base, ×(1 + rate)); predict each value,
      then (sequence) choose the nth-term rule and, with `classify`, label two tables linear or exponential.
-   Config: docs/BUILD-PLAN.md section 6; the old Part 1 configs are read by machineConfig. */
+   Config: docs/BUILD-PLAN.md section 6, read by machineConfig. */
 
 type Props = { lang: Lang; finish: () => void; onState: (s: unknown) => void }
 type Of<M extends MachineConfig['mode']> = Extract<MachineConfig, { mode: M }>
@@ -107,7 +107,7 @@ function Discover({ c, lang, finish, onState }: Props & { c: Of<'discover' | 'no
     }
     if (!sameRule(ops, c.ops, INPUTS)) return refuse(es ? 'Tu máquina encaja con todas las filas, pero no con otras entradas. Dale más entradas a la máquina misteriosa.' : 'Your machine fits every row, but not other inputs. Feed the mystery machine more inputs.')
     const last = runs[runs.length - 1]
-    setBuilt(true); setFb({ tone: 'good', text: <>{es ? 'Tu máquina da la misma salida que la misteriosa en cada fila: ' : 'Your machine gives the same output as the mystery one on every row: '}<Maths text={`${f ? `${f}(x)` : 'y'} = ${rule}`} />.</> })
+    setBuilt(true); setFb({ tone: 'good', text: <>{es ? 'Tu máquina da la misma salida que la misteriosa en cada fila: ' : 'Your machine gives the same output as the mystery one on every row: '}<span className="nowrap"><Maths text={`${f ? `${f}(x)` : 'y'} = ${rule}`} />.</span></> })
     setTried({ x: last.x, key: (tried?.key ?? 0) + 1 })
     setSaid(`${es ? 'La regla' : 'The rule'}: ${f ? `${f}(x)` : 'y'} = ${rule}. ${es ? 'Comprobación' : 'Check'}: ${check.math}.`)
     finish()

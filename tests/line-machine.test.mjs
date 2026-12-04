@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
-import { readSet, moveOf, inSet, sample, endsOf, absText, absLine, lineConfig, exampleFor, readOps, run, ruleText, ruleAt, sameRule, opText,
+import { readSet, moveOf, inSet, sample, endsOf, absText, absLine, lineConfig, readOps, run, ruleText, ruleAt, sameRule, opText,
   machineConfig, stepOp, stepCards, cardMiss, term, nthRules, ruleMiss, matches, frac, sup, sub } from '../src/components/scene/lineLogic.ts'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
@@ -47,27 +47,11 @@ test('test values, ends and membership', () => {
   assert.equal(absLine({ center: 1, dist: 2, region: 'eq', strict: false }), '|x − 1| = 2')
 })
 
-test('old Part 1 number line configs map onto the new modes', () => {
-  assert.deepEqual(lineConfig({ mode: 'place2', target: -4, target2: -6, min: -10, max: 10 }), { mode: 'place', min: -10, max: 10, targets: [-4, -6], distance: true })
-  assert.deepEqual(lineConfig({ mode: 'inequality', target: 2, min: -5, max: 10 }, 'Place the boundary for x > 2 and shade the solution side.'),
-    { mode: 'inequality', min: -5, max: 10, rel: '>', value: 2 })
-  const solve = lineConfig({ mode: 'inequality', target: -5, min: -10, max: 10 }, 'Solve −2x < 10 and place the new boundary on the line.')
-  assert.equal(solve.mode, 'solve')
-  assert.deepEqual(solve.example.steps.map(s => [s.sym, s.math]), [['÷(−2)', 'x > −5']])
-  assert.deepEqual(lineConfig({ mode: 'interval', target: -2, target2: 2, min: -6, max: 6 }), { mode: 'interval', min: -6, max: 6, from: -2, to: 2, closedFrom: true, closedTo: false })
+test('number line configs read into their modes', () => {
+  assert.deepEqual(lineConfig({ mode: 'place', targets: [-4, -6], distance: true, min: -10, max: 10 }), { mode: 'place', min: -10, max: 10, targets: [-4, -6], distance: true })
+  assert.deepEqual(lineConfig({ mode: 'interval', from: -2, to: 2, closedFrom: true, closedTo: false, min: -6, max: 6 }), { mode: 'interval', min: -6, max: 6, from: -2, to: 2, closedFrom: true, closedTo: false })
   assert.deepEqual(lineConfig({ mode: 'abs', min: -5, max: 11, center: 3, dist: 5, region: 'outside' }), { mode: 'abs', min: -5, max: 11, center: 3, dist: 5, region: 'outside', strict: false })
   assert.equal(lineConfig({ mode: 'inequality', rel: '≤', value: 4 }).rel, '≤')
-})
-
-test('generated inequality examples', () => {
-  const e = exampleFor('2x + 3 < 7')
-  assert.deepEqual(e.steps.map(s => [s.sym, s.focus, s.math]), [['−3', '+ 3', '2x < 4'], ['÷2', '2x', 'x < 2']])
-  assert.equal(e.check.math, '2(0) + 3 < 7')
-  const f = exampleFor('−4x − 2 ≥ 10')
-  assert.deepEqual(f.steps.map(s => s.math), ['−4x ≥ 12', 'x ≤ −3'])
-  assert.equal(f.check.math, '−4(−3) − 2 ≥ 10')
-  assert.equal(exampleFor('x + 4 ≤ 9').steps.length, 1)
-  assert.equal(exampleFor('x² < 4'), null)
 })
 
 test('machine pipelines', () => {
@@ -87,12 +71,12 @@ test('machine pipelines', () => {
   assert.equal(opText(['^', 2]), '²')
 })
 
-test('old Part 1 machine configs map onto the new modes', () => {
-  const d = machineConfig({ rule: '3x+2', a: 3, b: 2 })
+test('machine configs read into their modes', () => {
+  const d = machineConfig({ mode: 'discover', ops: [['×', 3], ['+', 2]], cards: [['×', 2], ['+', 2], ['−', 2]] })
   assert.equal(d.mode, 'discover')
   assert.deepEqual(d.ops, [['×', 3], ['+', 2]])
-  assert.deepEqual(d.cards, [['×', 3], ['+', 2], ['×', 2], ['+', 3], ['−', 2]])
-  assert.deepEqual(machineConfig({ rule: 'growth', a: 2, b: 3 }), { mode: 'growth', start: 100, rate: 0.05, years: 5 })
+  assert.deepEqual(d.cards, [['×', 3], ['+', 2], ['×', 2], ['−', 2]]) // the machine's own cards always among them, once
+  assert.deepEqual(machineConfig({ mode: 'growth', start: 100, rate: 0.05, years: 5 }), { mode: 'growth', start: 100, rate: 0.05, years: 5 })
   assert.deepEqual(machineConfig({ mode: 'relation', machines: [{ const: 5 }, { multi: true }, { ops: [['×', 2]] }] }).machines,
     [{ const: 5 }, { multi: true }, { ops: [['×', 2]] }])
   assert.deepEqual(machineConfig({ mode: 'sequence', kind: 'geom', a1: 3, r: 2 }), { mode: 'sequence', kind: 'geom', a1: 3, step: 2, classify: false })
@@ -145,7 +129,7 @@ const undo = sym => ({ '+': '−', '−': '+', '×': '÷', '÷': '×' })[sym[0]]
 test('every number line game is winnable and right', () => {
   const ids = []
   for (const l of games('numberline')) {
-    const c = lineConfig(l.interactive.params, l.interactive.goal.en)
+    const c = lineConfig(l.interactive.params)
     ids.push(`${l.id}:${c.mode}`)
     const inRange = (v, what) => assert.ok(v >= c.min && v <= c.max, `${l.id}: ${what} ${v} is off the line ${c.min}…${c.max}`)
     assert.ok(c.min < c.max, l.id)

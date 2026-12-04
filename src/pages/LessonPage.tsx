@@ -10,46 +10,12 @@ import MathText from '../components/MathText'
 import Icon from '../components/Icon'
 import LessonFigure from '../components/LessonFigure'
 import LearnVisual from '../components/LearnVisual'
-import AnimatedExample, { type AnimExample } from '../components/AnimatedExample'
 import ExamplePlayer from '../components/ExamplePlayer'
-import { EXTRA_EXAMPLES } from '../data/examples'
-import { STEPS, nextAfter, resumeStep, titlePool, type Step } from '../components/lesson/logic'
+import { STEPS, nextAfter, resumeStep, type Step } from '../components/lesson/logic'
 
-/** Example 1 is the lesson's own worked example. "Subtract 5: 3x = 15" splits into a step title and its line;
- *  a colon after an equation ("x = 8. Check: …") is not a title. */
-function buildExample1(example: NonNullable<Lesson['example']>, lang: Lang): AnimExample {
-  const split = (s: string) => {
-    const c = s.indexOf(':')
-    return c > 0 && !s.slice(0, c).includes('=') ? [s.slice(0, c), s.slice(c + 1).trim()] : ['', s]
-  }
-  return {
-    title: example.title,
-    answer: example.answer,
-    steps: example.steps.map(s => ({ title: { en: split(s.en)[0], es: split(s.es)[0] }, math: split(s[lang])[1] })),
-  }
-}
-
-function ExamplesStep({ lesson, lang }: { lesson: Lesson; lang: Lang }) {
-  const [idx, setIdx] = useState(0)
-  if (lesson.examples) return <section className="card"><ExamplePlayer examples={lesson.examples} lang={lang} /></section>
-  // Old format, until every lesson has `examples` (docs/BUILD-PLAN.md wave 4).
-  const all = [...(lesson.example ? [buildExample1(lesson.example, lang)] : []), ...(EXTRA_EXAMPLES[lesson.id] || [])]
-  if (!all.length) return <section className="card"><p className="muted">{lang === 'es' ? 'Los ejemplos resueltos de esta lección están en preparación.' : 'Worked examples for this lesson are on their way.'}</p></section>
-  const pool = titlePool(all)
-  return <section className="card">
-    {all.length > 1 && <div className="extabs" role="tablist" aria-label={t(lang, 'examples')}>
-      {all.map((_ex, n) => <button key={n} type="button" role="tab" aria-selected={idx === n} aria-controls="example-panel"
-        className={`extab ${idx === n ? 'on' : ''}`} onClick={() => setIdx(n)}>{t(lang, 'example')} {n + 1}</button>)}
-    </div>}
-    <div id="example-panel" role="tabpanel">
-      <AnimatedExample key={idx} example={all[idx]} lang={lang} pool={pool} />
-    </div>
-  </section>
-}
 /** The worked examples as the tutor reads them: each move in words with the line it gives. */
 function exampleText(lesson: Lesson, lang: Lang) {
-  if (!lesson.examples) return (lesson.example?.steps ?? []).map(x => x[lang]).join('\n')
-  return lesson.examples.map(ex => [ex.title[lang], ex.start, ...ex.steps.map(s => `${s.do[lang]}: ${s.math}`),
+  return (lesson.examples ?? []).map(ex => [ex.title[lang], ex.start, ...ex.steps.map(s => `${s.do[lang]}: ${s.math}`),
     ...(ex.check ? [`${lang === 'es' ? 'Comprobación' : 'Check'}: ${ex.check.math}`] : []), ex.answer[lang]].join('\n')).join('\n\n')
 }
 
@@ -186,7 +152,7 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
             <p className="callout"><Icon name="bulb" /> <strong>{t(lang, 'remember')}:</strong> <MathText text={lesson.callout[lang]} /></p>
           </section>}
 
-          {step === 'examples' && <ExamplesStep key={lesson.id} lesson={lesson} lang={lang} />}
+          {step === 'examples' && lesson.examples && <section className="card"><ExamplePlayer key={lesson.id} examples={lesson.examples} lang={lang} /></section>}
 
           {step === 'interact' && <Interactive cfg={lesson.interactive} lang={lang} onState={setIstate}
             onComplete={() => { setDoneNow(true); save({ interactiveDone: true }) }} />}

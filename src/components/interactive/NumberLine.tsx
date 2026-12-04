@@ -19,14 +19,14 @@ import Lab from './line/Lab'
      wrong choice is refused with a test value; abs draws two equal arrows from the centre.
    - solve: a worked example played as moves; the shading shows the values of the side with the letter, so each move
      slides or squeezes it, and dividing by a negative mirrors the line about 0 before the learner picks the new sign.
-   Config: docs/BUILD-PLAN.md section 6; old Part 1 configs are read by lineConfig. */
+   Config: docs/BUILD-PLAN.md section 6, read by lineConfig. */
 
 type Props = { lang: Lang; finish: () => void; onState: (s: unknown) => void }
 type Of<M extends LineConfig['mode']> = Extract<LineConfig, { mode: M }>
 type Step = Move & { do: LText }
 
 export default function NumberLine({ cfg, lang, finish, onState }: EngineProps) {
-  const [c] = useState(() => lineConfig(cfg.params, cfg.goal.en))
+  const [c] = useState(() => lineConfig(cfg.params))
   const p = { lang, finish, onState }
   return c.mode === 'place' ? <Place c={c} {...p} /> : c.mode === 'solve' ? <Solve c={c} {...p} /> : <Mark c={c} {...p} />
 }

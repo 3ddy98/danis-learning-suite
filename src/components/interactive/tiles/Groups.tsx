@@ -22,10 +22,7 @@ const X = 2 // the value checks substitute for x
 
 export function Build({ cfg, lang, finish, onState }: EngineProps) {
   const es = lang === 'es', p = cfg.params
-  // The new config is { k, x, u }; lesson 1.4's old one gives totals { groups, xt, ut }.
-  const old = p.k === undefined
-  const k = old ? param(p.groups, 3) : param(p.k, 3)
-  const gx = old ? param(p.xt, 3) / k : param(p.x, 1), gu = old ? param(p.ut, 6) / k : param(p.u, 2)
+  const k = param(p.k, 3), gx = param(p.x, 1), gu = param(p.u, 2)
   // extra { x?, u? }: tiles that arrive once the copies are made, so sorting collects like terms across terms.
   const e = p.extra && typeof p.extra === 'object' && !Array.isArray(p.extra) ? p.extra as Record<string, Param> : {}
   const ex = param(e.x, 0), eu = param(e.u, 0)

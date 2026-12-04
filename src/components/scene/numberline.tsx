@@ -141,16 +141,3 @@ export function NumberLineScene({ scene, lang, alt }: { scene: Extract<Scene, { 
     shade={scene.shade} hops={(scene.hops ?? []).map(h => ({ ...h, label: h.label === undefined ? undefined : txt(h.label, lang) }))}
     spans={(scene.spans ?? []).map(r => ({ ...r, label: txt(r.label, lang) }))} from={scene.mirror ? { k: -1 } : undefined} moveKey={key} />
 }
-
-/** Legacy figure (the per-skill switch in LessonFigure, removed in wave 4). */
-export function NumberLineFig({ min, max, marks, shadeFrom, shadeTo }: { min: number; max: number; marks: { v: number; label: string; closed?: boolean; color?: string }[]; shadeFrom?: number; shadeTo?: number }) {
-  const narrow = useNarrow(), W = narrow ? 300 : 400, ACC = 'var(--accent)'
-  const x = (v: number) => 26 + ((v - min) / (max - min)) * (W - 52)
-  const step = labelStep(min, max, narrow)
-  return <svg viewBox={`0 0 ${W} 96`} className="figsvg ia-svg ia-nl" role="img">
-    {shadeFrom !== undefined && shadeTo !== undefined && <rect x={x(shadeFrom)} y="44" width={x(shadeTo) - x(shadeFrom)} height="12" fill={ACC} opacity="0.35" />}
-    <line x1="8" y1="50" x2={W - 8} y2="50" stroke="var(--ink)" strokeWidth="2.5" /><path d={`M${W - 8} 50 l-10 -5 v10 z M8 50 l10 -5 v10 z`} fill="var(--ink)" />
-    {Array.from({ length: max - min + 1 }, (_, i) => min + i).map(v => <g key={v}><line x1={x(v)} y1="44" x2={x(v)} y2="56" stroke="var(--ink)" strokeWidth={v === 0 ? 2.5 : 1.5} />{v % step === 0 && <text x={x(v)} y="80" textAnchor="middle" fontSize="15" fill="var(--ink)">{fmt(v)}</text>}</g>)}
-    {marks.map((m, i) => <g key={i}><circle cx={x(m.v)} cy="50" r="8" fill={m.closed === false ? 'var(--card)' : (m.color || ACC)} stroke={m.color || ACC} strokeWidth="3" /><Label x={x(m.v)} y={30} anchor="middle" color={m.color || ACC}>{m.label}</Label></g>)}
-  </svg>
-}

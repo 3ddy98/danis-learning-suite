@@ -7,25 +7,26 @@ import { moveChoices } from '../ops/logic'
 import { phraseSlots, slotLine } from '../scene/tileLogic'
 import { LabView } from './tiles/kit'
 import { useLab } from './tiles/lab'
-import { DEFAULT_SCENES, type PhraseScene } from './phrases/scenes'
 
 /* Phrase Builder: an everyday sentence becomes its equation. First the learner names the unknown; then the sentence
    is a row of phrase chips, and tapping a phrase drops its symbol into the equation, where it sits in the same
-   colour as under its phrase. Config { scenes: [{ say, parts: [{ text, sym? }], unknown, build }] }; without one,
-   lesson 0.1's five situations. */
+   colour as under its phrase. Config { scenes: [{ say, parts: [{ text, sym? }], unknown, build }] }. */
+
+/** One situation: the sentence in phrases, each with the symbol it becomes in `build`; phrases without `sym` only
+ *  link the others. `unknown` is what x stands for. */
+interface PhraseScene { say: LText; parts: { text: LText; sym?: string }[]; unknown: LText; build: string }
 
 const isLText = (v: unknown): v is LText => !!v && typeof v === 'object' && typeof (v as LText).en === 'string' && typeof (v as LText).es === 'string'
-function readScenes(v: unknown): PhraseScene[] | null {
-  if (!Array.isArray(v)) return null
-  const ok = v.filter((s): s is PhraseScene => !!s && typeof s === 'object' && typeof s.build === 'string' && isLText(s.say) && isLText(s.unknown)
+function readScenes(v: unknown): PhraseScene[] {
+  return (Array.isArray(v) ? v : []).filter((s): s is PhraseScene => !!s && typeof s === 'object' && typeof s.build === 'string' && isLText(s.say) && isLText(s.unknown)
     && Array.isArray(s.parts) && s.parts.every((p: { text: unknown }) => isLText(p?.text)))
-  return ok.length ? ok : null
 }
 
 export default function Translate(props: EngineProps) {
   const es = props.lang === 'es'
-  const [scenes] = useState(() => readScenes(props.cfg.params.scenes) ?? DEFAULT_SCENES)
+  const [scenes] = useState(() => readScenes(props.cfg.params.scenes))
   const [i, setI] = useState(0)
+  if (!scenes.length) return null
   return <>
     <p className="muted small tb-round">{es ? 'Situación' : 'Situation'} {i + 1} / {scenes.length}</p>
     <Round key={i} {...props} sc={scenes[i]} next={i + 1 < scenes.length ? () => setI(i + 1) : undefined} />

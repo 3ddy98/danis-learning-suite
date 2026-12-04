@@ -6,8 +6,7 @@ import { CurveLab, DiscriminantLab, FitLab, TraceLab } from './graph/curves'
 
 /* Graph Lab: the coordinate plane, worked by hand. Every mode follows the engine pattern (docs/AUTHORING.md section 4):
    the picture is the plane scene with handles on top, the move log is the shared Ladder, every move is announced,
-   a refused move says why, and the check row ends the game. Configs: docs/BUILD-PLAN.md section 6; Part 1's old
-   { targetX, targetY } and { targetM, targetB, fixedM? } configs still work (planeLogic.graphCfg). */
+   a refused move says why, and the check row ends the game. Configs: docs/BUILD-PLAN.md section 6 (planeLogic.graphCfg). */
 export default function Graph({ cfg, lang, finish, onState }: EngineProps) {
   const c = graphCfg(cfg.params), p = { lang, finish, onState }
   switch (c.mode) {

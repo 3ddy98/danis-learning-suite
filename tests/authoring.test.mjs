@@ -8,11 +8,8 @@ registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } c
 const { TOPICS, allLessons } = await import('../src/data/topics.ts')
 
 const all = allLessons()
-// Units written in the new format: once their course is available, every lesson must have examples and a figure, with a
-// wrong move (alt) on every step. STRICT_CONTENT=1, which authors run while writing, holds every unit to that, Part 1 too
-// (the retrofit). Wave 4 makes it the default. Examples that exist are always checked.
-const NEW_FORMAT = new Set(['u7', 'u8', 'u9', 'u10', 'u11', 'u12'])
-const STRICT = process.env.STRICT_CONTENT === '1'
+// Every lesson, in every course, has 3 examples and a figure, with a wrong move (alt) on every step: the app reads
+// nothing else. (STRICT_CONTENT=1, which this used to need, is no longer read.)
 const KINDS = ['numberline', 'balance', 'graph', 'tiles', 'budget', 'machine', 'steps', 'translate']
 const OPS = ['both', 'evaluate', 'substitute', 'distribute', 'combine', 'factor', 'rewrite', 'split', 'eliminate', 'graph', 'check']
 const SCENES = ['balance', 'numberline', 'tiles', 'area', 'plane', 'table', 'flow', 'bar', 'mapping']
@@ -75,7 +72,8 @@ function sceneProblems(s, where) {
 }
 
 /** Problems with one worked example. */
-// strict (new-format units): every step also needs at least one authored wrong move, so predictions are real choices.
+// strict (every lesson; off only in the self-test below): every step also needs at least one authored wrong move,
+// so predictions are real choices.
 function exampleProblems(ex, where, strict = false) {
   const out = []
   const bad = msg => out.push(`${where}: ${msg}`)
@@ -145,18 +143,13 @@ test('quizzes: 5 questions, a valid answer, distinct choices, explanations in bo
 
 test('worked examples and figures follow the authoring rules', () => {
   const problems = []
-  for (const { topic, unit, lesson: l } of all) {
-    const required = STRICT || (NEW_FORMAT.has(unit.id) && topic.status === 'available')
-    if (l.examples || required) {
-      if (l.examples?.length !== 3) problems.push(`${l.id}: needs 3 examples, has ${l.examples?.length ?? 0}`)
-      ;(l.examples ?? []).forEach((ex, i) => problems.push(...exampleProblems(ex, `${l.id} example ${i + 1}`, STRICT || NEW_FORMAT.has(unit.id))))
-    }
-    if (l.figure || required) {
-      if (!l.figure) problems.push(`${l.id}: needs a figure`)
-      else {
-        problems.push(...sceneProblems(l.figure.scene, `${l.id} figure`))
-        if (!isLText(l.figure.caption)) problems.push(`${l.id}: figure caption in both languages`)
-      }
+  for (const { lesson: l } of all) {
+    if (l.examples?.length !== 3) problems.push(`${l.id}: needs 3 examples, has ${l.examples?.length ?? 0}`)
+    ;(l.examples ?? []).forEach((ex, i) => problems.push(...exampleProblems(ex, `${l.id} example ${i + 1}`, true)))
+    if (!l.figure) problems.push(`${l.id}: needs a figure`)
+    else {
+      problems.push(...sceneProblems(l.figure.scene, `${l.id} figure`))
+      if (!isLText(l.figure.caption)) problems.push(`${l.id}: figure caption in both languages`)
     }
   }
   assert.deepEqual(problems, [])

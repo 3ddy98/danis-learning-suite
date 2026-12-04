@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { L, type LText } from '../../types'
 import Icon from '../Icon'
 import Feedback, { type Fb } from './Feedback'
-import { num as param, str, useReport, type EngineProps } from './util'
-import { fmt, term } from '../../interactiveLogic'
+import { str, useReport, type EngineProps } from './util'
 import Ladder, { type Move } from '../ops/Ladder'
 import Maths from '../ops/Maths'
 import Announce from '../ops/Announce'
@@ -13,7 +12,7 @@ import { addTo, isolated, num, parseTerm, sideAt, sideText, solve, splitPan, ter
 /* Balance Lab: the equation as a scale, solved by hand. Tap a block to lift it off one pan: the beam tips and the
    matching amount on the other pan pulses until you take it too. The tray adds a weight to both pans (a negative
    cancels as a zero pair); splitting shares both pans into equal groups and keeps one. Every move goes into the
-   ladder, the same one the worked examples use. Config { left, right, solveFor? } or the old { a, b, c, a2 }. */
+   ladder, the same one the worked examples use. Config { left, right, solveFor? }. */
 
 type Pans = [Term[], Term[]]
 type Step = Move & { do: LText }
@@ -21,9 +20,7 @@ interface Motion { above?: [Above[], Above[]]; groups?: number; rest?: [string[]
 
 function startPans(p: EngineProps['cfg']['params']): Pans {
   const list = (v: unknown) => (Array.isArray(v) ? v : []).map(s => parseTerm(String(s))).filter((t): t is Term => !!t && t.c !== 0)
-  if (Array.isArray(p.left) || Array.isArray(p.right)) return [list(p.left), list(p.right)]
-  // The old shorthand a·x + b = a2·x + c (lessons 2.1, 2.3, 5.2, 5.3).
-  return [list([term(param(p.a, 2)), fmt(param(p.b, 0))]), list([term(param(p.a2, 0)), fmt(param(p.c, 10))])]
+  return [list(p.left), list(p.right)]
 }
 const eq = (p: Pans) => `${sideText(p[0])} = ${sideText(p[1])}`
 const neg = (t: Term): Term => ({ c: -t.c, v: t.v })
@@ -173,10 +170,11 @@ export default function Balance({ cfg, lang, finish, onState }: EngineProps) {
       if (t.v !== unknown) return [{ text: termText(t) }]
       return Number.isInteger(t.c) && t.c >= 1 && t.c <= 6 ? Array.from({ length: t.c }, () => ({ text: w })) : [{ text: num(weight(t)) }]
     })
-    const live = !solved && !uneven
     return shown[s].flatMap((t, i): PanItem[] => {
       const text = termText(t), name = `${text}, ${es ? (s ? 'platillo derecho' : 'platillo izquierdo') : (s ? 'right pan' : 'left pan')}`
-      const base: PanItem = { text, name, take: live ? () => tap(s, i) : undefined, shake: shake === `${s}-${i}` }
+      // After a refused split the pans show one group; a tap takes the whole term of that kind from the real pan.
+      const at = uneven ? pans[s].findIndex(q => q.v === t.v) : i
+      const base: PanItem = { text, name, take: solved ? undefined : () => tap(s, at), shake: shake === `${s}-${i}` }
       if (!held) return [base]
       if (held.side === s) return i === held.i ? [] : [base]
       if (i !== matchOf(held)) return [base]
@@ -219,9 +217,9 @@ export default function Balance({ cfg, lang, finish, onState }: EngineProps) {
           </div>
           <div className="ops-tool" role="group" aria-label={es ? 'Repartir en grupos iguales' : 'Share into equal groups'}>
             <span className="ops-stepper">
-              <button type="button" className="btn small" disabled={k <= 2} onClick={() => setK(k - 1)} aria-label={es ? 'Menos grupos' : 'Fewer groups'}>−</button>
+              <button type="button" className="btn small" disabled={k <= 2} onClick={() => { setK(k - 1); setUneven(null) }} aria-label={es ? 'Menos grupos' : 'Fewer groups'}>−</button>
               <span className="ops-k" aria-hidden="true">{k}</span>
-              <button type="button" className="btn small" disabled={k >= 9} onClick={() => setK(k + 1)} aria-label={es ? 'Más grupos' : 'More groups'}>+</button>
+              <button type="button" className="btn small" disabled={k >= 9} onClick={() => { setK(k + 1); setUneven(null) }} aria-label={es ? 'Más grupos' : 'More groups'}>+</button>
             </span>
             <button type="button" className="btn small" disabled={!!held} onClick={split}>{es ? `Repartir en ${k} grupos` : `Split into ${k} groups`}</button>
             {fraction && <button type="button" className="btn small" disabled={!!held} onClick={copy}>{es ? `Hacer ${k} copias` : `Make ${k} copies`}</button>}
