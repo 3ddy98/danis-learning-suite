@@ -13,11 +13,17 @@ CREATE TABLE IF NOT EXISTS progress(user_id INTEGER NOT NULL, lesson_id TEXT NOT
 CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, ref_type TEXT, ref_id TEXT, score INTEGER, passed INTEGER, answers_json TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS review_flags(user_id INTEGER NOT NULL, lesson_id TEXT NOT NULL, skill TEXT, source TEXT, cleared INTEGER DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id, lesson_id));
 CREATE TABLE IF NOT EXISTS tutor_messages(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, lesson_id TEXT, role TEXT, content TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS subscriptions(user_id INTEGER NOT NULL, topic_id TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id, topic_id));
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
 `)
+// One-time backfill so existing learners keep topics they already started on their dashboard.
+if (!db.prepare("SELECT value FROM settings WHERE key='migrated_subscriptions_v1'").get()) {
+  db.exec(`INSERT OR IGNORE INTO subscriptions(user_id, topic_id) SELECT DISTINCT user_id, topic_id FROM progress WHERE topic_id IS NOT NULL AND topic_id != ''`)
+  db.prepare("INSERT OR REPLACE INTO settings(key, value) VALUES('migrated_subscriptions_v1', '1')").run()
+}
 
 const hash = (pw, salt) => scryptSync(pw, salt, 64).toString('hex')
-const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' }); res.end(JSON.stringify(obj)) }
+const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS' }); res.end(JSON.stringify(obj)) }
 const body = req => new Promise(r => { let d = ''; req.on('data', c => d += c); req.on('end', () => { try { r(JSON.parse(d || '{}')) } catch { r({}) } }) })
 const authUser = req => {
   const t = (req.headers.authorization || '').replace('Bearer ', '')
@@ -80,10 +86,26 @@ const server = createServer(async (req, res) => {
     if (path === '/api/auth/me') { const u = authUser(req); return u ? json(res, 200, { user: publicUser(u) }) : json(res, 401, { error: 'Not logged in' }) }
 
     const user = authUser(req)
-    if (path.startsWith('/api/progress') || path.startsWith('/api/attempts') || path.startsWith('/api/review') || path.startsWith('/api/tutor') || path === '/api/learners') {
+    if (path.startsWith('/api/progress') || path.startsWith('/api/attempts') || path.startsWith('/api/review') || path.startsWith('/api/tutor') || path.startsWith('/api/subscriptions') || path === '/api/learners') {
       if (!user) return json(res, 401, { error: 'Login required' })
     }
+    const listSubs = uid => db.prepare('SELECT topic_id FROM subscriptions WHERE user_id=? ORDER BY created_at ASC, topic_id ASC').all(uid).map(r => r.topic_id)
     if (path === '/api/learners') return json(res, 200, { learners: db.prepare('SELECT id,name FROM users ORDER BY created_at').all() })
+    if (path === '/api/subscriptions' && req.method === 'GET') return json(res, 200, { subscriptions: listSubs(user.id) })
+    if (path === '/api/subscriptions' && req.method === 'POST') {
+      const b = await body(req)
+      const topicId = typeof b.topicId === 'string' ? b.topicId.trim() : ''
+      if (!topicId || topicId.length > 64) return json(res, 400, { error: 'A valid topicId is required.' })
+      db.prepare('INSERT OR IGNORE INTO subscriptions(user_id,topic_id) VALUES(?,?)').run(user.id, topicId)
+      return json(res, 201, { ok: true, subscriptions: listSubs(user.id) })
+    }
+    if (path.startsWith('/api/subscriptions/') && req.method === 'DELETE') {
+      let topicId = ''
+      try { topicId = decodeURIComponent(path.slice('/api/subscriptions/'.length)).trim() } catch { /* bad uri */ }
+      if (!topicId) return json(res, 400, { error: 'A valid topicId is required.' })
+      db.prepare('DELETE FROM subscriptions WHERE user_id=? AND topic_id=?').run(user.id, topicId)
+      return json(res, 200, { ok: true, subscriptions: listSubs(user.id) })
+    }
     if (path === '/api/progress' && req.method === 'GET') return json(res, 200, { progress: db.prepare('SELECT * FROM progress WHERE user_id=?').all(user.id) })
     if (path === '/api/progress' && req.method === 'POST') {
       const b = await body(req)

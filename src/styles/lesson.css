@@ -47,6 +47,7 @@
 .lessonmain > :first-child { margin-top: 0 }
 @container (min-width: 960px) {
   .lessonbody { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; gap: var(--sp-5) }
+  .lessonbody.no-ref { grid-template-columns: minmax(0, 1fr) }
   .lessonmain { grid-column: 1; grid-row: 1 }
   .refdrawer { grid-column: 2; grid-row: 1; position: sticky; top: 132px; max-height: calc(100vh - 148px); overflow: auto }
 }

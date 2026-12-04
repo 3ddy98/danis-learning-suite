@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TOPICS, findLesson, findUnit } from '../data/topics'
+import { TOPICS, findLesson, findUnit, topicLessons, unitNumber } from '../data/topics'
 import type { Attempt, Lang, PageProps } from '../types'
 import { t } from '../i18n'
 import Icon from '../components/Icon'
@@ -23,16 +23,20 @@ function attemptName(a: Attempt, lang: Lang) {
   return es ? 'Actividad' : 'Activity'
 }
 
-export default function ProgressPage({ lang, progress, review, attempts }: PageProps) {
+export default function ProgressPage({ lang, progress, review, attempts, subscriptions, loaded }: PageProps) {
   const es = lang === 'es'
   const [today] = useState(() => new Date())
-  const units = TOPICS.filter(tp => tp.status === 'available').flatMap(tp => tp.units)
-  const lessons = units.flatMap(u => u.lessons)
+  const subSet = new Set(subscriptions)
+  // Show subscribed topics plus any topic with saved progress so prior work stays visible.
+  const activeTopics = TOPICS.filter(tp => tp.status === 'available' && (subSet.has(tp.id) || topicLessons(tp).some(l => !!progress[l.id])))
+  const lessons = activeTopics.flatMap(topicLessons)
   const levels: Record<string, MasteryLevel> = Object.fromEntries(lessons.map(l => [l.id, masteryLevel(l.id, progress, attempts)]))
   const mastered = lessons.filter(l => levels[l.id] === 'mastered').length
   const passed = mastered + lessons.filter(l => levels[l.id] === 'passed').length
   const days = streak(attempts, today)
   const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' })
+
+  if (!loaded) return <p className="muted">{es ? 'Cargando…' : 'Loading…'}</p>
 
   return <div className="progresspage">
     <h1>{t(lang, 'progress')}</h1>
@@ -51,22 +55,45 @@ export default function ProgressPage({ lang, progress, review, attempts }: PageP
 
     <section aria-labelledby="mastery-title">
       <h2 id="mastery-title">{t(lang, 'masteryByLesson')}</h2>
-      <ul className="mlegend">{LEVELS.map(([lv, en, sp]) => <li key={lv}>
-        <LevelMark level={lv} /> <strong><LevelLabel level={lv} lang={lang} /></strong> <span className="muted">{es ? sp : en}</span>
-      </li>)}</ul>
-      {units.map((u, i) => <section key={u.id} className="gridunit">
-        <h3>{es ? 'Unidad' : 'Unit'} {i + 1} · {u.title[lang]}</h3>
-        <ul className="mgrid">{u.lessons.map(l => {
-          const best = progress[l.id]?.quiz_best ?? 0
-          return <li key={l.id}>
-            <a className={`mcell ${levels[l.id]}`} href={`#/lesson/${l.id}`}>
-              <span className="mc-title">{l.id} {l.title[lang]}</span>
-              <span className="mc-level"><LevelMark level={levels[l.id]} /> <LevelLabel level={levels[l.id]} lang={lang} />{best > 0 && ` · ${best}%`}</span>
-              {review.some(r => r.lesson_id === l.id) && <span className="dtag flagtag"><Icon name="alert" size={13} /> {es ? 'Conviene repasar' : 'Review suggested'}</span>}
-            </a>
-          </li>
-        })}</ul>
-      </section>)}
+      {activeTopics.length === 0 ? <section className="card emptycard">
+        <p className="muted">{es
+          ? 'Suscríbete a un tema en el catálogo para empezar a seguir tu dominio por lección.'
+          : 'Subscribe to a topic in the catalog to start tracking lesson mastery.'}</p>
+        <a className="btn primary" href="#/catalog"><Icon name="compass" size={16} /> {t(lang, 'exploreCatalog')}</a>
+      </section> : <>
+        <ul className="mlegend">{LEVELS.map(([lv, en, sp]) => <li key={lv}>
+          <LevelMark level={lv} /> <strong><LevelLabel level={lv} lang={lang} /></strong> <span className="muted">{es ? sp : en}</span>
+        </li>)}</ul>
+        {activeTopics.map(tp => {
+          const tpLessons = topicLessons(tp)
+          const tpPassed = tpLessons.filter(l => levels[l.id] === 'passed' || levels[l.id] === 'mastered').length
+          return <section key={tp.id} className="progtopic">
+            <div className="progtopic-head">
+              <a className="progtopic-link" href={`#/topic/${tp.id}`}>
+                <span className="topicicon sm" aria-hidden="true">{tp.icon}</span>
+                <span>{tp.title[lang]}</span>
+              </a>
+              <span className="small muted">
+                {tpPassed} {es ? 'de' : 'of'} {tpLessons.length} {es ? 'aprobadas' : 'passed'}
+                {!subSet.has(tp.id) && ` · ${es ? 'No en tu panel' : 'Not on dashboard'}`}
+              </span>
+            </div>
+            {tp.units.map(u => <section key={u.id} className="gridunit">
+              <h3>{es ? 'Unidad' : 'Unit'} {unitNumber(tp, u)} · {u.title[lang]}</h3>
+              <ul className="mgrid">{u.lessons.map(l => {
+                const best = progress[l.id]?.quiz_best ?? 0
+                return <li key={l.id}>
+                  <a className={`mcell ${levels[l.id]}`} href={`#/lesson/${l.id}`}>
+                    <span className="mc-title">{l.id} {l.title[lang]}</span>
+                    <span className="mc-level"><LevelMark level={levels[l.id]} /> <LevelLabel level={levels[l.id]} lang={lang} />{best > 0 && ` · ${best}%`}</span>
+                    {review.some(r => r.lesson_id === l.id) && <span className="dtag flagtag"><Icon name="alert" size={13} /> {es ? 'Conviene repasar' : 'Review suggested'}</span>}
+                  </a>
+                </li>
+              })}</ul>
+            </section>)}
+          </section>
+        })}
+      </>}
     </section>
 
     <section aria-labelledby="hist-title">

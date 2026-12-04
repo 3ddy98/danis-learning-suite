@@ -38,7 +38,7 @@ export default function TestPage({ id, lang, refresh, setTutorCtx }: PageProps &
   const start = () => { setResult(null); setRun(r => r + 1); setPhase('test') }
 
   if (phase === 'intro') return <section className="card testintro">
-    <button type="button" className="link" onClick={() => nav('')}><Icon name="arrow-left" size={16} /> {t(lang, 'dashboard')}</button>
+    <button type="button" className="link" onClick={() => nav(`topic/${topic.id}`)}><Icon name="arrow-left" size={16} /> {topic.title[lang]}</button>
     <p className="eyebrow">{topic.title[lang]} · {t(lang, 'unitTest')}</p>
     <h1>{unit.title[lang]}</h1>
     <p>{tr(lang, `${n} questions covering all ${unit.lessons.length} lessons in this unit:`, `${n} preguntas que cubren las ${unit.lessons.length} lecciones de esta unidad:`)}</p>
@@ -79,7 +79,7 @@ export default function TestPage({ id, lang, refresh, setTutorCtx }: PageProps &
       <div className="ractions">
         <button type="button" className="btn" onClick={start}><Icon name="refresh" size={16} /> {tr(lang, 'Retake test', 'Repetir examen')}</button>
         <button type="button" className="btn" onClick={() => nav('progress')}><Icon name="chart" size={16} /> {t(lang, 'progress')}</button>
-        <span className="pageactions"><button type="button" className="btn primary" onClick={() => nav('')}>{tr(lang, 'Back to dashboard', 'Volver al panel')} <Icon name="arrow-right" size={16} /></button></span>
+        <span className="pageactions"><button type="button" className="btn primary" onClick={() => nav(`topic/${topic.id}`)}>{tr(lang, 'Back to topic', 'Volver al tema')} <Icon name="arrow-right" size={16} /></button></span>
       </div>
     </section>
 

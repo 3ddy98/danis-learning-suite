@@ -26,6 +26,9 @@ const PATHS = {
   chart: 'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8',
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
   sigma: 'M18 5H6l6.5 7L6 19h12',
+  compass: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z',
+  plus: 'M12 5v14M5 12h14',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.2-4.2',
 } as const
 
 export type IconName = keyof typeof PATHS

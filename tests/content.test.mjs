@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
-const { TOPICS } = await import('../src/data/topics.ts')
+const { TOPICS, findTopic, topicLessons, unitNumber } = await import('../src/data/topics.ts')
 const { HISTORY } = await import('../src/data/history.ts')
 const { mathify } = await import('../src/mathify.ts')
 
@@ -179,4 +179,17 @@ test('every lesson has a unique, complete bilingual math-history sidebar note', 
     assert.ok(!seenEs.has(h.title.es), `${l.id}: duplicate ES history title "${h.title.es}"`)
     seenEn.add(h.title.en); seenEs.add(h.title.es)
   }
+})
+
+test('topic helpers resolve topics, lessons, and unit numbers including future topics', () => {
+  const p1 = findTopic('algebra-1')
+  const p2 = findTopic('algebra-1-part-2')
+  assert.ok(p1 && p2)
+  assert.equal(findTopic('missing-topic'), undefined)
+  assert.equal(topicLessons(p1).length, 25)
+  assert.equal(topicLessons(p2).length, 26)
+  assert.equal(unitNumber(p1, p1.units[0]), 1)
+  assert.equal(unitNumber(p2, p2.units[0]), 7)
+  const fakeTopic = { id: 'geo', icon: '△', status: 'available', title: { en: '', es: '' }, description: { en: '', es: '' }, units: [{ id: 'geo-a', title: { en: '', es: '' }, summary: { en: '', es: '' }, lessons: [] }, { id: 'geo-b', title: { en: '', es: '' }, summary: { en: '', es: '' }, lessons: [] }] }
+  assert.equal(unitNumber(fakeTopic, fakeTopic.units[1]), 2)
 })

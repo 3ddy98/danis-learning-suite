@@ -180,6 +180,9 @@ export interface PageProps {
   review: ReviewFlag[]
   attempts: Attempt[]
   learners: Learner[]
+  subscriptions: string[]
+  subscribeTopic: (topicId: string) => Promise<void>
+  unsubscribeTopic: (topicId: string) => Promise<void>
   health: Health | null
   /** false until the learner's progress and attempts have arrived at least once */
   loaded: boolean

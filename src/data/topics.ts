@@ -54,5 +54,12 @@ export const TOPICS: Topic[] = [
 ]
 
 export const allLessons = () => TOPICS.flatMap(t => t.units.flatMap(u => u.lessons.map(l => ({ topic: t, unit: u, lesson: l }))))
+export const findTopic = (id: string) => TOPICS.find(t => t.id === id)
 export const findLesson = (id: string) => allLessons().find(x => x.lesson.id === id)
 export const findUnit = (id: string) => TOPICS.flatMap(t => t.units.map(u => ({ topic: t, unit: u }))).find(x => x.unit.id === id)
+export const topicLessons = (tp: Topic) => tp.units.flatMap(u => u.lessons)
+/** Uses the explicit number for u1..u12 so Part 2 keeps Unit 7–12 matching lessons 7.1–12.5; falls back to 1-based index for future topics. */
+export const unitNumber = (tp: Topic, unit: Unit) => {
+  const m = unit.id.match(/^u(\d+)$/)
+  return m ? Number(m[1]) : tp.units.indexOf(unit) + 1
+}

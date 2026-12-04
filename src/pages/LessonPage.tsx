@@ -9,6 +9,7 @@ import { QuizRunner } from '../components/Assessment'
 import MathText from '../components/MathText'
 import Icon from '../components/Icon'
 import LessonHistory from '../components/LessonHistory'
+import { HISTORY } from '../data/history'
 import LearnVisual from '../components/LearnVisual'
 import ExamplePlayer from '../components/ExamplePlayer'
 import { STEPS, nextAfter, resumeStep, type Step } from '../components/lesson/logic'
@@ -101,12 +102,16 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
       ? <button type="button" className="btn primary" onClick={() => nav('lesson/' + after.id)}>{es ? 'Siguiente lección' : 'Next lesson'} <Icon name="arrow-right" /></button>
       : after.kind === 'test'
         ? <button type="button" className="btn primary" onClick={() => nav('test/' + after.unitId)}>{t(lang, 'takeTest')} <Icon name="arrow-right" /></button>
-        : <button type="button" className="btn primary" onClick={() => nav('')}>{t(lang, 'dashboard')}</button>
+        : <button type="button" className="btn primary" onClick={() => nav('topic/' + topic.id)}>{topic.title[lang]}</button>
+
+  const hasHistory = !!HISTORY[lesson.id]
 
   return <div className="lesson">
     <header className="lessonhead">
       <nav className="crumbs" aria-label={es ? 'Ruta' : 'Breadcrumb'}>
         <button type="button" className="link" onClick={() => nav('')}>{t(lang, 'dashboard')}</button>
+        <Icon name="chevron-right" size={14} />
+        <button type="button" className="link" onClick={() => nav(`topic/${topic.id}`)}>{topic.title[lang]}</button>
         <Icon name="chevron-right" size={14} />
         <span>{unit.title[lang]}</span>
       </nav>
@@ -120,15 +125,15 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
     <Stepper step={step} lang={lang} done={done} locked={locked} go={go} />
 
     <div className="lessonwrap">
-      <div className="lessonbody">
-        <aside className={`refdrawer ${refOpen ? 'open' : ''}`} aria-label={es ? 'Historia del álgebra' : 'Algebra in history'}>
+      <div className={`lessonbody${hasHistory ? '' : ' no-ref'}`}>
+        {hasHistory && <aside className={`refdrawer ${refOpen ? 'open' : ''}`} aria-label={es ? 'Historia del álgebra' : 'Algebra in history'}>
           <button type="button" className="refhead" aria-expanded={refOpen} aria-controls="lesson-ref" onClick={() => setRefChoice(!refOpen)}>
             <Icon name="book" />
             <span>{es ? 'Historia del álgebra' : 'Algebra in history'}</span>
             <span className="refchev"><Icon name="chevron-down" /></span>
           </button>
           {refOpen && <div id="lesson-ref" className="refbody"><LessonHistory lessonId={lesson.id} lang={lang} /></div>}
-        </aside>
+        </aside>}
 
         <div className="lessonmain">
           {step === 'teach' && <section className="card learn">

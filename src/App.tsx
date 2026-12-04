@@ -9,13 +9,15 @@ import Icon from './components/Icon'
 import Mascot from './components/Mascot'
 import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
+import CatalogPage from './pages/CatalogPage'
+import TopicPage from './pages/TopicPage'
 import LessonPage from './pages/LessonPage'
 import TestPage from './pages/TestPage'
 import ProgressPage from './pages/ProgressPage'
 import ReviewPage from './pages/ReviewPage'
 import SettingsPage from './pages/SettingsPage'
 
-const NAV: [path: string, key: string][] = [['', 'dashboard'], ['progress', 'progress'], ['settings', 'settings']]
+const NAV: [path: string, key: string][] = [['', 'dashboard'], ['catalog', 'catalog'], ['progress', 'progress'], ['settings', 'settings']]
 
 export default function App() {
   const route = useHashRoute()
@@ -25,6 +27,7 @@ export default function App() {
   const [progress, setProgress] = useState<Progress>({})
   const [review, setReview] = useState<ReviewFlag[]>([])
   const [attempts, setAttempts] = useState<Attempt[]>([])
+  const [subscriptions, setSubscriptions] = useState<string[]>([])
   const [health, setHealth] = useState<Health | null>(null)
   const [learners, setLearners] = useState<Learner[]>([])
   const [loaded, setLoaded] = useState(false)
@@ -44,8 +47,17 @@ export default function App() {
     try { const p = await api.progress(); const map: Progress = {}; for (const r of p.progress) map[r.lesson_id] = r; setProgress(map) } catch { /* offline */ }
     try { setReview((await api.review()).review) } catch { /* offline */ }
     try { setAttempts((await api.attempts()).attempts) } catch { /* offline */ }
+    try { setSubscriptions((await api.subscriptions()).subscriptions) } catch { /* offline */ }
     try { setLearners((await api.learners()).learners) } catch { /* offline */ }
     setLoaded(true)
+  }
+  const subscribeTopic = async (topicId: string) => {
+    const r = await api.subscribe(topicId)
+    setSubscriptions(r.subscriptions)
+  }
+  const unsubscribeTopic = async (topicId: string) => {
+    const r = await api.unsubscribe(topicId)
+    setSubscriptions(r.subscriptions)
   }
   useEffect(() => {
     if (!getToken()) return
@@ -54,26 +66,29 @@ export default function App() {
   }, [])
   useEffect(() => { if (user) refresh() }, [user?.id]) // eslint-disable-line
 
-  const logout = async () => { try { await api.logout() } catch { /* ignore */ } setToken(null); setUser(null); setProgress({}); setAttempts([]); setReview([]); setLoaded(false); nav('') }
+  const logout = async () => { try { await api.logout() } catch { /* ignore */ } setToken(null); setUser(null); setProgress({}); setAttempts([]); setReview([]); setSubscriptions([]); setLoaded(false); nav('') }
 
   if (!authReady) return <main className="center muted"><p>{es ? 'Cargando…' : 'Loading…'}</p></main>
 
   if (!user) return <Landing lang={lang} setLang={setLang} onAuth={(tok, u) => { setToken(tok); setUser(u); refresh() }} />
 
   // Every page receives the same props and destructures what it needs, so pages never require App changes.
-  const props: PageProps = { lang, setLang, user, progress, review, attempts, learners, health, loaded, refresh, setTutorCtx }
+  const props: PageProps = { lang, setLang, user, progress, review, attempts, learners, subscriptions, subscribeTopic, unsubscribeTopic, health, loaded, refresh, setTutorCtx }
+  const topicMatch = route.match(/^topic\/(.+)$/)
   const lessonMatch = route.match(/^lesson\/(.+)$/)
   const testMatch = route.match(/^test\/(.+)$/)
   let page: React.ReactNode
-  // key: a different lesson/unit is a fresh page, never the previous one's step or result.
-  if (lessonMatch) page = <LessonPage key={lessonMatch[1]} id={lessonMatch[1]} {...props} />
+  // key: a different topic/lesson/unit is a fresh page, never the previous one's step or result.
+  if (topicMatch) page = <TopicPage key={topicMatch[1]} id={topicMatch[1]} {...props} />
+  else if (lessonMatch) page = <LessonPage key={lessonMatch[1]} id={lessonMatch[1]} {...props} />
   else if (testMatch) page = <TestPage key={testMatch[1]} id={testMatch[1]} {...props} />
+  else if (route === 'catalog') page = <CatalogPage {...props} />
   else if (route === 'progress') page = <ProgressPage {...props} />
   else if (route === 'review') page = <ReviewPage {...props} />
   else if (route === 'settings') page = <SettingsPage {...props} />
   else page = <Dashboard {...props} />
-  // Lessons and tests belong to the course, so they highlight Dashboard.
-  const section = route === 'progress' || route === 'settings' ? route : ''
+  // Topics, lessons and tests belong to the learner's study flow, so they highlight Dashboard.
+  const section = route === 'catalog' || route === 'progress' || route === 'settings' ? route : ''
   const closeMenu = () => setMenuOpen(false)
 
   return (

@@ -1,180 +1,167 @@
-import { useState } from 'react'
-import { TOPICS, findLesson } from '../data/topics'
+import { useEffect, useState } from 'react'
+import { TOPICS, findLesson, findTopic, topicLessons, type Topic } from '../data/topics'
 import type { PageProps } from '../types'
 import { t } from '../i18n'
 import { nav } from '../nav'
 import Icon from '../components/Icon'
-import MathText from '../components/MathText'
 import Mascot from '../components/Mascot'
-import { LevelLabel, LevelMark, WeekStrip } from '../components/dashboard/Mastery'
-import { dueReviews, masteryLevel, nextLesson, streak } from '../learning'
+import { WeekStrip } from '../components/dashboard/Mastery'
+import { dueReviews, nextLesson, streak } from '../learning'
 
-const STEPS = ['teach', 'examples', 'interact', 'quiz']
-
-export default function Dashboard({ lang, user, progress, review, attempts, loaded }: PageProps) {
+export default function Dashboard({ lang, user, progress, review, attempts, subscriptions, loaded, setTutorCtx }: PageProps) {
   const es = lang === 'es'
   const [today] = useState(() => new Date())
-  const topics = TOPICS.filter(tp => tp.status === 'available')
-  const units = topics.flatMap(tp => tp.units)
-  const ids = units.flatMap(u => u.lessons.map(l => l.id))
+  const subscribedTopics = subscriptions.map(findTopic).filter((tp): tp is Topic => !!tp && tp.status === 'available')
+  const availableCount = TOPICS.filter(tp => tp.status === 'available').length
+  const moreAvailable = availableCount - subscribedTopics.length
+  const comingCount = TOPICS.filter(tp => tp.status !== 'available').length
+
+  const subLessons = subscribedTopics.flatMap(topicLessons)
+  const subIds = subLessons.map(l => l.id)
   const best = (id: string) => progress[id]?.quiz_best ?? 0
-  const passedCount = ids.filter(id => best(id) >= 80).length
-  const nextId = nextLesson(ids, progress)
-  const next = nextId ? findLesson(nextId) : undefined
-  const isNew = attempts.length === 0 && Object.keys(progress).length === 0
+  const passedCount = subIds.filter(id => best(id) >= 80).length
   const due = dueReviews(progress, attempts, today)
   const days = streak(attempts, today)
   const firstName = user.name.split(' ')[0]
-  // Units open/closed by the learner; untouched units follow "current unit open, the rest closed".
-  const [toggled, setToggled] = useState<Record<string, boolean>>({})
+  const isNew = attempts.length === 0 && Object.keys(progress).length === 0
 
-  const row = next && progress[next.lesson.id]
-  const stepIdx = row ? Math.max(0, STEPS.indexOf(row.step)) : 0
+  useEffect(() => {
+    setTutorCtx({
+      step: 'dashboard',
+      visibleText: subscribedTopics.length
+        ? `Dashboard. Studying topics: ${subscribedTopics.map(tp => tp.title[lang]).join(', ')}. Passed ${passedCount} of ${subIds.length} lessons.`
+        : 'Dashboard. No topics subscribed yet. Learner can open the topic catalog to subscribe.',
+    })
+  }, [lang, subscriptions, passedCount, subIds.length, setTutorCtx]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Until progress arrives a returning learner would look brand new and be told to start over.
+  // Until progress and subscriptions arrive, avoid flashing the empty state for a returning learner.
   if (!loaded) return <p className="muted">{es ? 'Cargando…' : 'Loading…'}</p>
 
   return <div className="dash">
-    <header className={`dashhead${isNew ? ' dashhello' : ''}`}>
-      {isNew && <Mascot pose="read" size={104} />}
+    <header className={`dashhead${subscribedTopics.length === 0 ? ' dashhello' : ' dashhead-bar'}`}>
+      {subscribedTopics.length === 0 && <Mascot pose="read" size={104} />}
       <div>
         <h1>{isNew ? (es ? `Te damos la bienvenida, ${firstName}` : `Welcome, ${firstName}`) : `${t(lang, 'welcome')}, ${firstName}`}</h1>
-        {isNew && <p className="dashlede">{es
-          ? 'Este curso construye el álgebra a partir de cuentas que ya haces cada día, una lección corta tras otra. Cada lección tiene cuatro pasos y termina con un breve cuestionario.'
-          : 'This course builds algebra from arithmetic you already do every day, one short lesson at a time. Each lesson has four steps and ends with a short quiz.'}</p>}
+        {subscribedTopics.length === 0 ? <p className="dashlede">{es
+          ? 'Elige los temas que quieres estudiar. Cada tema organiza lecciones cortas e interactivas en unidades para aprender a tu ritmo.'
+          : 'Choose the topics you want to study. Each topic organizes short, interactive lessons into units so you can learn at your own pace.'}</p>
+          : <p className="muted dashsub">{es
+            ? 'Elige un tema para abrir sus unidades y lecciones, o explora el catálogo para añadir más.'
+            : 'Pick a topic to jump into its units and lessons, or browse the catalog to add more.'}</p>}
       </div>
     </header>
 
-    {next ? <section className="card nextcard" aria-labelledby="next-title">
-      <div className="nextmain">
-        <p className="kicker">{isNew ? (es ? 'Empieza aquí' : 'Start here') : row ? (es ? 'Continúa donde lo dejaste' : 'Pick up where you left off') : (es ? 'Siguiente lección' : 'Up next')}</p>
-        <h2 id="next-title">{next.lesson.title[lang]}</h2>
-        <p className="nextmeta">
-          <span>{es ? 'Lección' : 'Lesson'} {next.lesson.id} · {es ? 'Unidad' : 'Unit'} {units.indexOf(next.unit) + 1}: {next.unit.title[lang]}</span>
-          <span><Icon name="clock" size={15} /> {next.lesson.minutes} min</span>
-        </p>
-        <p className="nextobj"><MathText text={next.lesson.objective[lang]} /></p>
-        {row && best(next.lesson.id) > 0 && <p className="small muted">{es
-          ? `Tu mejor nota en el cuestionario: ${best(next.lesson.id)}%. Se aprueba con 80%.`
-          : `Your best quiz score so far: ${best(next.lesson.id)}%. 80% passes.`}</p>}
-        <button className="btn primary big" onClick={() => nav(`lesson/${next.lesson.id}`)}>
-          {row ? (es ? 'Continuar la lección' : 'Continue lesson') : (es ? 'Empezar la lección' : 'Start lesson')} <Icon name="arrow-right" />
-        </button>
-      </div>
-      <ol className="nextsteps" aria-label={es ? 'Pasos de la lección' : 'Lesson steps'}>
-        {STEPS.map((s, i) => <li key={s} className={row && i < stepIdx ? 'done' : i === stepIdx ? 'now' : ''} aria-current={i === stepIdx ? 'step' : undefined}>
-          <span className="nsdot" aria-hidden="true">{row && i < stepIdx ? <Icon name="check" size={13} /> : i + 1}</span>
-          {t(lang, s)}
-        </li>)}
-      </ol>
-    </section> : <section className="card nextcard" aria-labelledby="next-title">
-      <div className="nextmain">
-        <p className="kicker">{es ? 'Curso completado' : 'Course complete'}</p>
-        <h2 id="next-title">{es ? 'Has aprobado todas las lecciones' : 'You have passed every lesson'}</h2>
-        <p className="nextobj">{es ? 'Los repasos mantienen fresco lo aprendido. También puedes repetir cualquier examen de unidad.' : 'Reviews keep it fresh. You can also retake any unit test.'}</p>
-        <button className="btn primary big" onClick={() => nav('progress')}>{es ? 'Ver tu progreso' : 'See your progress'} <Icon name="arrow-right" /></button>
-      </div>
-    </section>}
-
-    {!isNew && <div className="stats">
-      <div className="card statcard">
-        <span className="statlabel"><Icon name="check" size={16} /> {es ? 'Lecciones aprobadas' : 'Lessons passed'}</span>
-        <span className="statvalue">{passedCount} <small>{es ? 'de' : 'of'} {ids.length}</small></span>
-        <span className="pbar" aria-hidden="true"><span style={{ width: `${passedCount / ids.length * 100}%` }} /></span>
-      </div>
-      <div className="card statcard">
-        <span className="statlabel"><Icon name="flame" size={16} /> {es ? 'Racha' : 'Streak'}</span>
-        {days > 0
-          ? <span className="statvalue">{days} <small>{es ? (days === 1 ? 'día seguido' : 'días seguidos') : (days === 1 ? 'day in a row' : 'days in a row')}</small></span>
-          : <span className="statnote">{es ? 'Cualquier sesión de hoy inicia una.' : 'Any session today starts one.'}</span>}
-        <WeekStrip attempts={attempts} lang={lang} today={today} />
-      </div>
-      <a className="card statcard statlink" href="#/review">
-        <span className="statlabel"><Icon name="refresh" size={16} /> {es ? 'Repasos pendientes' : 'Reviews due'}</span>
-        <span className="statvalue">{due.length}</span>
-        <span className="statnote">{due.length ? (es ? 'Unos minutos lo mantienen fresco' : 'A few minutes keeps it fresh') : (es ? 'Nada pendiente hoy' : 'Nothing due today')} <Icon name="chevron-right" size={15} /></span>
+    {subscribedTopics.length === 0 ? <section className="card emptycard" aria-labelledby="empty-dash-title">
+      <p className="kicker">{es ? 'Primer paso' : 'Get started'}</p>
+      <h2 id="empty-dash-title">{es ? 'Aún no estás estudiando ningún tema' : 'You are not studying any topics yet'}</h2>
+      <p className="nextobj">{es
+        ? `Explora el catálogo (${availableCount} ${availableCount === 1 ? 'tema disponible' : 'temas disponibles'} ahora y más en camino) y suscríbete a los que quieras seguir en tu panel.`
+        : `Explore the catalog (${availableCount} ${availableCount === 1 ? 'topic available' : 'topics available'} now, with more on the way) and subscribe to add them to your dashboard.`}</p>
+      <a className="btn primary big" href="#/catalog">
+        <Icon name="compass" size={18} /> {es ? 'Explorar el catálogo de temas' : 'Explore topic catalog'} <Icon name="arrow-right" />
       </a>
-    </div>}
+    </section> : <>
+      <div className="stats">
+        <div className="card statcard">
+          <span className="statlabel"><Icon name="check" size={16} /> {es ? 'Lecciones aprobadas' : 'Lessons passed'}</span>
+          <span className="statvalue">{passedCount} <small>{es ? 'de' : 'of'} {subIds.length}</small></span>
+          <span className="pbar" aria-hidden="true"><span style={{ width: `${(passedCount / Math.max(1, subIds.length)) * 100}%` }} /></span>
+        </div>
+        <div className="card statcard">
+          <span className="statlabel"><Icon name="flame" size={16} /> {es ? 'Racha' : 'Streak'}</span>
+          {days > 0
+            ? <span className="statvalue">{days} <small>{es ? (days === 1 ? 'día seguido' : 'días seguidos') : (days === 1 ? 'day in a row' : 'days in a row')}</small></span>
+            : <span className="statnote">{es ? 'Cualquier sesión de hoy inicia una.' : 'Any session today starts one.'}</span>}
+          <WeekStrip attempts={attempts} lang={lang} today={today} />
+        </div>
+        <a className="card statcard statlink" href="#/review">
+          <span className="statlabel"><Icon name="refresh" size={16} /> {es ? 'Repasos pendientes' : 'Reviews due'}</span>
+          <span className="statvalue">{due.length}</span>
+          <span className="statnote">{due.length ? (es ? 'Unos minutos lo mantienen fresco' : 'A few minutes keeps it fresh') : (es ? 'Nada pendiente hoy' : 'Nothing due today')} <Icon name="chevron-right" size={15} /></span>
+        </a>
+      </div>
 
-    {review.length > 0 && <section className="card flagcard" aria-labelledby="flag-title">
-      <h2 id="flag-title"><Icon name="alert" /> {es ? 'Merecen otro vistazo' : 'Worth another look'}</h2>
-      <p className="small muted">{es ? 'Tu examen de unidad mostró que estas lecciones necesitan un poco más de práctica.' : 'Your unit test showed these lessons need a little more practice.'}</p>
-      <ul className="flaglist">{review.map(r => {
-        const f = findLesson(r.lesson_id)
-        return f && <li key={r.lesson_id}>
-          <span>{f.lesson.id} {f.lesson.title[lang]}</span>
-          <button className="btn small" onClick={() => nav(`lesson/${f.lesson.id}`)}>{t(lang, 'reviewLesson')}</button>
-        </li>
-      })}</ul>
-    </section>}
+      {review.length > 0 && <section className="card flagcard" aria-labelledby="flag-title">
+        <h2 id="flag-title"><Icon name="alert" /> {es ? 'Merecen otro vistazo' : 'Worth another look'}</h2>
+        <p className="small muted">{es ? 'Tu examen de unidad mostró que estas lecciones necesitan un poco más de práctica.' : 'Your unit test showed these lessons need a little more practice.'}</p>
+        <ul className="flaglist">{review.map(r => {
+          const f = findLesson(r.lesson_id)
+          return f && <li key={r.lesson_id}>
+            <span>{f.lesson.id} {f.lesson.title[lang]} <span className="small muted">· {f.topic.title[lang]}</span></span>
+            <button className="btn small" onClick={() => nav(`lesson/${f.lesson.id}`)}>{t(lang, 'reviewLesson')}</button>
+          </li>
+        })}</ul>
+      </section>}
 
-    {topics.map(tp => <section key={tp.id} className="coursepath" aria-labelledby={`path-${tp.id}`}>
-      <h2 id={`path-${tp.id}`}>{es ? 'Tu curso' : 'Your course'}: {tp.title[lang]}</h2>
-      <p className="muted small">{tp.description[lang]}</p>
-      {tp.units.map(u => {
-        const n = units.indexOf(u) + 1
-        const done = u.lessons.filter(l => best(l.id) >= 80).length
-        const current = next?.unit.id === u.id
-        const open = toggled[u.id] ?? current
-        const lastTest = attempts.find(a => a.ref_type === 'test' && a.ref_id === u.id) // attempts arrive newest first
-        return <section key={u.id} className={`card unitcard${current ? ' current' : ''}`}>
-          <h3>
-            <button className="unithead" aria-expanded={open} aria-controls={`unit-${u.id}`} onClick={() => setToggled({ ...toggled, [u.id]: !open })}>
-              <span className="unitname">
-                <span className="kicker">{es ? 'Unidad' : 'Unit'} {n}{current && <span className="pill">{es ? 'Actual' : 'Current'}</span>}</span>
-                <span className="unittitle">{u.title[lang]}</span>
-                <span className="unitprog">
-                  <span className="pbar" aria-hidden="true"><span style={{ width: `${done / u.lessons.length * 100}%` }} /></span>
-                  <span className="small muted">{done} {es ? 'de' : 'of'} {u.lessons.length} {es ? 'aprobadas' : 'passed'}</span>
+      <section className="topics-section" aria-labelledby="my-topics-title">
+        <div className="secthead">
+          <h2 id="my-topics-title">{t(lang, 'myTopics')} <span className="pill">{subscribedTopics.length}</span></h2>
+          <a className="link small" href="#/catalog">{es ? 'Gestionar en el catálogo' : 'Manage in catalog'}</a>
+        </div>
+
+        <div className="topicgrid">
+          {subscribedTopics.map(tp => {
+            const lessons = topicLessons(tp)
+            const ids = lessons.map(l => l.id)
+            const idSet = new Set(ids)
+            const done = ids.filter(id => best(id) >= 80).length
+            const started = ids.some(id => !!progress[id])
+            const pct = Math.round((done / Math.max(1, ids.length)) * 100)
+            const nextId = nextLesson(ids, progress)
+            const next = nextId ? findLesson(nextId) : undefined
+            const flagCount = review.filter(r => idSet.has(r.lesson_id)).length
+            const complete = done === ids.length && ids.length > 0
+            const statusText = complete
+              ? (es ? 'Completado' : 'Complete')
+              : started
+                ? (es ? 'En progreso' : 'In progress')
+                : (es ? 'Sin empezar' : 'Not started')
+            return <a key={tp.id} className={`card topiccard${complete ? ' complete' : ''}`} href={`#/topic/${tp.id}`}>
+              <div className="topiccard-top">
+                <span className="topicicon" aria-hidden="true">{tp.icon}</span>
+                <div className="topiccard-badges">
+                  {flagCount > 0 && <span className="dtag flagtag"><Icon name="alert" size={12} /> {flagCount} {es ? 'por repasar' : 'to review'}</span>}
+                  <span className={`pill${complete ? ' subpill' : started ? '' : ' availpill'}`}>{statusText}</span>
+                </div>
+              </div>
+
+              <h3 className="topiccard-title">{tp.title[lang]}</h3>
+              <p className="topiccard-desc">{tp.description[lang]}</p>
+
+              <div className="topiccard-prog">
+                <span className="pbar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
+                <div className="topiccard-stats">
+                  <span>{done} {es ? 'de' : 'of'} {ids.length} {es ? 'aprobadas' : 'passed'} · {tp.units.length} {t(lang, 'units')}</span>
+                  <strong>{pct}%</strong>
+                </div>
+              </div>
+
+              <div className="topiccard-foot">
+                <span className="topiccard-next">
+                  {next
+                    ? <><strong>{started ? (es ? 'Siguiente:' : 'Up next:') : (es ? 'Empieza con:' : 'Start with:')}</strong> {next.lesson.id} {next.lesson.title[lang]}</>
+                    : <><Icon name="check" size={14} /> {es ? 'Todas las lecciones aprobadas' : 'All lessons passed'}</>}
                 </span>
-              </span>
-              <span className="unitchev"><Icon name="chevron-down" size={22} /></span>
-            </button>
-          </h3>
-          <div id={`unit-${u.id}`} className="unitbody" hidden={!open}>
-            <p className="muted small">{u.summary[lang]}</p>
-            <ol className="lessonlist">
-              {u.lessons.map(l => {
-                const level = masteryLevel(l.id, progress, attempts)
-                const isNext = l.id === nextId
-                return <li key={l.id}>
-                  <a className={`lessonrow${isNext ? ' next' : ''}`} href={`#/lesson/${l.id}`}>
-                    <LevelMark level={level} />
-                    <span className="lr-main">
-                      <span className="lr-title">{l.id} {l.title[lang]}</span>
-                      {isNext && <span className="dtag nexttag"><Icon name="arrow-right" size={13} /> {es ? 'Siguiente recomendada' : 'Recommended next'}</span>}
-                      {review.some(r => r.lesson_id === l.id) && <span className="dtag flagtag"><Icon name="alert" size={13} /> {es ? 'Conviene repasar' : 'Review suggested'}</span>}
-                    </span>
-                    <span className="lr-meta">
-                      <span><LevelLabel level={level} lang={lang} />{best(l.id) > 0 && ` · ${best(l.id)}%`}</span>
-                      <span className="muted"><Icon name="clock" size={13} /> {l.minutes} min</span>
-                    </span>
-                  </a>
-                </li>
-              })}
-              <li>
-                <a className="lessonrow testrow" href={`#/test/${u.id}`}>
-                  <span className="lvmark test" aria-hidden="true"><Icon name="clipboard" size={14} /></span>
-                  <span className="lr-main">
-                    <span className="lr-title">{t(lang, 'unitTest')}</span>
-                    <span className="small muted">{es ? `Cubre las ${u.lessons.length} lecciones y te dice qué repasar` : `Covers all ${u.lessons.length} lessons and tells you what to review`}</span>
-                  </span>
-                  <span className="lr-meta">{!lastTest
-                    ? <span className="muted">{es ? 'Sin hacer' : 'Not taken yet'}</span>
-                    : lastTest.passed
-                      ? <span>{es ? 'Aprobado' : 'Passed'} · {lastTest.score}%</span>
-                      : <span>{es ? 'Última nota' : 'Last score'} {lastTest.score}%</span>}</span>
-                </a>
-              </li>
-            </ol>
-          </div>
-        </section>
-      })}
-    </section>)}
+                <span className="topiccard-go">{es ? 'Ver lecciones' : 'Open lessons'} <Icon name="arrow-right" size={15} /></span>
+              </div>
+            </a>
+          })}
+        </div>
+      </section>
 
-    <section className="comingsoon">
-      <h2>{es ? 'Más adelante' : 'Coming later'}</h2>
-      <p>{TOPICS.filter(tp => tp.status !== 'available').map(tp => tp.title[lang]).join(' · ')}</p>
-    </section>
+      {(moreAvailable > 0 || comingCount > 0) && <section className="card catalogcta">
+        <div>
+          <h2>{es ? '¿Quieres añadir otro tema?' : 'Want to add another topic?'}</h2>
+          <p className="small muted">{moreAvailable > 0
+            ? (es
+              ? `Hay ${moreAvailable} ${moreAvailable === 1 ? 'tema disponible más' : 'temas disponibles más'} en el catálogo${comingCount > 0 ? ` y ${comingCount} próximos` : ''}.`
+              : `${moreAvailable} more ${moreAvailable === 1 ? 'topic is' : 'topics are'} available in the catalog${comingCount > 0 ? `, plus ${comingCount} coming soon` : ''}.`)
+            : (es
+              ? `Ya sigues todos los temas disponibles. Hay ${comingCount} temas nuevos en camino.`
+              : `You are following every available topic. ${comingCount} new topics are on the way.`)}</p>
+        </div>
+        <a className="btn" href="#/catalog"><Icon name="compass" size={16} /> {t(lang, 'exploreCatalog')}</a>
+      </section>}
+    </>}
   </div>
 }
