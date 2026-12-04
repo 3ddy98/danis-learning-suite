@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
-const { TOPICS, findTopic, topicLessons, unitNumber } = await import('../src/data/topics.ts')
+const { SAT_TRACKS, TOPICS, findTopic, topicLessons, unitNumber } = await import('../src/data/topics.ts')
 const { HISTORY } = await import('../src/data/history.ts')
 const { mathify } = await import('../src/mathify.ts')
 
@@ -190,6 +190,23 @@ test('topic helpers resolve topics, lessons, and unit numbers including future t
   assert.equal(topicLessons(p2).length, 26)
   assert.equal(unitNumber(p1, p1.units[0]), 1)
   assert.equal(unitNumber(p2, p2.units[0]), 7)
-  const fakeTopic = { id: 'geo', icon: '△', status: 'available', title: { en: '', es: '' }, description: { en: '', es: '' }, units: [{ id: 'geo-a', title: { en: '', es: '' }, summary: { en: '', es: '' }, lessons: [] }, { id: 'geo-b', title: { en: '', es: '' }, summary: { en: '', es: '' }, lessons: [] }] }
+  const fakeTopic = { id: 'geo', icon: '△', status: 'available', title: { en: '', es: '' }, description: { en: '', es: '' }, sat: { track: 'math', step: 99, domain: { en: '', es: '' }, weight: { en: '', es: '' }, skills: [] }, units: [{ id: 'geo-a', title: { en: '', es: '' }, summary: { en: '', es: '' }, lessons: [] }, { id: 'geo-b', title: { en: '', es: '' }, summary: { en: '', es: '' }, lessons: [] }] }
   assert.equal(unitNumber(fakeTopic, fakeTopic.units[1]), 2)
+})
+
+test('catalog covers the full bilingual Digital SAT 1600 roadmap across Math, Reading & Writing, and Strategy', () => {
+  assert.deepEqual(SAT_TRACKS.map(tr => tr.id), ['math', 'rw', 'strategy'])
+  assert.equal(new Set(TOPICS.map(tp => tp.id)).size, TOPICS.length, 'topic ids must be unique')
+  assert.deepEqual(TOPICS.map(tp => tp.sat.step), TOPICS.map((_, i) => i + 1), 'roadmap steps must be sequential 1..N')
+  assert.ok(TOPICS.filter(tp => tp.sat.track === 'math').length >= 5, 'SAT Math track needs all 4 domains (5 steps)')
+  assert.ok(TOPICS.filter(tp => tp.sat.track === 'rw').length >= 4, 'SAT Reading & Writing track needs all 4 domains')
+  assert.ok(TOPICS.filter(tp => tp.sat.track === 'strategy').length >= 1, '1600 Strategy capstone required')
+  for (const tp of TOPICS) {
+    assert.ok(tp.sat.skills.length >= 4, `${tp.id}: expected at least 4 SAT skills`)
+    for (const lang of ['en', 'es']) {
+      for (const s of [tp.title[lang], tp.description[lang], tp.sat.domain[lang], tp.sat.weight[lang], ...tp.sat.skills.map(k => k[lang])]) {
+        assert.ok(s && s.trim().length >= 2, `${tp.id} [${lang}]: blank SAT catalog field`)
+      }
+    }
+  }
 })

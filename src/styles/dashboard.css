@@ -133,6 +133,7 @@ a.statlink:hover{border-color:var(--accent)}
 .topichead{margin-top:0;padding:var(--sp-5)}
 .topichead-main{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--sp-4)}
 .topichead-copy{flex:1 1 280px;min-width:0}
+.topichead-copy .satmeta{margin-bottom:var(--sp-2)}
 .topichead-copy h1{margin:0 0 var(--sp-1);font-size:var(--fs-2xl)}
 .topichead-copy>p{margin:0}
 .topichead-prog{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);margin-top:var(--sp-3)}
@@ -147,9 +148,39 @@ a.statlink:hover{border-color:var(--accent)}
 .filterchip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .fcount{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:var(--radius-pill);background:var(--surface-2);color:var(--muted);font-size:var(--fs-xs);font-weight:700}
 .filterchip.on .fcount{background:color-mix(in srgb,var(--on-accent) 22%,transparent);color:var(--on-accent)}
-.catsearch{position:relative;flex:0 1 280px;min-width:200px}
+.catsearch{position:relative;flex:0 1 320px;min-width:240px}
 .catsearch .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
 .catsearch .input{min-height:38px;padding-left:36px;font-size:var(--fs-sm)}
+
+/* SAT 1600 roadmap banner, phases, badges, and syllabus blueprint */
+.cathead h1{margin-top:var(--sp-1)}
+.satbanner{padding:var(--sp-4);border-top:4px solid var(--accent);box-shadow:var(--shadow-1)}
+.sattracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}
+.sattrack{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-4);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.sattrack:hover{border-color:var(--accent);background:var(--card)}
+.sattrack.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.sattrack-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--sp-2)}
+.sattrack-title{font-size:var(--fs-md);font-weight:700}
+.sattrack-sub{font-size:var(--fs-xs);font-weight:600;color:var(--accent)}
+.sattrack-desc{font-size:var(--fs-xs);color:var(--muted);line-height:1.45;flex:1}
+.sattrack-foot{padding-top:var(--sp-2);border-top:1px solid var(--line);font-size:var(--fs-xs);font-weight:600;color:var(--ink)}
+
+.catphases{display:grid;gap:var(--sp-6)}
+.catphase-head{margin:0 0 var(--sp-3)}
+.catphase-head h2{margin:var(--sp-1) 0 2px;font-size:var(--fs-xl)}
+.catphase-head p{margin:0}
+.cattop-left{display:inline-flex;align-items:center;gap:var(--sp-2)}
+.stepbadge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);font-size:var(--fs-xs);font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.satmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--sp-2);margin:0;font-size:var(--fs-xs)}
+.satdomain{font-weight:700;color:var(--accent)}
+.satweight{padding:1px 8px;border-radius:var(--radius-pill);background:var(--accent2-soft);color:var(--accent2);font-weight:600;white-space:nowrap}
+
+.syllabuscard{padding:var(--sp-5);display:grid;gap:var(--sp-3)}
+.syllabuscard h2{margin:0;font-size:var(--fs-xl)}
+.syllabuscard>p{margin:0}
+.syllabuslist{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
+.syllabuslist li{display:flex;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--paper);font-size:var(--fs-sm);line-height:1.45}
+.syllabuslist .ico{color:var(--accent);margin-top:2px}
 
 .catcard{margin:0;display:flex;flex-direction:column;gap:var(--sp-3)}
 .catcard.sub{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));border-top:3px solid var(--accent)}
@@ -193,6 +224,9 @@ a.statlink:hover{border-color:var(--accent)}
 
 @media (max-width:820px){
   .table.history{display:table;white-space:normal}
+}
+@media (max-width:900px){
+  .sattracks{grid-template-columns:1fr}
 }
 @media (max-width:780px){
   .topicgrid,.catgrid{grid-template-columns:1fr}

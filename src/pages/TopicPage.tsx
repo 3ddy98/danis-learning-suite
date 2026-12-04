@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { findLesson, findTopic, topicLessons, unitNumber } from '../data/topics'
+import { SAT_TRACKS, TOPICS, findLesson, findTopic, topicLessons, unitNumber } from '../data/topics'
 import type { PageProps } from '../types'
 import { t } from '../i18n'
 import { nav } from '../nav'
@@ -37,6 +37,7 @@ export default function TopicPage({ id, lang, progress, review, attempts, subscr
   </section>
 
   const available = topic.status === 'available'
+  const trackInfo = SAT_TRACKS.find(tr => tr.id === topic.sat.track)
   const isSub = subscriptions.includes(topic.id)
   const lessons = topicLessons(topic)
   const ids = lessons.map(l => l.id)
@@ -74,6 +75,11 @@ export default function TopicPage({ id, lang, progress, review, attempts, subscr
       <div className="topichead-main">
         <span className="topicicon lg" aria-hidden="true">{topic.icon}</span>
         <div className="topichead-copy">
+          <p className="satmeta">
+            <span className="stepbadge">{es ? `Paso ${topic.sat.step} de ${TOPICS.length}` : `Step ${topic.sat.step} of ${TOPICS.length}`}</span>
+            {trackInfo && <span className="satdomain">{trackInfo.title[lang]} · {topic.sat.domain[lang]}</span>}
+            <span className="satweight">{topic.sat.weight[lang]}</span>
+          </p>
           <h1>{topic.title[lang]}</h1>
           <p className="muted">{topic.description[lang]}</p>
           {available && <div className="topichead-prog">
@@ -98,12 +104,21 @@ export default function TopicPage({ id, lang, progress, review, attempts, subscr
       {err && <p className="callout watchout" role="alert"><Icon name="alert" size={16} /> {err}</p>}
     </header>
 
-    {!available ? <section className="card emptycard">
-      <h2>{es ? 'Este tema llegará pronto' : 'This topic is coming soon'}</h2>
+    {!available ? <section className="card syllabuscard">
+      <p className="kicker">{es ? 'Temario oficial del SAT Digital' : 'Official Digital SAT Syllabus Blueprint'}</p>
+      <h2>{es ? 'Qué cubrirá este tema en tu ruta hacia el 1600' : 'What this topic covers on your road to 1600'}</h2>
       <p className="muted">{es
-        ? 'Todavía estamos preparando las unidades y lecciones de este tema. Mientras tanto, puedes explorar los temas ya disponibles en el catálogo.'
-        : 'We are still building the units and lessons for this topic. In the meantime, explore the topics already available in the catalog.'}</p>
-      <a className="btn primary" href="#/catalog"><Icon name="compass" size={16} /> {t(lang, 'exploreCatalog')}</a>
+        ? 'Las lecciones interactivas de este dominio están en desarrollo. Estas son las habilidades evaluadas por College Board que dominará este módulo:'
+        : 'Interactive lessons for this domain are in development. Here are the official College Board skills this topic is designed to master:'}</p>
+      <ul className="syllabuslist">
+        {topic.sat.skills.map((skill, i) => (
+          <li key={i}><Icon name="target" size={16} /> <span>{skill[lang]}</span></li>
+        ))}
+      </ul>
+      <div className="row">
+        <a className="btn primary" href="#/catalog"><Icon name="compass" size={16} /> {es ? 'Volver al catálogo SAT' : 'Back to SAT roadmap'}</a>
+        <a className="btn" href="#/topic/algebra-1">{es ? 'Empezar con Álgebra I (disponible)' : 'Start with Algebra I (available now)'} <Icon name="arrow-right" size={16} /></a>
+      </div>
     </section> : <>
       {next ? <section className="card nextcard" aria-labelledby="next-title">
         <div className="nextmain">

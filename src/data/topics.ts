@@ -5,50 +5,299 @@ import { UNITS_4_6 } from './curriculum3'
 import { UNITS_7_12 } from './part2/index'
 import { withPart1 } from './part1/index'
 
+export type SatTrack = 'math' | 'rw' | 'strategy'
+
+export interface SatTrackInfo {
+  id: SatTrack
+  points: LText
+  title: LText
+  subtitle: LText
+  summary: LText
+}
+
+export interface SatMeta {
+  track: SatTrack
+  step: number
+  domain: LText
+  weight: LText
+  skills: LText[]
+}
+
 export interface Topic {
   id: string
   icon: string
   title: LText
   description: LText
   status: 'available' | 'coming-soon'
+  sat: SatMeta
   units: Unit[]
 }
 
+/** Official Digital SAT 1600 blueprint tracks (College Board Assessment Framework). */
+export const SAT_TRACKS: SatTrackInfo[] = [
+  {
+    id: 'math',
+    points: L('200–800 pts', '200–800 pts'),
+    title: L('SAT Math', 'SAT Matemáticas'),
+    subtitle: L('44 questions · 70 min · 2 adaptive modules · Desmos allowed', '44 preguntas · 70 min · 2 módulos adaptativos · Desmos permitido'),
+    summary: L(
+      'Algebra (35%), Advanced Math (35%), Problem-Solving & Data Analysis (15%), and Geometry & Trigonometry (15%).',
+      'Álgebra (35%), Matemáticas avanzadas (35%), Resolución de problemas y datos (15%) y Geometría y trigonometría (15%).',
+    ),
+  },
+  {
+    id: 'rw',
+    points: L('200–800 pts', '200–800 pts'),
+    title: L('SAT Reading & Writing', 'SAT Lectura y Redacción'),
+    subtitle: L('54 questions · 64 min · 2 adaptive modules · short passages', '54 preguntas · 64 min · 2 módulos adaptativos · textos breves'),
+    summary: L(
+      'Craft & Structure (28%), Information & Ideas (26%), Standard English Conventions (26%), and Expression of Ideas (20%).',
+      'Estructura y estilo (28%), Información e ideas (26%), Convenciones del inglés (26%) y Expresión de ideas (20%).',
+    ),
+  },
+  {
+    id: 'strategy',
+    points: L('1400 → 1600', '1400 → 1600'),
+    title: L('1600 Strategy', 'Estrategia 1600'),
+    subtitle: L('Desmos mastery · Harder Module 2 · Timed diagnostics', 'Dominio de Desmos · Módulo 2 difícil · Diagnósticos cronometrados'),
+    summary: L(
+      'Unlock the harder Module 2 in both sections, pair Desmos speed with zero-trap accuracy, and review full adaptive simulations.',
+      'Desbloquea el Módulo 2 difícil en ambas secciones, combina velocidad en Desmos con precisión sin trampas y repasa simulacros adaptativos.',
+    ),
+  },
+]
+
 /**
- * Extensible topic registry.
- * To add a new subject: create a data file exporting Unit[], then add one entry here.
- * The dashboard, routing, progress, quizzes, tests, diagnosis and AI tutor all
- * iterate over this registry — no other code changes are needed.
+ * Extensible topic registry structured as the Roadmap to a Perfect 1600 Digital SAT Score.
+ * To add lessons to a roadmap topic: export Unit[], attach them here, and flip status to 'available'.
+ * The dashboard, catalog, routing, progress, quizzes, tests, diagnosis and AI tutor all
+ * read directly from this registry.
  */
 export const TOPICS: Topic[] = [
+  /* -------------------- Track 1: SAT Math (200–800 pts) -------------------- */
   {
     id: 'algebra-1', icon: '∑', status: 'available',
     title: L('Algebra I · Part 1: Equations & Lines', 'Álgebra I · Parte 1: ecuaciones y rectas'),
-    description: L('Equations, inequalities, graphing, systems, exponents and factoring.', 'Ecuaciones, desigualdades, gráficas, sistemas, exponentes y factorización.'),
+    description: L(
+      'Master linear equations, inequalities, graphing, and linear systems — the highest-yield foundation of SAT Math.',
+      'Domina ecuaciones lineales, desigualdades, gráficas y sistemas lineales: la base más rentable de SAT Matemáticas.',
+    ),
+    sat: {
+      track: 'math',
+      step: 1,
+      domain: L('Algebra', 'Álgebra'),
+      weight: L('~35% of Math · 13–15 Qs', '~35% de Mat. · 13–15 preg.'),
+      skills: [
+        L('Linear equations in 1 variable (including special cases)', 'Ecuaciones lineales de 1 variable (y casos especiales)'),
+        L('Linear equations in 2 variables & slope-intercept form', 'Ecuaciones lineales en 2 variables y forma pendiente-intersección'),
+        L('Linear functions & interpreting slope/intercept in context', 'Funciones lineales e interpretación en contexto'),
+        L('Systems of 2 linear equations (substitution & elimination)', 'Sistemas de 2 ecuaciones lineales (sustitución y eliminación)'),
+        L('Linear inequalities in 1 and 2 variables', 'Desigualdades lineales en 1 y 2 variables'),
+      ],
+    },
     units: withPart1([...CURRICULUM, ...UNITS_2_6, ...UNITS_4_6]),
   },
   {
     id: 'algebra-1-part-2', icon: 'ƒ', status: 'available',
     title: L('Algebra I · Part 2: Functions & Quadratics', 'Álgebra I · Parte 2: funciones y cuadráticas'),
-    description: L('Functions, linear models, exponents and radicals, exponential growth, factoring and quadratics.', 'Funciones, modelos lineales, exponentes y radicales, crecimiento exponencial, factorización y cuadráticas.'),
+    description: L(
+      'Build nonlinear fluency with functions, absolute value, exponents, radicals, exponentials, factoring, and quadratics.',
+      'Desarrolla soltura no lineal con funciones, valor absoluto, exponentes, radicales, exponenciales, factorización y cuadráticas.',
+    ),
+    sat: {
+      track: 'math',
+      step: 2,
+      domain: L('Advanced Math · Core', 'Matemáticas avanzadas · Base'),
+      weight: L('Part 1 of ~35% Math · 13–15 Qs', 'Parte 1 del ~35% de Mat. · 13–15 preg.'),
+      skills: [
+        L('Function notation, domain, range & arithmetic sequences', 'Notación funcional, dominio, rango y sucesiones aritméticas'),
+        L('Absolute value functions & linear vs. exponential models', 'Funciones de valor absoluto y modelos lineales vs. exponenciales'),
+        L('Zero/negative exponents & simplifying radicals', 'Exponentes cero/negativos y simplificación de radicales'),
+        L('Exponential growth & decay modeling', 'Modelado de crecimiento y decaimiento exponencial'),
+        L('Factoring quadratics & special polynomial products', 'Factorización de cuadráticas y productos notables'),
+        L('Parabolas, vertex form, completing the square & discriminant', 'Parábolas, forma vértice, completar el cuadrado y discriminante'),
+      ],
+    },
     units: UNITS_7_12,
   },
   {
-    id: 'geometry-basics', icon: '△', status: 'coming-soon',
-    title: L('Geometry Basics', 'Geometría básica'),
-    description: L('Angles, triangles, area, perimeter and the Pythagorean theorem. Planned expansion topic.', 'Ángulos, triángulos, área, perímetro y teorema de Pitágoras. Tema de expansión planificado.'),
+    id: 'sat-advanced-math-2', icon: 'xⁿ', status: 'coming-soon',
+    title: L('Advanced Math: Polynomials, Rationals & Nonlinear Systems', 'Matemáticas avanzadas: polinomios, racionales y sistemas no lineales'),
+    description: L(
+      'Conquer the hardest Module 2 algebra questions: higher-degree polynomials, rational/radical equations, and nonlinear systems.',
+      'Domina las preguntas más exigentes del Módulo 2: polinomios de grado superior, ecuaciones racionales/radicales y sistemas no lineales.',
+    ),
+    sat: {
+      track: 'math',
+      step: 3,
+      domain: L('Advanced Math · Higher Algebra', 'Matemáticas avanzadas · Nivel superior'),
+      weight: L('Completes ~35% Math (700→800)', 'Completa el ~35% de Mat. (700→800)'),
+      skills: [
+        L('Equivalent algebraic expressions & isolating variables in formulas', 'Expresiones algebraicas equivalentes y despeje de fórmulas'),
+        L('Higher-order polynomials, zeros, multiplicity & Remainder Theorem', 'Polinomios de grado superior, ceros, multiplicidad y teorema del resto'),
+        L('Rational expressions & rational equations', 'Expresiones racionales y ecuaciones racionales'),
+        L('Radical equations & spotting extraneous solutions', 'Ecuaciones con radicales y soluciones extrañas'),
+        L('Nonlinear systems (line + parabola & line + circle)', 'Sistemas no lineales (recta + parábola y recta + círculo)'),
+        L('Function transformations & nonlinear parameter constants', 'Transformaciones de funciones y constantes en modelos no lineales'),
+      ],
+    },
     units: [],
   },
   {
-    id: 'money-math', icon: '$', status: 'coming-soon',
-    title: L('Money Math', 'Matemáticas del dinero'),
-    description: L('Budgets, interest, loans, taxes and unit pricing. Planned expansion topic.', 'Presupuestos, intereses, préstamos, impuestos y precios unitarios. Tema de expansión planificado.'),
+    id: 'sat-problem-solving-data', icon: 'σ', status: 'coming-soon',
+    title: L('Problem-Solving & Data Analysis', 'Resolución de problemas y análisis de datos'),
+    description: L(
+      'Reason quantitatively with ratios, percentages, scatterplots, distributions, conditional probability, and statistical inference.',
+      'Razona cuantitativamente con razones, porcentajes, diagramas de dispersión, distribuciones, probabilidad condicional e inferencia estadística.',
+    ),
+    sat: {
+      track: 'math',
+      step: 4,
+      domain: L('Problem-Solving & Data Analysis', 'Resolución de problemas y datos'),
+      weight: L('~15% of Math · 5–7 Qs', '~15% de Mat. · 5–7 preg.'),
+      skills: [
+        L('Ratios, rates, proportions & multi-step unit conversions', 'Razones, tasas, proporciones y conversiones de unidades'),
+        L('Percentages: percent change, markups, discounts & interest', 'Porcentajes: cambio porcentual, descuentos, impuestos e intereses'),
+        L('One-variable distributions: mean, median, range, SD & outliers', 'Distribuciones: media, mediana, rango, desviación estándar y valores atípicos'),
+        L('Two-variable scatterplots, linear/nonlinear fits & residuals', 'Diagramas de dispersión, ajustes lineales/no lineales y residuos'),
+        L('Probability & conditional probability in two-way tables', 'Probabilidad y probabilidad condicional en tablas de doble entrada'),
+        L('Sample inference, margin of error & observational studies vs. experiments', 'Inferencia muestral, margen de error y estudios vs. experimentos'),
+      ],
+    },
     units: [],
   },
   {
-    id: 'data-literacy', icon: '▦', status: 'coming-soon',
-    title: L('Data & Charts Literacy', 'Datos y lectura de gráficos'),
-    description: L('Tables, graphs, averages and percentages in news and work. Planned expansion topic.', 'Tablas, gráficos, promedios y porcentajes en noticias y trabajo. Tema de expansión planificado.'),
+    id: 'sat-geometry-trig', icon: '△', status: 'coming-soon',
+    title: L('Geometry & Trigonometry', 'Geometría y trigonometría'),
+    description: L(
+      'Master angles, similar and special right triangles, right-triangle trig, coordinate circles, and 2D/3D measurement.',
+      'Domina ángulos, triángulos semejantes y especiales, trigonometría en triángulos rectángulos, círculos en el plano y áreas/volúmenes.',
+    ),
+    sat: {
+      track: 'math',
+      step: 5,
+      domain: L('Geometry & Trigonometry', 'Geometría y trigonometría'),
+      weight: L('~15% of Math · 5–7 Qs', '~15% de Mat. · 5–7 preg.'),
+      skills: [
+        L('Lines, parallel transversals, angles & triangle theorems', 'Rectas paralelas, transversales, ángulos y teoremas de triángulos'),
+        L('Similar & congruent triangles and proportional side ratios', 'Triángulos semejantes y congruentes y razones proporcionales'),
+        L('Pythagorean theorem & 30°–60°–90° / 45°–45°–90° right triangles', 'Teorema de Pitágoras y triángulos especiales 30°–60°–90° y 45°–45°–90°'),
+        L('Right-triangle trig (SOH-CAH-TOA, complementary angles & radians)', 'Trigonometría (SOH-CAH-TOA, ángulos complementarios y radianes)'),
+        L('Coordinate circle equations, completing the square, arcs & sectors', 'Ecuación del círculo en el plano, completar el cuadrado, arcos y sectores'),
+        L('Area of polygons & volume of cylinders, cones, spheres & pyramids', 'Área de polígonos y volumen de cilindros, conos, esferas y pirámides'),
+      ],
+    },
+    units: [],
+  },
+
+  /* -------------------- Track 2: SAT Reading & Writing (200–800 pts) -------------------- */
+  {
+    id: 'sat-craft-structure', icon: 'Aa', status: 'coming-soon',
+    title: L('Craft & Structure', 'Estructura y estilo del texto'),
+    description: L(
+      'Decode high-utility vocabulary in context, dissect rhetorical purpose and passage structure, and compare paired texts.',
+      'Descifra vocabulario académico en contexto, analiza el propósito retórico y la estructura, y compara textos emparejados.',
+    ),
+    sat: {
+      track: 'rw',
+      step: 6,
+      domain: L('Craft & Structure', 'Estructura y estilo'),
+      weight: L('~28% of R&W · 13–15 Qs', '~28% de Lect. y Red. · 13–15 preg.'),
+      skills: [
+        L('Words in Context: precision academic vocabulary from logical clues', 'Palabras en contexto: vocabulario académico según pistas lógicas'),
+        L('Text Structure: mapping claims, shifts & evidence across short passages', 'Estructura del texto: tesis, giros y argumentos en pasajes breves'),
+        L('Overall Purpose & function of an underlined sentence', 'Propósito general y función de una oración subrayada'),
+        L('Cross-Text Connections: comparing claims & rebuttals across two texts', 'Conexiones entre textos: comparar posturas y objeciones en dos pasajes'),
+      ],
+    },
+    units: [],
+  },
+  {
+    id: 'sat-information-ideas', icon: '¶', status: 'coming-soon',
+    title: L('Information & Ideas', 'Información e ideas'),
+    description: L(
+      'Pinpoint central ideas, evaluate textual and quantitative evidence from graphs/tables, and draw airtight inferences.',
+      'Identifica ideas centrales, evalúa evidencia textual y cuantitativa en gráficos/tablas y saca inferencias rigurosas.',
+    ),
+    sat: {
+      track: 'rw',
+      step: 7,
+      domain: L('Information & Ideas', 'Información e ideas'),
+      weight: L('~26% of R&W · 12–14 Qs', '~26% de Lect. y Red. · 12–14 preg.'),
+      skills: [
+        L('Central Ideas & Details in literature, science, history & humanities', 'Ideas centrales y detalles en literatura, ciencia, historia y humanidades'),
+        L('Command of Evidence (Textual): quotes & findings that support or weaken claims', 'Dominio de evidencia textual: citas y hallazgos que apoyan o refutan una tesis'),
+        L('Command of Evidence (Quantitative): reading tables, bar & line charts', 'Dominio de evidencia cuantitativa: tablas y gráficos de barras o líneas'),
+        L('Inferences: completing logical conclusions strictly supported by the text', 'Inferencias: completar conclusiones lógicas respaldadas por el texto'),
+      ],
+    },
+    units: [],
+  },
+  {
+    id: 'sat-english-conventions', icon: ';', status: 'coming-soon',
+    title: L('Standard English Conventions', 'Convenciones del inglés estándar'),
+    description: L(
+      'Lock in fast, guaranteed points on clause boundaries, punctuation rules, subject–verb agreement, tenses, and modifiers.',
+      'Asegura puntos rápidos y fiables en límites de cláusulas, puntuación, concordancia sujeto-verbo, tiempos verbales y modificadores.',
+    ),
+    sat: {
+      track: 'rw',
+      step: 8,
+      domain: L('Standard English Conventions', 'Convenciones del inglés estándar'),
+      weight: L('~26% of R&W · 11–15 Qs', '~26% de Lect. y Red. · 11–15 preg.'),
+      skills: [
+        L('Boundaries: fixing run-ons, comma splices & sentence fragments', 'Límites de oración: corregir frases seguidas, empalmes de coma y fragmentos'),
+        L('Punctuation: semicolons, colons, dashes & nonessential clauses', 'Puntuación: punto y coma, dos puntos, rayas y cláusulas incidentales'),
+        L('Subject–verb agreement across prepositional phrases & clauses', 'Concordancia sujeto-verbo a través de frases preposicionales y cláusulas'),
+        L('Verb tense consistency, pronoun clarity & possessives', 'Consistencia de tiempos verbales, claridad de pronombres y posesivos'),
+        L('Dangling & misplaced modifiers and parallel structure', 'Modificadores mal ubicados y estructura paralela'),
+      ],
+    },
+    units: [],
+  },
+  {
+    id: 'sat-expression-ideas', icon: '→', status: 'coming-soon',
+    title: L('Expression of Ideas', 'Expresión de ideas'),
+    description: L(
+      'Choose exact logical transitions and synthesize bulleted research notes to fulfill specific rhetorical goals cleanly.',
+      'Elige transiciones lógicas exactas y sintetiza notas de investigación para cumplir objetivos retóricos específicos con precisión.',
+    ),
+    sat: {
+      track: 'rw',
+      step: 9,
+      domain: L('Expression of Ideas', 'Expresión de ideas'),
+      weight: L('~20% of R&W · 8–12 Qs', '~20% de Lect. y Red. · 8–12 preg.'),
+      skills: [
+        L('Transitions: contrast, cause-and-effect, continuation & sequence', 'Transiciones: contraste, causa-efecto, continuación y secuencia'),
+        L('Rhetorical Synthesis: turning bulleted notes into goal-matched sentences', 'Síntesis retórica: transformar notas en oraciones que cumplen la meta'),
+        L('Comparing & contrasting research findings with concise clarity', 'Comparar y contrastar hallazgos con claridad y concisión'),
+        L('Audience & emphasis control: highlighting differences vs. generalizations', 'Control de énfasis: resaltar diferencias frente a generalizaciones'),
+      ],
+    },
+    units: [],
+  },
+
+  /* -------------------- Track 3: 1600 Perfect-Score Capstone -------------------- */
+  {
+    id: 'sat-1600-mastery', icon: '★', status: 'coming-soon',
+    title: L('1600 Strategy, Desmos & Adaptive Practice', 'Estrategia 1600, Desmos y práctica adaptativa'),
+    description: L(
+      'Close the final gap from 1400 to 1600: built-in Desmos workflows, Harder Module 2 pacing, trap elimination, and full simulations.',
+      'Cierra la brecha final de 1400 a 1600: flujos rápidos en Desmos, ritmo en Módulo 2 difícil, eliminación de trampas y simulacros completos.',
+    ),
+    sat: {
+      track: 'strategy',
+      step: 10,
+      domain: L('1600 Capstone & Adaptive Strategy', 'Estrategia adaptativa y 1600'),
+      weight: L('Full Exam · 98 Qs · 2h 14m', 'Examen completo · 98 preg. · 2h 14m'),
+      skills: [
+        L('Desmos power workflows: sliders, regressions, systems & circle intersections', 'Flujos en Desmos: deslizadores, regresiones, sistemas e intersecciones'),
+        L('Module 1 accuracy to reliably unlock Harder Module 2 in both sections', 'Precisión en Módulo 1 para desbloquear el Módulo 2 difícil en ambas secciones'),
+        L('750→800 trap checklist: target expressions, extraneous roots & extreme wording', 'Lista anti-trampas 750→800: expresiones objetivo, raíces extrañas y extremos'),
+        L('Timed pacing across 32-min R&W and 35-min Math modules with flag-and-return', 'Gestión del tiempo en módulos de 32 min (L&R) y 35 min (Mat.)'),
+        L('Full-length Bluebook-style diagnostic practice & error-log mastery loop', 'Simulacros completos tipo Bluebook y ciclo de corrección de errores'),
+      ],
+    },
     units: [],
   },
 ]

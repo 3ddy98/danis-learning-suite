@@ -118,12 +118,20 @@ export default function Dashboard({ lang, user, progress, review, attempts, subs
                 : (es ? 'Sin empezar' : 'Not started')
             return <a key={tp.id} className={`card topiccard${complete ? ' complete' : ''}`} href={`#/topic/${tp.id}`}>
               <div className="topiccard-top">
-                <span className="topicicon" aria-hidden="true">{tp.icon}</span>
+                <div className="cattop-left">
+                  <span className="topicicon" aria-hidden="true">{tp.icon}</span>
+                  <span className="stepbadge">{es ? `Paso ${tp.sat.step}` : `Step ${tp.sat.step}`}</span>
+                </div>
                 <div className="topiccard-badges">
                   {flagCount > 0 && <span className="dtag flagtag"><Icon name="alert" size={12} /> {flagCount} {es ? 'por repasar' : 'to review'}</span>}
                   <span className={`pill${complete ? ' subpill' : started ? '' : ' availpill'}`}>{statusText}</span>
                 </div>
               </div>
+
+              <p className="satmeta">
+                <span className="satdomain">{tp.sat.domain[lang]}</span>
+                <span className="satweight">{tp.sat.weight[lang]}</span>
+              </p>
 
               <h3 className="topiccard-title">{tp.title[lang]}</h3>
               <p className="topiccard-desc">{tp.description[lang]}</p>
@@ -151,14 +159,14 @@ export default function Dashboard({ lang, user, progress, review, attempts, subs
 
       {(moreAvailable > 0 || comingCount > 0) && <section className="card catalogcta">
         <div>
-          <h2>{es ? '¿Quieres añadir otro tema?' : 'Want to add another topic?'}</h2>
+          <h2>{es ? 'Tu ruta hacia un SAT de 1600' : 'Your roadmap to a 1600 SAT'}</h2>
           <p className="small muted">{moreAvailable > 0
             ? (es
-              ? `Hay ${moreAvailable} ${moreAvailable === 1 ? 'tema disponible más' : 'temas disponibles más'} en el catálogo${comingCount > 0 ? ` y ${comingCount} próximos` : ''}.`
-              : `${moreAvailable} more ${moreAvailable === 1 ? 'topic is' : 'topics are'} available in the catalog${comingCount > 0 ? `, plus ${comingCount} coming soon` : ''}.`)
+              ? `Hay ${moreAvailable} ${moreAvailable === 1 ? 'tema disponible más' : 'temas disponibles más'} en el catálogo SAT${comingCount > 0 ? ` y ${comingCount} dominios en desarrollo` : ''}.`
+              : `${moreAvailable} more ${moreAvailable === 1 ? 'topic is' : 'topics are'} ready now in the SAT catalog${comingCount > 0 ? `, plus ${comingCount} upcoming exam domains` : ''}.`)
             : (es
-              ? `Ya sigues todos los temas disponibles. Hay ${comingCount} temas nuevos en camino.`
-              : `You are following every available topic. ${comingCount} new topics are on the way.`)}</p>
+              ? `Ya sigues todos los temas disponibles. Explora los ${comingCount} dominios restantes de Matemáticas, Lectura y Estrategia 1600.`
+              : `You are following every available topic. Preview the remaining ${comingCount} SAT Math, Reading & Writing, and 1600 Strategy domains.`)}</p>
         </div>
         <a className="btn" href="#/catalog"><Icon name="compass" size={16} /> {t(lang, 'exploreCatalog')}</a>
       </section>}
