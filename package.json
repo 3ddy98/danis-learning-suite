@@ -2,6 +2,7 @@
   "name": "danis-learning-suite",
   "private": true,
   "version": "1.0.0",
+  "description": "A general-purpose, bilingual learning-suite framework for building study modules, seeded with Digital SAT Math and FCC Amateur Radio content.",
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
