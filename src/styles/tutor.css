@@ -7,9 +7,10 @@
   position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(92vw,400px);
   display:flex;flex-direction:column;
   background:var(--tutor-bg);color:var(--tutor-ink);font-family:var(--font-ui);font-size:var(--fs-sm);
+  border-left:1px solid var(--t-line);
   box-shadow:var(--shadow-2);
 }
-.tutor-backdrop{position:fixed;inset:0;z-index:59;background:color-mix(in srgb,var(--ink) 45%,transparent)}
+.tutor-backdrop{position:fixed;inset:0;z-index:59;background:var(--scrim)}
 @media (min-width:1100px){
   .tutor{width:var(--tutor-w);box-shadow:none}
   .tutor-backdrop{display:none}

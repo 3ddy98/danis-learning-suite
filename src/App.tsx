@@ -5,8 +5,10 @@ import { api, getToken, setToken } from './api'
 import { nav, useHashRoute } from './nav'
 import TutorPanel from './components/Tutor'
 import LangSwitch from './components/LangSwitch'
+import { ThemeToggle } from './components/ThemeSwitch'
 import Icon from './components/Icon'
 import Mascot from './components/Mascot'
+import { applyTheme, readThemePref, resolveTheme, systemPrefersDark, type ThemePref } from './theme'
 import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
 import CatalogPage from './pages/CatalogPage'
@@ -24,6 +26,9 @@ const NAV: [path: string, key: string][] = [['', 'dashboard'], ['catalog', 'cata
 export default function App() {
   const route = useHashRoute()
   const [lang, setLang] = useState<Lang>((localStorage.getItem('dls-lang') as Lang) || 'en')
+  const [theme, setTheme] = useState<ThemePref>(() => readThemePref())
+  const [sysDark, setSysDark] = useState(() => systemPrefersDark())
+  const resolvedTheme = resolveTheme(theme, sysDark)
   const [user, setUser] = useState<User | null>(null)
   const [authReady, setAuthReady] = useState(() => !getToken())
   const [progress, setProgress] = useState<Progress>({})
@@ -43,6 +48,13 @@ export default function App() {
     localStorage.setItem('dls-lang', lang)
     document.documentElement.lang = lang
   }, [lang])
+  useEffect(() => {
+    applyTheme(theme)
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => { setSysDark(mq.matches); if (theme === 'system') applyTheme('system') }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [theme])
   useEffect(() => { localStorage.setItem('dls-tutor-open', tutorOpen ? '1' : '0') }, [tutorOpen])
   useEffect(() => { api.health().then(setHealth).catch(() => setHealth(null)) }, [])
   const refresh = async () => {
@@ -72,10 +84,10 @@ export default function App() {
 
   if (!authReady) return <main className="center muted"><p>{es ? 'Cargando…' : 'Loading…'}</p></main>
 
-  if (!user) return <Landing lang={lang} setLang={setLang} onAuth={(tok, u) => { setToken(tok); setUser(u); refresh() }} />
+  if (!user) return <Landing lang={lang} setLang={setLang} resolvedTheme={resolvedTheme} setTheme={setTheme} onAuth={(tok, u) => { setToken(tok); setUser(u); refresh() }} />
 
   // Every page receives the same props and destructures what it needs, so pages never require App changes.
-  const props: PageProps = { lang, setLang, user, progress, review, attempts, learners, subscriptions, subscribeTopic, unsubscribeTopic, health, loaded, refresh, setTutorCtx }
+  const props: PageProps = { lang, setLang, theme, resolvedTheme, setTheme, user, progress, review, attempts, learners, subscriptions, subscribeTopic, unsubscribeTopic, health, loaded, refresh, setTutorCtx }
   const topicMatch = route.match(/^topic\/(.+)$/)
   const lessonMatch = route.match(/^lesson\/(.+)$/)
   const testMatch = route.match(/^test\/(.+)$/)
@@ -126,6 +138,7 @@ export default function App() {
               ))}
             </div>
             <div className="navuser">
+              <ThemeToggle resolved={resolvedTheme} setTheme={setTheme} lang={lang} />
               <LangSwitch lang={lang} setLang={setLang} />
               <span className="userchip"><Icon name="user" size={16} /><span>{user.name}</span></span>
               <button className="btn ghost small" onClick={logout}>{t(lang, 'logOut')}</button>

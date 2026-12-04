@@ -1,9 +1,10 @@
 import type { PageProps } from '../types'
 import { t } from '../i18n'
 import LangSwitch from '../components/LangSwitch'
+import { ThemeSwitch } from '../components/ThemeSwitch'
 import Icon from '../components/Icon'
 
-export default function SettingsPage({ lang, setLang, health, user, learners }: PageProps) {
+export default function SettingsPage({ lang, setLang, theme, setTheme, health, user, learners }: PageProps) {
   const es = lang === 'es'
   const ready = !!health?.aiConfigured
   let tutorLine: string
@@ -14,6 +15,12 @@ export default function SettingsPage({ lang, setLang, health, user, learners }: 
   return (
     <div className="settings">
       <h1>{t(lang, 'settings')}</h1>
+
+      <section className="card">
+        <h2>{t(lang, 'appearance')}</h2>
+        <p className="muted small">{es ? 'Elige tema claro, oscuro o sigue la preferencia de tu sistema.' : 'Choose light mode, dark mode, or follow your system preference.'}</p>
+        <ThemeSwitch theme={theme} setTheme={setTheme} lang={lang} />
+      </section>
 
       <section className="card">
         <h2>{t(lang, 'language')}</h2>

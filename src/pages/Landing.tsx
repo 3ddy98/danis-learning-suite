@@ -5,6 +5,8 @@ import { L, type LText, type Lang, type User } from '../types'
 import { t } from '../i18n'
 import { api } from '../api'
 import LangSwitch from '../components/LangSwitch'
+import { ThemeToggle } from '../components/ThemeSwitch'
+import type { ResolvedTheme, ThemePref } from '../theme'
 import Icon, { type IconName } from '../components/Icon'
 import Interactive from '../components/Interactive'
 import MathText from '../components/MathText'
@@ -80,7 +82,13 @@ const AROUND: { icon: IconName; title: LText; text: LText }[] = [
   },
 ]
 
-export default function Landing({ lang, setLang, onAuth }: { lang: Lang; setLang: (l: Lang) => void; onAuth: (token: string, u: User) => void }) {
+export default function Landing({ lang, setLang, resolvedTheme, setTheme, onAuth }: {
+  lang: Lang
+  setLang: (l: Lang) => void
+  resolvedTheme: ResolvedTheme
+  setTheme: (t: ThemePref) => void
+  onAuth: (token: string, u: User) => void
+}) {
   const [showAuth, setShowAuth] = useState<Mode | null>(null)
   const [demoDone, setDemoDone] = useState(false)
   const doneRef = useRef<HTMLDivElement>(null)
@@ -149,6 +157,7 @@ export default function Landing({ lang, setLang, onAuth }: { lang: Lang; setLang
         <div className="shell topbar-in">
           <span className="brand">{mark}<span className="brand-name">{t(lang, 'appName')}</span></span>
           <div className="landing-actions">
+            <ThemeToggle resolved={resolvedTheme} setTheme={setTheme} lang={lang} />
             <LangSwitch lang={lang} setLang={setLang} />
             <button className="btn ghost small landing-auth" onClick={() => setShowAuth('login')}>{t(lang, 'logIn')}</button>
             <button className="btn small landing-auth" onClick={() => setShowAuth('signup')}>{t(lang, 'signUp')}</button>

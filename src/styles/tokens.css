@@ -1,5 +1,6 @@
 /* Design tokens: every colour, size and space used by the app. Names are a contract across files: tune values, never rename. */
 :root{
+  color-scheme:light;
   /* colour: warm-neutral paper, near-black ink, one teal accent, amber for highlights */
   --ink:#1c2430; --muted:#566273; --line:#dde1e6;
   --bg:#f6f5f2; --card:#ffffff; --paper:#fcfbf8; --surface-2:#f2f1ed; --info-soft:#edf1f6;
@@ -8,6 +9,8 @@
   --good:#067647; --good-soft:#e5f3ea;
   --bad:#b42318; --bad-soft:#fcebe9;
   --tutor-bg:#13211e; --tutor-ink:#e6efec;
+  --scrim:rgba(28,36,48,.48);
+  --panda-fur:#ffffff; --panda-dark:#1c2430; --panda-pad:#566273;
 
   /* type: sans-serif interface, serif for reading passages. Scale ≈ 1.15–1.25 steps. */
   --font-ui:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
@@ -30,6 +33,20 @@
 
   /* layout: the tutor panel's width; at ≥1100px the page reserves exactly this much on the right */
   --tutor-w:clamp(320px, 26vw, 400px);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#e8eef4; --muted:#9aa7b8; --line:#2a3542;
+  --bg:#0f1419; --card:#161d24; --paper:#12181f; --surface-2:#1f2832; --info-soft:#182534;
+  --accent:#2db39c; --accent-soft:#132b27; --on-accent:#081c18;
+  --accent2:#f59e0b; --accent2-soft:#2c2010;
+  --good:#34d399; --good-soft:#0f2920;
+  --bad:#f87171; --bad-soft:#2e1619;
+  --tutor-bg:#0c1715; --tutor-ink:#e4f0ed;
+  --scrim:rgba(2,6,12,.72);
+  --panda-fur:#eef2f6; --panda-dark:#0d1218; --panda-pad:#64748b;
+  --shadow-1:0 1px 2px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.24);
+  --shadow-2:0 14px 36px rgba(0,0,0,.52), 0 2px 8px rgba(0,0,0,.34);
 }
 @media (max-width:1099px){
   :root{--tutor-w:min(400px, 92vw)}

@@ -1,6 +1,7 @@
 export type Lang = 'en' | 'es'
 export type LText = { en: string; es: string }
 export const L = (en: string, es: string): LText => ({ en, es })
+import type { ResolvedTheme, ThemePref } from './theme'
 
 export interface Question {
   id: string
@@ -175,6 +176,9 @@ export interface TutorContext { topicId?: string; unitId?: string; lessonId?: st
 export interface PageProps {
   lang: Lang
   setLang: (l: Lang) => void
+  theme: ThemePref
+  resolvedTheme: ResolvedTheme
+  setTheme: (t: ThemePref) => void
   user: User
   progress: Progress
   review: ReviewFlag[]

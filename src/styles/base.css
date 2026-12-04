@@ -96,7 +96,7 @@ code { font-size: .9em }
 .tutor-toggle[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent) }
 
 /* Not enough room for the full bar (narrow screens, or the tutor panel open beside it): nav folds into a menu. */
-@container topbar (max-width: 1080px) {
+@container topbar (max-width: 1120px) {
   .hamburger { display: inline-grid }
   .mainnav {
     display: none; position: absolute; top: 100%; left: 0; right: 0;
@@ -130,6 +130,15 @@ code { font-size: .9em }
 }
 .langswitch button:hover { color: var(--ink) }
 .langswitch button.on { background: var(--ink); color: var(--card) }
+.themeswitch button { display: inline-flex; align-items: center; gap: 5px; padding: 0 var(--sp-3); letter-spacing: 0 }
+.theme-btn {
+  display: inline-grid; place-items: center; flex: none;
+  width: 34px; height: 34px; padding: 0;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--card); color: var(--muted); cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.theme-btn:hover { color: var(--ink); background: var(--surface-2); border-color: color-mix(in srgb, var(--ink) 30%, var(--card)) }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -205,11 +214,11 @@ code { font-size: .9em }
 /* ---------- Modal and form fields ---------- */
 .modalback {
   position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--sp-4);
-  background: color-mix(in srgb, var(--ink) 50%, transparent); backdrop-filter: blur(2px);
+  background: var(--scrim); backdrop-filter: blur(2px);
 }
 .modal {
   position: relative; width: min(440px, 100%); max-height: calc(100dvh - 2 * var(--sp-4)); overflow: auto;
-  padding: var(--sp-6); background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-2);
+  padding: var(--sp-6); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-2);
 }
 .modal h2 { margin: 0 0 var(--sp-5); padding-right: var(--sp-6); font-size: var(--fs-xl) }
 .modal .close { position: absolute; top: var(--sp-3); right: var(--sp-3) }

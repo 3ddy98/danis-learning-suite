@@ -6,9 +6,9 @@
  */
 export type MascotPose = 'wave' | 'read' | 'cheer' | 'head'
 
-const INK = 'var(--ink)'
-const WHITE = 'var(--card)'
-const PAD = 'var(--muted)'
+const INK = 'var(--panda-dark)'
+const WHITE = 'var(--panda-fur)'
+const PAD = 'var(--panda-pad)'
 
 // Hoisted once into <head> by React 19 (deduplicated by href), so the motion works wherever the mascot is used.
 const CSS = `

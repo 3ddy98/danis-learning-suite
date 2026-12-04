@@ -6,7 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Algebra for adults, in English and Spanish: short lessons, hands-on practice and honest feedback. / Álgebra para adultos, en inglés y español." />
     <meta name="theme-color" content="#f6f5f2" />
-    <title>Dani's Learning Suite · Algebra / Álgebra</title>
+    <title>Dani's Learning Suite</title>
+    <script>
+      try {
+        var p = localStorage.getItem('dls-theme');
+        var d = p === 'dark' || ((p === 'system' || !p) && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = d ? 'dark' : 'light';
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', d ? '#0f1419' : '#f6f5f2');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

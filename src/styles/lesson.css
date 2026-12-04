@@ -117,7 +117,7 @@
 .lad-rhs, .lad-expr, .lad-c1, .lad-c2, .lad-c3 { font-family: var(--font-read); font-size: var(--fs-lg); font-weight: 600; white-space: nowrap }
 .lad-c1, .lad-c2, .lad-c3 { text-align: center }
 .lad-rel { text-align: center; font-weight: 700; color: var(--muted) }
-.opchip { display: inline-block; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--tutor-bg); color: var(--tutor-ink); font: 700 var(--fs-xs)/1.4 var(--font-ui); white-space: nowrap; transition: background-color 280ms var(--ease), color 280ms var(--ease) }
+.opchip { display: inline-block; padding: 1px 8px; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: var(--radius-pill); background: var(--tutor-bg); color: var(--tutor-ink); font: 700 var(--fs-xs)/1.4 var(--font-ui); white-space: nowrap; transition: background-color 280ms var(--ease), color 280ms var(--ease) }
 .lad-note { font: 500 var(--fs-sm)/1.4 var(--font-ui); color: var(--muted); padding-left: var(--sp-2) }
 .lad-rule { margin: 2px 0 4px; border: 0; border-top: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); max-width: 19em; transform: scaleX(0); transform-origin: left; opacity: .2; transition: transform 380ms var(--ease), opacity 300ms var(--ease) }
 .lad-rule.on { transform: scaleX(1); opacity: 1 }

@@ -129,6 +129,16 @@
   font-weight: 600;
   color: #475569;
 }
+:root[data-theme="dark"] .radio-fig {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .radio-fig img {
+  filter: invert(0.91) hue-rotate(180deg);
+  mix-blend-mode: lighten;
+}
+:root[data-theme="dark"] .radio-fig figcaption {
+  color: var(--muted);
+}
 
 /* Clickable question navigator for 35/50-question official exam */
 .radio-navgrid {
