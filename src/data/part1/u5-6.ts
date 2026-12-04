@@ -729,7 +729,7 @@ const GCF: Example[] = [
       {
         op: 'rewrite', do: L('Find the GCF, 2x, and write each term as 2x times something', 'Halla el MCD, 2x, y escribe cada término como 2x por algo'), focus: '4x² + 2x', math: '2x · 2x + 2x · 1',
         why: L('4 and 2 share 2, and both terms have x (lowest power x¹), so the GCF is 2x. 2x ÷ 2x = 1, so the second term is 2x · 1.', '4 y 2 comparten el 2, y los dos términos tienen x (menor potencia x¹), así que el MCD es 2x. 2x ÷ 2x = 1, así que el segundo término es 2x · 1.'),
-        scene: { kind: 'tiles', groups: [{ x2: 4, x: 2 }] },
+        scene: { kind: 'area', rows: ['2x'], cols: ['2x', '1'], cells: [['2x · 2x', '2x · 1']] },
         alts: [
           { do: L('Use 2 as the GCF', 'Usa 2 como MCD'), why: L('2 is common, but so is x: both terms have an x. 2(2x² + x) still has a common x inside.', '2 es común, pero x también: los dos términos tienen x. 2(2x² + x) todavía tiene una x común dentro.') },
           { do: L('Write the second term as 2x · 0', 'Escribe el segundo término como 2x · 0'), why: L('2x ÷ 2x = 1, not 0. 2x · 0 is 0, and the 2x would vanish.', '2x ÷ 2x = 1, no 0. 2x · 0 es 0, y el 2x desaparecería.') },
@@ -737,8 +737,8 @@ const GCF: Example[] = [
       },
       {
         op: 'factor', do: L('Take 2x out in front of a bracket', 'Saca 2x delante de un paréntesis'), math: '2x(2x + 1)',
-        why: L('Both terms carry the factor 2x, so it moves outside; what is left of each term goes inside. In the tiles: 2 equal groups, and each group is x(2x + 1), so 2 · x = 2x comes out.', 'Los dos términos llevan el factor 2x, así que sale fuera; lo que queda de cada término va dentro. En las fichas: 2 grupos iguales, y cada grupo es x(2x + 1), así que sale 2 · x = 2x.'),
-        scene: { kind: 'tiles', groups: shares(2, { x2: 2, x: 1 }, 'x(2x + 1)'), result: '2x(2x + 1)' },
+        why: L('Both terms carry the factor 2x, so it moves outside; what is left of each term goes inside. In the picture, 2x is the height of the box and 2x + 1 its width.', 'Los dos términos llevan el factor 2x, así que sale fuera; lo que queda de cada término va dentro. En el dibujo, 2x es la altura de la caja y 2x + 1 su anchura.'),
+        scene: { kind: 'area', rows: ['2x'], cols: ['2x', '1'], cells: [['4x²', '2x']], focus: [[0, 0], [0, 1]] },
         alts: [{ do: L('Write 2x(2x)', 'Escribe 2x(2x)'), why: L('That drops the + 1: 2x(2x) is only 4x². The 1 keeps the 2x term.', 'Eso pierde el + 1: 2x(2x) es solo 4x². El 1 conserva el término 2x.') }],
       },
     ],
@@ -774,13 +774,13 @@ const GCF: Example[] = [
       {
         op: 'rewrite', do: L('Find the GCF, 3x, and write each term as 3x times something', 'Halla el MCD, 3x, y escribe cada término como 3x por algo'), focus: '3x² − 6x', math: '3x · x − 3x · 2',
         why: L('3 divides 3 and 6, and both terms have x (lowest power x¹): the GCF is 3x. The minus sign stays between the terms.', '3 divide a 3 y a 6, y los dos términos tienen x (menor potencia x¹): el MCD es 3x. El signo menos se queda entre los términos.'),
-        scene: { kind: 'tiles', groups: [{ x2: 3, nx: 6 }] },
+        scene: { kind: 'area', rows: ['3x'], cols: ['x', '−2'], cells: [['3x · x', '3x · (−2)']] },
         alts: [{ do: L('Use 3x² as the GCF', 'Usa 3x² como MCD'), why: L('6x has only one x, so the power both terms share is x¹: the GCF is 3x.', '6x tiene una sola x, así que la potencia que comparten es x¹: el MCD es 3x.') }],
       },
       {
         op: 'factor', do: L('Take 3x out in front of a bracket', 'Saca 3x delante de un paréntesis'), math: '3x(x − 2)',
-        why: L('3x leaves x from the first term and −2 from the second. In the tiles: 3 equal groups, and each group is x(x − 2), so 3 · x = 3x comes out.', '3x deja x del primer término y −2 del segundo. En las fichas: 3 grupos iguales, y cada grupo es x(x − 2), así que sale 3 · x = 3x.'),
-        scene: { kind: 'tiles', groups: shares(3, { x2: 1, nx: 2 }, 'x(x − 2)'), result: '3x(x − 2)' },
+        why: L('3x leaves x from the first term and −2 from the second. In the picture, 3x is the height of the box and x − 2 its width.', '3x deja x del primer término y −2 del segundo. En el dibujo, 3x es la altura de la caja y x − 2 su anchura.'),
+        scene: { kind: 'area', rows: ['3x'], cols: ['x', '−2'], cells: [['3x²', '−6x']], focus: [[0, 0], [0, 1]] },
         alts: [{ do: L('Write 3x(x + 2)', 'Escribe 3x(x + 2)'), why: L('The second term is −6x, and −6x ÷ 3x = −2: the minus stays.', 'El segundo término es −6x, y −6x ÷ 3x = −2: el menos se queda.') }],
       },
     ],

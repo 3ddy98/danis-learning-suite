@@ -29,7 +29,7 @@ export interface BarDrawProps {
   alt: string
 }
 
-const X0 = 10, W = 400, BH = 44, CH = 8.6 // CH: width of one label character at 15px bold
+const X0 = 10, W = 400, BH = 56, CH = 8.6 // BH 56: a bar part stays a 44 px touch target when the picture shrinks to a phone // CH: width of one label character at 15px bold
 const soft = (t: Tone) => (t === 'muted' || t === 'ink' ? 'var(--surface-2)' : `var(--${t}-soft)`)
 const toneOf = (p: BarPart): Tone => p.tone ?? (/[A-Za-z]/.test(p.label) ? 'accent' : 'accent2')
 

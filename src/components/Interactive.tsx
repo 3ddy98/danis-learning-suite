@@ -63,13 +63,13 @@ function Shell({ cfg, lang, onComplete, onState, doneText }: Props) {
         </svg>
         <p><strong>{doneText ?? t(lang, 'goalMet')}</strong>{' '}
           {es ? 'Tus pasos quedan arriba como una solución resuelta. Empieza de nuevo para probar otro camino.' : 'Your moves stay above as a worked solution. Start over to try another path.'}</p>
-        <button className="btn small ghost" onClick={() => setRun(run + 1)}>
+        <button className="btn ghost" onClick={() => setRun(run + 1)}>
           <Icon name="refresh" /> {es ? 'Empezar de nuevo' : 'Start over'}
         </button>
       </div>}
     </div>
     <div className="ia-hint">
-      <button className="btn small" aria-expanded={showHint} aria-controls={hintId} onClick={() => setShowHint(!showHint)}>
+      <button className="btn" aria-expanded={showHint} aria-controls={hintId} onClick={() => setShowHint(!showHint)}>
         <Icon name="bulb" /> {t(lang, 'hint')}
       </button>
       <div id={hintId}>{showHint && <p className="callout"><MathText text={cfg.hint[lang]} /></p>}</div>
