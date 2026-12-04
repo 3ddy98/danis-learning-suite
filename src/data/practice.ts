@@ -1,6 +1,7 @@
 // Endless practice: fresh typed-answer questions for skills where generating them is natural. Records nothing.
 import type { Question } from '../types'
 import type { Rand } from '../assessmentLogic'
+import { PRACTICE_PART1 } from './part1/practice'
 import { PRACTICE_7_12 } from './part2/index'
 import { PRACTICE_SAT_MATH } from './sat-math/index'
 
@@ -89,6 +90,7 @@ export const PRACTICE: Partial<Record<string, (rand?: Rand) => Question>> = {
   'multi-step-equations': multiStep,
   'order-of-operations': orderOfOps,
   slope,
+  ...PRACTICE_PART1,
   ...PRACTICE_7_12,
   ...PRACTICE_SAT_MATH,
 }

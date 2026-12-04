@@ -43,33 +43,90 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '4.1', unitId: 'u4', skill: 'coordinate-plane',
         title: ['The Coordinate Plane & Plotting', 'El plano coordenado y ubicar puntos'],
-        objective: ['Plot and read ordered pairs (x, y) across all four quadrants and on both axes.', 'Ubicar y leer pares ordenados (x, y) en los cuatro cuadrantes y sobre ambos ejes.'],
+        objective: ['Plot and read ordered pairs (x, y) across all four quadrants and axes, reflect points across axes, and find midpoints.', 'Ubicar y leer pares ordenados (x, y) en los cuatro cuadrantes y ejes, reflejar puntos sobre los ejes y hallar puntos medios.'],
         teach: [
           [
-            'The coordinate plane crosses two perpendicular number lines — the horizontal x-axis and vertical y-axis — at the origin (0, 0). Every location has an ordered pair (x, y): starting at (0, 0), move right or left by x first, then up or down by y. Thus (3, −2) sits 3 right and 2 down.',
-            'El plano coordenado cruza dos rectas numéricas perpendiculares —el eje horizontal x y el vertical y— en el origen (0, 0). Cada punto tiene un par ordenado (x, y): desde (0, 0), avanza primero en x (derecha o izquierda) y luego en y (arriba o abajo). Así, (3, −2) queda 3 a la derecha y 2 abajo.',
+            'The coordinate plane crosses two perpendicular number lines — the horizontal x-axis and vertical y-axis — at the origin (0, 0). Every point has an ordered pair (x, y): start at (0, 0), move right or left by x first, then up or down by y. Thus (3, −2) sits 3 right and 2 down, whereas (−2, 3) sits 2 left and 3 up. Order matters.',
+            'El plano coordenado cruza dos rectas perpendiculares —el eje horizontal x y el vertical y— en el origen (0, 0). Cada punto tiene un par ordenado (x, y): desde (0, 0), avanza primero en x (derecha o izquierda) y luego en y (arriba o abajo). Así, (3, −2) queda 3 derecha y 2 abajo, mientras (−2, 3) queda 2 izquierda y 3 arriba. El orden importa.',
           ],
           [
-            'Order matters: (3, −2) and (−2, 3) land in completely different quadrants. The axes split the plane into four quadrants numbered counterclockwise from top-right, and points with a 0 coordinate sit right ON an axis:',
-            'El orden importa: (3, −2) y (−2, 3) caen en cuadrantes distintos. Los ejes dividen el plano en cuatro cuadrantes numerados en sentido antihorario desde arriba a la derecha, y los puntos con una coordenada 0 quedan justo SOBRE un eje:',
+            'The axes split the plane into four quadrants numbered counterclockwise: I (+, +), II (−, +), III (−, −), and IV (+, −). Points with a 0 coordinate sit directly on an axis as intercepts. Every x-axis intercept has y = 0, like (4, 0), with zero vertical shift; every y-axis intercept has x = 0, like (0, 3), with zero horizontal shift.',
+            'Los ejes dividen el plano en cuatro cuadrantes en sentido antihorario: I (+, +), II (−, +), III (−, −) y IV (+, −). Los puntos con coordenada 0 caen sobre un eje como interceptos. Todo intercepto en el eje x tiene y = 0, como (4, 0), sin cambio vertical; todo intercepto en el eje y tiene x = 0, como (0, 3), sin avance horizontal.',
           ],
           [
-            'Remember which coordinate is 0 on each axis: on the horizontal x-axis you never go up or down, so y = 0 (like (4, 0)); on the vertical y-axis you never move left or right, so x = 0 (like (0, 3)).',
-            'Recuerda qué coordenada vale 0 en cada eje: en el eje horizontal x no subes ni bajas, así que y = 0 (como (4, 0)); en el eje vertical y no vas a izquierda ni derecha, así que x = 0 (como (0, 3)).',
+            'Two coordinate ideas recur on the SAT: reflections and midpoints. Reflecting across the x-axis keeps x and flips y, sending (3, 2) to (3, −2); reflecting across the y-axis keeps y and flips x, sending (3, 2) to (−3, 2). For the midpoint between (x₁, y₁) and (x₂, y₂), average each coordinate: ((x₁ + x₂)/2, (y₁ + y₂)/2). Between (1, 2) and (5, 6), the midpoint is (3, 4).',
+            'Dos ideas del plano se repiten en el SAT: reflexiones y puntos medios. Reflejar sobre el eje x conserva x e invierte y, llevando (3, 2) a (3, −2); reflejar sobre el eje y conserva y e invierte x, llevando (3, 2) a (−3, 2). El punto medio entre (x₁, y₁) y (x₂, y₂) promedia cada coordenada: ((x₁ + x₂)/2, (y₁ + y₂)/2). Entre (1, 2) y (5, 6) queda (3, 4).',
           ],
         ],
         visuals: [
-          { after: 1, graphic: { kind: 'diagram', title: L('Four quadrants & points on the axes', 'Cuatro cuadrantes y puntos sobre los ejes'), variant: 'quadrants' } },
+          { after: 0, graphic: { kind: 'diagram', title: L('Four quadrants & points on the axes', 'Cuatro cuadrantes y puntos sobre los ejes'), variant: 'quadrants' } },
+          {
+            after: 1,
+            graphic: {
+              kind: 'scene',
+              title: L('Sign rules for Quadrants I–IV & both axes', 'Reglas de signos para los cuadrantes I–IV y ambos ejes'),
+              frames: [
+                {
+                  scene: {
+                    kind: 'table',
+                    head: [L('Region', 'Región'), L('Signs', 'Signos'), L('Example', 'Ejemplo')],
+                    rows: [
+                      [L('Quadrant I', 'Cuadrante I'), '(+, +)', '(3, 2)'],
+                      [L('Quadrant II', 'Cuadrante II'), '(−, +)', '(−3, 2)'],
+                      [L('Quadrant III', 'Cuadrante III'), '(−, −)', '(−3, −2)'],
+                      [L('Quadrant IV', 'Cuadrante IV'), '(+, −)', '(3, −2)'],
+                      [L('x-axis', 'Eje x'), '(x, 0)', '(4, 0)'],
+                      [L('y-axis', 'Eje y'), '(0, y)', '(0, 3)'],
+                    ],
+                    focus: { col: 1 },
+                  },
+                  caption: L('Read quadrant signs counterclockwise: I (+, +), II (−, +), III (−, −), IV (+, −).', 'Lee los signos en sentido antihorario: I (+, +), II (−, +), III (−, −), IV (+, −).'),
+                },
+                {
+                  scene: {
+                    kind: 'table',
+                    head: [L('Region', 'Región'), L('Signs', 'Signos'), L('Example', 'Ejemplo')],
+                    rows: [
+                      [L('Quadrant I', 'Cuadrante I'), '(+, +)', '(3, 2)'],
+                      [L('Quadrant II', 'Cuadrante II'), '(−, +)', '(−3, 2)'],
+                      [L('Quadrant III', 'Cuadrante III'), '(−, −)', '(−3, −2)'],
+                      [L('Quadrant IV', 'Cuadrante IV'), '(+, −)', '(3, −2)'],
+                      [L('x-axis', 'Eje x'), '(x, 0)', '(4, 0)'],
+                      [L('y-axis', 'Eje y'), '(0, y)', '(0, 3)'],
+                    ],
+                    focus: { row: 4 },
+                  },
+                  caption: L('Points on the x-axis have y = 0; reflecting (3, 2) across the x-axis flips y to (3, −2).', 'Los puntos del eje x tienen y = 0; reflejar (3, 2) sobre el eje x invierte y a (3, −2).'),
+                },
+                {
+                  scene: {
+                    kind: 'table',
+                    head: [L('Region', 'Región'), L('Signs', 'Signos'), L('Example', 'Ejemplo')],
+                    rows: [
+                      [L('Quadrant I', 'Cuadrante I'), '(+, +)', '(3, 2)'],
+                      [L('Quadrant II', 'Cuadrante II'), '(−, +)', '(−3, 2)'],
+                      [L('Quadrant III', 'Cuadrante III'), '(−, −)', '(−3, −2)'],
+                      [L('Quadrant IV', 'Cuadrante IV'), '(+, −)', '(3, −2)'],
+                      [L('x-axis', 'Eje x'), '(x, 0)', '(4, 0)'],
+                      [L('y-axis', 'Eje y'), '(0, y)', '(0, 3)'],
+                    ],
+                    focus: { row: 5 },
+                  },
+                  caption: L('Points on the y-axis have x = 0; reflecting (3, 2) across the y-axis flips x to (−3, 2).', 'Los puntos del eje y tienen x = 0; reflejar (3, 2) sobre el eje y invierte x a (−3, 2).'),
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          [['Origin (0, 0)', 'Origen (0, 0)'], ['The starting point where the x-axis and y-axis intersect.', 'El punto de partida donde se cruzan el eje x y el eje y.']],
-          [['Horizontal first, vertical second', 'Horizontal primero, vertical después'], ['In (x, y), positive x goes right, negative x goes left; positive y goes up, negative y goes down.', 'En (x, y), x positiva va a la derecha y negativa a la izquierda; y positiva sube y negativa baja.']],
-          [['Four quadrants', 'Cuatro cuadrantes'], ['I (+, +) top-right, II (−, +) top-left, III (−, −) bottom-left, IV (+, −) bottom-right.', 'I (+, +) arriba-derecha, II (−, +) arriba-izquierda, III (−, −) abajo-izquierda, IV (+, −) abajo-derecha.']],
-          [['Points on the axes', 'Puntos sobre los ejes'], ['On the x-axis, y = 0 (like (5, 0)); on the y-axis, x = 0 (like (0, −3)).', 'En el eje x, y = 0 (como (5, 0)); en el eje y, x = 0 (como (0, −3)).']],
+          [['Ordered pairs & origin', 'Pares ordenados y origen'], ['Start at the origin (0, 0); in (x, y), move horizontally first (right +, left −) and vertically second (up +, down −).', 'Parte del origen (0, 0); en (x, y), avanza horizontalmente primero (derecha +, izquierda −) y verticalmente después (arriba +, abajo −).']],
+          [['Quadrants & axis intercepts', 'Cuadrantes e interceptos'], ['Quadrants run I (+, +), II (−, +), III (−, −), IV (+, −); on the x-axis y = 0, and on the y-axis x = 0.', 'Los cuadrantes siguen I (+, +), II (−, +), III (−, −), IV (+, −); en el eje x es y = 0 y en el eje y es x = 0.']],
+          [['Reflections across axes', 'Reflexiones sobre los ejes'], ['Reflecting across the x-axis sends (x, y) → (x, −y); reflecting across the y-axis sends (x, y) → (−x, y).', 'Reflejar sobre el eje x envía (x, y) → (x, −y); reflejar sobre el eje y envía (x, y) → (−x, y).']],
+          [['Midpoint formula', 'Fórmula del punto medio'], ['Average the coordinates: ((x₁ + x₂)/2, (y₁ + y₂)/2); between (1, 2) and (5, 6) sits (3, 4).', 'Promedia las coordenadas: ((x₁ + x₂)/2, (y₁ + y₂)/2); entre (1, 2) y (5, 6) queda (3, 4).']],
         ],
         watchOut: [
-          'Do not swap x and y, and do not mix up which coordinate is 0 on an axis. (−4, 1) goes left 4 then up 1 (not down 4, right 1); and a point on the x-axis has y = 0, not x = 0.',
-          'No intercambies x e y, ni confundas qué coordenada vale 0 en cada eje. (−4, 1) avanza 4 a la izquierda y 1 arriba (no 4 abajo y 1 a la derecha); y un punto en el eje x tiene y = 0, no x = 0.',
+          'Do not swap x and y or flip the wrong sign: (−4, 1) moves left 4 then up 1 (not down 4, right 1); a point on the x-axis has y = 0, not x = 0; and reflecting (3, 2) across the x-axis changes y to (3, −2), not x.',
+          'No intercambies x e y ni inviertas el signo equivocado: (−4, 1) va 4 a la izquierda y 1 arriba (no 4 abajo y 1 a la derecha); un punto en el eje x tiene y = 0, no x = 0; y reflejar (3, 2) sobre el eje x cambia y a (3, −2), no x.',
         ],
         exTitle: ['Plot (−2, 4)', 'Ubica (−2, 4)'],
         exSteps: [
@@ -77,7 +134,7 @@ export const UNITS_4_6: Unit[] = [
           ['Move along y and mark the point: go up 4 to land at (−2, 4)', 'Avanza en y y marca el punto: sube 4 hasta quedar en (−2, 4)'],
         ],
         exAnswer: '(−2, 4)',
-        callout: ['x always comes first — "along the corridor, then up or down the stairs."', 'x siempre va primero: «por el pasillo, y luego sube o baja las escaleras».'],
+        callout: ['Move along x first and y second; crossing an axis flips the opposite coordinate, and midpoints average both.', 'Avanza primero en x y luego en y; cruzar un eje invierte la coordenada opuesta y el punto medio promedia ambas.'],
         kind: 'graph', goal: ['Click a grid point to place the dot on (3, 2): first move right along x, then up along y.', 'Haz clic en un punto de la cuadrícula para colocar el punto en (3, 2): primero a la derecha en x, luego arriba en y.'], hint: ['Right 3, up 2.', 'Derecha 3, arriba 2.'], params: { mode: 'point', targetX: 3, targetY: 2, m: 0, b: 0 },
         quiz: eq('coordinate-plane', [
           ['The point (0, 0) is called:', 'El punto (0, 0) se llama:', ['Origin / Origen', 'Quadrant / Cuadrante', 'Axis / Eje', 'Slope / Pendiente'], 0, 'The origin is (0, 0), where the x-axis and y-axis meet.', 'El origen es (0, 0), donde se cruzan el eje x y el eje y.'],
@@ -90,25 +147,25 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '4.2', unitId: 'u4', skill: 'slope',
         title: ['Slope', 'Pendiente'],
-        objective: ['Calculate slope from two points, identify the four slope types, and interpret slope as a rate of change.', 'Calcular la pendiente entre dos puntos, distinguir los cuatro tipos de pendiente e interpretarla como tasa de cambio.'],
+        objective: ['Calculate slope from two points, distinguish all four slope types, and identify parallel and perpendicular slopes.', 'Calcular la pendiente entre dos puntos, distinguir los cuatro tipos de pendiente e identificar pendientes paralelas y perpendiculares.'],
         teach: [
           [
-            'Slope (m) measures steepness and direction: rise divided by run between any two points (x₁, y₁) and (x₂, y₂), written m = (y₂ − y₁)/(x₂ − x₁). A ramp\'s incline, a roof pitch, and a wage of $15/hour are all slopes — each measures how much y changes per 1 step in x.',
-            'La pendiente (m) mide inclinación y dirección: subida entre avance entre dos puntos (x₁, y₁) y (x₂, y₂), escrita m = (y₂ − y₁)/(x₂ − x₁). Una rampa, la inclinación de un techo y ganar $15/hora son pendientes: miden cuánto cambia y por cada paso de 1 en x.',
+            'Slope (m) measures steepness and direction as rise over run between (x₁, y₁) and (x₂, y₂): m = (y₂ − y₁)/(x₂ − x₁). In real contexts — a ramp\'s grade or a wage of $15/hour — slope is the constant rate showing how much y changes per 1 unit in x. Left to right, positive slopes rise, negative slopes fall, and steeper lines have larger |m|.',
+            'La pendiente (m) mide inclinación y dirección como subida entre avance entre (x₁, y₁) y (x₂, y₂): m = (y₂ − y₁)/(x₂ − x₁). En contextos reales —una rampa o un salario de $15/hora— es la tasa constante de cambio en y por 1 unidad de x. De izquierda a derecha, las positivas suben, las negativas bajan y mayor |m| indica más inclinación.',
           ],
           [
-            'Reading left to right, lines fall into four slope types — notice why horizontal (0/run = 0) and vertical (rise/0 = undefined) differ:',
-            'Leyendo de izquierda a derecha, existen cuatro tipos de pendiente —observa por qué horizontal (0/avance = 0) y vertical (subida/0 = indefinida) son distintas:',
+            'Two special lines stand apart. A horizontal line like y = 5 has 0 rise, so m = 0. A vertical line like x = 3 has 0 run, causing division by 0, so its vertical slope is undefined. With the formula, either point may come first as long as you keep the EXACT SAME subtraction order on top and bottom.',
+            'Dos rectas especiales destacan. Una recta horizontal como y = 5 tiene subida 0, así que m = 0. Una recta vertical como x = 3 tiene avance 0, causando división entre 0, así que su pendiente vertical es indefinida. En la fórmula, cualquier punto puede ir primero si mantienes el MISMO orden de resta arriba y abajo.',
           ],
           [
-            'It does not matter which point you label Point 1 or Point 2, as long as you subtract in the EXACT SAME order on top and bottom:',
-            'No importa a qué punto llames Punto 1 o Punto 2, siempre que restes exactamente en el MISMO orden arriba y abajo:',
+            'On the SAT, slope also determines how two lines relate. Parallel lines never cross and share equal slopes (m₁ = m₂) with different y-intercepts — for example, both have m = 2/3. Perpendicular lines meet at 90° with negative reciprocal slopes (m₁ · m₂ = −1): flip the fraction and reverse the sign, pairing 2/3 with −3/2 and 4 with −1/4. Horizontal and vertical lines are also perpendicular.',
+            'En el SAT, la pendiente también define la relación entre rectas. Las paralelas nunca se cruzan y comparten igual pendiente (m₁ = m₂) con distinto intercepto, por ejemplo m = 2/3. Las perpendiculares forman 90° con pendientes recíprocas negativas (m₁ · m₂ = −1): invierte y cambia el signo, emparejando 2/3 con −3/2 y 4 con −1/4. Horizontal y vertical también son perpendiculares.',
           ],
         ],
         visuals: [
-          { after: 1, graphic: { kind: 'diagram', title: L('The four types of slope (read left to right)', 'Los cuatro tipos de pendiente (de izquierda a derecha)'), variant: 'slopes' } },
+          { after: 0, graphic: { kind: 'diagram', title: L('The four types of slope (read left to right)', 'Los cuatro tipos de pendiente (de izquierda a derecha)'), variant: 'slopes' } },
           {
-            after: 2,
+            after: 1,
             graphic: {
               kind: 'compare',
               title: L('Either point first gives the same slope for (1, 2) and (3, 6)', 'Cualquier punto primero da la misma pendiente para (1, 2) y (3, 6)'),
@@ -132,16 +189,43 @@ export const UNITS_4_6: Unit[] = [
               ],
             },
           },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('Parallel vs. perpendicular slopes', 'Pendientes paralelas frente a perpendiculares'),
+              cols: [
+                {
+                  heading: L('Parallel: m₁ = m₂', 'Paralelas: m₁ = m₂'),
+                  tone: 'accent',
+                  steps: [
+                    { parts: ['m₁ = 2/3,  m₂ = 2/3'] },
+                    { parts: ['y = (2/3)x + 1,  y = (2/3)x − 4'], badge: { tone: 'good', text: L('Same slope', 'Misma pendiente') } },
+                  ],
+                  footer: L('Equal slopes and different y-intercepts mean the lines never meet.', 'Pendientes iguales e interceptos distintos indican que nunca se cruzan.'),
+                },
+                {
+                  heading: L('Perpendicular: m₁ · m₂ = −1', 'Perpendiculares: m₁ · m₂ = −1'),
+                  tone: 'accent2',
+                  steps: [
+                    { parts: ['m₁ = 2/3  →  m₂ = −3/2'] },
+                    { parts: ['(2/3)(−3/2) = −1'], badge: { tone: 'good', text: L('Negative reciprocal', 'Recíproco negativo') } },
+                  ],
+                  footer: L('Flip the fraction and reverse the sign (4 pairs with −1/4).', 'Invierte la fracción y cambia el signo (4 empareja con −1/4).'),
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          [['Formula (rise over run)', 'Fórmula (subida entre avance)'], ['m = (y₂ − y₁)/(x₂ − x₁) — vertical change on top, horizontal change on the bottom.', 'm = (y₂ − y₁)/(x₂ − x₁): cambio vertical arriba y cambio horizontal abajo.']],
-          [['Positive vs negative', 'Positiva vs negativa'], ['Positive rises left-to-right; negative falls left-to-right.', 'La positiva sube de izquierda a derecha; la negativa baja.']],
-          [['Zero vs undefined', 'Cero vs indefinida'], ['Horizontal lines have slope 0 (0/run = 0); vertical lines have undefined slope (rise/0).', 'Las rectas horizontales tienen pendiente 0 (0/avance = 0); las verticales, indefinida (subida/0).']],
-          [['Real-world rate', 'Tasa en la vida real'], ['Earning $15 per hour is a slope of 15 dollars per 1 hour.', 'Ganar $15 por hora es una pendiente de 15 dólares por 1 hora.']],
+          [['Formula & order', 'Fórmula y orden'], ['m = (y₂ − y₁)/(x₂ − x₁) puts vertical change on top; subtract in the same point order in numerator and denominator.', 'm = (y₂ − y₁)/(x₂ − x₁) pone el cambio vertical arriba; resta en el mismo orden de puntos en numerador y denominador.']],
+          [['Horizontal vs. vertical', 'Horizontal vs. vertical'], ['Horizontal lines (y = c) have slope m = 0; vertical lines (x = c) have undefined slope because run is 0.', 'Las rectas horizontales (y = c) tienen pendiente m = 0; las verticales (x = c) tienen pendiente indefinida pues el avance es 0.']],
+          [['Parallel lines', 'Rectas paralelas'], ['Equal slopes (m₁ = m₂) with different y-intercepts — lines rise at the exact same rate and never cross.', 'Pendientes iguales (m₁ = m₂) con distinto intercepto en y: suben a la misma tasa y nunca se cruzan.']],
+          [['Perpendicular lines', 'Rectas perpendiculares'], ['Negative reciprocal slopes (m₁ · m₂ = −1): flip and negate, like 2/3 and −3/2, or 4 and −1/4.', 'Pendientes recíprocas negativas (m₁ · m₂ = −1): invierte y cambia el signo, como 2/3 y −3/2, o 4 y −1/4.']],
         ],
         watchOut: [
-          'Do not flip the fraction upside down (run/rise) or swap the order of points halfway through: using (6 − 2)/(1 − 3) gives −2 instead of +2. Also keep 0 (flat) and undefined (vertical) distinct.',
-          'No pongas la fracción al revés (avance/subida) ni cambies el orden de los puntos a mitad del cálculo: (6 − 2)/(1 − 3) da −2 en vez de +2. Y distingue bien 0 (horizontal) de indefinida (vertical).',
+          'Do not flip rise/run upside down or swap point order halfway: (6 − 2)/(1 − 3) gives −2 instead of +2. Keep slope 0 (horizontal) distinct from undefined slope (vertical), and for perpendicular lines remember to BOTH flip and negate (2/3 → −3/2, not 3/2 or −2/3).',
+          'No inviertas subida/avance ni cambies el orden de puntos a mitad: (6 − 2)/(1 − 3) da −2 en vez de +2. Distingue pendiente 0 (horizontal) de indefinida (vertical), y en rectas perpendiculares recuerda invertir Y cambiar el signo (2/3 → −3/2, no 3/2 ni −2/3).',
         ],
         exTitle: ['Slope through (1, 2) and (3, 6)', 'Pendiente por (1, 2) y (3, 6)'],
         exSteps: [
@@ -150,7 +234,7 @@ export const UNITS_4_6: Unit[] = [
           ['Simplify the fraction: m = 2', 'Simplifica la fracción: m = 2'],
         ],
         exAnswer: 'm = 2',
-        callout: ['A slope of 2 means: for every 1 step to the right, the line rises 2 units (a constant rate of +2 per step).', 'Una pendiente de 2 significa: por cada 1 paso a la derecha, la recta sube 2 unidades (una tasa constante de +2 por paso).'],
+        callout: ['Slope is rise over run: parallel lines share m₁ = m₂, while perpendicular lines satisfy m₁ · m₂ = −1.', 'La pendiente es subida entre avance: paralelas cumplen m₁ = m₂ y perpendiculares cumplen m₁ · m₂ = −1.'],
         kind: 'graph', goal: ['Set the line slope to 2 using the slider and watch it steepen.', 'Ajusta la pendiente a 2 con el control y observa cómo se inclina.'], hint: ['Slope 2 = rise 2 for run 1.', 'Pendiente 2 = sube 2 por avance 1.'], params: { targetM: 2, targetB: 0, m: 0, b: 0 },
         quiz: eq('slope', [
           ['Slope of (0,0) to (2, 6)?', '¿Pendiente de (0,0) a (2, 6)?', ['3', '1/3', '6', '2'], 0, 'm = (6 − 0)/(2 − 0) = 6/2 = 3.', 'm = (6 − 0)/(2 − 0) = 6/2 = 3.'],
@@ -163,25 +247,25 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '4.3', unitId: 'u4', skill: 'slope-intercept',
         title: ['Slope-Intercept Form y = mx + b', 'Forma pendiente-intercepto y = mx + b'],
-        objective: ['Read m and b from y = mx + b, graph lines from slope and intercept, and interpret both in context.', 'Leer m y b en y = mx + b, graficar rectas desde pendiente e intercepto e interpretar ambos en contexto.'],
+        objective: ['Read, graph, and interpret m and b in y = mx + b, convert standard form Ax + By = C, and test whether a point lies on a line.', 'Leer, graficar e interpretar m y b en y = mx + b, convertir la forma general Ax + By = C y comprobar si un punto pertenece a una recta.'],
         teach: [
           [
-            'Slope-intercept form, y = mx + b, displays a line\'s two key numbers at a glance: m is the slope (rate per 1 unit of x), and b is the y-intercept where the line crosses the y-axis at (0, b) — because at x = 0, y = m(0) + b = b. Always keep any minus sign attached to b:',
-            'La forma pendiente-intercepto, y = mx + b, muestra de inmediato los dos números clave de la recta: m es la pendiente (tasa por 1 unidad de x) y b es el intercepto en y donde la recta cruza el eje y en (0, b) —porque en x = 0, y = m(0) + b = b—. Conserva siempre el signo menos pegado a b:',
+            'Slope-intercept form, y = mx + b, shows a line\'s two key numbers at a glance: m is the slope (change in y per 1 unit of x), and b is the y-intercept at (0, b), since x = 0 gives y = b. Keep any minus sign attached to b (in y = 3x − 4, b = −4), and spot invisible coefficients 1 and −1.',
+            'La forma pendiente-intercepto, y = mx + b, muestra dos números clave al instante: m es la pendiente (cambio en y por 1 unidad de x) y b es el intercepto en (0, b), pues x = 0 da y = b. Conserva el menos pegado a b (en y = 3x − 4, b = −4) y detecta los coeficientes invisibles 1 y −1.',
           ],
           [
-            'To graph y = 2x + 1, start at (0, 1) on the y-axis, then step out the slope: write 2 as 2/1 ("up 2, right 1") to reach (1, 3) and (2, 5). For a negative slope (−1 = −1/1), step down 1 and right 1; for 1/2, step up 1 and right 2. In a real model like y = 15x + 40, $40 is the flat starting fee and $15 is the hourly rate.',
-            'Para graficar y = 2x + 1, parte de (0, 1) en el eje y y avanza con la pendiente: piensa en 2 como 2/1 («sube 2, derecha 1») para llegar a (1, 3) y (2, 5). Con pendiente negativa (−1 = −1/1), baja 1 y avanza 1 a la derecha; con 1/2, sube 1 y avanza 2. En un modelo real como y = 15x + 40, $40 es la tarifa fija inicial y $15 es la tarifa por hora.',
+            'To graph y = 2x + 1, plot (0, 1), then step up 2 and right 1 to (1, 3). In SAT word problems, attach exact units: in y = 15x + 40, $40 is the initial fee at x = 0 hours and $15 is the rate per 1 hour. In a draining tank y = −4x + 60, 60 is the starting gallons and −4 means losing 4 gallons per hour.',
+            'Para graficar y = 2x + 1, marca (0, 1) y avanza 2 arriba y 1 derecha hasta (1, 3). En el SAT, asigna unidades exactas: en y = 15x + 40, $40 es la tarifa inicial en x = 0 horas y $15 es la tasa por 1 hora. En un tanque y = −4x + 60, 60 son los galones iniciales y −4 indica perder 4 galones por hora.',
           ],
           [
-            'Watch for invisible coefficients of 1 and −1 whenever no number sits in front of x:',
-            'Fíjate en los coeficientes invisibles 1 y −1 cuando no aparece ningún número delante de x:',
+            'SAT lines often arrive in standard form Ax + By = C. Isolate y to find m and b: in 2x + 3y = 12, subtract 2x to get 3y = −2x + 12, then divide EVERY term by 3 for y = −(2/3)x + 4 (m = −A/B = −2/3). To test whether a point lies on a line, plug it in: (3, 2) works because 2(3) + 3(2) = 12, whereas (3, 5) fails.',
+            'Muchas rectas del SAT llegan como Ax + By = C. Despeja y para leer m y b: en 2x + 3y = 12, resta 2x para tener 3y = −2x + 12 y divide CADA término entre 3 para y = −(2/3)x + 4 (m = −A/B = −2/3). Para probar si un punto pertenece a la recta, sustitúyelo: (3, 2) cumple pues 2(3) + 3(2) = 12, mientras (3, 5) falla.',
           ],
         ],
         visuals: [
           { after: 0, graphic: { kind: 'diagram', title: L('Reading m and b directly from y = 3x − 4', 'Leer m y b directamente de y = 3x − 4'), variant: 'slope-int' } },
           {
-            after: 2,
+            after: 1,
             graphic: {
               kind: 'compare',
               title: L('Hidden coefficients in slope-intercept form', 'Coeficientes invisibles en forma pendiente-intercepto'),
@@ -205,16 +289,29 @@ export const UNITS_4_6: Unit[] = [
               ],
             },
           },
+          {
+            after: 2,
+            graphic: {
+              kind: 'ladder',
+              title: L('Convert Ax + By = C to y = mx + b: 2x + 3y = 12', 'Convierte Ax + By = C a y = mx + b: 2x + 3y = 12'),
+              steps: [
+                { parts: ['2x + 3y', '12'], op: '−2x', note: L('Move the x-term to the right', 'Pasa el término en x a la derecha') },
+                { parts: ['3y', '−2x + 12'], op: '÷3', note: L('Divide EVERY term by 3', 'Divide CADA término entre 3') },
+                { parts: ['y', '−(2/3)x + 4'], badge: { tone: 'good', text: L('m = −2/3,  b = 4', 'm = −2/3,  b = 4') } },
+              ],
+              check: L('Point (3, 2) lies on the line: 2(3) + 3(2) = 12', 'El punto (3, 2) está en la recta: 2(3) + 3(2) = 12'),
+            },
+          },
         ],
         keyPoints: [
-          [['Slope (m)', 'Pendiente (m)'], ['The coefficient of x — how much y rises or falls each time x increases by 1.', 'El coeficiente de x: cuánto sube o baja y cada vez que x aumenta en 1.']],
-          [['y-intercept (b)', 'Intercepto en y (b)'], ['The constant term — the starting value at x = 0, plotted at (0, b) on the y-axis.', 'El término constante: el valor inicial en x = 0, ubicado en (0, b) sobre el eje y.']],
-          [['Hidden 1 and −1', '1 y −1 invisibles'], ['y = x + 2 means m = 1; y = −x + 5 means m = −1.', 'y = x + 2 tiene m = 1; y = −x + 5 tiene m = −1.']],
-          [['Minus belongs to b', 'El signo menos es de b'], ['In y = 3x − 4, the y-intercept is b = −4, crossing at (0, −4).', 'En y = 3x − 4, el intercepto en y es b = −4 y cruza en (0, −4).']],
+          [['SAT meaning of m', 'Significado de m en el SAT'], ['Slope m is the rate of change in y-units per 1 x-unit (positive = increase, negative = decrease).', 'La pendiente m es la tasa de cambio en unidades de y por 1 unidad de x (positiva = aumenta, negativa = disminuye).']],
+          [['SAT meaning of b', 'Significado de b en el SAT'], ['y-intercept b is the initial value when x = 0, plotted at (0, b); always keep its sign (y = 3x − 4 → b = −4).', 'El intercepto b es el valor inicial en x = 0, ubicado en (0, b); conserva siempre su signo (y = 3x − 4 → b = −4).']],
+          [['Standard form Ax + By = C', 'Forma general Ax + By = C'], ['Solve for y by moving Ax and dividing EVERY term by B, revealing m = −A/B and b = C/B.', 'Despeja y pasando Ax y dividiendo CADA término entre B, lo que revela m = −A/B y b = C/B.']],
+          [['Testing a point & hidden ±1', 'Probar un punto y ±1 invisible'], ['A point (x, y) lies on the line only if it makes the equation true; remember y = −x + 5 has m = −1.', 'Un punto (x, y) está en la recta solo si hace cierta la ecuación; recuerda que y = −x + 5 tiene m = −1.']],
         ],
         watchOut: [
-          'Do not drop the minus sign on b (in y = 3x − 4, b is −4, not +4), do not plot b on the x-axis, and do not read the slope of y = −x + 5 as 5 — the slope is the coefficient of x, which is −1.',
-          'No pierdas el signo menos de b (en y = 3x − 4, b vale −4, no +4), no ubiques b en el eje x y no leas la pendiente de y = −x + 5 como 5: la pendiente es el coeficiente de x, que es −1.',
+          'Do not read m = 2 straight off 2x + 3y = 12 — isolate y first to get m = −2/3 and divide BOTH −2x and 12 by 3. Also keep the minus on b (y = 3x − 4 has b = −4, not +4) and never read the slope of y = −x + 5 as 5.',
+          'No leas m = 2 directo de 2x + 3y = 12: despeja y primero para hallar m = −2/3 y divide TANTO −2x como 12 entre 3. Conserva también el menos de b (en y = 3x − 4 es b = −4, no +4) y nunca leas 5 como pendiente de y = −x + 5.',
         ],
         exTitle: ['Graph y = 2x + 1', 'Grafica y = 2x + 1'],
         exSteps: [
@@ -223,7 +320,7 @@ export const UNITS_4_6: Unit[] = [
           ['Step by slope 2 (up 2, right 1): (1, 3), then (2, 5)', 'Avanza según pendiente 2 (sube 2, derecha 1): (1, 3) y luego (2, 5)'],
         ],
         exAnswer: 'y = 2x + 1',
-        callout: ['To graph y = mx + b, anchor your pencil at (0, b) on the y-axis first, then step out the slope m.', 'Para graficar y = mx + b, apoya primero el lápiz en (0, b) sobre el eje y y luego avanza usando la pendiente m.'],
+        callout: ['Anchor at (0, b) and step by rate m; from Ax + By = C, isolate y first.', 'Parte de (0, b) y avanza según la tasa m; desde Ax + By = C, despeja y primero.'],
         kind: 'graph', goal: ['Match the hidden target line y = 2x + 1 with the sliders.', 'Iguala la recta objetivo y = 2x + 1 con los controles.'], hint: ['Set intercept first, then slope.', 'Ajusta primero el intercepto, luego la pendiente.'], params: { targetM: 2, targetB: 1, m: 1, b: 0 },
         quiz: eq('slope-intercept', [
           ['In y = 3x − 4, the y-intercept is:', 'En y = 3x − 4, el intercepto en y es:', ['3', '−4', '4', '0'], 1, 'Rewrite y = 3x − 4 as y = 3x + (−4): the minus sign belongs to b, so b = −4.', 'Lee y = 3x − 4 como y = 3x + (−4): el signo menos pertenece a b, así que b = −4.'],
@@ -236,23 +333,23 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '4.4', unitId: 'u4', skill: 'writing-equations',
         title: ['Writing Equations from Data', 'Escribir ecuaciones desde datos'],
-        objective: ['Write y = mx + b from a table or any two points, even when x = 0 is not listed.', 'Escribir y = mx + b desde una tabla o dos puntos cualesquiera, incluso cuando x = 0 no aparece.'],
+        objective: ['Write y = mx + b from tables with any Δx, from two points, or parallel/perpendicular to a given line through a point.', 'Escribir y = mx + b desde tablas con cualquier Δx, desde dos puntos, o paralela/perpendicular a una recta dada por un punto.'],
         teach: [
           [
-            'To build y = mx + b from a table or two data points, find the same two numbers: the constant slope m and the starting value b (y when x = 0). For (0, 10), (1, 25), (2, 40), y grows by +15 per step and starts at 10, giving y = 15x + 10. Always check how much x steps between rows:',
-            'Para construir y = mx + b desde una tabla o dos puntos, busca los mismos dos números: la pendiente constante m y el valor inicial b (y cuando x = 0). Con (0, 10), (1, 25), (2, 40), y crece +15 por paso y parte de 10, dando y = 15x + 10. Revisa siempre cuánto avanza x entre filas:',
+            'To write y = mx + b from a table, find slope m and starting value b (y at x = 0). In (0, 10), (1, 25), (2, 40), x adds 1 while y adds 15, giving y = 15x + 10. Always inspect Δx first: when Δx ≠ 1 — like (0, 2), (2, 6), (4, 10) — divide Δy / Δx = 4/2 = 2, never 4.',
+            'Para escribir y = mx + b desde una tabla, halla la pendiente m y el valor inicial b (y en x = 0). En (0, 10), (1, 25), (2, 40), x suma 1 e y suma 15, dando y = 15x + 10. Revisa primero Δx: si Δx ≠ 1 —como (0, 2), (2, 6), (4, 10)— divide Δy / Δx = 4/2 = 2, nunca 4.',
           ],
           [
-            'What if x = 0 is NOT in your table — say you only know (1, 7) and (3, 13)? Compute m first, then substitute m and either point into y = mx + b to solve for b:',
-            '¿Qué pasa si x = 0 NO aparece en la tabla —por ejemplo, solo conoces (1, 7) y (3, 13)—? Calcula primero m y luego sustituye m y cualquiera de los puntos en y = mx + b para despejar b:',
+            'When x = 0 is missing — say only (1, 7) and (3, 13) are given — first compute m = (13 − 7)/(3 − 1) = 3, then plug m and either point into y = mx + b to solve for b: 7 = 3(1) + b gives b = 4, so y = 3x + 4. When b = 0, the line is proportional (y = mx). Verify on the second point.',
+            'Si falta x = 0 —por ejemplo, solo conoces (1, 7) y (3, 13)— calcula m = (13 − 7)/(3 − 1) = 3 y sustituye m y un punto en y = mx + b para despejar b: 7 = 3(1) + b da b = 4, dando y = 3x + 4. Si b = 0, la recta es proporcional (y = mx). Comprueba en el segundo punto.',
           ],
           [
-            'If solving yields b = 0 — or the table includes (0, 0), like (0, 0), (1, 7), (2, 14) — the line is proportional and simplifies to y = 7x. Always verify your finished equation on a second point before trusting it.',
-            'Si al despejar obtienes b = 0 —o la tabla incluye (0, 0), como (0, 0), (1, 7), (2, 14)—, la relación es proporcional y se simplifica a y = 7x. Comprueba siempre tu ecuación final en un segundo punto antes de confiar en ella.',
+            'The same solve-for-b routine answers a staple SAT prompt: write a line parallel or perpendicular to y = 2x − 1 through a given point. Parallel through (3, 10) keeps m = 2: 10 = 2(3) + b gives b = 4, so y = 2x + 4. Perpendicular through (4, 3) uses m = −1/2: 3 = (−1/2)(4) + b gives b = 5, so y = −(1/2)x + 5.',
+            'La misma rutina resuelve una pregunta clásica del SAT: escribir una paralela o perpendicular a y = 2x − 1 por un punto dado. Paralela por (3, 10) conserva m = 2: 10 = 2(3) + b da b = 4, así y = 2x + 4. Perpendicular por (4, 3) usa m = −1/2: 3 = (−1/2)(4) + b da b = 5, así y = −(1/2)x + 5.',
           ],
         ],
         visuals: [
-          { after: 0, graphic: { kind: 'diagram', title: L('When x jumps by 2, divide Δy by Δx', 'Cuando x salta de 2 en 2, divide Δy entre Δx'), variant: 'table-rate' } },
+          { after: 0, graphic: { kind: 'diagram', title: L('When x jumps by 2, divide Δy by Δx', 'Cuando x salta 2 unidades, divide Δy entre Δx'), variant: 'table-rate' } },
           {
             after: 1,
             graphic: {
@@ -266,16 +363,43 @@ export const UNITS_4_6: Unit[] = [
               check: L('Verify with the second point (3, 13): 3(3) + 4 = 13', 'Verifica con el segundo punto (3, 13): 3(3) + 4 = 13'),
             },
           },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('Parallel & perpendicular to y = 2x − 1 through a point', 'Paralela y perpendicular a y = 2x − 1 por un punto'),
+              cols: [
+                {
+                  heading: L('Parallel through (3, 10)', 'Paralela por (3, 10)'),
+                  tone: 'accent',
+                  steps: [
+                    { parts: ['m = 2'], note: L('Keep same slope', 'Conserva la pendiente') },
+                    { parts: ['10', '2(3) + b'], op: '−6' },
+                    { parts: ['4', 'b'], badge: { tone: 'good', text: L('y = 2x + 4', 'y = 2x + 4') } },
+                  ],
+                },
+                {
+                  heading: L('Perpendicular through (4, 3)', 'Perpendicular por (4, 3)'),
+                  tone: 'accent2',
+                  steps: [
+                    { parts: ['m = −1/2'], note: L('Negative reciprocal', 'Recíproco negativo') },
+                    { parts: ['3', '(−1/2)(4) + b'], op: '+2' },
+                    { parts: ['5', 'b'], badge: { tone: 'good', text: L('y = −(1/2)x + 5', 'y = −(1/2)x + 5') } },
+                  ],
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          [['Step 1 — compute slope m', 'Paso 1: calcula la pendiente m'], ['Use m = (y₂ − y₁)/(x₂ − x₁) so jumps in x larger than 1 are divided properly.', 'Usa m = (y₂ − y₁)/(x₂ − x₁) para dividir correctamente cuando x salta más de 1.']],
-          [['Step 2 — find intercept b', 'Paso 2: halla el intercepto b'], ['Read y directly at x = 0 if given; otherwise substitute m and one point into y = mx + b and solve for b.', 'Lee y directamente en x = 0 si está en la tabla; si no, sustituye m y un punto en y = mx + b y despeja b.']],
-          [['Proportional lines (b = 0)', 'Rectas proporcionales (b = 0)'], ['If the line passes through (0, 0), b = 0 and the rule is simply y = mx.', 'Si la recta pasa por (0, 0), b = 0 y la regla es simplemente y = mx.']],
-          [['Verify on a second point', 'Comprueba en un segundo punto'], ['Substitute another table row into your finished equation to make sure it matches.', 'Sustituye otra fila de la tabla en tu ecuación final para confirmar que coincide.']],
+          [['Divide Δy by Δx', 'Divide Δy entre Δx'], ['When a table skips x-values (Δx ≠ 1), always compute m = (y₂ − y₁)/(x₂ − x₁) instead of reading Δy alone.', 'Cuando una tabla salta valores de x (Δx ≠ 1), calcula siempre m = (y₂ − y₁)/(x₂ − x₁) y no tomes Δy solo.']],
+          [['Find b from any point', 'Halla b con un punto'], ['When x = 0 is not listed, substitute m and one known point into y = mx + b and solve for b.', 'Si x = 0 no aparece, sustituye m y un punto conocido en y = mx + b y despeja b.']],
+          [['Parallel & perpendicular lines', 'Rectas paralelas y perpendiculares'], ['Keep m for a parallel line or use −1/m for a perpendicular line, then solve for the new b using the given point.', 'Conserva m para una paralela o usa −1/m para una perpendicular, y luego despeja el nuevo b con el punto dado.']],
+          [['Proportional & verify', 'Proporcional y verificar'], ['If the line hits (0, 0), b = 0 so y = mx; always verify your finished equation on another known point.', 'Si la recta pasa por (0, 0), b = 0 y queda y = mx; comprueba siempre tu ecuación final en otro punto conocido.']],
         ],
         watchOut: [
-          'Do not read the difference in y as the slope when x steps by more than 1 (between (0, 2) and (2, 6), m is 4/2 = 2, not 4), and never mistake the y-value at x = 1 for the y-intercept b.',
-          'No tomes el salto de y como pendiente cuando x avanza más de 1 (entre (0, 2) y (2, 6), m es 4/2 = 2, no 4), ni confundas el valor de y en x = 1 con el intercepto b.',
+          'Do not read Δy as the slope when Δx ≠ 1 (between (0, 2) and (2, 6), m is 4/2 = 2, not 4), never confuse the y-value at x = 1 with b, and never reuse the old y-intercept when writing a parallel or perpendicular line — always solve for the new b.',
+          'No leas Δy como pendiente cuando Δx ≠ 1 (entre (0, 2) y (2, 6), m es 4/2 = 2, no 4), nunca confundas el valor de y en x = 1 con b, ni reutilices el intercepto viejo al escribir una paralela o perpendicular: despeja siempre el nuevo b.',
         ],
         exTitle: ['Table: (0,10), (1,25), (2,40)', 'Tabla: (0,10), (1,25), (2,40)'],
         exSteps: [
@@ -284,7 +408,7 @@ export const UNITS_4_6: Unit[] = [
           ['Check with row (2, 40): 15(2) + 10 = 40 ✓', 'Comprueba con la fila (2, 40): 15(2) + 10 = 40 ✓'],
         ],
         exAnswer: 'y = 15x + 10',
-        callout: ['Find m first with rise/run, find b at x = 0 (or by substituting one point), then verify your equation against a second table row.', 'Halla primero m con subida/avance, encuentra b en x = 0 (o sustituyendo un punto) y comprueba tu ecuación con una segunda fila.'],
+        callout: ['Get m first from Δy/Δx or a parallel/perpendicular rule, solve for b with one point, then verify.', 'Obtén primero m con Δy/Δx o la regla paralela/perpendicular, despeja b con un punto y comprueba.'],
         kind: 'graph', goal: ['Reproduce the pay line y = 15x + 10 (scaled) with sliders: slope 3, intercept 2 on the demo graph.', 'Reproduce la recta de pago (a escala) con los controles: pendiente 3, intercepto 2.'], hint: ['Rate first, starting value second.', 'Primero la tasa, luego el valor inicial.'], params: { targetM: 3, targetB: 2, m: 1, b: 0 },
         quiz: eq('writing-equations', [
           ['Table (0,5),(1,8),(2,11): equation?', 'Tabla (0,5),(1,8),(2,11): ¿ecuación?', ['y = 3x + 5', 'y = 5x + 3', 'y = 3x − 5', 'y = 8x + 5'], 0, 'y increases by +3 per 1 step in x (m = 3), and at x = 0, y = 5 (b = 5): y = 3x + 5.', 'y crece +3 por cada paso de 1 en x (m = 3), y en x = 0 vale 5 (b = 5): y = 3x + 5.'],
@@ -303,25 +427,24 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '5.1', unitId: 'u5', skill: 'systems-graphing',
         title: ['Solving by Graphing', 'Resolver graficando'],
-        objective: ['Find the solution of a linear system as the intersection of two lines, and recognize parallel or identical lines.', 'Hallar la solución de un sistema lineal como el punto de intersección de dos rectas y reconocer rectas paralelas o idénticas.'],
+        objective: ['Find a system\'s solution as the intersection of two lines, classify all three geometric cases, and apply the standard-form parameter test.', 'Hallar la solución de un sistema como intersección de dos rectas, clasificar los tres casos geométricos y aplicar la prueba de parámetros en forma general.'],
         teach: [
           [
-            'A system of linear equations asks what ordered pair (x, y) makes BOTH equations true at the exact same time. When you graph both lines on one plane, the intersection point where they cross is the shared solution.',
-            'Un sistema de ecuaciones lineales pregunta qué par ordenado (x, y) hace verdaderas AMBAS ecuaciones a la vez. Al graficar ambas rectas en un mismo plano, el punto de intersección donde se cruzan es la solución común.',
+            'A linear system asks for every ordered pair (x, y) making BOTH equations true simultaneously. Because every point on a line solves its own equation, the intersection where two lines cross is their shared solution. Never rely on sight alone — test the point in both originals: (1, 2) solves y = x + 1 and y = −x + 3 because 2 = 1 + 1 and 2 = −1 + 3.',
+            'Un sistema lineal busca cada par ordenado (x, y) que cumple AMBAS ecuaciones a la vez. Como cada punto de una recta resuelve su ecuación, la intersección donde se cruzan es la solución común. No confíes solo en la vista: prueba en ambas originales; (1, 2) resuelve y = x + 1 e y = −x + 3 porque 2 = 1 + 1 y 2 = −1 + 3.',
           ],
           [
-            'Two lines have exactly three possible arrangements, and you can predict the outcome directly from their slopes m and y-intercepts b:',
-            'Dos rectas tienen exactamente tres disposiciones posibles, y puedes predecir cuál ocurrirá comparando sus pendientes m y sus interceptos b:',
+            'Two lines yield three possible outcomes from their slopes m and y-intercepts b. Different slopes (m₁ ≠ m₂) cross at 1 unique point. Equal slopes with different intercepts (m₁ = m₂, b₁ ≠ b₂), like y = 2x + 1 and y = 2x − 3, are parallel with 0 solutions. Equal slopes AND equal intercepts, like y = 2x + 1 and 2y = 4x + 2, are coincident with infinitely many solutions.',
+            'Dos rectas dan tres resultados según sus pendientes m e interceptos b. Pendientes distintas (m₁ ≠ m₂) cruzan en 1 único punto. Igual pendiente con distinto intercepto (m₁ = m₂, b₁ ≠ b₂), como y = 2x + 1 e y = 2x − 3, son paralelas con 0 soluciones. Igual pendiente E igual intercepto, como y = 2x + 1 y 2y = 4x + 2, coinciden con infinitas soluciones.',
           ],
           [
-            'Never trust your eyes alone when reading a crossing — substitute the candidate point (x, y) into BOTH original equations to confirm it works in both:',
-            'Nunca confíes solo en la vista al leer un cruce: sustituye el punto candidato (x, y) en AMBAS ecuaciones originales para confirmar que cumple las dos:',
+            'On the SAT, standard-form systems a₁x + b₁y = c₁ and a₂x + b₂y = c₂ often include a parameter k. Compare ratios directly: a₁/a₂ = b₁/b₂ ≠ c₁/c₂ means no solution (parallel), while a₁/a₂ = b₁/b₂ = c₁/c₂ means infinitely many. For 2x + 3y = 5 and 4x + ky = 9, setting 2/4 = 3/k gives k = 6, and since 5/9 ≠ 1/2, there is no solution.',
+            'En el SAT, los sistemas a₁x + b₁y = c₁ y a₂x + b₂y = c₂ suelen llevar un parámetro k. Compara razones directo: a₁/a₂ = b₁/b₂ ≠ c₁/c₂ indica sin solución (paralelas), mientras a₁/a₂ = b₁/b₂ = c₁/c₂ da infinitas. En 2x + 3y = 5 y 4x + ky = 9, 2/4 = 3/k da k = 6 y, como 5/9 ≠ 1/2, no hay solución.',
           ],
         ],
         visuals: [
-          { after: 1, graphic: { kind: 'diagram', title: L('Three possible outcomes for two lines', 'Tres resultados posibles para dos rectas'), variant: 'sys-cases' } },
           {
-            after: 2,
+            after: 0,
             graphic: {
               kind: 'compare',
               title: L('Verify (1, 2) in BOTH equations', 'Comprueba (1, 2) en AMBAS ecuaciones'),
@@ -331,7 +454,7 @@ export const UNITS_4_6: Unit[] = [
                   tone: 'good',
                   steps: [
                     { parts: ['2', '1 + 1'] },
-                    { parts: ['2', '2'], badge: { tone: 'good', text: L('True ✓', 'Verdadero ✓') } },
+                    { parts: ['2', '2'], badge: { tone: 'good', text: L('True', 'Verdadero') } },
                   ],
                 },
                 {
@@ -339,7 +462,33 @@ export const UNITS_4_6: Unit[] = [
                   tone: 'good',
                   steps: [
                     { parts: ['2', '−1 + 3'] },
-                    { parts: ['2', '2'], badge: { tone: 'good', text: L('True ✓', 'Verdadero ✓') } },
+                    { parts: ['2', '2'], badge: { tone: 'good', text: L('True', 'Verdadero') } },
+                  ],
+                },
+              ],
+            },
+          },
+          { after: 1, graphic: { kind: 'diagram', title: L('Three possible outcomes for two lines', 'Tres resultados posibles para dos rectas'), variant: 'sys-cases' } },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('SAT parameter k test: 2x + 3y = 5 and 4x + ky = c', 'Prueba SAT de parámetro k: 2x + 3y = 5 y 4x + ky = c'),
+              cols: [
+                {
+                  heading: L('No solution (c = 9): 4x + ky = 9', 'Sin solución (c = 9): 4x + ky = 9'),
+                  tone: 'bad',
+                  steps: [
+                    { parts: ['2/4 = 3/k ≠ 5/9'] },
+                    { parts: ['1/2 = 3/k  →  k = 6'], badge: { tone: 'info', text: L('k = 6, since 5/9 ≠ 1/2', 'k = 6, pues 5/9 ≠ 1/2') } },
+                  ],
+                },
+                {
+                  heading: L('Infinite solutions (c = 10): 4x + ky = 10', 'Infinitas soluciones (c = 10): 4x + ky = 10'),
+                  tone: 'good',
+                  steps: [
+                    { parts: ['2/4 = 3/k = 5/10'] },
+                    { parts: ['1/2 = 3/k = 1/2'], badge: { tone: 'good', text: L('k = 6 (exact ×2 multiple)', 'k = 6 (múltiplo exacto ×2)') } },
                   ],
                 },
               ],
@@ -347,14 +496,14 @@ export const UNITS_4_6: Unit[] = [
           },
         ],
         keyPoints: [
-          [['One solution', 'Una solución'], ['Different slopes — the lines cross at one intersection point (x, y).', 'Pendientes distintas: las rectas se cruzan en un único punto (x, y).']],
-          [['No solution (parallel)', 'Sin solución (paralelas)'], ['Same slope m, different y-intercept b (e.g., y = 2x + 1 and y = 2x − 3) — they never meet.', 'Misma pendiente m, distinto intercepto b (ej. y = 2x + 1 e y = 2x − 3): nunca se cruzan.']],
-          [['Infinitely many solutions', 'Infinitas soluciones'], ['Same slope m and same y-intercept b — both equations draw the exact same line.', 'Misma pendiente m y mismo intercepto b: ambas ecuaciones dibujan la misma recta.']],
-          [['Check in BOTH equations', 'Comprueba en AMBAS ecuaciones'], ['A point solves the system only if it satisfies equation 1 AND equation 2.', 'Un punto resuelve el sistema solo si cumple la ecuación 1 Y la ecuación 2.']],
+          [['Intersection = shared solution', 'Intersección = solución común'], ['An ordered pair (x, y) solves a system only when it satisfies equation 1 AND equation 2 simultaneously.', 'Un par ordenado (x, y) resuelve un sistema solo cuando cumple la ecuación 1 Y la ecuación 2 a la vez.']],
+          [['Three slope-intercept cases', 'Tres casos en y = mx + b'], ['Different m → 1 solution; same m, different b → 0 (parallel); same m and b → infinitely many (coincident).', 'Distinta m → 1 solución; misma m y distinto b → 0 (paralelas); misma m y mismo b → infinitas (coincidentes).']],
+          [['SAT parameter ratio test', 'Prueba SAT de razones'], ['For a₁x + b₁y = c₁ and a₂x + b₂y = c₂, no solution holds when a₁/a₂ = b₁/b₂ ≠ c₁/c₂; all 3 equal gives infinite solutions.', 'En a₁x + b₁y = c₁ y a₂x + b₂y = c₂, no hay solución si a₁/a₂ = b₁/b₂ ≠ c₁/c₂; si las 3 coinciden, hay infinitas.']],
+          [['Always verify both equations', 'Verifica siempre ambas'], ['Plug any candidate intersection back into both original equations to rule out graph-reading errors.', 'Sustituye cualquier cruce candidato en ambas ecuaciones originales para descartar errores de lectura.']],
         ],
         watchOut: [
-          'Do not check a point in only one equation — (0, 1) sits on y = x + 1, but fails y = −x + 3 because 1 ≠ 3. And do not assume two lines with the same slope are the same line; check b too.',
-          'No compruebes un punto solo en una ecuación: (0, 1) está en y = x + 1, pero falla en y = −x + 3 porque 1 ≠ 3. Y no supongas que dos rectas con la misma pendiente son la misma: revisa también b.',
+          'Do not check a point in only one equation — (0, 1) sits on y = x + 1, but fails y = −x + 3 because 1 ≠ 3. And in standard form, always check the constant ratio too: 2x + 3y = 5 and 4x + 6y = 10 have infinitely many solutions (5/10 = 1/2), whereas 4x + 6y = 9 has no solution.',
+          'No compruebes un punto solo en una ecuación: (0, 1) está en y = x + 1, pero falla en y = −x + 3 porque 1 ≠ 3. Y en forma general revisa también la razón constante: 2x + 3y = 5 y 4x + 6y = 10 tienen infinitas soluciones (5/10 = 1/2), mientras 4x + 6y = 9 no tiene solución.',
         ],
         exTitle: ['Solve y = x + 1 and y = −x + 3 by graphing', 'Resuelve y = x + 1 e y = −x + 3 graficando'],
         exSteps: [
@@ -363,7 +512,7 @@ export const UNITS_4_6: Unit[] = [
           ['Verify in both equations: 2 = 1 + 1 ✓ and 2 = −1 + 3 ✓', 'Comprueba en ambas ecuaciones: 2 = 1 + 1 ✓ y 2 = −1 + 3 ✓'],
         ],
         exAnswer: '(1, 2)',
-        callout: ['The intersection point is a promise kept by both equations at the same time — always verify it in both originals.', 'El punto de intersección es una promesa cumplida por ambas ecuaciones a la vez: compruébalo siempre en las dos originales.'],
+        callout: ['An intersection satisfies both equations; compare slopes and intercepts — or ratios a₁/a₂, b₁/b₂, c₁/c₂ — to classify outcomes.', 'La intersección cumple ambas ecuaciones; compara pendientes e interceptos —o razones a₁/a₂, b₁/b₂, c₁/c₂— para clasificar el resultado.'],
         kind: 'graph', goal: ['Move the second line so the two lines cross at (1, 2).', 'Mueve la segunda recta para que se crucen en (1, 2).'], hint: ['You need slope −1 and intercept 3.', 'Necesitas pendiente −1 e intercepto 3.'], params: { targetM: -1, targetB: 3, m: 1, b: 1, fixedM: 1, fixedB: 1 },
         quiz: eq('systems-graphing', [
           ['Solution of a system graphed is:', 'La solución de un sistema graficado es:', ['Y-intercept / Intercepto en y', 'Intersection point / Punto de intersección', 'Slope / Pendiente', 'Origin / Origen'], 1, 'Where the two lines cross is the single (x, y) that lies on both lines.', 'Donde se cruzan las dos rectas es el único (x, y) que pertenece a ambas.'],
@@ -376,19 +525,19 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '5.2', unitId: 'u5', skill: 'substitution',
         title: ['Substitution', 'Sustitución'],
-        objective: ['Solve systems algebraically by substituting an equivalent expression for one variable.', 'Resolver sistemas algebraicamente sustituyendo una variable por una expresión equivalente.'],
+        objective: ['Solve systems by substituting isolated variables or matching expressions in parentheses, and interpret special algebraic outcomes.', 'Resolver sistemas sustituyendo variables despejadas o expresiones equivalentes entre paréntesis, e interpretar los casos especiales.'],
         teach: [
           [
-            'Substitution solves a system with exact algebra. When one equation already isolates a variable — like y = x + 2 — replace y in the OTHER equation with (x + 2) inside parentheses to get one equation in a single unknown:',
-            'La sustitución resuelve un sistema con álgebra exacta. Cuando una ecuación ya tiene una variable despejada —como y = x + 2—, reemplaza y en la OTRA ecuación por (x + 2) entre paréntesis para obtener una ecuación con una sola incógnita:',
+            'Substitution converts a two-variable system into one exact single-variable equation. It wins whenever one variable is already isolated — like y = x + 2 or x = y + 4 — or has coefficient +1 or −1 so one clean move isolates it without fractions. Wrap the replacement inside protective parentheses in the OTHER equation: replacing y in x + y = 8 gives x + (x + 2) = 8 → x = 3, then y = 5.',
+            'La sustitución convierte un sistema en una sola ecuación exacta con una incógnita. Conviene cuando una variable ya está despejada —como y = x + 2 o x = y + 4— o tiene coeficiente +1 o −1 para aislarla sin fracciones. Envuelve el reemplazo entre paréntesis en la OTRA ecuación: reemplazar y en x + y = 8 da x + (x + 2) = 8 → x = 3 y luego y = 5.',
           ],
           [
-            'After finding the first variable, you are halfway done — substitute it back into the simpler equation to get the second coordinate so your answer is a complete ordered pair (x, y).',
-            'Al hallar la primera variable vas a mitad de camino: sustitúyela de vuelta en la ecuación más simple para obtener la segunda coordenada y dar el par ordenado completo (x, y).',
+            'Parentheses prevent distribution errors when a coefficient sits in front, like 2(y + 2) + y = 13 → 2y + 4 + y = 13. On the SAT, also watch for expression substitution: you need not isolate a bare variable! Given 2x = y + 1 and 6x + y = 15, rewrite 6x as 3(2x) and substitute (y + 1) directly: 3(y + 1) + y = 15 → 4y + 3 = 15 → y = 3.',
+            'Los paréntesis evitan errores al distribuir si hay un coeficiente delante, como 2(y + 2) + y = 13 → 2y + 4 + y = 13. En el SAT, busca la sustitución de expresiones: no siempre despejes una sola letra. Con 2x = y + 1 y 6x + y = 15, escribe 6x como 3(2x) y sustituye (y + 1) directo: 3(y + 1) + y = 15 → 4y + 3 = 15 → y = 3.',
           ],
           [
-            'The same method works when x is isolated instead of y, and also catches parallel lines cleanly whenever the variable disappears into a false statement:',
-            'El mismo método sirve si x está despejada en vez de y, y también detecta rectas paralelas cuando la variable desaparece dejando una igualdad falsa:',
+            'Finding one variable is only half the job — back-substitute into the simpler equation for the full pair (x, y). Substitution also flags special cases when every variable cancels: a false line like 0 = 5 or 0 = 4 means parallel lines (no solution), whereas an always-true identity like 0 = 0 means identical lines (infinitely many solutions).',
+            'Hallar una variable es solo la mitad: sustituye de vuelta en la ecuación simple para el par completo (x, y). La sustitución también detecta casos especiales si se cancelan las variables: una línea falsa como 0 = 5 o 0 = 4 indica paralelas (sin solución), mientras una identidad cierta como 0 = 0 indica la misma recta (infinitas soluciones).',
           ],
         ],
         visuals: [
@@ -406,10 +555,24 @@ export const UNITS_4_6: Unit[] = [
             },
           },
           {
+            after: 1,
+            graphic: {
+              kind: 'ladder',
+              title: L('SAT shortcut: substitute 2x = y + 1 into 6x + y = 15', 'Atajo SAT: sustituye 2x = y + 1 en 6x + y = 15'),
+              steps: [
+                { parts: ['3(2x) + y', '15'], note: L('Rewrite 6x as 3(2x) to skip fractions', 'Reescribe 6x como 3(2x) y evita fracciones') },
+                { parts: ['3(y + 1) + y', '15'], ops: ['3y + 3 + y', null], note: L('Replace 2x with (y + 1) and distribute', 'Reemplaza 2x por (y + 1) y distribuye') },
+                { parts: ['4y + 3', '15'], op: '−3', note: L('Combine like terms, then subtract 3', 'Combina términos y resta 3') },
+                { parts: ['4y', '12'], op: '÷4', note: L('Divide both sides by 4', 'Divide ambos lados entre 4') },
+                { parts: ['y', '3'], badge: { tone: 'good', text: L('2x = 3 + 1 = 4 → (2, 3)', '2x = 3 + 1 = 4 → (2, 3)') } },
+              ],
+            },
+          },
+          {
             after: 2,
             graphic: {
               kind: 'compare',
-              title: L('Substituting x, and spotting no solution', 'Sustituir x y detectar sin solución'),
+              title: L('Substituting x, and spotting false 0 = 4 vs. 0 = 0', 'Sustituir x y detectar falso 0 = 4 frente a 0 = 0'),
               cols: [
                 {
                   heading: L('x isolated: x = y + 4,  x + y = 10', 'x despejada: x = y + 4,  x + y = 10'),
@@ -428,21 +591,21 @@ export const UNITS_4_6: Unit[] = [
                     { parts: ['x + (−x)', '4'] },
                     { parts: ['0', '4'], badge: { tone: 'bad', text: L('False → No solution', 'Falso → Sin solución') } },
                   ],
-                  footer: L('An always-true line like 6 = 6 means infinitely many solutions.', 'Una línea siempre cierta como 6 = 6 significa infinitas soluciones.'),
+                  footer: L('An always-true line like 0 = 0 means infinitely many solutions.', 'Una igualdad siempre cierta como 0 = 0 significa infinitas soluciones.'),
                 },
               ],
             },
           },
         ],
         keyPoints: [
-          [['1. Spot the lone variable', '1. Detecta la variable despejada'], ['Works equally well whether y = … or x = … is isolated (or isolate an easy variable first).', 'Funciona igual si está despejada y = … o x = … (o despeja primero una variable sencilla).']],
-          [['2. Substitute in parentheses', '2. Sustituye entre paréntesis'], ['Replace the variable in the OTHER equation inside parentheses, e.g. 2(y + 2) + y = 13.', 'Reemplaza la variable en la OTRA ecuación usando paréntesis, por ej. 2(y + 2) + y = 13.']],
-          [['3. Find BOTH values', '3. Halla AMBOS valores'], ['After solving for the first variable, substitute back into the simpler equation for the second.', 'Tras hallar la primera variable, sustituye de vuelta en la ecuación más simple para obtener la segunda.']],
-          [['4. Special outcomes', '4. Casos especiales'], ['False line (0 = 4) → no solution (parallel); always-true line (6 = 6) → infinite solutions.', 'Igualdad falsa (0 = 4) → sin solución (paralelas); siempre cierta (6 = 6) → infinitas soluciones.']],
+          [['When substitution wins', 'Cuándo conviene sustituir'], ['Pick substitution when x or y is isolated — or has coefficient +1 or −1 for a clean fraction-free isolation.', 'Elige sustitución si x o y está despejada, o tiene coeficiente +1 o −1 para aislarla sin fracciones.']],
+          [['Protective parentheses', 'Paréntesis protectores'], ['Always substitute into the OTHER equation inside parentheses so multipliers distribute to every term: 2(y + 2) = 2y + 4.', 'Sustituye siempre en la OTRA ecuación entre paréntesis para distribuir a cada término: 2(y + 2) = 2y + 4.']],
+          [['SAT expression shortcut', 'Atajo SAT de expresiones'], ['Substitute an entire matching block directly: in 6x + y = 15, replace 2x inside 3(2x) without ever dividing by 2.', 'Sustituye un bloque completo directo: en 6x + y = 15, reemplaza 2x dentro de 3(2x) sin dividir entre 2.']],
+          [['Special outcomes (false vs. true)', 'Casos especiales (falso vs. cierto)'], ['After finding one value, back-substitute for the other; false 0 = 5 means no solution, true 0 = 0 means infinite solutions.', 'Al hallar una variable, vuelve por la otra; falso 0 = 5 indica sin solución y cierto 0 = 0 indica infinitas soluciones.']],
         ],
         watchOut: [
-          'Do not substitute an equation back into itself (that only produces 8 = 8), do not stop after finding only x, and do not forget parentheses when a coefficient multiplies the substituted expression: 2(y + 2) is 2y + 4, not 2y + 2.',
-          'No sustituyas una ecuación dentro de sí misma (solo obtendrás 8 = 8), no te detengas al encontrar solo x y no olvides los paréntesis cuando un coeficiente multiplica la expresión sustituida: 2(y + 2) es 2y + 4, no 2y + 2.',
+          'Do not substitute an equation back into itself (that only produces 0 = 0), do not stop after finding only x, and never drop parentheses when a number multiplies the replacement: 2(y + 2) is 2y + 4, never 2y + 2.',
+          'No sustituyas una ecuación dentro de sí misma (solo producirás 0 = 0), no te detengas al hallar solo x y nunca omitas los paréntesis cuando un número multiplica el reemplazo: 2(y + 2) es 2y + 4, nunca 2y + 2.',
         ],
         exTitle: ['Solve y = x + 2 and x + y = 8', 'Resuelve y = x + 2 y x + y = 8'],
         exSteps: [
@@ -451,7 +614,7 @@ export const UNITS_4_6: Unit[] = [
           ['Substitute 3 back for y: y = 3 + 2 = 5 → (3, 5)', 'Sustituye 3 para hallar y: y = 3 + 2 = 5 → (3, 5)'],
         ],
         exAnswer: '(3, 5)',
-        callout: ['Substitution shines whenever one variable is already isolated — swap it into the other equation in parentheses, solve, then return for the second coordinate.', 'La sustitución brilla cuando una variable ya está despejada: reemplázala entre paréntesis en la otra ecuación, resuelve y regresa por la segunda coordenada.'],
+        callout: ['Substitute an isolated variable — or matching expression block — inside parentheses into the other equation, solve, and back-substitute.', 'Sustituye una variable despejada —o un bloque equivalente— entre paréntesis en la otra ecuación, resuelve y busca la otra coordenada.'],
         kind: 'balance', goal: ['After substituting y = x + 2, the system became 2x + 2 = 8. Isolate x on the balance — predict each next step.', 'Tras sustituir y = x + 2, el sistema se convirtió en 2x + 2 = 8. Aísla x en la balanza prediciendo cada paso.'], hint: ['Combine x + (x + 2) into 2x + 2.', 'Combina x + (x + 2) en 2x + 2.'], params: { a: 2, b: 2, c: 8 },
         quiz: eq('substitution', [
           ['y = 2x, x + y = 9. x = ?', 'y = 2x, x + y = 9. ¿x = ?', ['3', '9', '6', '4.5'], 0, 'Substitute 2x for y: x + 2x = 9 → 3x = 9 → x = 3.', 'Sustituye y por 2x: x + 2x = 9 → 3x = 9 → x = 3.'],
@@ -464,19 +627,19 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '5.3', unitId: 'u5', skill: 'elimination',
         title: ['Elimination', 'Eliminación'],
-        objective: ['Solve systems by adding or subtracting aligned equations — scaling an equation first when needed — to eliminate one variable.', 'Resolver sistemas sumando o restando ecuaciones alineadas —multiplicando una primero si hace falta— para eliminar una variable.'],
+        objective: ['Solve aligned systems by scaling and adding or subtracting equations, and use direct combination shortcuts for SAT target expressions.', 'Resolver sistemas alineados multiplicando y sumando o restando ecuaciones, y usar atajos directos para expresiones objetivo del SAT.'],
         teach: [
           [
-            'Elimination stacks like terms and adds the two equations so opposite coefficients add to zero. Adding two equations is valid because both sides of the second equation are equal — you are adding equal amounts to both sides of the first:',
-            'La eliminación alinea términos semejantes y suma ambas ecuaciones para que los coeficientes opuestos sumen cero. Sumar dos ecuaciones es válido porque ambos lados de la segunda son iguales: sumas cantidades iguales en ambos lados de la primera:',
+            'Elimination excels when both equations are aligned in standard ax + by = c form — x under x, y under y, = under =, and constants under constants. Adding two equations is valid because both sides of the second equation are equal: in x + y = 10 and x − y = 2, adding column by column makes +y and −y sum to 0, leaving 2x = 12 → x = 6 and y = 4.',
+            'La eliminación sobresale cuando ambas ecuaciones están alineadas como ax + by = c: x bajo x, y bajo y, = bajo = y constantes bajo constantes. Sumar ecuaciones es válido porque ambos lados de la segunda son iguales: en x + y = 10 y x − y = 2, sumar por columnas hace que +y y −y sumen 0, dejando 2x = 12 → x = 6 e y = 4.',
           ],
           [
-            'When nothing cancels yet, multiply EVERY term of one equation (including the right-hand side!) to create opposites — multiplying by a negative and adding avoids subtraction sign errors:',
-            'Cuando todavía nada se elimina, multiplica CADA término de una ecuación (¡incluido el lado derecho!) para crear opuestos: multiplicar por un negativo y sumar evita errores de signo al restar:',
+            'If nothing cancels yet, multiply EVERY term of one equation — or both — to create opposite coefficients, including the constant on the right. When coefficients match with the same sign, subtracting also eliminates a variable, but distribute the minus across EVERY term in the bottom equation (or multiply by a negative and add to prevent sign slips).',
+            'Si nada se elimina aún, multiplica CADA término de una ecuación —o de ambas— para crear coeficientes opuestos, incluida la constante derecha. Cuando coinciden con el mismo signo, restar también elimina una variable, pero distribuye el menos a CADA término de la ecuación inferior (o multiplica por un negativo y suma para evitar errores de signo).',
           ],
           [
-            'Choose your strategy by looking at structure: substitution is fastest when one variable is already isolated (y = 3x − 1), while elimination shines when both equations sit lined up in ax + by = c form.',
-            'Elige tu estrategia según la estructura: la sustitución es más rápida si una variable ya está despejada (y = 3x − 1), mientras la eliminación brilla cuando ambas ecuaciones están alineadas en forma ax + by = c.',
+            'Before solving for x and y individually on the SAT, check the signature elimination shortcut: does adding or subtracting give the target expression directly? Adding 3x + 2y = 13 and 2x + 3y = 12 yields 5x + 5y = 25, so dividing by 5 gives x + y = 5 in one move; subtracting 2x + 3y = 9 from 5x + 2y = 17 immediately gives 3x − y = 8.',
+            'Antes de hallar x e y por separado en el SAT, revisa el atajo clásico de eliminación: ¿sumar o restar entrega la expresión pedida? Sumar 3x + 2y = 13 y 2x + 3y = 12 da 5x + 5y = 25, y dividir entre 5 da x + y = 5 en un paso; restar 2x + 3y = 9 de 5x + 2y = 17 da directo 3x − y = 8.',
           ],
         ],
         visuals: [
@@ -506,16 +669,44 @@ export const UNITS_4_6: Unit[] = [
               ],
             },
           },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('SAT shortcut: combine equations directly for target expressions', 'Atajo SAT: combina ecuaciones directo para expresiones objetivo'),
+              cols: [
+                {
+                  heading: L('Find x + y: add & divide', 'Halla x + y: suma y divide'),
+                  tone: 'accent',
+                  steps: [
+                    { parts: ['3x + 2y', '13'] },
+                    { parts: ['2x + 3y', '12'], stackOp: '+', rule: true },
+                    { parts: ['5x + 5y', '25'], op: '÷5' },
+                    { parts: ['x + y', '5'], badge: { tone: 'good', text: L('Done in 1 move', 'Listo en 1 paso') } },
+                  ],
+                },
+                {
+                  heading: L('Find 3x − y: subtract every term', 'Halla 3x − y: resta cada término'),
+                  tone: 'accent2',
+                  steps: [
+                    { parts: ['5x + 2y', '17'] },
+                    { parts: ['2x + 3y', '9'], stackOp: '−', rule: true },
+                    { parts: ['3x − y', '8'], badge: { tone: 'good', text: L('No need for x, y', 'Sin hallar x ni y') } },
+                  ],
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          [['Align like terms first', 'Alinea términos semejantes'], ['Stack x under x, y under y, = under =, and constants under constants.', 'Coloca x bajo x, y bajo y, = bajo = y constantes bajo constantes.']],
-          [['Opposites add to zero', 'Opuestos suman cero'], ['When one variable has opposite coefficients (+2y and −2y), add the equations to eliminate it.', 'Cuando una variable tiene coeficientes opuestos (+2y y −2y), suma las ecuaciones para eliminarla.']],
-          [['Scale every term', 'Multiplica cada término'], ['If nothing matches yet, multiply ALL terms of one equation (left AND right sides) to make opposites.', 'Si nada coincide aún, multiplica TODOS los términos de una ecuación (izquierda Y derecha) para crear opuestos.']],
-          [['Choose your method', 'Elige tu estrategia'], ['Use substitution when a variable is isolated; use elimination when equations are lined up in ax + by = c form.', 'Usa sustitución si una variable está despejada; usa eliminación si están alineadas como ax + by = c.']],
+          [['Align columns first', 'Alinea las columnas primero'], ['Stack x under x, y under y, = under =, and constants under constants before combining.', 'Coloca x bajo x, y bajo y, = bajo = y constantes bajo constantes antes de combinar.']],
+          [['Scale one or both equations', 'Multiplica una o ambas'], ['Multiply EVERY term (left AND right sides) to create opposite coefficients, then add so one variable sums to 0.', 'Multiplica CADA término (izquierda Y derecha) para formar opuestos y luego suma para que una variable sume 0.']],
+          [['Distribute subtraction cleanly', 'Distribuye bien la resta'], ['When subtracting equations, flip the sign of EVERY term in the bottom equation — or multiply by −1 and add.', 'Al restar ecuaciones, cambia el signo de CADA término de la ecuación inferior, o multiplica por −1 y suma.']],
+          [['SAT direct-expression shortcut', 'Atajo SAT de expresión directa'], ['Check if adding or subtracting yields x + y or 3x − y directly before solving for x and y individually.', 'Revisa si sumar o restar entrega x + y o 3x − y directamente antes de despejar x e y por separado.']],
         ],
         watchOut: [
-          'When scaling an equation to create opposites, never forget to multiply the constant on the right side too! Multiplying x + y = 6 by −2 gives −2x − 2y = −12, never −2x − 2y = 6.',
-          'Al multiplicar una ecuación para crear opuestos, nunca olvides multiplicar también la constante del lado derecho: multiplicar x + y = 6 por −2 da −2x − 2y = −12, nunca −2x − 2y = 6.',
+          'Never forget to scale the right-hand constant (multiplying x + y = 6 by −2 gives −2x − 2y = −12, never −2x − 2y = 6), and distribute subtraction to negative terms too: (5x + 2y) − (2x − 3y) equals 3x + 5y, not 3x − y.',
+          'Nunca olvides multiplicar la constante del lado derecho (multiplicar x + y = 6 por −2 da −2x − 2y = −12, nunca −2x − 2y = 6), y distribuye la resta también a términos negativos: (5x + 2y) − (2x − 3y) da 3x + 5y, no 3x − y.',
         ],
         exTitle: ['Solve x + y = 10 and x − y = 2', 'Resuelve x + y = 10 y x − y = 2'],
         exSteps: [
@@ -524,7 +715,7 @@ export const UNITS_4_6: Unit[] = [
           ['Substitute 6 into the first equation: 6 + y = 10 → y = 4', 'Sustituye 6 en la primera ecuación: 6 + y = 10 → y = 4'],
         ],
         exAnswer: '(6, 4)',
-        callout: ['Elimination shines when equations line up with opposite coefficients — or when one quick multiplication makes them opposites.', 'La eliminación brilla cuando las ecuaciones se alinean con coeficientes opuestos, o cuando una multiplicación rápida los vuelve opuestos.'],
+        callout: ['Align terms, scale every term to build opposites, and check if adding or subtracting directly answers the target expression.', 'Alinea términos, escala cada término para crear opuestos y revisa si sumar o restar responde directo la expresión pedida.'],
         kind: 'balance', goal: ['Adding the two equations cancelled y and left 2x = 12. Predict the final step on the balance.', 'Sumar las dos ecuaciones canceló y y dejó 2x = 12. Predice el paso final en la balanza.'], hint: ['Add the equations: y and −y cancel.', 'Suma las ecuaciones: y y −y se cancelan.'], params: { a: 2, b: 0, c: 12 },
         quiz: eq('elimination', [
           ['x + y = 7, x − y = 3. x = ?', 'x + y = 7, x − y = 3. ¿x = ?', ['5', '2', '10', '4'], 0, 'Add the equations (+y and −y add to 0): 2x = 10 → x = 5.', 'Suma las ecuaciones (+y y −y suman 0): 2x = 10 → x = 5.'],
@@ -537,23 +728,37 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '5.4', unitId: 'u5', skill: 'systems-word-problems',
         title: ['Systems Word Problems', 'Problemas verbales con sistemas'],
-        objective: ['Model two-plan comparisons, totals, and number puzzles as systems and interpret break-even points.', 'Modelar comparaciones de planes, totales y acertijos numéricos como sistemas e interpretar puntos de equilibrio.'],
+        objective: ['Translate break-even plans, count-and-value problems, and mixture totals into systems, solve cleanly, and verify what the question asks.', 'Traducir comparaciones de equilibrio, problemas de cantidad-valor y mezclas a sistemas, resolver con precisión y verificar qué pregunta el enunciado.'],
         teach: [
           [
-            'Whenever a problem compares two options or asks for two unknowns, write one equation per independent fact. Comparing two phone plans — Plan A (y = 30 + 0.10m) and Plan B (y = 50 + 0.05m) — sets their costs equal to find the break-even point where both cost the same.',
-            'Cuando un problema compara dos opciones o busca dos incógnitas, escribe una ecuación por cada dato independiente. Comparar dos planes telefónicos —Plan A (y = 30 + 0.10m) y Plan B (y = 50 + 0.05m)— iguala sus costos para hallar el punto de equilibrio donde ambos cuestan lo mismo.',
+            'When a word problem involves two unknowns or compares two plans, define both variables with clear units first (such as a = adult tickets, s = student tickets) and write one equation per independent fact. For two phone plans — Plan A (y = 30 + 0.10m) and Plan B (y = 50 + 0.05m) — setting costs equal finds break-even at m = 400 minutes ($70 each): smaller base fee wins below 400, smaller rate wins above.',
+            'Cuando un problema tiene dos incógnitas o compara dos planes, define primero ambas variables con unidades claras (como a = boletos de adulto, s = boletos de estudiante) y escribe una ecuación por dato independiente. Con Plan A (y = 30 + 0.10m) y Plan B (y = 50 + 0.05m), igualar costos halla el equilibrio en m = 400 minutos ($70 cada uno): menor base gana antes de 400 y menor tasa gana después.',
           ],
           [
-            'Solving 30 + 0.10m = 50 + 0.05m gives m = 400 minutes ($70 each). That cutoff splits the decision: low usage favors the lower starting fee (Plan A), while usage above break-even always favors the lower per-unit rate (Plan B):',
-            'Resolver 30 + 0.10m = 50 + 0.05m da m = 400 minutos ($70 cada uno). Ese corte divide la decisión: con poco uso gana la tarifa base menor (Plan A), mientras que por encima del equilibrio siempre gana la menor tarifa por unidad (Plan B):',
+            'Two other classic SAT structures pair a total-count equation with a total-value or mixture equation. For 50 tickets earning $480 at $12 adult and $8 student, write a + s = 50 and 12a + 8s = 480, keeping matching units inside each equation. For 10 liters of 20% and 50% solutions yielding 3.2 liters of pure acid, write x + y = 10 and 0.20x + 0.50y = 3.2.',
+            'Otras dos estructuras clásicas del SAT unen una ecuación de total con una de valor o mezcla. Para 50 boletos por $480 a $12 adulto y $8 estudiante, escribe a + s = 50 y 12a + 8s = 480, conservando unidades iguales en cada ecuación. Para 10 litros al 20% y 50% con 3.2 litros de ácido puro, escribe x + y = 10 y 0.20x + 0.50y = 3.2.',
           ],
           [
-            'Systems also solve sum-and-difference puzzles and two-item receipts — name both unknowns first, then pick elimination or substitution:',
-            'Los sistemas también resuelven acertijos de suma y diferencia y recibos de dos artículos: nombra ambas incógnitas y elige eliminación o sustitución:',
+            'Sum-and-difference puzzles (x + y = 20, x − y = 4) and two-item receipts (3c + 2t = 21, c = 5) use the same choice: elimination when columns align, substitution when one value is known. Always reread the final SAT prompt to confirm whether it asks for x, y, x + y, or x − y.',
+            'Acertijos de suma y diferencia (x + y = 20, x − y = 4) y recibos (3c + 2t = 21, c = 5) siguen igual: eliminación si se alinean columnas, sustitución si conoces un valor. Relee siempre la pregunta final del SAT para confirmar si pide x, y, x + y o x − y.',
           ],
         ],
         visuals: [
-          { after: 1, graphic: { kind: 'diagram', title: L('Break-even splits the decision into two zones', 'El punto de equilibrio divide la decisión en dos zonas'), variant: 'breakeven' } },
+          { after: 0, graphic: { kind: 'diagram', title: L('Break-even splits the decision into two zones', 'El punto de equilibrio divide la decisión en dos zonas'), variant: 'breakeven' } },
+          {
+            after: 1,
+            graphic: {
+              kind: 'ladder',
+              title: L('SAT count + value: 50 tickets totaling $480 ($12 adult, $8 student)', 'SAT cantidad + valor: 50 boletos por $480 ($12 adulto, $8 estudiante)'),
+              steps: [
+                { parts: ['a + s', '50'], op: '×(−8)', note: L('Count equation (scale by −8)', 'Ecuación de cantidad (por −8)') },
+                { parts: ['−8a − 8s', '−400'] },
+                { parts: ['12a + 8s', '480'], stackOp: '+', rule: true, note: L('Value equation (add to cancel s)', 'Ecuación de valor (suma para cancelar s)') },
+                { parts: ['4a', '80'], op: '÷4', note: L('Divide both sides by 4', 'Divide ambos lados entre 4') },
+                { parts: ['a', '20'], badge: { tone: 'good', text: L('s = 30 → 10 more student tickets', 's = 30 → 10 boletos más de estudiante') } },
+              ],
+            },
+          },
           {
             after: 2,
             graphic: {
@@ -585,14 +790,14 @@ export const UNITS_4_6: Unit[] = [
           },
         ],
         keyPoints: [
-          [['Two unknowns → two equations', 'Dos incógnitas → dos ecuaciones'], ['Define both letters clearly first (e.g., c = coffee price, t = tea price), then translate each fact.', 'Define primero ambas letras con claridad (ej. c = precio del café, t = precio del té) y traduce cada dato.']],
-          [['Break-even point', 'Punto de equilibrio'], ['Set Plan A equal to Plan B (cost A = cost B) to find where the two lines intersect.', 'Iguala el Plan A con el Plan B (costo A = costo B) para hallar dónde se cruzan ambas rectas.']],
-          [['Before vs after break-even', 'Antes vs después del equilibrio'], ['Lower base fee wins at low usage; lower per-unit rate wins at high usage.', 'La tarifa base menor gana con uso bajo; la tarifa por unidad menor gana con uso alto.']],
-          [['Sum & difference / receipts', 'Suma y diferencia / recibos'], ['Use elimination when totals pair up (x + y = 20, x − y = 4); use substitution when one price is given.', 'Usa eliminación si los totales se alinean (x + y = 20, x − y = 4); usa sustitución si ya conoces un precio.']],
+          [['Define variables with units', 'Define variables con unidades'], ['Label both letters clearly first (e.g., a = adult tickets, s = student tickets) so every equation keeps matching units.', 'Nombra primero ambas letras con claridad (ej. a = boletos de adulto, s = boletos de estudiante) para mantener unidades coherentes.']],
+          [['Count + value & mixtures', 'Cantidad + valor y mezclas'], ['Pair one total-count equation (a + s = 50) with one total-value or ingredient equation (12a + 8s = 480).', 'Empareja una ecuación de total de unidades (a + s = 50) con una de valor o ingrediente total (12a + 8s = 480).']],
+          [['Break-even comparisons', 'Comparaciones de equilibrio'], ['Set Cost A = Cost B to find the cutoff; lower base fee wins below break-even, lower per-unit rate wins above.', 'Iguala Costo A = Costo B para hallar el corte; menor tarifa base gana antes y menor tarifa unitaria gana después.']],
+          [['Verify the target quantity', 'Verifica la cantidad pedida'], ['Before answering, confirm whether the prompt asks for x, y, x + y, or x − y (not just the first variable solved).', 'Antes de responder, confirma si piden x, y, x + y o x − y (no solo la primera variable que despejaste).']],
         ],
         watchOut: [
-          'Do not guess which plan is cheaper past break-even — test one value above the cutoff (e.g., 500 minutes: Plan A is $80, Plan B is $75) to be 100% certain, and check whether the question asks for the larger or smaller number.',
-          'No adivines qué plan es más barato después del equilibrio: prueba un valor por encima del corte (por ej. 500 minutos: Plan A cuesta $80, Plan B cuesta $75) para estar seguro, y revisa si piden el número mayor o el menor.',
+          'Do not guess which plan is cheaper past break-even — test one value above the cutoff (at 500 minutes, Plan A is $80 while Plan B is $75). Also never stop at x = 20 if the question asks for y = 30 or the difference y − x = 10.',
+          'No adivines qué plan es más barato después del equilibrio: prueba un valor sobre el corte (en 500 minutos, el Plan A cuesta $80 mientras el Plan B cuesta $75). Y nunca te detengas en x = 20 si piden y = 30 o la diferencia y − x = 10.',
         ],
         exTitle: ['Break-even of the two phone plans', 'Equilibrio de los dos planes telefónicos'],
         exSteps: [
@@ -601,7 +806,7 @@ export const UNITS_4_6: Unit[] = [
           ['Divide both sides by 0.05: m = 400 min', 'Divide ambos lados entre 0.05: m = 400 min'],
         ],
         exAnswer: '400 min',
-        callout: ['Break-even analysis turns "which plan is better?" into one clear cutoff number: low usage favors the smaller base fee, high usage favors the smaller per-unit rate.', 'El análisis de equilibrio convierte «¿qué plan conviene más?» en un punto de corte claro: con poco uso gana la tarifa base menor y con mucho uso gana la tarifa por unidad menor.'],
+        callout: ['Define variables, write one equation per fact, and verify if you need x, y, x + y, or x − y.', 'Define variables, escribe una ecuación por dato y confirma si piden x, y, x + y o x − y.'],
         kind: 'budget', goal: ['Find the usage where both plans cost the same by adjusting minutes.', 'Halla el uso donde ambos planes cuestan lo mismo ajustando los minutos.'], hint: ['Plan A starts cheaper but grows faster.', 'El plan A empieza más barato pero crece más rápido.'], params: { mode: 'compare', target: 400, fixed: 30, per: 10 },
         quiz: eq('systems-word-problems', [
           ['Break-even means:', 'Punto de equilibrio significa:', ['Costs equal / Costos iguales', 'Cost is zero / Costo cero', 'Most expensive / Más caro', 'No users / Sin usuarios'], 0, 'At the break-even point both options cost the exact same amount.', 'En el punto de equilibrio ambas opciones cuestan exactamente lo mismo.'],
@@ -620,23 +825,49 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '6.1', unitId: 'u6', skill: 'exponent-rules',
         title: ['Exponent Rules', 'Reglas de exponentes'],
-        objective: ['Simplify products, powers of powers, and quotients with the same base, and model repeated percentage growth.', 'Simplificar productos, potencias de potencias y cocientes con la misma base, y modelar crecimiento porcentual repetido.'],
+        objective: ['Apply all core positive-integer exponent laws, rewrite matching bases, handle negative bases accurately, and model compound growth.', 'Aplicar las leyes básicas de exponentes enteros positivos, reescribir bases comunes, manejar bases negativas con precisión y modelar crecimiento compuesto.'],
         teach: [
           [
-            'An exponent counts repeated multiplication: x³ means x · x · x (three factors of the base x), and any bare term carries an invisible exponent of 1 (x = x¹, 5 = 5¹). Exponents compress repeated multiplication cleanly — including compound savings growing by 5% yearly (×1.05ᵗ).',
-            'Un exponente cuenta multiplicaciones repetidas: x³ significa x · x · x (tres factores de la base x), y cualquier término sin exponente lleva un exponente invisible de 1 (x = x¹, 5 = 5¹). Los exponentes comprimen multiplicaciones repetidas, incluido el ahorro compuesto que crece 5% anual (×1.05ᵗ).',
+            'An exponent counts repeated multiplication: x³ means x · x · x, and bare terms carry an invisible 1 (x = x¹, 5 = 5¹). Expanding small examples proves the four core positive-integer laws: product xᵃ · xᵇ = xᵃ⁺ᵇ (add exponents), quotient xᵃ / xᵇ = xᵃ⁻ᵇ (subtract), power of a power (xᵃ)ᵇ = xᵃᵇ (multiply), and power of a product (ab)ⁿ = aⁿbⁿ, distributing to EVERY factor — so (3x²)³ = 3³(x²)³ = 27x⁶.',
+            'Un exponente cuenta multiplicaciones repetidas: x³ significa x · x · x, y todo término sin exponente lleva 1 invisible (x = x¹, 5 = 5¹). Expandir ejemplos prueba las cuatro leyes clave para enteros positivos: producto xᵃ · xᵇ = xᵃ⁺ᵇ (suma), cociente xᵃ / xᵇ = xᵃ⁻ᵇ (resta), potencia de potencia (xᵃ)ᵇ = xᵃᵇ (multiplica) y potencia de producto (ab)ⁿ = aⁿbⁿ en CADA factor: (3x²)³ = 3³(x²)³ = 27x⁶.',
           ],
           [
-            'Never memorize exponent rules blindly — expand a small example to see why multiplying adds exponents (xᵃ · xᵇ = xᵃ⁺ᵇ), a power of a power multiplies them ((xᵃ)ᵇ = xᵃᵇ), and dividing subtracts them (xᵃ / xᵇ = xᵃ⁻ᵇ):',
-            'Nunca memorices las leyes de exponentes a ciegas: expande un ejemplo pequeño para ver por qué multiplicar suma exponentes (xᵃ · xᵇ = xᵃ⁺ᵇ), potencia de potencia los multiplica ((xᵃ)ᵇ = xᵃᵇ) y dividir los resta (xᵃ / xᵇ = xᵃ⁻ᵇ):',
+            'Product and quotient laws require IDENTICAL bases, and the base stays unchanged: 2³ · 2² = 2⁵ = 32, never 4⁵. That drives a classic SAT move — rewriting composite bases as prime powers so bases match. Since 4 = 2², rewrite 4ˣ = (2²)ˣ = 2²ˣ, turning 4ˣ · 2³ into 2²ˣ⁺³; likewise 9ˣ = 3²ˣ and 8ˣ = 2³ˣ.',
+            'Las reglas de producto y cociente exigen bases IDÉNTICAS, y la base no cambia: 2³ · 2² = 2⁵ = 32, nunca 4⁵. Eso impulsa un truco clásico del SAT: reescribir bases compuestas como potencias primas para igualarlas. Como 4 = 2², reescribe 4ˣ = (2²)ˣ = 2²ˣ y convierte 4ˣ · 2³ en 2²ˣ⁺³; igual 9ˣ = 3²ˣ y 8ˣ = 2³ˣ.',
           ],
           [
-            'Always keep the BASE unchanged — even when the base is a number — and remember that compound growth multiplies year over year rather than adding a flat dollar amount:',
-            'Mantén siempre la BASE sin cambios —incluso cuando la base es un número— y recuerda que el crecimiento compuesto multiplica año tras año en vez de sumar una cantidad fija:',
+            'Check parentheses on negatives carefully: in (−3)² = (−3)(−3) = 9, the minus sits inside and gets squared; in −3² = −(3 · 3) = −9, the exponent applies ONLY to 3 first. Exponents also model compound growth: $100 growing 5% yearly multiplies by 1.05 each year, reaching 100 × 1.05² = $110.25 after 2 years.',
+            'Cuida los paréntesis en negativos: en (−3)² = (−3)(−3) = 9, el menos va dentro y se eleva al cuadrado; en −3² = −(3 · 3) = −9, el exponente aplica SOLO al 3 primero. Los exponentes también modelan crecimiento compuesto: $100 al 5% anual se multiplican por 1.05 cada año, llegando a 100 × 1.05² = $110.25 tras 2 años.',
           ],
         ],
         visuals: [
-          { after: 1, graphic: { kind: 'diagram', title: L('Why the product & quotient rules work', 'Por qué funcionan las reglas del producto y cociente'), variant: 'exp-expand' } },
+          { after: 0, graphic: { kind: 'diagram', title: L('Why the product & quotient rules work', 'Por qué funcionan las reglas del producto y cociente'), variant: 'exp-expand' } },
+          {
+            after: 1,
+            graphic: {
+              kind: 'compare',
+              title: L('SAT base rewriting & negative-base parentheses', 'Reescritura de bases en el SAT y paréntesis en bases negativas'),
+              cols: [
+                {
+                  heading: L('Match bases first: 4ˣ · 2³', 'Iguala bases primero: 4ˣ · 2³'),
+                  tone: 'accent',
+                  steps: [
+                    { parts: ['4ˣ · 2³'], op: '4 = 2²', note: L('Rewrite 4 as a power of 2', 'Reescribe 4 como potencia de 2') },
+                    { parts: ['(2²)ˣ · 2³'], op: '(2²)ˣ = 2²ˣ' },
+                    { parts: ['2²ˣ⁺³'], badge: { tone: 'good', text: L('Same base 2', 'Misma base 2') } },
+                  ],
+                },
+                {
+                  heading: L('Parentheses matter: (−3)² vs. −3²', 'El paréntesis importa: (−3)² frente a −3²'),
+                  tone: 'accent2',
+                  steps: [
+                    { parts: ['(−3)² = (−3)(−3) = 9'], badge: { tone: 'good', text: L('Base is −3', 'La base es −3') } },
+                    { parts: ['−3² = −(3 · 3) = −9'], badge: { tone: 'info', text: L('Base is 3 only', 'La base es solo 3') } },
+                  ],
+                },
+              ],
+            },
+          },
           {
             after: 2,
             graphic: {
@@ -647,8 +878,8 @@ export const UNITS_4_6: Unit[] = [
                   heading: L('Keep the base: 2³ · 2²', 'Conserva la base: 2³ · 2²'),
                   tone: 'good',
                   steps: [
-                    { parts: ['2³ · 2² = 2⁵ = 32'], badge: { tone: 'good', text: L('5 factors of 2 ✓', '5 factores de 2 ✓') } },
-                    { parts: ['4⁵ = 1024'], badge: { tone: 'bad', text: L('Never multiply bases ✗', 'Nunca multipliques bases ✗') } },
+                    { parts: ['2³ · 2² = 2⁵ = 32'], badge: { tone: 'good', text: L('5 factors of 2', '5 factores de 2') } },
+                    { parts: ['4⁵ = 1024'], badge: { tone: 'bad', text: L('Never multiply bases', 'Nunca multipliques bases') } },
                   ],
                 },
                 {
@@ -664,14 +895,14 @@ export const UNITS_4_6: Unit[] = [
           },
         ],
         keyPoints: [
-          [['Product rule (×)', 'Regla del producto (×)'], ['xᵃ · xᵇ = xᵃ⁺ᵇ — same base multiplied? Keep the base and ADD exponents (2³ · 2² = 2⁵ = 32).', 'xᵃ · xᵇ = xᵃ⁺ᵇ: ¿misma base multiplicada? Conserva la base y SUMA exponentes (2³ · 2² = 2⁵ = 32).']],
-          [['Power of a power', 'Potencia de potencia'], ['(xᵃ)ᵇ = xᵃᵇ — exponent outside parentheses? MULTIPLY the exponents ((x³)² = x⁶).', '(xᵃ)ᵇ = xᵃᵇ: ¿exponente fuera del paréntesis? MULTIPLICA los exponentes ((x³)² = x⁶).']],
-          [['Quotient rule (÷)', 'Regla del cociente (÷)'], ['xᵃ / xᵇ = xᵃ⁻ᵇ — same base divided? Keep the base and SUBTRACT exponents (x⁷ / x⁴ = x³).', 'xᵃ / xᵇ = xᵃ⁻ᵇ: ¿misma base dividida? Conserva la base y RESTA exponentes (x⁷ / x⁴ = x³).']],
-          [['Invisible exponent 1', 'Exponente 1 invisible'], ['5⁴ ÷ 5 means 5⁴ ÷ 5¹ = 5³ = 125.', '5⁴ ÷ 5 significa 5⁴ ÷ 5¹ = 5³ = 125.']],
+          [['Product & quotient rules', 'Reglas del producto y cociente'], ['xᵃ · xᵇ = xᵃ⁺ᵇ and xᵃ / xᵇ = xᵃ⁻ᵇ — keep matching bases unchanged (2³ · 2² = 2⁵ = 32; 5⁴ ÷ 5¹ = 5³ = 125).', 'xᵃ · xᵇ = xᵃ⁺ᵇ y xᵃ / xᵇ = xᵃ⁻ᵇ: conserva la base igual (2³ · 2² = 2⁵ = 32; 5⁴ ÷ 5¹ = 5³ = 125).']],
+          [['Power of power & product', 'Potencia de potencia y producto'], ['(xᵃ)ᵇ = xᵃᵇ multiplies exponents, and (ab)ⁿ = aⁿbⁿ applies the exponent to EVERY factor ((3x²)³ = 27x⁶).', '(xᵃ)ᵇ = xᵃᵇ multiplica exponentes y (ab)ⁿ = aⁿbⁿ aplica el exponente a CADA factor ((3x²)³ = 27x⁶).']],
+          [['SAT base matching', 'Igualar bases en el SAT'], ['Rewrite composite bases as powers of the same prime first: 4ˣ = (2²)ˣ = 2²ˣ before combining exponents.', 'Reescribe bases compuestas como potencias de un mismo primo primero: 4ˣ = (2²)ˣ = 2²ˣ antes de combinar exponentes.']],
+          [['Negative-sign parentheses', 'Paréntesis con signo menos'], ['(−3)² = 9 squares −3, whereas −3² = −9 squares 3 first and then negates the result.', '(−3)² = 9 eleva −3 al cuadrado, mientras −3² = −9 eleva primero 3 y luego aplica el signo menos.']],
         ],
         watchOut: [
-          'Never multiply the bases in 2³ · 2² (it is 2⁵ = 32, NOT 4⁵ = 1024), and never add exponents when adding like terms (x² + x² = 2x², NOT x⁴ — exponent rules apply to multiplication and division, never addition).',
-          'Nunca multipliques las bases en 2³ · 2² (es 2⁵ = 32, NO 4⁵ = 1024), ni sumes exponentes al sumar términos semejantes (x² + x² = 2x², NO x⁴: las reglas de exponentes aplican a multiplicación y división, nunca a la suma).',
+          'Never multiply bases in 2³ · 2² (it is 2⁵ = 32, not 4⁵ = 1024), never forget the coefficient in (3x²)³ = 27x⁶ (not 3x⁶), never confuse (−3)² = 9 with −3² = −9, and never add exponents when adding like terms (x² + x² = 2x², not x⁴).',
+          'Nunca multipliques las bases en 2³ · 2² (es 2⁵ = 32, no 4⁵ = 1024), no olvides el coeficiente en (3x²)³ = 27x⁶ (no 3x⁶), no confundas (−3)² = 9 con −3² = −9 y nunca sumes exponentes al sumar términos semejantes (x² + x² = 2x², no x⁴).',
         ],
         exTitle: ['Simplify x³ · x² and (x²)³', 'Simplifica x³ · x² y (x²)³'],
         exSteps: [
@@ -679,7 +910,7 @@ export const UNITS_4_6: Unit[] = [
           ['Power of a power (multiply exponents): (x²)³ = x⁶', 'Potencia de potencia (multiplica exponentes): (x²)³ = x⁶'],
         ],
         exAnswer: 'x⁵, x⁶',
-        callout: ['Keep the base the same: multiply powers → add exponents; raise a power to a power → multiply exponents; divide powers → subtract exponents.', 'Conserva igual la base: multiplicar potencias → suma exponentes; potencia de potencia → multiplica exponentes; dividir potencias → resta exponentes.'],
+        callout: ['Match bases first, apply outer exponents to every factor inside parentheses, and keep (−3)² = 9 distinct from −3² = −9.', 'Iguala bases primero, aplica el exponente externo a cada factor del paréntesis y distingue (−3)² = 9 de −3² = −9.'],
         kind: 'machine', goal: ['Run the growth machine: discover what repeated ×1.05 does over years.', 'Ejecuta la máquina de crecimiento: descubre qué hace ×1.05 repetido.'], hint: ['Each year multiplies, it does not add $5.', 'Cada año multiplica, no suma $5.'], params: { rule: 'growth', a: 2, b: 3 },
         quiz: eq('exponent-rules', [
           ['x² · x³ = ?', 'x² · x³ = ?', ['x⁶', 'x⁵', '2x⁵', 'x'], 1, 'Same base multiplied: add exponents (2 + 3 = 5), keeping x: x⁵.', 'Misma base multiplicada: suma exponentes (2 + 3 = 5), conservando x: x⁵.'],
@@ -692,19 +923,19 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '6.2', unitId: 'u6', skill: 'polynomials',
         title: ['Polynomials: Add, Subtract, Multiply', 'Polinomios: sumar, restar, multiplicar'],
-        objective: ['Add, subtract, and multiply polynomials using like terms, sign distribution, and the distributive property.', 'Sumar, restar y multiplicar polinomios usando términos semejantes, distribución de signos y la propiedad distributiva.'],
+        objective: ['Write polynomials in standard form, add and subtract by distributing signs, and multiply binomials while avoiding the (a + b)² trap.', 'Escribir polinomios en forma estándar, sumar y restar distribuyendo signos y multiplicar binomios evitando la trampa de (a + b)².'],
         teach: [
           [
-            'A polynomial sums or subtracts terms with whole-number powers of a variable (monomial = 1 term, binomial = 2, trinomial = 3). Adding combines like terms ((3x + 2) + (x + 5) = 4x + 7). Subtracting distributes an invisible −1 to EVERY term in the second parentheses first:',
-            'Un polinomio suma o resta términos con potencias enteras de una variable (monomio = 1 término, binomio = 2, trinomio = 3). Sumar combina semejantes ((3x + 2) + (x + 5) = 4x + 7). Restar distribuye primero un −1 invisible a CADA término del segundo paréntesis:',
+            'A polynomial adds or subtracts terms with whole-number powers (monomial = 1 term, binomial = 2, trinomial = 3). Write polynomials in standard form — descending degree — to read the degree and leading coefficient at once: −4x³ + 5x² − x + 7 has degree 3 and leading coefficient −4. Adding combines like terms; subtracting distributes −1 to EVERY term in the second parentheses first.',
+            'Un polinomio suma o resta términos con potencias enteras (monomio = 1 término, binomio = 2, trinomio = 3). Escríbelos en forma estándar —grado descendente— para leer grado y coeficiente principal al instante: −4x³ + 5x² − x + 7 tiene grado 3 y coeficiente principal −4. Sumar combina semejantes; restar distribuye primero −1 a CADA término del segundo paréntesis.',
           ],
           [
-            'When multiplying, keep x + x = 2x distinct from x · x = x². A monomial distributes once (x(x + 4) = x² + 4x), while two binomials distribute every term of the first across every term of the second — pictured cleanly as a four-region area box:',
-            'Al multiplicar, distingue x + x = 2x de x · x = x². Un monomio distribuye una vez (x(x + 4) = x² + 4x), mientras dos binomios multiplican cada término del primero por cada término del segundo, lo que se visualiza como un rectángulo de cuatro áreas:',
+            'When multiplying, separate addition (x + x = 2x) from multiplication (x · x = x²). A monomial distributes once: x(x + 4) = x² + 4x. Two binomials distribute twice — FOIL (First, Outer, Inner, Last) or a 4-region area box — so every term multiplies every term in the other factor: (x + 2)(x + 3) = x² + 3x + 2x + 6 = x² + 5x + 6.',
+            'Al multiplicar, distingue suma (x + x = 2x) de producto (x · x = x²). Un monomio distribuye una vez: x(x + 4) = x² + 4x. Dos binomios distribuyen dos veces —FOIL o un rectángulo de 4 áreas— para multiplicar cada término por cada término del otro factor: (x + 2)(x + 3) = x² + 3x + 2x + 6 = x² + 5x + 6.',
           ],
           [
-            'After expanding two binomials, combine the two middle x-terms. Sometimes they are exact opposites and add to zero: in (x − 3)(x + 3) = x² + 3x − 3x − 9, +3x and −3x add to 0, leaving x² − 9.',
-            'Tras expandir dos binomios, combina los dos términos centrales en x. A veces son opuestos exactos y suman cero: en (x − 3)(x + 3) = x² + 3x − 3x − 9, +3x y −3x suman 0 y queda x² − 9.',
+            'Two special products show up constantly on the SAT. Avoid the (a + b)² ≠ a² + b² trap: squaring a binomial means multiplying by itself, so (x + 3)² = (x + 3)(x + 3) = x² + 6x + 9, NEVER x² + 9. By contrast, conjugates cancel their middle terms: (x − 3)(x + 3) = x² + 3x − 3x − 9 = x² − 9.',
+            'Dos productos notables salen constantemente en el SAT. Evita la trampa (a + b)² ≠ a² + b²: elevar un binomio al cuadrado es multiplicarlo por sí mismo, así que (x + 3)² = (x + 3)(x + 3) = x² + 6x + 9, NUNCA x² + 9. En cambio, los conjugados cancelan los términos centrales: (x − 3)(x + 3) = x² + 3x − 3x − 9 = x² − 9.',
           ],
         ],
         visuals: [
@@ -720,16 +951,44 @@ export const UNITS_4_6: Unit[] = [
             },
           },
           { after: 1, graphic: { kind: 'diagram', title: L('Area model for (x + 2)(x + 3)', 'Modelo de área para (x + 2)(x + 3)'), variant: 'area' } },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('Avoid the (a + b)² ≠ a² + b² trap: expand (x + 3)²', 'Evita la trampa (a + b)² ≠ a² + b²: expande (x + 3)²'),
+              cols: [
+                {
+                  heading: L('Right: write (x + 3)(x + 3)', 'Correcto: escribe (x + 3)(x + 3)'),
+                  tone: 'good',
+                  steps: [
+                    { parts: ['(x + 3)²'] },
+                    { parts: ['(x + 3)(x + 3)'] },
+                    { parts: ['x² + 3x + 3x + 9'] },
+                    { parts: ['x² + 6x + 9'], badge: { tone: 'good', text: L('Keep middle 6x', 'Conserva el 6x central') } },
+                  ],
+                },
+                {
+                  heading: L('Trap: squaring each term alone', 'Trampa: elevar cada término aparte'),
+                  tone: 'bad',
+                  steps: [
+                    { parts: ['(x + 3)²'] },
+                    { parts: ['x² + 9'], badge: { tone: 'bad', text: L('Missing 6x!', '¡Falta 6x!') } },
+                  ],
+                  footer: L('Test x = 1: (1 + 3)² = 16, whereas 1² + 9 = 10.', 'Prueba x = 1: (1 + 3)² = 16, mientras 1² + 9 = 10.'),
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          [['Add polynomials', 'Sumar polinomios'], ['Combine like terms; exponents stay unchanged ((3x + 2) + (x + 5) = 4x + 7).', 'Combina términos semejantes; los exponentes no cambian ((3x + 2) + (x + 5) = 4x + 7).']],
-          [['Subtract polynomials', 'Restar polinomios'], ['Distribute −1 to EVERY term in the second parentheses before combining.', 'Distribuye −1 a CADA término del segundo paréntesis antes de combinar.']],
-          [['Double distribution / area', 'Doble distribución / área'], ['Every term in the first factor multiplies every term in the second, forming 4 regions for two binomials.', 'Cada término del primer factor multiplica a cada término del segundo, formando 4 áreas en dos binomios.']],
-          [['Opposite middle terms', 'Términos medios opuestos'], ['In (x − 3)(x + 3), +3x and −3x add to 0, leaving x² − 9.', 'En (x − 3)(x + 3), +3x y −3x suman 0 y queda x² − 9.']],
+          [['Standard form & degree', 'Forma estándar y grado'], ['Order terms by descending exponent; in −4x³ + 5x² − x + 7, the degree is 3 and leading coefficient is −4.', 'Ordena los términos por exponente descendente; en −4x³ + 5x² − x + 7, el grado es 3 y el coeficiente principal es −4.']],
+          [['Subtract by distributing −1', 'Restar distribuyendo −1'], ['Flip the sign of EVERY term in the second parentheses before combining like terms: (5x + 4) − (2x + 1) = 3x + 3.', 'Cambia el signo de CADA término del segundo paréntesis antes de combinar: (5x + 4) − (2x + 1) = 3x + 3.']],
+          [['FOIL / area-box product', 'FOIL / modelo de área'], ['Multiply every term of the first polynomial by every term of the second, then combine like middle terms.', 'Multiplica cada término del primer polinomio por cada término del segundo y combina los términos centrales semejantes.']],
+          [['Special binomial products', 'Productos notables'], ['Never drop the middle term: (x + 3)² = x² + 6x + 9 (not x² + 9), while conjugates cancel: (x − 3)(x + 3) = x² − 9.', 'Nunca borres el término central: (x + 3)² = x² + 6x + 9 (no x² + 9), mientras los conjugados se cancelan: (x − 3)(x + 3) = x² − 9.']],
         ],
         watchOut: [
-          'Two frequent mistakes: forgetting to flip the second sign when subtracting ((5x + 4) − (2x + 1) is 3x + 3, not 3x + 5), and skipping the middle terms when multiplying binomials ((x + 1)(x + 2) is x² + 3x + 2, never x² + 2).',
-          'Dos errores frecuentes: olvidar cambiar el segundo signo al restar ((5x + 4) − (2x + 1) es 3x + 3, no 3x + 5) y saltarse los términos medios al multiplicar binomios ((x + 1)(x + 2) es x² + 3x + 2, nunca x² + 2).',
+          'Two top SAT traps: distributing −1 to only the first term ((5x + 4) − (2x + 1) is 3x + 3, not 3x + 5), and squaring a binomial term-by-term ((x + 3)² = x² + 6x + 9, NEVER x² + 9 — testing x = 1 gives 16 ≠ 10).',
+          'Dos trampas clásicas del SAT: distribuir −1 solo al primer término ((5x + 4) − (2x + 1) es 3x + 3, no 3x + 5) y elevar un binomio término a término ((x + 3)² = x² + 6x + 9, NUNCA x² + 9: al probar x = 1 da 16 ≠ 10).',
         ],
         exTitle: ['Multiply (x + 2)(x + 3)', 'Multiplica (x + 2)(x + 3)'],
         exSteps: [
@@ -738,7 +997,7 @@ export const UNITS_4_6: Unit[] = [
           ['Combine the middle like terms: x² + 5x + 6', 'Combina los términos semejantes del centro: x² + 5x + 6'],
         ],
         exAnswer: 'x² + 5x + 6',
-        callout: ['Multiplying two binomials is simply the distributive property applied twice — every term on one side of the rectangle multiplies every term on the other.', 'Multiplicar dos binomios es simplemente aplicar dos veces la propiedad distributiva: cada término de un lado del rectángulo multiplica a cada término del otro.'],
+        callout: ['Order by descending degree, distribute −1 to every subtracted term, and expand (a + b)² as (a + b)(a + b).', 'Ordena por grado descendente, distribuye −1 a cada término restado y expande (a + b)² como (a + b)(a + b).'],
         kind: 'tiles', goal: ['Build the rectangle (x + 2)(x + 3) with tiles and count each region.', 'Construye el rectángulo (x + 2)(x + 3) con fichas y cuenta cada región.'], hint: ['One x² tile, five x tiles, six units.', 'Una ficha x², cinco x, seis unidades.'], params: { mode: 'area', a: 2, b: 3 },
         quiz: eq('polynomials', [
           ['(3x + 2) + (x + 5) = ?', '(3x + 2) + (x + 5) = ?', ['4x + 7', '3x + 7', '4x + 5', '7x + 4'], 0, 'Combine like terms: (3x + x) + (2 + 5) = 4x + 7.', 'Combina términos semejantes: (3x + x) + (2 + 5) = 4x + 7.'],
@@ -751,35 +1010,35 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '6.3', unitId: 'u6', skill: 'factor-gcf',
         title: ['Factoring Out the GCF', 'Factorizar el MCD'],
-        objective: ['Find the greatest common factor of coefficients and variables, factor it out, and verify by distributing.', 'Hallar el máximo común divisor de coeficientes y variables, extraerlo como factor y comprobar distribuyendo.'],
+        objective: ['Extract the numeric and variable GCF across all terms, preserve + 1 placeholders, and factor out negative leading terms cleanly.', 'Extraer el MCD numérico y de variables en todos los términos, conservar el + 1 y factorizar términos iniciales negativos con precisión.'],
         teach: [
           [
-            'Factoring is the reverse of the distributive property: you rewrite a sum as a product of factors. Always start with the greatest common factor (GCF) — the largest factor dividing evenly into every term (in 6x + 9, both terms divide by 3, giving 3(2x + 3)).',
-            'Factorizar es la operación inversa de la propiedad distributiva: reescribes una suma como producto de factores. Empieza siempre por el máximo común divisor (MCD), el mayor factor que divide exactamente a todos los términos (en 6x + 9, ambos dividen entre 3, dando 3(2x + 3)).',
+            'Factoring reverses the distributive property: you rewrite a sum or difference as a product of factors. Pulling out the greatest common factor (GCF) is ALWAYS step 1 of any factoring problem, shrinking coefficients and exponents at once. In 6x + 9, both terms divide by 3, giving 3(2x + 3) — verify instantly by distributing 3 back through.',
+            'Factorizar invierte la propiedad distributiva: reescribes una suma o resta como producto de factores. Extraer el máximo común divisor (MCD) es SIEMPRE el paso 1 al factorizar, pues reduce coeficientes y exponentes de inmediato. En 6x + 9, ambos dividen entre 3, dando 3(2x + 3); comprueba al instante distribuyendo 3 de vuelta.',
           ],
           [
-            'Build the GCF in two steps: take the largest integer dividing all coefficients (GCF of 12 and 18 is 6), and if EVERY term shares the variable, take its lowest exponent:',
-            'Construye el MCD en dos pasos: toma el mayor entero que divida a todos los coeficientes (MCD de 12 y 18 es 6) y, si TODOS los términos comparten la variable, toma su menor exponente:',
+            'Build the GCF in two parts: take the largest integer dividing EVERY coefficient (GCF of 12 and 18 is 6), then include a variable ONLY if EVERY term shares it, using its lowest exponent. In 6x³ − 9x² + 3x, 3 divides every coefficient and x¹ is the lowest power, so GCF = 3x, giving 3x(2x² − 3x + 1).',
+            'Construye el MCD en dos partes: toma el mayor entero que divida a TODOS los coeficientes (MCD de 12 y 18 es 6) e incluye una variable SOLO si TODOS los términos la comparten, con su menor exponente. En 6x³ − 9x² + 3x, 3 divide cada coeficiente y x¹ es la menor potencia, así MCD = 3x y queda 3x(2x² − 3x + 1).',
           ],
           [
-            'When the GCF equals an entire term, dividing that term by itself leaves 1 — NEVER 0! Check every answer by distributing the GCF back through the parentheses:',
-            'Cuando el MCD coincide con un término completo, dividir ese término entre sí mismo deja 1, ¡NUNCA 0! Comprueba cada respuesta distribuyendo el MCD de vuelta:',
+            'Watch two key SAT details. First, when the GCF matches an entire term, dividing that term by itself leaves + 1 — NEVER 0! Thus 3x ÷ 3x leaves + 1 above and 4x² + 2x becomes 2x(2x + 1). Second, when the leading term is negative — like −2x² + 6x − 4 — factor out −2 and flip EVERY inside sign to get −2(x² − 3x + 2).',
+            'Cuida dos detalles clave en el SAT. Primero, cuando el MCD iguala un término completo, dividirlo entre sí mismo deja + 1, ¡NUNCA 0! Así 3x ÷ 3x deja + 1 arriba y 4x² + 2x queda 2x(2x + 1). Segundo, si el primer término es negativo —como −2x² + 6x − 4—, extrae −2 y cambia TODOS los signos interiores: −2(x² − 3x + 2).',
           ],
         ],
         visuals: [
           {
-            after: 1,
+            after: 0,
             graphic: {
               kind: 'ladder',
               title: L('Factor numeric & variable GCF: 5x² + 10x', 'Factoriza el MCD numérico y variable: 5x² + 10x'),
               steps: [
-                { parts: ['5x² + 10x'], op: 'GCF = 5x', note: L('5 divides 5 & 10; lowest power is x¹', '5 divide a 5 y 10; menor potencia x¹') },
+                { parts: ['5x² + 10x'], op: '÷ 5x', note: L('5 divides 5 & 10; lowest power is x¹', '5 divide a 5 y 10; menor potencia x¹') },
                 { parts: ['5x(x + 2)'], badge: { tone: 'good', text: L('5x · x + 5x · 2 = 5x² + 10x', '5x · x + 5x · 2 = 5x² + 10x') } },
               ],
             },
           },
           {
-            after: 2,
+            after: 1,
             graphic: {
               kind: 'arcs',
               reverse: true,
@@ -791,16 +1050,41 @@ export const UNITS_4_6: Unit[] = [
               caption: L('Because 2x ÷ 2x = 1, the "+ 1" must stay inside so redistributing rebuilds 4x² + 2x.', 'Como 2x ÷ 2x = 1, el «+ 1» debe quedar dentro para que al distribuir recuperes 4x² + 2x.'),
             },
           },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('3-term GCF & factoring out a negative leading term', 'MCD de 3 términos y factorizar un término inicial negativo'),
+              cols: [
+                {
+                  heading: L('3 terms: 6x³ − 9x² + 3x', '3 términos: 6x³ − 9x² + 3x'),
+                  tone: 'accent',
+                  steps: [
+                    { parts: ['6x³ − 9x² + 3x'], op: '÷ 3x' },
+                    { parts: ['3x(2x² − 3x + 1)'], badge: { tone: 'good', text: L('Keep + 1', 'Conserva + 1') } },
+                  ],
+                },
+                {
+                  heading: L('Negative lead: −2x² + 6x − 4', 'Inicial negativo: −2x² + 6x − 4'),
+                  tone: 'accent2',
+                  steps: [
+                    { parts: ['−2x² + 6x − 4'], op: '÷ (−2)' },
+                    { parts: ['−2(x² − 3x + 2)'], badge: { tone: 'good', text: L('Every sign flips', 'Cada signo cambia') } },
+                  ],
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          [['Numeric GCF', 'MCD numérico'], ['Find the largest whole number that divides every coefficient evenly (GCF of 12 and 18 is 6).', 'Halla el mayor entero que divide exactamente a todos los coeficientes (MCD de 12 y 18 es 6).']],
-          [['Variable GCF', 'MCD de variables'], ['Only include a variable if EVERY term has it, and use its lowest exponent (5x² + 10x → 5x).', 'Incluye una variable solo si TODOS los términos la tienen, con su menor exponente (5x² + 10x → 5x).']],
-          [['Keep the 1 placeholder', 'Conserva el 1'], ['A term divided by itself equals 1, not 0: 4x² + 2x = 2x(2x + 1).', 'Un término dividido entre sí mismo da 1, no 0: 4x² + 2x = 2x(2x + 1).']],
-          [['Check by distributing', 'Comprueba distribuyendo'], ['Multiply the GCF back through every term inside — you must recover the exact original polynomial.', 'Multiplica el MCD de vuelta por cada término interior: debes recuperar exactamente el polinomio original.']],
+          [['Numeric + variable GCF', 'MCD numérico y variable'], ['Take the greatest integer dividing every coefficient times the lowest variable exponent present in EVERY term.', 'Toma el mayor entero que divida a todos los coeficientes por el menor exponente de variable presente en CADA término.']],
+          [['Keep the + 1 placeholder', 'Conserva el + 1'], ['When an entire term factors out, dividing it by itself leaves 1, never 0: 6x³ − 9x² + 3x = 3x(2x² − 3x + 1).', 'Cuando un término completo sale en el MCD, dividirlo entre sí mismo deja 1, nunca 0: 6x³ − 9x² + 3x = 3x(2x² − 3x + 1).']],
+          [['Factor out a negative lead', 'Factoriza un inicial negativo'], ['When the first term is negative, pull out the negative GCF and flip EVERY sign inside: −2x² + 6x − 4 = −2(x² − 3x + 2).', 'Si el primer término es negativo, extrae el MCD negativo y cambia TODOS los signos dentro: −2x² + 6x − 4 = −2(x² − 3x + 2).']],
+          [['Verify by distributing', 'Comprueba distribuyendo'], ['Multiply the GCF back through every inside term — you must recover the exact original polynomial.', 'Multiplica el MCD de vuelta por cada término interior: debes recuperar exactamente el polinomio original.']],
         ],
         watchOut: [
-          'Do not drop the + 1 when factoring out an entire term (4x² + 2x is 2x(2x + 1), never 2x(2x)), and remember to divide EVERY term by the GCF (6x + 9 is 3(2x + 3), never 3(2x + 9)).',
-          'No borres el + 1 al extraer un término completo (4x² + 2x es 2x(2x + 1), nunca 2x(2x)), y recuerda dividir TODOS los términos entre el MCD (6x + 9 es 3(2x + 3), nunca 3(2x + 9)).',
+          'Do not drop the + 1 when factoring out an entire term (4x² + 2x is 2x(2x + 1), never 2x(2x)), never forget to divide EVERY term (6x + 9 is 3(2x + 3), not 3(2x + 9)), and flip EVERY inside sign after factoring out a negative (−2x² + 6x − 4 is −2(x² − 3x + 2), not −2(x² + 3x − 4)).',
+          'No borres el + 1 al extraer un término completo (4x² + 2x es 2x(2x + 1), nunca 2x(2x)), no olvides dividir CADA término (6x + 9 es 3(2x + 3), no 3(2x + 9)) y cambia TODOS los signos interiores al extraer un negativo (−2x² + 6x − 4 es −2(x² − 3x + 2), no −2(x² + 3x − 4)).',
         ],
         exTitle: ['Factor 4x² + 2x', 'Factoriza 4x² + 2x'],
         exSteps: [
@@ -809,7 +1093,7 @@ export const UNITS_4_6: Unit[] = [
           ['Check by distributing back: 2x·2x + 2x·1 = 4x² + 2x ✓', 'Comprueba distribuyendo: 2x·2x + 2x·1 = 4x² + 2x ✓'],
         ],
         exAnswer: '2x(2x + 1)',
-        callout: ['Factoring out the GCF always comes first; if the only shared factor is 1, the polynomial has no common factor to pull out.', 'Extraer el MCD siempre va primero; si el único factor común es 1, el polinomio ya no tiene factor común que extraer.'],
+        callout: ['Always pull out the numeric and lowest-power variable GCF first — keeping + 1 placeholders and flipping signs after a negative GCF.', 'Extrae siempre primero el MCD numérico y de menor exponente, conservando los + 1 y cambiando signos tras un MCD negativo.'],
         kind: 'tiles', goal: ['Group the tiles of 6x + 9 into 3 equal groups to reveal the GCF.', 'Agrupa las fichas de 6x + 9 en 3 grupos iguales para revelar el MCD.'], hint: ['What divides both 6x and 9?', '¿Qué divide tanto a 6x como a 9?'], params: { mode: 'gcf', a: 6, b: 9 },
         quiz: eq('factor-gcf', [
           ['Factor: 6x + 9', 'Factoriza: 6x + 9', ['3(2x + 3)', '6(x + 9)', '3(2x + 9)', '9(6x + 1)'], 0, 'The GCF of 6x and 9 is 3. Dividing each term by 3 leaves 3(2x + 3).', 'El MCD de 6x y 9 es 3. Dividir cada término entre 3 deja 3(2x + 3).'],
@@ -822,19 +1106,19 @@ export const UNITS_4_6: Unit[] = [
       mk({
         id: '6.4', unitId: 'u6', skill: 'factor-trinomials',
         title: ['Factoring Simple Trinomials', 'Factorizar trinomios simples'],
-        objective: ['Factor x² + bx + c into two binomials by finding two integers whose product is c and whose sum is b.', 'Factorizar x² + bx + c en dos binomios hallando dos enteros cuyo producto sea c y cuya suma sea b.'],
+        objective: ['Factor simple trinomials x² + bx + c across all four sign patterns after checking for any GCF, and verify by expanding.', 'Factorizar trinomios simples x² + bx + c en los cuatro patrones de signos tras revisar cualquier MCD, y comprobar expandiendo.'],
         teach: [
           [
-            'Expanding (x + p)(x + q) produces x² + (p + q)x + pq — the constant c is the PRODUCT and the middle coefficient b is the SUM. Factoring x² + bx + c runs the area box in reverse to find p and q:',
-            'Expandir (x + p)(x + q) produce x² + (p + q)x + pq: la constante c es el PRODUCTO y el coeficiente central b es la SUMA. Factorizar x² + bx + c recorre el modelo de área al revés para hallar p y q:',
+            'Expanding (x + p)(x + q) gives x² + (p + q)x + pq: c is the PRODUCT p · q and b is the SUM p + q. Factoring x² + bx + c runs the area box backwards to find integers p and q. Always check for a GCF first: 2x² + 10x + 12 = 2(x² + 5x + 6) = 2(x + 2)(x + 3).',
+            'Expandir (x + p)(x + q) da x² + (p + q)x + pq: c es el PRODUCTO p · q y b es la SUMA p + q. Factorizar x² + bx + c recorre el área al revés para hallar enteros p y q. Revisa siempre el MCD primero: 2x² + 10x + 12 = 2(x² + 5x + 6) = 2(x + 2)(x + 3).',
           ],
           [
-            'Before guessing numbers, read the signs of c and b — they immediately tell you the signs of both factors:',
-            'Antes de probar números, lee los signos de c y b: te revelan al instante los signos de ambos factores:',
+            'Read the signs of c and b first — they lock in all four sign patterns. When c > 0, both factors share b\'s sign: b > 0 gives (+, +) as in x² + 7x + 10 = (x + 2)(x + 5), and b < 0 gives (−, −) as in x² − 5x + 6 = (x − 2)(x − 3). When c < 0, signs are opposite and the larger magnitude matches b: x² + x − 6 = (x + 3)(x − 2), while x² − x − 6 = (x − 3)(x + 2).',
+            'Lee primero los signos de c y b: fijan los cuatro patrones. Si c > 0, ambos factores llevan el signo de b: b > 0 da (+, +) en x² + 7x + 10 = (x + 2)(x + 5), y b < 0 da (−, −) en x² − 5x + 6 = (x − 2)(x − 3). Si c < 0, tienen signos opuestos y el mayor toma el signo de b: x² + x − 6 = (x + 3)(x − 2), mientras x² − x − 6 = (x − 3)(x + 2).',
           ],
           [
-            'To find the pair systematically, list factor pairs of |c| starting from 1 — for x² + 8x + 12, check 1 × 12 (sum 13), 2 × 6 (sum 8 ✓), 3 × 4 (sum 7) to get (x + 2)(x + 6) — then expand back with the distributive property to verify every sign.',
-            'Para hallar el par en orden, enumera pares de factores de |c| desde 1 —en x² + 8x + 12, revisa 1 × 12 (suma 13), 2 × 6 (suma 8 ✓), 3 × 4 (suma 7) para llegar a (x + 2)(x + 6)— y expande de vuelta con la distributiva para comprobar los signos.',
+            'List factor pairs of |c| starting from 1: for x² + 8x + 12, check 1 × 12 (sum 13), 2 × 6 (sum 8), and 3 × 4 (sum 7) to get (x + 2)(x + 6). Always multiply back with FOIL to verify every sign.',
+            'Enumera pares de factores de |c| desde 1: en x² + 8x + 12, revisa 1 × 12 (suma 13), 2 × 6 (suma 8) y 3 × 4 (suma 7) para llegar a (x + 2)(x + 6). Vuelve siempre a multiplicar con FOIL para comprobar los signos.',
           ],
         ],
         visuals: [
@@ -842,46 +1126,91 @@ export const UNITS_4_6: Unit[] = [
           {
             after: 1,
             graphic: {
-              kind: 'compare',
-              title: L('The three sign patterns for x² + bx + c', 'Los tres patrones de signos para x² + bx + c'),
-              cols: [
+              kind: 'scene',
+              title: L('All 4 sign patterns for x² + bx + c', 'Los 4 patrones de signos para x² + bx + c'),
+              frames: [
                 {
-                  heading: L('c > 0, b > 0 → both +', 'c > 0, b > 0 → ambos +'),
-                  tone: 'accent',
-                  steps: [
-                    { parts: ['x² + 7x + 10'], op: '2 × 5 = 10,  2 + 5 = 7' },
-                    { parts: ['(x + 2)(x + 5)'], badge: { tone: 'good', text: L('(+, +)', '(+, +)') } },
-                  ],
+                  scene: {
+                    kind: 'table',
+                    head: [L('Signs of c, b', 'Signos de c, b'), L('Factor signs', 'Signos'), L('Example', 'Ejemplo')],
+                    rows: [
+                      ['c > 0,  b > 0', '(+, +)', 'x² + 7x + 10 = (x + 2)(x + 5)'],
+                      ['c > 0,  b < 0', '(−, −)', 'x² − 5x + 6 = (x − 2)(x − 3)'],
+                      ['c < 0,  b > 0', L('Opposite, larger +', 'Opuestos, mayor +'), 'x² + x − 6 = (x + 3)(x − 2)'],
+                      ['c < 0,  b < 0', L('Opposite, larger −', 'Opuestos, mayor −'), 'x² − x − 6 = (x − 3)(x + 2)'],
+                    ],
+                    focus: { row: 0 },
+                  },
+                  caption: L('c > 0, b > 0: both factors positive (2 × 5 = 10, 2 + 5 = 7).', 'c > 0, b > 0: ambos factores positivos (2 × 5 = 10, 2 + 5 = 7).'),
                 },
                 {
-                  heading: L('c > 0, b < 0 → both −', 'c > 0, b < 0 → ambos −'),
-                  tone: 'accent2',
-                  steps: [
-                    { parts: ['x² − 5x + 6'], op: '(−2)(−3) = 6,  −2 − 3 = −5' },
-                    { parts: ['(x − 2)(x − 3)'], badge: { tone: 'good', text: L('(−, −)', '(−, −)') } },
-                  ],
+                  scene: {
+                    kind: 'table',
+                    head: [L('Signs of c, b', 'Signos de c, b'), L('Factor signs', 'Signos'), L('Example', 'Ejemplo')],
+                    rows: [
+                      ['c > 0,  b > 0', '(+, +)', 'x² + 7x + 10 = (x + 2)(x + 5)'],
+                      ['c > 0,  b < 0', '(−, −)', 'x² − 5x + 6 = (x − 2)(x − 3)'],
+                      ['c < 0,  b > 0', L('Opposite, larger +', 'Opuestos, mayor +'), 'x² + x − 6 = (x + 3)(x − 2)'],
+                      ['c < 0,  b < 0', L('Opposite, larger −', 'Opuestos, mayor −'), 'x² − x − 6 = (x − 3)(x + 2)'],
+                    ],
+                    focus: { row: 1 },
+                  },
+                  caption: L('c > 0, b < 0: both factors negative, since −2 × (−3) = 6 and −2 − 3 = −5.', 'c > 0, b < 0: ambos factores negativos, pues −2 × (−3) = 6 y −2 − 3 = −5.'),
                 },
                 {
-                  heading: L('c < 0 → opposite signs', 'c < 0 → signos opuestos'),
-                  tone: 'good',
-                  steps: [
-                    { parts: ['x² + x − 6'], op: '3(−2) = −6,  3 − 2 = +1' },
-                    { parts: ['(x + 3)(x − 2)'], badge: { tone: 'good', text: L('Larger takes b\'s sign', 'Mayor toma signo de b') } },
-                  ],
+                  scene: {
+                    kind: 'table',
+                    head: [L('Signs of c, b', 'Signos de c, b'), L('Factor signs', 'Signos'), L('Example', 'Ejemplo')],
+                    rows: [
+                      ['c > 0,  b > 0', '(+, +)', 'x² + 7x + 10 = (x + 2)(x + 5)'],
+                      ['c > 0,  b < 0', '(−, −)', 'x² − 5x + 6 = (x − 2)(x − 3)'],
+                      ['c < 0,  b > 0', L('Opposite, larger +', 'Opuestos, mayor +'), 'x² + x − 6 = (x + 3)(x − 2)'],
+                      ['c < 0,  b < 0', L('Opposite, larger −', 'Opuestos, mayor −'), 'x² − x − 6 = (x − 3)(x + 2)'],
+                    ],
+                    focus: { row: 2 },
+                  },
+                  caption: L('c < 0, b > 0: opposite signs, larger magnitude positive (3 − 2 = +1).', 'c < 0, b > 0: signos opuestos, mayor magnitud positiva (3 − 2 = +1).'),
+                },
+                {
+                  scene: {
+                    kind: 'table',
+                    head: [L('Signs of c, b', 'Signos de c, b'), L('Factor signs', 'Signos'), L('Example', 'Ejemplo')],
+                    rows: [
+                      ['c > 0,  b > 0', '(+, +)', 'x² + 7x + 10 = (x + 2)(x + 5)'],
+                      ['c > 0,  b < 0', '(−, −)', 'x² − 5x + 6 = (x − 2)(x − 3)'],
+                      ['c < 0,  b > 0', L('Opposite, larger +', 'Opuestos, mayor +'), 'x² + x − 6 = (x + 3)(x − 2)'],
+                      ['c < 0,  b < 0', L('Opposite, larger −', 'Opuestos, mayor −'), 'x² − x − 6 = (x − 3)(x + 2)'],
+                    ],
+                    focus: { row: 3 },
+                  },
+                  caption: L('c < 0, b < 0: opposite signs, larger magnitude negative (−3 + 2 = −1).', 'c < 0, b < 0: signos opuestos, mayor magnitud negativa (−3 + 2 = −1).'),
                 },
               ],
             },
           },
+          {
+            after: 2,
+            graphic: {
+              kind: 'ladder',
+              title: L('Always check for a GCF first: 2x² + 10x + 12', 'Revisa siempre el MCD primero: 2x² + 10x + 12'),
+              steps: [
+                { parts: ['2x² + 10x + 12'], op: '÷ 2', note: L('Step 1: factor out GCF = 2', 'Paso 1: extrae el MCD = 2') },
+                { parts: ['2(x² + 5x + 6)'], op: '2 × 3 = 6,  2 + 3 = 5', note: L('Step 2: factor x² + 5x + 6', 'Paso 2: factoriza x² + 5x + 6') },
+                { parts: ['2(x + 2)(x + 3)'], badge: { tone: 'good', text: L('Completely factored', 'Factorizado por completo') } },
+              ],
+              check: L('Expand back to verify: 2(x² + 3x + 2x + 6) = 2x² + 10x + 12', 'Expande para comprobar: 2(x² + 3x + 2x + 6) = 2x² + 10x + 12'),
+            },
+          },
         ],
         keyPoints: [
-          [['Product c, sum b', 'Producto c, suma b'], ['In x² + bx + c = (x + p)(x + q), always match p · q = c and p + q = b.', 'En x² + bx + c = (x + p)(x + q), busca siempre p · q = c y p + q = b.']],
-          [['c > 0 and b > 0', 'c > 0 y b > 0'], ['Both numbers are positive: (x + )(x + ).', 'Ambos números son positivos: (x + )(x + ).']],
-          [['c > 0 and b < 0', 'c > 0 y b < 0'], ['Both numbers are negative: (x − )(x − ), since negative × negative = positive.', 'Ambos números son negativos: (x − )(x − ), ya que negativo × negativo = positivo.']],
-          [['c < 0 (opposite signs)', 'c < 0 (signos opuestos)'], ['One positive, one negative: (x + )(x − ), with the larger-magnitude number taking b\'s sign.', 'Uno positivo y otro negativo: (x + )(x − ), y el de mayor magnitud toma el signo de b.']],
+          [['Check GCF first', 'Revisa el MCD primero'], ['Always factor out any shared constant or variable first (2x² + 10x + 12 = 2(x² + 5x + 6) = 2(x + 2)(x + 3)).', 'Extrae siempre primero cualquier constante o variable común (2x² + 10x + 12 = 2(x² + 5x + 6) = 2(x + 2)(x + 3)).']],
+          [['Product c, sum b', 'Producto c, suma b'], ['In x² + bx + c = (x + p)(x + q), find integers p and q whose product is c and whose sum is b.', 'En x² + bx + c = (x + p)(x + q), busca enteros p y q cuyo producto sea c y cuya suma sea b.']],
+          [['Same signs when c > 0', 'Signos iguales si c > 0'], ['b > 0 gives (+, +) and b < 0 gives (−, −), since negative times negative is positive.', 'b > 0 da (+, +) y b < 0 da (−, −), porque negativo por negativo da positivo.']],
+          [['Opposite signs when c < 0', 'Signos opuestos si c < 0'], ['One + and one − with the larger magnitude taking b\'s sign; always multiply back out to verify.', 'Uno + y otro − con el de mayor magnitud tomando el signo de b; expande siempre de vuelta para comprobar.']],
         ],
         watchOut: [
-          'Do not put two plus signs when c is positive and b is negative (x² − 5x + 6 is (x − 2)(x − 3), not (x + 2)(x + 3)), and when c is negative, verify the middle sign by expanding: (x − 3)(x + 2) gives −x, whereas (x + 3)(x − 2) gives +x.',
-          'No pongas dos signos más cuando c es positivo y b es negativo (x² − 5x + 6 es (x − 2)(x − 3), no (x + 2)(x + 3)), y cuando c es negativo comprueba el signo central expandiendo: (x − 3)(x + 2) da −x, mientras (x + 3)(x − 2) da +x.',
+          'Do not put two plus signs when c > 0 and b < 0 (x² − 5x + 6 is (x − 2)(x − 3), not (x + 2)(x + 3)), check the larger factor\'s sign when c < 0 ((x − 3)(x + 2) gives −x, whereas (x + 3)(x − 2) gives +x), and never skip checking for a GCF like 2 first.',
+          'No pongas dos signos más cuando c > 0 y b < 0 (x² − 5x + 6 es (x − 2)(x − 3), no (x + 2)(x + 3)), revisa el signo del factor mayor cuando c < 0 ((x − 3)(x + 2) da −x, mientras (x + 3)(x − 2) da +x) y nunca omitas revisar un MCD como 2 primero.',
         ],
         exTitle: ['Factor x² + 5x + 6', 'Factoriza x² + 5x + 6'],
         exSteps: [
@@ -890,7 +1219,7 @@ export const UNITS_4_6: Unit[] = [
           ['Check by distributing: x² + 3x + 2x + 6 = x² + 5x + 6 ✓', 'Comprueba distribuyendo: x² + 3x + 2x + 6 = x² + 5x + 6 ✓'],
         ],
         exAnswer: '(x + 2)(x + 3)',
-        callout: ['List factor pairs of c in order starting from 1, let the signs of c and b choose the signs, then expand back to verify.', 'Enumera en orden los pares de factores de c desde 1, deja que los signos de c y b elijan los signos y expande de vuelta para comprobar.'],
+        callout: ['Pull out any GCF first, let the signs of c and b choose the factor signs, and expand back to verify.', 'Extrae primero cualquier MCD, deja que los signos de c y b elijan los signos de los factores y expande para comprobar.'],
         kind: 'tiles', goal: ['Arrange tiles into a rectangle for x² + 5x + 6 and read its side lengths.', 'Ordena las fichas en un rectángulo para x² + 5x + 6 y lee sus lados.'], hint: ['Sides are (x + 2) and (x + 3).', 'Los lados son (x + 2) y (x + 3).'], params: { mode: 'area', a: 2, b: 3, ask: 'factors' },
         quiz: eq('factor-trinomials', [
           ['Factor: x² + 7x + 10', 'Factoriza: x² + 7x + 10', ['(x+2)(x+5)', '(x+1)(x+10)', '(x+7)(x+10)', '(x−2)(x−5)'], 0, 'Both signs are positive: 2 × 5 = 10 and 2 + 5 = 7, giving (x + 2)(x + 5).', 'Ambos signos son positivos: 2 × 5 = 10 y 2 + 5 = 7, dando (x + 2)(x + 5).'],

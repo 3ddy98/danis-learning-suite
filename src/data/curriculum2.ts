@@ -48,21 +48,21 @@ export const UNITS_2_6: Unit[] = [
         objective: ['Solve one-step equations with addition, subtraction, multiplication, or division using inverse operations.', 'Resolver ecuaciones de un paso con suma, resta, multiplicación o división mediante operaciones inversas.'],
         teach: [
           [
-            'An equation states that two sides have the exact same value, like two pans on a level balance scale. A solution is the number for x that keeps the sentence true. To get x alone, undo the operation attached to x using its inverse operation — and apply that exact same change to both sides.',
-            'Una ecuación afirma que ambos lados tienen exactamente el mismo valor, como dos platillos nivelados en una balanza. Una solución es el número para x que hace verdadera la igualdad. Para dejar x sola, deshaz la operación aplicada a x usando su operación inversa y aplica exactamente el mismo cambio en ambos lados.',
+            'An equation states that two sides hold the exact same value, like two pans on a level balance scale. A solution is the number for x that keeps the equality true. To isolate x, identify what operation acts on x and apply its exact inverse to both sides: addition undoes subtraction (opposites sum to 0) and multiplication undoes division (equal factors divide to 1).',
+            'Una ecuación afirma que ambos lados tienen exactamente el mismo valor, como dos platillos nivelados en una balanza. Una solución es el valor de x que hace verdadera la igualdad. Para aislar x, identifica qué operación actúa sobre x y aplica exactamente su operación inversa en ambos lados: la suma deshace la resta (los opuestos suman 0) y la multiplicación deshace la división (factores iguales se dividen en 1).',
           ],
           [
-            'Every one-step equation uses one of four inverse pairs — addition undoes subtraction (opposites add to 0), and multiplication undoes division (equal factors divide to 1):',
-            'Toda ecuación de un paso usa uno de cuatro pares inversos: la suma deshace la resta (los opuestos suman 0) y la multiplicación deshace la división (factores iguales se dividen en 1):',
+            'Two frequent SAT variations still take just one move. When a fraction multiplies x, as in (2/3)x = 8, multiply both sides by its reciprocal 3/2 instead of dividing awkwardly: since (3/2)(2/3) = 1, x = 8 × (3/2) = 12. When a leading minus sits on x, as in −x = 7, it hides −1·x; multiply or divide both sides by −1 to flip signs and get x = −7.',
+            'Dos variantes frecuentes del SAT también requieren un solo movimiento. Cuando una fracción multiplica a x, como en (2/3)x = 8, multiplica ambos lados por su recíproco 3/2 en vez de dividir entre fracciones: como (3/2)(2/3) = 1, queda x = 8 × (3/2) = 12. Cuando aparece −x = 7, oculta el coeficiente −1·x; multiplica o divide ambos lados por −1 para cambiar signos y obtener x = −7.',
           ],
           [
-            'Before acting, ask: "What is happening to x, and what undoes it?" Then substitute your answer back into the original equation to confirm both sides match — in "you spent $8 from x and have $17 left", x − 8 = 17 adds 8 to both sides for x = $25 (check: 25 − 8 = 17).',
-            'Antes de actuar, pregúntate: «¿qué se le está haciendo a x y qué lo deshace?». Luego sustituye tu respuesta en la ecuación original para verificar que ambos lados coincidan: en «gastaste $8 de x y te quedan $17», x − 8 = 17 suma 8 en ambos lados para dar x = $25 (comprobación: 25 − 8 = 17).',
+            'Before acting, ask: "What is happening to x right now, and what undoes it?" Then substitute your answer back into the original equation to confirm both sides match — in "you spent $8 from x and have $17 left", x − 8 = 17 adds 8 to both sides for x = $25 (check: 25 − 8 = 17).',
+            'Antes de actuar, pregúntate: «¿qué se le está haciendo a x ahora mismo y qué lo deshace?». Luego sustituye tu respuesta en la ecuación original para comprobar que ambos lados coincidan: en «gastaste $8 de x y te quedan $17», x − 8 = 17 suma 8 en ambos lados para dar x = $25 (comprobación: 25 − 8 = 17).',
           ],
         ],
         visuals: [
           {
-            after: 1,
+            after: 0,
             graphic: {
               kind: 'compare',
               title: L('The four one-step inverse operations', 'Las cuatro operaciones inversas de un paso'),
@@ -102,16 +102,43 @@ export const UNITS_2_6: Unit[] = [
               ],
             },
           },
+          {
+            after: 1,
+            graphic: {
+              kind: 'compare',
+              title: L('Fractional coefficient: reciprocal vs. wrong subtraction', 'Coeficiente fraccionario: recíproco vs. resta equivocada'),
+              cols: [
+                {
+                  heading: L('Multiply by reciprocal 3/2', 'Multiplica por el recíproco 3/2'),
+                  tone: 'good',
+                  steps: [
+                    { parts: ['(2/3)x', '8'], op: '×(3/2)', note: L('(3/2)(2/3) = 1', '(3/2)(2/3) = 1') },
+                    { parts: ['x', '12'], badge: { tone: 'good', text: L('(2/3)(12) = 8', '(2/3)(12) = 8') } },
+                  ],
+                  footer: L('A fraction next to x is multiplication — undo it with the reciprocal.', 'Una fracción junto a x multiplica: deshazla con su recíproco.'),
+                },
+                {
+                  heading: L('Trap: subtracting 2/3', 'Trampa: restar 2/3'),
+                  tone: 'bad',
+                  steps: [
+                    { parts: ['(2/3)x', '8'], op: '−2/3', note: L('Does not undo ×(2/3)', 'No deshace ×(2/3)') },
+                    { parts: ['(2/3)x − 2/3', '22/3'], badge: { tone: 'bad', text: L('x is still stuck', 'x sigue atrapada') } },
+                  ],
+                  footer: L('Subtraction only undoes addition, never a coefficient.', 'La resta solo deshace sumas, nunca un coeficiente.'),
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          [['Undo + with −', 'Deshaz + con −'], ['In x + 5 = 12, subtract 5 from both sides (+5 − 5 = 0) to get x = 7.', 'En x + 5 = 12, resta 5 en ambos lados (+5 − 5 = 0) y obtienes x = 7.']],
-          [['Undo − with +', 'Deshaz − con +'], ['In x − 3 = 10, add 3 to both sides (−3 + 3 = 0) to get x = 13.', 'En x − 3 = 10, suma 3 en ambos lados (−3 + 3 = 0) y obtienes x = 13.']],
-          [['Undo × with ÷', 'Deshaz × con ÷'], ['In 3x = 21, divide both sides by 3 (3/3 = 1) to get x = 7.', 'En 3x = 21, divide ambos lados entre 3 (3/3 = 1) y obtienes x = 7.']],
-          [['Undo ÷ with ×', 'Deshaz ÷ con ×'], ['In x/4 = 6, multiply both sides by 4 to get x = 24.', 'En x/4 = 6, multiplica ambos lados por 4 y obtienes x = 24.']],
+          [['Undo + and −', 'Deshaz + y −'], ['In x + 5 = 12, subtract 5 from both sides to get x = 7; in x − 3 = 10, add 3 to get x = 13.', 'En x + 5 = 12, resta 5 en ambos lados para obtener x = 7; en x − 3 = 10, suma 3 y obtienes x = 13.']],
+          [['Undo × and ÷', 'Deshaz × y ÷'], ['In 3x = 21, divide both sides by 3 to get x = 7; in x/4 = 6, multiply both sides by 4 to get x = 24.', 'En 3x = 21, divide ambos lados entre 3 para obtener x = 7; en x/4 = 6, multiplica ambos lados por 4 y da x = 24.']],
+          [['Fractional coefficients', 'Coeficientes fraccionarios'], ['In (2/3)x = 8, multiply both sides by the reciprocal 3/2 so (3/2)(2/3) = 1, giving x = 12.', 'En (2/3)x = 8, multiplica ambos lados por el recíproco 3/2 para que (3/2)(2/3) = 1, dando x = 12.']],
+          [['Negative −x coefficient', 'Coeficiente negativo −x'], ['Read −x = 7 as −1·x = 7, then multiply or divide both sides by −1 to isolate positive x = −7.', 'Lee −x = 7 como −1·x = 7 y luego multiplica o divide ambos lados por −1 para aislar x = −7.']],
         ],
         watchOut: [
-          'Do not repeat the operation already in the equation instead of undoing it. In x − 3 = 10, subtracting 3 gives 7 (and 7 − 3 = 4 ≠ 10); in x/4 = 6, dividing 6 by 4 gives 1.5 instead of multiplying to get 24.',
-          'No repitas la misma operación que ya aparece en la ecuación en vez de deshacerla. En x − 3 = 10, restar 3 da 7 (y 7 − 3 = 4 ≠ 10); en x/4 = 6, dividir 6 entre 4 da 1.5 en lugar de multiplicar para obtener 24.',
+          'Do not repeat the operation or confuse multiplication with addition. In x/4 = 6, dividing 6 by 4 wrongly gives 1.5 instead of 24; in (2/3)x = 8, subtracting 2/3 fails because 2/3 multiplies x — multiply both sides by 3/2 for x = 12.',
+          'No repitas la operación ni confundas multiplicación con suma. En x/4 = 6, dividir 6 entre 4 da 1.5 en lugar de 24; en (2/3)x = 8, restar 2/3 falla porque 2/3 multiplica a x: multiplica ambos lados por 3/2 para obtener x = 12.',
         ],
         exTitle: ['Solve x + 7 = 15', 'Resuelve x + 7 = 15'],
         exSteps: [
@@ -119,7 +146,7 @@ export const UNITS_2_6: Unit[] = [
           ['Check by substituting 8: 8 + 7 = 15 ✓', 'Comprueba sustituyendo 8: 8 + 7 = 15 ✓'],
         ],
         exAnswer: 'x = 8',
-        callout: ['Golden rule of equations: whatever operation you apply to one side, apply the exact same operation to the other side — then substitute back to check.', 'Regla de oro de las ecuaciones: cualquier operación que apliques en un lado, aplícala exactamente igual en el otro, y luego sustituye para comprobar.'],
+        callout: ['Apply the exact inverse operation to both sides — reciprocals undo fractions, and dividing by −1 clears −x.', 'Aplica la operación inversa exacta en ambos lados: el recíproco deshace fracciones y dividir entre −1 despeja −x.'],
         kind: 'balance', goal: ['Use inverse operations on the Balance Lab to isolate x in x + 7 = 15.', 'Usa operaciones inversas en el Laboratorio de Balanza para aislar x en x + 7 = 15.'], hint: ['Subtract the same amount from both pans.', 'Resta la misma cantidad de ambos platillos.'], params: { a: 1, b: 7, c: 15 },
         quiz: eqQuiz('one-step-equations', [
           ['Solve: x + 5 = 12', 'Resuelve: x + 5 = 12', ['x = 7', 'x = 17', 'x = 5', 'x = 60'], 0, 'Undo +5 by subtracting 5 from both sides: x = 12 − 5 = 7.', 'Deshaz +5 restando 5 en ambos lados: x = 12 − 5 = 7.'],
@@ -135,16 +162,16 @@ export const UNITS_2_6: Unit[] = [
         objective: ['Solve two-step equations like ax + b = c and x/a + b = c by undoing operations in reverse order.', 'Resolver ecuaciones de dos pasos como ax + b = c y x/a + b = c deshaciendo operaciones en orden inverso.'],
         teach: [
           [
-            'In a two-step equation like 3x + 5 = 20, two operations were built around x: first ×3, then +5. Isolating x works like unwrapping a package — peel off the outer constant layer first, then undo the multiplication:',
-            'En una ecuación de dos pasos como 3x + 5 = 20 se aplicaron dos operaciones sobre x: primero ×3 y luego +5. Aislar x funciona como desenvolver un paquete: quita primero la capa exterior (+5) y después deshaz la multiplicación:',
+            'In a two-step equation like 3x + 5 = 20, two operations wrap x in order: first ×3, then +5. Isolating x means unwrapping outside-in — reverse PEMDAS. Peel off the outer constant first by subtracting 5 from both sides (3x = 15), then divide by 3 (x = 5). Dividing by 3 first is valid only if you divide every term, creating messy fractions (x + 5/3 = 20/3).',
+            'En una ecuación de dos pasos como 3x + 5 = 20, dos operaciones envuelven a x en orden: primero ×3 y luego +5. Aislar x consiste en desenvolver de afuera hacia adentro: PEMDAS al revés. Quita primero la constante exterior restando 5 en ambos lados (3x = 15) y luego divide entre 3 (x = 5). Dividir entre 3 al principio exige dividir cada término, creando fracciones incómodas (x + 5/3 = 20/3).',
           ],
           [
-            'Why undo addition or subtraction first? Dividing 3x + 5 = 20 by 3 right away is only valid if you divide every term, creating fractions (x + 5/3 = 20/3). Removing the loose constant first keeps every step whole and clean — PEMDAS in reverse.',
-            '¿Por qué deshacer sumas o restas primero? Dividir 3x + 5 = 20 entre 3 al principio solo es válido si divides cada término, lo que crea fracciones (x + 5/3 = 20/3). Quitar primero la constante suelta mantiene cada paso entero y limpio: PEMDAS al revés.',
+            'The same outside-in order handles division terms and negative coefficients — especially when the constant sits first, as in 10 − 2x = 4. Here 10 is positive while the minus sign belongs to −2x: subtract 10 from both sides (−2x = −6), then divide by −2 (never +2) for x = 3. In x/2 + 1 = 7, subtract 1 first (x/2 = 6), then multiply by 2 (x = 12).',
+            'El mismo orden resuelve términos con división y coeficientes negativos, sobre todo con constante inicial como 10 − 2x = 4. Aquí 10 es positivo y el signo menos pertenece a −2x: resta 10 en ambos lados (−2x = −6) y divide entre −2 (nunca +2) para hallar x = 3. En x/2 + 1 = 7, resta 1 primero (x/2 = 6) y multiplica por 2 (x = 12).',
           ],
           [
-            'The exact same two-step rhythm handles equations with division and equations with negative coefficients (remember to divide by the negative sign too!):',
-            'Exactamente el mismo ritmo de dos pasos resuelve ecuaciones con división y ecuaciones con coeficientes negativos (¡recuerda dividir también entre el signo negativo!):',
+            'One SAT favorite still follows outside-in order: a long fraction bar groups the entire numerator inside invisible parentheses. In (x + 4)/3 = 5, ÷3 is the outer layer! Multiply both sides by 3 FIRST to free the numerator (x + 4 = 15), then subtract 4 for x = 11 (check: (11 + 4)/3 = 5).',
+            'Un clásico del SAT también sigue este orden: una barra de fracción larga agrupa todo el numerador en paréntesis invisibles. En (x + 4)/3 = 5, ÷3 es la capa exterior. Multiplica ambos lados por 3 PRIMERO para liberar el numerador (x + 4 = 15) y luego resta 4 para obtener x = 11 (comprobación: (11 + 4)/3 = 5).',
           ],
         ],
         visuals: [
@@ -152,20 +179,20 @@ export const UNITS_2_6: Unit[] = [
             after: 0,
             graphic: {
               kind: 'ladder',
-              title: L('Unwrap in reverse: 3x + 5 = 20', 'Desenvuelve al revés: 3x + 5 = 20'),
+              title: L('Unwrap outside-in (reverse PEMDAS): 3x + 5 = 20', 'Desenvuelve de afuera hacia adentro: 3x + 5 = 20'),
               steps: [
-                { parts: ['3x + 5', '20'], op: '−5', note: L('Subtract 5 from both sides', 'Resta 5 en ambos lados') },
-                { parts: ['3x', '15'], op: '÷3', note: L('Divide both sides by 3', 'Divide ambos lados entre 3') },
+                { parts: ['3x + 5', '20'], op: '−5', note: L('Undo outer +5 first', 'Deshaz primero el +5 exterior') },
+                { parts: ['3x', '15'], op: '÷3', note: L('Undo inner ×3 next', 'Luego deshaz el ×3 interior') },
                 { parts: ['x', '5'] },
               ],
               check: L('Check: 3(5) + 5 = 15 + 5 = 20', 'Comprobación: 3(5) + 5 = 15 + 5 = 20'),
             },
           },
           {
-            after: 2,
+            after: 1,
             graphic: {
               kind: 'compare',
-              title: L('Division & negative coefficients follow the same rhythm', 'División y coeficientes negativos siguen el mismo ritmo'),
+              title: L('Division & negative coefficients follow the same order', 'División y coeficientes negativos siguen el mismo orden'),
               cols: [
                 {
                   heading: L('With division: x/2 + 1 = 7', 'Con división: x/2 + 1 = 7'),
@@ -177,12 +204,39 @@ export const UNITS_2_6: Unit[] = [
                   ],
                 },
                 {
-                  heading: L('Negative coefficient: −2x + 8 = 0', 'Coeficiente negativo: −2x + 8 = 0'),
+                  heading: L('Leading constant: 10 − 2x = 4', 'Constante inicial: 10 − 2x = 4'),
                   tone: 'accent2',
                   steps: [
-                    { parts: ['−2x + 8', '0'], op: '−8', note: L('Subtract 8', 'Resta 8') },
-                    { parts: ['−2x', '−8'], op: '÷(−2)', note: L('Divide by −2', 'Divide entre −2') },
-                    { parts: ['x', '4'], badge: { tone: 'good', text: L('−2(4) + 8 = 0', '−2(4) + 8 = 0') } },
+                    { parts: ['10 − 2x', '4'], op: '−10', note: L('Keep the minus on −2x', 'Deja el signo en −2x') },
+                    { parts: ['−2x', '−6'], op: '÷(−2)', note: L('Divide by −2', 'Divide entre −2') },
+                    { parts: ['x', '3'], badge: { tone: 'good', text: L('10 − 2(3) = 4', '10 − 2(3) = 4') } },
+                  ],
+                },
+              ],
+            },
+          },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('Loose constant vs. grouped fraction-bar numerator', 'Constante suelta vs. numerador agrupado en fracción'),
+              cols: [
+                {
+                  heading: L('Loose +4: x/3 + 4 = 5', '+4 suelto: x/3 + 4 = 5'),
+                  tone: 'accent',
+                  steps: [
+                    { parts: ['x/3 + 4', '5'], op: '−4', note: L('+4 is outside ÷3', '+4 está fuera de ÷3') },
+                    { parts: ['x/3', '1'], op: '×3', note: L('Multiply by 3', 'Multiplica por 3') },
+                    { parts: ['x', '3'], badge: { tone: 'good', text: L('3/3 + 4 = 5', '3/3 + 4 = 5') } },
+                  ],
+                },
+                {
+                  heading: L('Grouped top: (x + 4)/3 = 5', 'Numerador junto: (x + 4)/3 = 5'),
+                  tone: 'accent2',
+                  steps: [
+                    { parts: ['(x + 4)/3', '5'], op: '×3', note: L('÷3 is the outer layer!', '¡÷3 es la capa exterior!') },
+                    { parts: ['x + 4', '15'], op: '−4', note: L('Now subtract 4', 'Ahora resta 4') },
+                    { parts: ['x', '11'], badge: { tone: 'good', text: L('(11 + 4)/3 = 5', '(11 + 4)/3 = 5') } },
                   ],
                 },
               ],
@@ -190,14 +244,14 @@ export const UNITS_2_6: Unit[] = [
           },
         ],
         keyPoints: [
-          [['Step 1 — undo + or −', 'Paso 1: deshaz + o −'], ['Remove the standalone constant term from the variable\'s side first.', 'Elimina primero el término constante suelto en el lado de la variable.']],
-          [['Step 2 — undo × or ÷', 'Paso 2: deshaz × o ÷'], ['Divide by the coefficient (or multiply away the denominator) on both sides.', 'Divide entre el coeficiente (o multiplica para quitar el denominador) en ambos lados.']],
-          [['Keep negative signs together', 'Conserva el signo negativo'], ['In −2x = −8, divide both sides by −2, not +2, so x becomes positive: x = 4.', 'En −2x = −8, divide ambos lados entre −2, no +2, para que x quede positiva: x = 4.']],
-          [['Check in the original', 'Comprueba en la original'], ['Substitute your answer into the very first equation to catch any sign or arithmetic slip.', 'Sustituye tu respuesta en la ecuación inicial para detectar cualquier error de signo o cálculo.']],
+          [['Undo outside-in', 'Desenvuelve de afuera hacia adentro'], ['Reverse PEMDAS: remove loose + or − constants before dividing or multiplying the variable term.', 'PEMDAS inverso: quita las constantes sueltas con + o − antes de dividir o multiplicar el término con variable.']],
+          [['Fraction bars group the top', 'La barra agrupa el numerador'], ['In (x + 4)/3 = 5, ÷3 wraps the whole top, so multiply by 3 FIRST (x + 4 = 15), then subtract 4 (x = 11).', 'En (x + 4)/3 = 5, ÷3 envuelve todo el numerador, así que multiplica por 3 PRIMERO (x + 4 = 15) y luego resta 4 (x = 11).']],
+          [['Keep signs attached', 'Conserva cada signo con su término'], ['In 10 − 2x = 4, subtracting 10 leaves −2x = −6; divide by −2, not +2, to get x = 3.', 'En 10 − 2x = 4, restar 10 deja −2x = −6; divide entre −2, no +2, para obtener x = 3.']],
+          [['Check in the original', 'Comprueba en la original'], ['Substitute your solution back into the starting equation to catch any sign or order-of-steps slip.', 'Sustituye tu solución en la ecuación inicial para detectar cualquier error de signo o de orden.']],
         ],
         watchOut: [
-          'Do not forget the minus sign on a negative coefficient, and do not divide only part of a side. In −2x = −8, dividing by 2 leaves −x = −4 (unfinished!); dividing both sides by −2 gives x = 4.',
-          'No olvides el signo menos de un coeficiente negativo ni dividas solo una parte de un lado. En −2x = −8, dividir entre 2 deja −x = −4 (¡sin terminar!); dividir ambos lados entre −2 da x = 4.',
+          'Do not drop the minus sign in 10 − 2x = 4 (subtracting 10 leaves −2x = −6, NOT 2x = −6), and do not subtract 4 first in (x + 4)/3 = 5 — multiply by 3 first because 4 is trapped inside the fraction bar.',
+          'No pierdas el signo menos en 10 − 2x = 4 (restar 10 deja −2x = −6, NO 2x = −6), ni restes 4 primero en (x + 4)/3 = 5: multiplica por 3 primero porque el 4 está atrapado en el numerador.',
         ],
         exTitle: ['Solve 3x + 5 = 20', 'Resuelve 3x + 5 = 20'],
         exSteps: [
@@ -206,7 +260,7 @@ export const UNITS_2_6: Unit[] = [
           ['Check by substituting 5: 3(5) + 5 = 20 ✓', 'Comprueba sustituyendo 5: 3(5) + 5 = 20 ✓'],
         ],
         exAnswer: 'x = 5',
-        callout: ['Reverse PEMDAS: when isolating x, undo addition and subtraction before undoing multiplication and division.', 'PEMDAS inverso: al aislar x, deshaz sumas y restas antes de deshacer multiplicaciones y divisiones.'],
+        callout: ['Unwrap x outside-in: clear loose + or − terms first, unless a fraction bar traps them inside ÷.', 'Desenvuelve x de afuera hacia adentro: quita primero sumas o restas sueltas, salvo si una fracción las agrupa.'],
         kind: 'balance', goal: ['Isolate x in 3x + 5 = 20 using two inverse steps.', 'Aísla x en 3x + 5 = 20 con dos pasos inversos.'], hint: ['First remove the +5, then split into 3 groups.', 'Primero quita el +5, luego divide en 3 grupos.'], params: { a: 3, b: 5, c: 20 },
         quiz: eqQuiz('two-step-equations', [
           ['Solve: 2x + 4 = 14', 'Resuelve: 2x + 4 = 14', ['x = 5', 'x = 9', 'x = 7', 'x = 4'], 0, 'Subtract 4 from both sides (2x = 10), then divide both sides by 2: x = 5.', 'Resta 4 en ambos lados (2x = 10) y divide entre 2: x = 5.'],
@@ -222,16 +276,16 @@ export const UNITS_2_6: Unit[] = [
         objective: ['Simplify both sides, gather variable terms onto one side, solve multi-step equations, and recognize special cases.', 'Simplificar ambos lados, reunir términos con variable en un lado, resolver ecuaciones de varios pasos y reconocer casos especiales.'],
         teach: [
           [
-            'When the variable appears on both sides, your first goal is to eliminate the variable term from one side so you are left with a familiar two-step equation. Subtracting the smaller x-term from both sides usually keeps the remaining coefficient positive:',
-            'Cuando la variable aparece en ambos lados, tu primer objetivo es eliminar el término con variable de uno de los lados para llegar a una ecuación conocida de dos pasos. Restar el término menor en x en ambos lados suele mantener positivo el coeficiente restante:',
+            'When the variable appears on both sides, simplify each side first, then eliminate the smaller x-term so a clean two-step equation remains. In 5x + 3 = 3x + 11, subtracting 3x yields 2x + 3 = 11 and x = 4. When parentheses stand alone like 2(x + 3) = 14, dividing both sides by 2 first saves a step.',
+            'Cuando la variable está en ambos lados, simplifica cada lado primero y elimina el término menor en x para llegar a una ecuación de dos pasos. En 5x + 3 = 3x + 11, restar 3x da 2x + 3 = 11 y x = 4. Si el paréntesis está solo, como 2(x + 3) = 14, dividir entre 2 primero ahorra un paso.',
           ],
           [
-            'If parentheses or ungrouped like terms appear, simplify each side on its own before working across the = sign — distribute first, then gather x-terms. When parentheses stand alone on one side (like 2(x + 3) = 14), you can also choose a shortcut and divide first:',
-            'Si hay paréntesis o términos semejantes sin agrupar, simplifica cada lado por separado antes de operar a ambos lados de =: distribuye primero y luego reúne los términos con x. Cuando un paréntesis está solo en un lado (como 2(x + 3) = 14), también puedes elegir un atajo y dividir primero:',
+            'Clear complex structure upfront: distribute parentheses across every inner term (3(x − 2) = 2x + 4 gives 3x − 6 = 2x + 4), and clear fractions in ONE move by multiplying EVERY term on both sides by the LCD. In x/2 + 1/3 = 5/6, multiplying every term by LCD 6 instantly gives integers: 3x + 2 = 5, so x = 1.',
+            'Limpia estructuras complejas al inicio: distribuye paréntesis sobre cada término (3(x − 2) = 2x + 4 da 3x − 6 = 2x + 4) y elimina fracciones en UN paso multiplicando CADA término por el m.c.d. En x/2 + 1/3 = 5/6, multiplicar cada término por el m.c.d. 6 deja enteros al instante: 3x + 2 = 5, así que x = 1.',
           ],
           [
-            'Occasionally, collecting x-terms eliminates x from both sides at once. When that happens, read the statement left behind: a false statement means no solution, while an always-true statement means every real number works:',
-            'A veces, al reunir las x, la variable desaparece de ambos lados a la vez. Cuando eso ocurra, lee la igualdad que queda: una igualdad falsa indica que no hay solución, mientras una siempre verdadera indica que sirve cualquier número real:',
+            'If x vanishes from both sides, a false line (1 = 9) means no solution and a true line (6 = 6) means infinitely many solutions. This powers a signature SAT Module 2 parameter question: in kx + 4 = 3x + 9, k = 3 matches slopes while constants differ (4 ≠ 9) for no solution; in kx + 4 = 3x + 4, k = 3 makes both sides identical for infinite solutions.',
+            'Si x desaparece de ambos lados, una línea falsa (1 = 9) indica sin solución y una cierta (6 = 6) indica infinitas soluciones. Esto impulsa una pregunta típica del Módulo 2 del SAT: en kx + 4 = 3x + 9, k = 3 iguala pendientes con constantes distintas (4 ≠ 9) sin solución; en kx + 4 = 3x + 4, k = 3 iguala ambos lados con infinitas soluciones.',
           ],
         ],
         visuals: [
@@ -266,20 +320,20 @@ export const UNITS_2_6: Unit[] = [
             after: 1,
             graphic: {
               kind: 'compare',
-              title: L('Two valid strategies for 2(x + 3) = 14', 'Dos estrategias válidas para 2(x + 3) = 14'),
+              title: L('Two clean multi-step shortcuts', 'Dos atajos limpios de varios pasos'),
               cols: [
                 {
-                  heading: L('Way A: Distribute first', 'Camino A: Distribuye primero'),
+                  heading: L('Clear fractions in 1 move (LCD 6)', 'Elimina fracciones en 1 paso (m.c.d. 6)'),
                   tone: 'accent',
                   steps: [
-                    { parts: ['2(x + 3)', '14'], ops: ['2·x + 2·3', null], note: L('Distribute 2', 'Distribuye el 2') },
-                    { parts: ['2x + 6', '14'], op: '−6' },
-                    { parts: ['2x', '8'], op: '÷2' },
-                    { parts: ['x', '4'], badge: { tone: 'good', text: L('3 steps', '3 pasos') } },
+                    { parts: ['x/2 + 1/3', '5/6'], op: '×6', note: L('Multiply EVERY term by 6', 'Multiplica CADA término por 6') },
+                    { parts: ['3x + 2', '5'], op: '−2' },
+                    { parts: ['3x', '3'], op: '÷3' },
+                    { parts: ['x', '1'], badge: { tone: 'good', text: L('All integers!', '¡Todo en enteros!') } },
                   ],
                 },
                 {
-                  heading: L('Way B: Divide by 2 first', 'Camino B: Divide entre 2 primero'),
+                  heading: L('Divide lone factor first: 2(x + 3) = 14', 'Divide el factor suelto: 2(x + 3) = 14'),
                   tone: 'accent2',
                   steps: [
                     { parts: ['2(x + 3)', '14'], op: '÷2', note: L('14 divides evenly by 2', '14 es divisible entre 2') },
@@ -294,40 +348,41 @@ export const UNITS_2_6: Unit[] = [
             after: 2,
             graphic: {
               kind: 'compare',
-              title: L('Special cases when x vanishes from both sides', 'Casos especiales cuando x desaparece de ambos lados'),
+              title: L('SAT parameter k: no solution vs. infinitely many', 'Parámetro k del SAT: sin solución vs. infinitas'),
               cols: [
                 {
-                  heading: L('No solution', 'Sin solución'),
+                  heading: L('No solution: kx + 4 = 3x + 9', 'Sin solución: kx + 4 = 3x + 9'),
                   tone: 'bad',
                   steps: [
-                    { parts: ['6x + 1', '6x + 9'], op: '−6x' },
-                    { parts: ['1', '9'], badge: { tone: 'bad', text: L('False → No solution', 'Falso → Sin solución') } },
+                    { parts: ['kx + 4', '3x + 9'], note: L('Set k = 3 (same slope)', 'Elige k = 3 (misma pendiente)') },
+                    { parts: ['3x + 4', '3x + 9'], op: '−3x' },
+                    { parts: ['4', '9'], badge: { tone: 'bad', text: L('False → No solution', 'Falso → Sin solución') } },
                   ],
-                  footer: L('No value of x can ever make 1 equal 9.', 'Ningún valor de x puede hacer que 1 sea igual a 9.'),
+                  footer: L('Same x-coefficient (k = 3) with different constants (4 ≠ 9).', 'Mismo coeficiente en x (k = 3) y constantes distintas (4 ≠ 9).'),
                 },
                 {
-                  heading: L('All real numbers', 'Todos los reales'),
+                  heading: L('Infinite solutions: kx + 4 = 3x + 4', 'Infinitas soluciones: kx + 4 = 3x + 4'),
                   tone: 'good',
                   steps: [
-                    { parts: ['2(x + 3)', '2x + 6'] },
-                    { parts: ['2x + 6', '2x + 6'], op: '−2x' },
-                    { parts: ['6', '6'], badge: { tone: 'good', text: L('Always true → All numbers', 'Siempre cierto → Todos') } },
+                    { parts: ['kx + 4', '3x + 4'], note: L('Set k = 3 (identical sides)', 'Elige k = 3 (lados idénticos)') },
+                    { parts: ['3x + 4', '3x + 4'], op: '−3x' },
+                    { parts: ['4', '4'], badge: { tone: 'good', text: L('Always true → All real x', 'Siempre cierto → Todo x real') } },
                   ],
-                  footer: L('Both sides are identical for every x.', 'Ambos lados son idénticos para cualquier x.'),
+                  footer: L('Same x-coefficient (k = 3) and equal constants (4 = 4).', 'Mismo coeficiente en x (k = 3) y constantes iguales (4 = 4).'),
                 },
               ],
             },
           },
         ],
         keyPoints: [
-          [['1. Simplify each side', '1. Simplifica cada lado'], ['Distribute parentheses and combine like terms on the same side before working across =.', 'Distribuye paréntesis y combina términos semejantes en un mismo lado antes de operar a ambos lados de =.']],
-          [['2. Collect variable terms', '2. Reúne las variables'], ['Add or subtract a variable term from both sides so x appears on only one side.', 'Suma o resta un término con variable en ambos lados para que x quede en un solo lado.']],
-          [['3. Two ways with a(x + b) = c', '3. Dos caminos en a(x + b) = c'], ['Either distribute a first, or divide both sides by a when c divides evenly.', 'Distribuye a primero, o divide ambos lados entre a si c es múltiplo exacto.']],
-          [['4. Special outcomes', '4. Casos especiales'], ['False statement (1 = 9) means no solution; always-true statement (6 = 6) means all numbers.', 'Igualdad falsa (1 = 9) significa sin solución; siempre verdadera (6 = 6), todos los números.']],
+          [['1. Simplify, then gather x', '1. Simplifica y reúne x'], ['Distribute parentheses and combine same-side like terms first, then eliminate the smaller x-term from both sides.', 'Distribuye paréntesis y combina términos semejantes en cada lado primero; luego elimina el término menor en x en ambos lados.']],
+          [['2. Clear fractions with the LCD', '2. Quita fracciones con el m.c.d.'], ['Multiply EVERY term on both sides — including whole numbers — by the LCD (e.g., ×6 turns x/2 + 1/3 = 5/6 into 3x + 2 = 5).', 'Multiplica CADA término de ambos lados —incluidos los enteros— por el m.c.d. (×6 convierte x/2 + 1/3 = 5/6 en 3x + 2 = 5).']],
+          [['3. Zero vs. infinite solutions', '3. Cero vs. infinitas soluciones'], ['When x cancels out, a false line (1 = 9) means no solution and an always-true line (6 = 6) means infinitely many solutions.', 'Si x se cancela, una línea falsa (1 = 9) indica sin solución y una siempre verdadera (6 = 6) indica infinitas soluciones.']],
+          [['4. SAT parameter k test', '4. Prueba SAT con parámetro k'], ['To force 0 or infinite solutions in kx + 4 = 3x + 9, match x-coefficients (k = 3), then check whether constants differ or match.', 'Para forzar 0 o infinitas soluciones en kx + 4 = 3x + 9, iguala los coeficientes de x (k = 3) y revisa si las constantes difieren o coinciden.']],
         ],
         watchOut: [
-          'Do not say "move 3x over" and accidentally add 3x instead of subtracting it — and if x vanishes in 6x + 1 = 6x + 9, the answer is not x = 0 or x = 8; the false line 1 = 9 proves there is no solution.',
-          'No digas «pasa el 3x» y termines sumando 3x en vez de restarlo; y si x desaparece en 6x + 1 = 6x + 9, la respuesta no es x = 0 ni x = 8: la línea falsa 1 = 9 demuestra que no hay solución.',
+          'When clearing fractions, multiply EVERY term by the LCD — in x/2 + 3 = 5, multiplying by 2 gives x + 6 = 10, NOT x + 3 = 5! Also, if x cancels in 6x + 1 = 6x + 9, the false line 1 = 9 means no solution, never x = 0 or x = 8.',
+          'Al quitar fracciones, multiplica CADA término por el m.c.d.: en x/2 + 3 = 5, multiplicar por 2 da x + 6 = 10, ¡NO x + 3 = 5! Además, si x desaparece en 6x + 1 = 6x + 9, la línea falsa 1 = 9 significa sin solución, nunca x = 0 ni x = 8.',
         ],
         exTitle: ['Solve 5x + 3 = 3x + 11', 'Resuelve 5x + 3 = 3x + 11'],
         exSteps: [
@@ -336,7 +391,7 @@ export const UNITS_2_6: Unit[] = [
           ['Divide both sides by 2: x = 4 ✓', 'Divide ambos lados entre 2: x = 4 ✓'],
         ],
         exAnswer: 'x = 4',
-        callout: ['Simplify each side, gather x-terms onto one side by adding or subtracting on both sides, then finish as a two-step equation.', 'Simplifica cada lado, reúne los términos con x en un solo lado sumando o restando en ambos lados y termina como una ecuación de dos pasos.'],
+        callout: ['Clear fractions with the LCD, gather x onto one side, and compare coefficients to spot zero or infinite solutions.', 'Elimina fracciones con el m.c.d., reúne x en un lado y compara coeficientes para detectar cero o infinitas soluciones.'],
         kind: 'balance', goal: ['Gather x-terms on one side of the balance and solve 5x + 3 = 3x + 11.', 'Reúne los términos x en un lado de la balanza y resuelve 5x + 3 = 3x + 11.'], hint: ['Remove 3x from both sides first.', 'Quita 3x de ambos lados primero.'], params: { a: 5, b: 3, c: 11, a2: 3 },
         quiz: eqQuiz('multi-step-equations', [
           ['Solve: 4x + 2 = 2x + 10', 'Resuelve: 4x + 2 = 2x + 10', ['x = 4', 'x = 6', 'x = 2', 'x = 8'], 0, 'Subtract 2x from both sides (2x + 2 = 10), subtract 2 (2x = 8), divide by 2: x = 4.', 'Resta 2x en ambos lados (2x + 2 = 10), resta 2 (2x = 8) y divide entre 2: x = 4.'],
@@ -352,22 +407,22 @@ export const UNITS_2_6: Unit[] = [
         objective: ['Translate real-world descriptions into linear equations, solve them, and state answers with units.', 'Traducir situaciones reales a ecuaciones lineales, resolverlas y expresar la respuesta con unidades.'],
         teach: [
           [
-            'Turning a word problem into an equation follows four steady steps: (1) name the unknown with a letter, (2) translate each phrase into an expression, (3) link equal quantities with =, and (4) solve and answer in a complete sentence with units.',
-            'Convertir un problema verbal en una ecuación sigue cuatro pasos firmes: (1) nombra la incógnita con una letra, (2) traduce cada frase en una expresión, (3) une con = las cantidades equivalentes y (4) resuelve y responde con palabras y unidades.',
+            'Modeling follows four steps: name x with its unit, translate phrases, set equal with =, and check in context. Most linear problems use fixed plus rate — $20 sign-up plus $10/month totaling $70 writes 20 + 10m = 70. Watch subtraction order: spending $35 from x to leave $65 writes x − 35 = 65 (x = $100), and "5 less than x" reverses to x − 5.',
+            'Modelar sigue cuatro pasos: nombra x con unidad, traduce frases, iguala con = y comprueba en contexto. Casi todo modelo lineal usa fijo más tasa: $20 de inscripción más $10/mes hasta $70 se escribe 20 + 10m = 70. Cuida la resta: gastar $35 de x dejando $65 da x − 35 = 65 (x = $100), y «5 menos que x» se invierte a x − 5.',
           ],
           [
-            'Read the full relationship instead of blindly translating left to right — especially with subtraction! "After spending $35 from x you have $65" writes x − 35 = 65 (x = $100), and "5 less than a number" reverses the order:',
-            'Lee la relación completa en vez de traducir a ciegas de izquierda a derecha, ¡sobre todo en restas! «Tras gastar $35 de x te quedan $65» se escribe x − 35 = 65 (x = $100), y «5 menos que un número» invierte el orden:',
+            'With two linked unknowns, build both from ONE variable. Two consecutive integers are x and x + 1, so summing to 25 gives x + (x + 1) = 25, yielding 12 and 13. For a rectangle whose length is 5 cm longer than width w with perimeter 38 cm, sum all sides: 2w + 2(w + 5) = 38 → 4w + 10 = 38 → w = 7 cm.',
+            'Con dos incógnitas ligadas, exprésalas con UNA variable. Dos enteros consecutivos son x y x + 1, así que sumar 25 da x + (x + 1) = 25, dando 12 y 13. En un rectángulo cuyo largo mide 5 cm más que su ancho w y perímetro 38 cm, suma los lados: 2w + 2(w + 5) = 38 → 4w + 10 = 38 → w = 7 cm.',
           ],
           [
-            'When a problem mentions two related unknowns — such as two consecutive integers — reuse ONE variable (x and x + 1) instead of introducing a second letter:',
-            'Cuando un problema menciona dos incógnitas relacionadas —como dos enteros consecutivos—, reutiliza UNA sola variable (x y x + 1) en lugar de introducir una segunda letra:',
+            'On the SAT, check the target before solving! If 2x + 5 = 17 and the question asks for 4x + 10, simply double both sides for 4x + 10 = 34 without finding x = 6. Always verify units (dollars, cm, months) match the exact quantity asked.',
+            'En el SAT, revisa la meta antes de despejar. Si 2x + 5 = 17 y piden 4x + 10, duplica ambos lados para obtener 4x + 10 = 34 sin hallar x = 6. Verifica siempre que las unidades (dólares, cm, meses) correspondan a lo pedido.',
           ],
         ],
         visuals: [
-          { after: 1, graphic: { kind: 'diagram', title: L('Subtraction order reverses "less than"', 'El orden de la resta invierte «menos que»'), variant: 'sub-order' } },
+          { after: 0, graphic: { kind: 'diagram', title: L('Subtraction order reverses "less than"', 'El orden de la resta invierte «menos que»'), variant: 'sub-order' } },
           {
-            after: 2,
+            after: 1,
             graphic: {
               kind: 'ladder',
               title: L('Two consecutive numbers sum to 25 (let them be x and x + 1)', 'Dos números consecutivos suman 25 (sean x y x + 1)'),
@@ -380,16 +435,44 @@ export const UNITS_2_6: Unit[] = [
               check: L('Check in the story: 12 + 13 = 25', 'Comprobación en la historia: 12 + 13 = 25'),
             },
           },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('SAT target-expression shortcut: if 2x + 5 = 17, find 4x + 10', 'Atajo SAT de expresión objetivo: si 2x + 5 = 17, halla 4x + 10'),
+              cols: [
+                {
+                  heading: L('Direct scale (1 step)', 'Escala directa (1 paso)'),
+                  tone: 'good',
+                  steps: [
+                    { parts: ['2x + 5', '17'], op: '×2', note: L('Notice 2(2x + 5) = 4x + 10', 'Nota que 2(2x + 5) = 4x + 10') },
+                    { parts: ['4x + 10', '34'], badge: { tone: 'good', text: L('Answer: 34', 'Respuesta: 34') } },
+                  ],
+                  footer: L('No need to solve for x = 6 at all.', 'No hace falta despejar x = 6.'),
+                },
+                {
+                  heading: L('Solve for x first (3 steps)', 'Despeja x primero (3 pasos)'),
+                  tone: 'accent',
+                  steps: [
+                    { parts: ['2x + 5', '17'], op: '−5' },
+                    { parts: ['2x', '12'], op: '÷2' },
+                    { parts: ['x', '6'], note: L('Still must compute 4(6) + 10 = 34', 'Falta calcular 4(6) + 10 = 34') },
+                  ],
+                  footer: L('Stopping at x = 6 is a classic SAT trap.', 'Quedarse en x = 6 es una trampa clásica del SAT.'),
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          [['Four-step routine', 'Rutina de cuatro pasos'], ['Name x → translate each phrase → set equal with = → solve and check in the story.', 'Nombra x → traduce cada frase → iguala con = → resuelve y comprueba en la historia.']],
-          [['Subtraction order', 'Orden en la resta'], ['"7 less than x" and "spend $35 from x" both put x first: x − 7 and x − 35.', '«7 menos que x» y «gastar $35 de x» ponen ambos a x primero: x − 7 y x − 35.']],
-          [['Two linked unknowns', 'Dos incógnitas relacionadas'], ['Consecutive integers are x and x + 1; "twice as much" uses x and 2x.', 'Dos enteros consecutivos son x y x + 1; «el doble» usa x y 2x.']],
-          [['Answer in context', 'Responde en contexto'], ['Attach the unit ($100, 9 weeks) and verify it fits every fact in the problem.', 'Añade la unidad ($100, 9 semanas) y verifica que encaje con todos los datos del enunciado.']],
+          [['Fixed + rate = total', 'Fijo + tasa = total'], ['Separate one-time amounts from per-unit rates: $20 sign-up + $10/month = $70 writes 20 + 10m = 70.', 'Separa montos fijos de tasas por unidad: $20 inscripción + $10/mes = $70 se escribe 20 + 10m = 70.']],
+          [['Subtraction reverses order', 'La resta invierte el orden'], ['"5 less than x" and "spend $35 from x" both put x first: x − 5 and x − 35.', '«5 menos que x» y «gastar $35 de x» ponen ambos a x primero: x − 5 y x − 35.']],
+          [['One variable for linked parts', 'Una variable para partes ligadas'], ['Use x and x + 1 for consecutive integers, and 2w + 2(w + 5) for a rectangle perimeter.', 'Usa x y x + 1 para enteros consecutivos, y 2w + 2(w + 5) para el perímetro de un rectángulo.']],
+          [['SAT shortcut & unit check', 'Atajo SAT y control de unidades'], ['Spot scaled expressions (2x + 5 = 17 → 4x + 10 = 34), attach units, and confirm you answered what was asked.', 'Detecta expresiones escaladas (2x + 5 = 17 → 4x + 10 = 34), añade unidades y confirma que respondes lo pedido.']],
         ],
         watchOut: [
-          'Do not translate "less than" in left-to-right word order ("5 less than x" is x − 5, not 5 − x), and do not forget to add BOTH consecutive numbers in x + (x + 1) = 25.',
-          'No traduzcas «menos que» de izquierda a derecha («5 menos que x» es x − 5, no 5 − x), ni olvides sumar ambos números consecutivos en x + (x + 1) = 25.',
+          'Do not write "5 less than x" as 5 − x (it is x − 5), and never stop early at x = 6 when the SAT asks for 4x + 10 (34) or at x = 12 when it asks for the larger consecutive integer (13).',
+          'No escribas «5 menos que x» como 5 − x (es x − 5), y nunca te detengas en x = 6 si el SAT pregunta por 4x + 10 (34) ni en x = 12 si pregunta por el entero consecutivo mayor (13).',
         ],
         exTitle: ['Twice a number plus 5 is 21', 'El doble de un número más 5 es 21'],
         exSteps: [
@@ -398,7 +481,7 @@ export const UNITS_2_6: Unit[] = [
           ['Divide both sides by 2: x = 8', 'Divide ambos lados entre 2: x = 8'],
         ],
         exAnswer: 'x = 8',
-        callout: ['Always finish with a sentence in context — "The number is 8" or "You started with $100" — and check it against the story.', 'Termina siempre con una frase en contexto —«El número es 8» o «Empezaste con $100»— y compruébala en la historia.'],
+        callout: ['Define x with units, spot direct expression shortcuts, and confirm your answer matches the exact quantity asked.', 'Define x con unidades, busca atajos de expresión directa y confirma que tu respuesta coincide con lo pedido.'],
         kind: 'budget', goal: ['Build the equation for a $70 budget and solve it by adjusting the monthly amount.', 'Construye la ecuación para un presupuesto de $70 y resuélvela ajustando el monto mensual.'], hint: ['Fixed cost plus per-month cost equals the total.', 'Costo fijo más costo por mes iguala el total.'], params: { mode: 'equation', target: 70, fixed: 20, per: 10 },
         quiz: eqQuiz('equation-word-problems', [
           ['Three times a number is 27. The number?', 'El triple de un número es 27. ¿El número?', ['9', '81', '24', '3'], 0, 'Translate "three times a number is 27" as 3x = 27, then divide by 3: x = 9.', 'Traduce «el triple de un número es 27» como 3x = 27 y divide entre 3: x = 9.'],
@@ -420,30 +503,122 @@ export const UNITS_2_6: Unit[] = [
         objective: ['Read, translate, and graph inequalities on a number line with open and closed endpoints.', 'Leer, traducir y graficar desigualdades en la recta numérica con extremos abiertos y cerrados.'],
         teach: [
           [
-            'While an equation pins down one exact number, an inequality describes an entire range of valid values — such as a speed limit (s ≤ 50), a minimum age (a ≥ 18), or every number strictly above 3 (x > 3, which includes 3.01, 4, and 100, though not 3 itself).',
-            'Mientras una ecuación fija un único número, una desigualdad describe todo un rango de valores válidos: un límite de velocidad (s ≤ 50), una edad mínima (a ≥ 18) o todo número estrictamente mayor que 3 (x > 3, que incluye 3.01, 4 y 100, aunque no al 3).',
+            'While an equation pins down one value, an inequality describes a whole range — like speed limit s ≤ 50, minimum age a ≥ 18, or x > 3 (which includes 3.01, 4, and 100, not 3). On a number line, an open circle excludes the boundary for strict symbols (<, >), while a closed circle includes it for inclusive symbols (≤, ≥); shade every true value.',
+            'Mientras una ecuación fija un valor, una desigualdad describe todo un rango: velocidad s ≤ 50, edad mínima a ≥ 18 o x > 3 (incluye 3.01, 4 y 100, no 3). En la recta, un círculo abierto excluye el extremo en símbolos estrictos (<, >) y uno cerrado lo incluye en inclusivos (≤, ≥); sombrea los valores verdaderos.',
           ],
           [
-            'Graphing uses two visual signals: an open circle for strict symbols (<, >) to exclude the endpoint, and a closed circle for inclusive symbols (≤, ≥) to include it. Then shade every number that makes the sentence true:',
-            'Graficar usa dos señales visuales: círculo abierto para símbolos estrictos (<, >) cuando el extremo queda fuera, y círculo cerrado para símbolos inclusivos (≤, ≥) cuando queda dentro. Luego sombrea los números que hacen verdadera la desigualdad:',
+            'SAT constraint phrases decide the dot before any algebra begins. Ask whether the boundary itself works: "at least 18" and "no fewer than 18" include 18 (a ≥ 18, closed), while "at most 50" and "no more than 50" include 50 (s ≤ 50, closed). Strict phrases — "more than 3" (x > 3) and "fewer than 5" (x < 5) — take an open circle.',
+            'Las frases del SAT deciden el círculo antes del álgebra. Pregunta si el extremo cuenta: «al menos 18» y «no menos de 18» incluyen 18 (a ≥ 18, cerrado), y «como máximo 50» y «no más de 50» incluyen 50 (s ≤ 50, cerrado). Frases estrictas —«más de 3» (x > 3) y «menos de 5» (x < 5)— llevan círculo abierto.',
           ],
           [
-            'To verify a graph or check whether a number is a solution, substitute it into the inequality — for x > −1, testing 0 gives 0 > −1 (true!). If the variable sits on the right, like 3 < x, read from the variable ("x is greater than 3"), which graphs identically to x > 3.',
-            'Para verificar una gráfica o saber si un número es solución, sustitúyelo en la desigualdad: en x > −1, probar 0 da 0 > −1 (¡verdadero!). Si la variable está a la derecha, como 3 < x, léelo desde la variable («x es mayor que 3»), que se grafica igual que x > 3.',
+            'Beware inequalities written backwards with x on the right! Read from x instead of blindly following the arrow: 5 ≥ x means x ≤ 5 (closed at 5, shaded left), and 3 < x means x > 3 (open at 3, shaded right). Testing 0 confirms direction fast: in x > −1, 0 > −1 is true, so shade toward 0.',
+            'Cuidado con desigualdades al revés con x a la derecha. Lee desde x en vez de seguir la flecha a ciegas: 5 ≥ x significa x ≤ 5 (cerrado en 5, izquierda) y 3 < x significa x > 3 (abierto en 3, derecha). Probar 0 confirma rápido: en x > −1, 0 > −1 es cierto, así que sombrea hacia 0.',
           ],
         ],
         visuals: [
-          { after: 1, graphic: { kind: 'numline', title: L('Open circle (excluded) vs closed circle (included)', 'Círculo abierto (excluido) vs cerrado (incluido)'), variant: 'ineq' } },
+          { after: 0, graphic: { kind: 'numline', title: L('Open circle (excluded) vs closed circle (included)', 'Círculo abierto (excluido) vs cerrado (incluido)'), variant: 'ineq' } },
+          {
+            after: 1,
+            graphic: {
+              kind: 'scene',
+              title: L('SAT inequality wording → symbol & boundary circle', 'Frases de desigualdad del SAT → símbolo y extremo'),
+              frames: [
+                {
+                  scene: {
+                    kind: 'table',
+                    head: [L('SAT phrase', 'Frase SAT'), L('Symbol', 'Símbolo'), L('Circle', 'Círculo'), L('Example', 'Ejemplo')],
+                    rows: [
+                      [L('at least / no fewer than', 'al menos / no menos de'), '≥', L('Closed', 'Cerrado'), 'a ≥ 18'],
+                      [L('at most / no more than', 'como máximo / no más de'), '≤', L('Closed', 'Cerrado'), 's ≤ 50'],
+                      [L('more than / exceeds', 'más de / supera'), '>', L('Open', 'Abierto'), 'x > 3'],
+                      [L('fewer than / under', 'menos de / debajo de'), '<', L('Open', 'Abierto'), 'x < 5'],
+                    ],
+                    focus: { row: 0 },
+                  },
+                  caption: L('At least 18 includes 18 and higher → closed circle at 18.', 'Al menos 18 incluye 18 o más → círculo cerrado en 18.'),
+                },
+                {
+                  scene: {
+                    kind: 'table',
+                    head: [L('SAT phrase', 'Frase SAT'), L('Symbol', 'Símbolo'), L('Circle', 'Círculo'), L('Example', 'Ejemplo')],
+                    rows: [
+                      [L('at least / no fewer than', 'al menos / no menos de'), '≥', L('Closed', 'Cerrado'), 'a ≥ 18'],
+                      [L('at most / no more than', 'como máximo / no más de'), '≤', L('Closed', 'Cerrado'), 's ≤ 50'],
+                      [L('more than / exceeds', 'más de / supera'), '>', L('Open', 'Abierto'), 'x > 3'],
+                      [L('fewer than / under', 'menos de / debajo de'), '<', L('Open', 'Abierto'), 'x < 5'],
+                    ],
+                    focus: { row: 1 },
+                  },
+                  caption: L('At most 50 includes 50 and lower → closed circle at 50.', 'Como máximo 50 incluye 50 o menos → círculo cerrado en 50.'),
+                },
+                {
+                  scene: {
+                    kind: 'table',
+                    head: [L('SAT phrase', 'Frase SAT'), L('Symbol', 'Símbolo'), L('Circle', 'Círculo'), L('Example', 'Ejemplo')],
+                    rows: [
+                      [L('at least / no fewer than', 'al menos / no menos de'), '≥', L('Closed', 'Cerrado'), 'a ≥ 18'],
+                      [L('at most / no more than', 'como máximo / no más de'), '≤', L('Closed', 'Cerrado'), 's ≤ 50'],
+                      [L('more than / exceeds', 'más de / supera'), '>', L('Open', 'Abierto'), 'x > 3'],
+                      [L('fewer than / under', 'menos de / debajo de'), '<', L('Open', 'Abierto'), 'x < 5'],
+                    ],
+                    focus: { row: 2 },
+                  },
+                  caption: L('More than 3 excludes 3 itself → open circle at 3.', 'Más de 3 excluye al propio 3 → círculo abierto en 3.'),
+                },
+                {
+                  scene: {
+                    kind: 'table',
+                    head: [L('SAT phrase', 'Frase SAT'), L('Symbol', 'Símbolo'), L('Circle', 'Círculo'), L('Example', 'Ejemplo')],
+                    rows: [
+                      [L('at least / no fewer than', 'al menos / no menos de'), '≥', L('Closed', 'Cerrado'), 'a ≥ 18'],
+                      [L('at most / no more than', 'como máximo / no más de'), '≤', L('Closed', 'Cerrado'), 's ≤ 50'],
+                      [L('more than / exceeds', 'más de / supera'), '>', L('Open', 'Abierto'), 'x > 3'],
+                      [L('fewer than / under', 'menos de / debajo de'), '<', L('Open', 'Abierto'), 'x < 5'],
+                    ],
+                    focus: { row: 3 },
+                  },
+                  caption: L('Fewer than 5 excludes 5 itself → open circle at 5.', 'Menos de 5 excluye al propio 5 → círculo abierto en 5.'),
+                },
+              ],
+            },
+          },
+          {
+            after: 2,
+            graphic: {
+              kind: 'compare',
+              title: L('Reading backwards: rewrite 5 ≥ x with x on the left', 'Leer al revés: reescribe 5 ≥ x con x a la izquierda'),
+              cols: [
+                {
+                  heading: L('Keep wide end toward 5', 'Mantén la abertura hacia 5'),
+                  tone: 'good',
+                  steps: [
+                    { parts: ['5', 'x'], rel: '≥', note: L('Read from x: x is ≤ 5', 'Lee desde x: x es ≤ 5') },
+                    { parts: ['x', '5'], rel: '≤', badge: { tone: 'good', text: L('Shade left · 0 works', 'Sombrea izq. · 0 cumple') } },
+                  ],
+                  footer: L('Test 0 in the original: 5 ≥ 0 is true.', 'Prueba 0 en la original: 5 ≥ 0 es cierto.'),
+                },
+                {
+                  heading: L('Trap: copy the ≥ arrow blindly', 'Trampa: copiar ≥ sin girar'),
+                  tone: 'bad',
+                  steps: [
+                    { parts: ['5', 'x'], rel: '≥' },
+                    { parts: ['x', '5'], rel: '≥', badge: { tone: 'bad', text: L('Wrong side · 6 fails', 'Lado erróneo · 6 falla') } },
+                  ],
+                  footer: L('Test 6 in the original: 5 ≥ 6 is false.', 'Prueba 6 en la original: 5 ≥ 6 es falso.'),
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          [['Strict (< or >)', 'Estricta (< o >)'], ['Open circle at the boundary — the endpoint itself is NOT a solution.', 'Círculo abierto en el extremo: el propio límite NO es solución.']],
-          [['Inclusive (≤ or ≥)', 'Inclusiva (≤ o ≥)'], ['Closed circle at the boundary — the endpoint IS included as a solution.', 'Círculo cerrado en el extremo: el límite SÍ está incluido como solución.']],
-          [['Everyday phrases', 'Frases cotidianas'], ['"At least 18" means a ≥ 18; "at most 50" means s ≤ 50.', '«Al menos 18» significa a ≥ 18; «como máximo 50» significa s ≤ 50.']],
-          [['Test a point', 'Prueba un valor'], ['Check an easy number like 0 in the inequality: if true, shade the side with 0.', 'Sustituye un número fácil como 0: si es cierto, sombrea hacia el lado del 0.']],
+          [['Open vs. closed circle', 'Círculo abierto vs. cerrado'], ['Strict symbols (<, >) use an open circle (boundary excluded); inclusive symbols (≤, ≥) use a closed circle (boundary included).', 'Símbolos estrictos (<, >) llevan círculo abierto (extremo fuera); símbolos inclusivos (≤, ≥) llevan círculo cerrado (extremo dentro).']],
+          [['Inclusive SAT wording', 'Frases inclusivas del SAT'], ['"At least" and "no fewer than" mean ≥; "at most" and "no more than" mean ≤.', '«Al menos» y «no menos de» significan ≥; «como máximo» y «no más de» significan ≤.']],
+          [['Strict SAT wording', 'Frases estrictas del SAT'], ['"More than" and "exceeds" mean >; "fewer than" and "under" mean <.', '«Más de» y «supera» significan >; «menos de» y «debajo de» significan <.']],
+          [['Backwards inequalities & test 0', 'Desigualdades al revés y prueba 0'], ['Rewrite 5 ≥ x as x ≤ 5 (keep the wide side toward 5), then substitute 0 to verify which side to shade.', 'Reescribe 5 ≥ x como x ≤ 5 (mantén la abertura hacia 5) y sustituye 0 para confirmar qué lado sombrear.']],
         ],
         watchOut: [
-          'Do not draw a closed circle for x < 5 (5 is not less than 5!), and never follow the arrow of < blindly when the variable is on the right — 2 ≤ x means x ≥ 2, which shades to the right.',
-          'No dibujes un círculo cerrado para x < 5 (¡5 no es menor que 5!), ni sigas la punta de < a ciegas si la variable está a la derecha: 2 ≤ x significa x ≥ 2, que se sombrea hacia la derecha.',
+          'Do not draw a closed circle for x < 5 (5 < 5 is false), and never follow the symbol arrow blindly when x is on the right — 5 ≥ x means x ≤ 5 (shaded left; 0 satisfies 5 ≥ 0, while 6 fails 5 ≥ 6).',
+          'No dibujes un círculo cerrado para x < 5 (5 < 5 es falso), ni sigas la punta del símbolo a ciegas cuando x está a la derecha: 5 ≥ x significa x ≤ 5 (sombreado a la izquierda; 0 cumple 5 ≥ 0, mientras 6 falla 5 ≥ 6).',
         ],
         exTitle: ['Graph x ≥ −1', 'Grafica x ≥ −1'],
         exSteps: [
@@ -451,7 +626,7 @@ export const UNITS_2_6: Unit[] = [
           ['Shade the solution side: shade to the right for all numbers greater than −1', 'Sombrea el lado solución: sombrea a la derecha para los números mayores que −1'],
         ],
         exAnswer: 'x ≥ −1',
-        callout: ['Open circle = excluded (<, >); closed circle = included (≤, ≥). The shaded arrow marks every number that makes the inequality true.', 'Círculo abierto = excluido (<, >); círculo cerrado = incluido (≤, ≥). La flecha sombreada marca cada número que cumple la desigualdad.'],
+        callout: ['Open excludes (<, >), closed includes (≤, ≥); move x to the left and test 0 to verify shading.', 'Abierto excluye (<, >), cerrado incluye (≤, ≥); pasa x a la izquierda y prueba 0 para verificar el sombreado.'],
         kind: 'numberline', goal: ['Place the boundary for x > 2 and shade the solution side.', 'Ubica el límite para x > 2 y sombrea el lado solución.'], hint: ['Open circle: 2 itself is not a solution.', 'Círculo abierto: 2 no es solución.'], params: { mode: 'inequality', target: 2, min: -5, max: 10 },
         quiz: eqQuiz('graph-inequalities', [
           ['For x < 5, the circle at 5 is:', 'Para x < 5, el círculo en 5 es:', ['Closed / Cerrado', 'Open / Abierto', 'Half-open / Semiabierto', 'No circle / Sin círculo'], 1, 'Strict < excludes the boundary 5, so graph an open circle at 5.', 'El símbolo estricto < excluye el límite 5, así que se usa un círculo abierto.'],
@@ -467,22 +642,22 @@ export const UNITS_2_6: Unit[] = [
         objective: ['Solve one- and two-step inequalities and flip the inequality sign whenever multiplying or dividing by a negative.', 'Resolver desigualdades de uno y dos pasos invirtiendo el signo al multiplicar o dividir por un negativo.'],
         teach: [
           [
-            'Solving a linear inequality uses the same balance steps as an equation — with ONE crucial exception: whenever you multiply or divide both sides by a negative number, flip the inequality sign (< ↔ >, ≤ ↔ ≥). Thus −2x < 10 divides by −2 and flips to x > −5.',
-            'Resolver una desigualdad lineal usa los mismos pasos de equilibrio que una ecuación, con UNA excepción clave: cada vez que multipliques o dividas ambos lados por un número negativo, invierte el signo (< ↔ >, ≤ ↔ ≥). Así, −2x < 10 al dividir entre −2 se invierte a x > −5.',
+            'Solving a linear inequality uses the same steps as an equation — with ONE rule: whenever you multiply or divide both sides by a negative, flip the sign (< ↔ >, ≤ ↔ ≥). Why? In 2 < 5, 2 sits left of 5; multiplying by −1 mirrors the number line across 0, placing −2 right of −5 so −2 > −5 (just as 2 < 4 reflects to −2 > −4 below).',
+            'Resolver una desigualdad usa los mismos pasos que una ecuación, con UNA regla: al multiplicar o dividir ambos lados por un negativo, invierte el signo (< ↔ >, ≤ ↔ ≥). ¿Por qué? En 2 < 5, 2 está a la izquierda de 5; multiplicar por −1 espeja la recta respecto al 0 y deja −2 a la derecha de −5, dando −2 > −5 (como 2 < 4 pasa a −2 > −4 abajo).',
           ],
           [
-            'Why does a negative force a flip? Multiplying or dividing by a negative mirrors the entire number line across 0, swapping left and right:',
-            '¿Por qué un negativo obliga a invertir el signo? Multiplicar o dividir por un negativo refleja toda la recta numérica respecto al 0 e intercambia izquierda y derecha:',
+            'Know when NOT to flip: adding or subtracting never flips, and multiplying or dividing by a positive never flips — even when the right side is negative! In 3x < −12, dividing by positive 3 keeps x < −4. Flip only for negative factors or divisors: −4x ≤ 12 divides by −4 to give x ≥ −3, and −x ≥ 7 divides by −1 to give x ≤ −7.',
+            'Recuerda cuándo NO invertir: sumar o restar nunca invierte, y multiplicar o dividir por un positivo tampoco, ¡aunque la derecha sea negativa! En 3x < −12, dividir entre 3 positivo mantiene x < −4. Invierte solo con negativos: −4x ≤ 12 divide entre −4 para dar x ≥ −3, y −x ≥ 7 divide entre −1 para dar x ≤ −7.',
           ],
           [
-            'Watch two details in multi-step problems: −x ≥ 7 hides a coefficient of −1 (dividing by −1 flips to x ≤ −7), and a negative on the right side alone NEVER triggers a flip unless you actually divide or multiply by a negative:',
-            'Cuida dos detalles en problemas de varios pasos: −x ≥ 7 oculta un coeficiente −1 (al dividir entre −1 se invierte a x ≤ −7), y un negativo en el lado derecho NUNCA invierte el signo salvo que dividas o multipliques por un negativo:',
+            'Confirm your direction by testing one easy point (like 0) in the ORIGINAL inequality. For −2x < 10, x > −5 includes 0 and −2(0) = 0 < 10 holds; forgetting to flip (x < −5) fails at −6 because −2(−6) = 12 is not < 10.',
+            'Confirma el sentido probando un punto fácil (como 0) en la desigualdad ORIGINAL. En −2x < 10, x > −5 incluye 0 y cumple −2(0) = 0 < 10; olvidar invertir (x < −5) falla en −6 porque −2(−6) = 12 no es < 10.',
           ],
         ],
         visuals: [
-          { after: 1, graphic: { kind: 'numline', title: L('Why multiplying by −1 flips the inequality sign', 'Por qué multiplicar por −1 invierte el signo'), variant: 'flip' } },
+          { after: 0, graphic: { kind: 'numline', title: L('Why multiplying by −1 flips the inequality sign', 'Por qué multiplicar por −1 invierte el signo'), variant: 'flip' } },
           {
-            after: 2,
+            after: 1,
             graphic: {
               kind: 'compare',
               title: L('When to flip vs when NOT to flip', 'Cuándo invertir vs cuándo NO invertir'),
@@ -510,14 +685,14 @@ export const UNITS_2_6: Unit[] = [
           },
         ],
         keyPoints: [
-          [['Add or subtract', 'Sumar o restar'], ['Shifts the line without mirroring — NEVER flip the sign.', 'Desplaza la recta sin espejarla: NUNCA inviertas el signo.']],
-          [['Multiply or divide by positive', 'Multiplicar o dividir por positivo'], ['Stretches or shrinks the line in place — NEVER flip the sign.', 'Estira o encoge la recta en su lugar: NUNCA inviertas el signo.']],
-          [['Multiply or divide by negative', 'Multiplicar o dividir por negativo'], ['Mirrors the line across 0 — ALWAYS flip the sign (< ↔ >, ≤ ↔ ≥).', 'Espeja la recta respecto al 0: SIEMPRE invierte el signo (< ↔ >, ≤ ↔ ≥).']],
-          [['Test a solution', 'Prueba una solución'], ['Pick an easy number (like 0) from your answer and test it in the ORIGINAL inequality.', 'Elige un número fácil (como 0) de tu respuesta y pruébalo en la desigualdad ORIGINAL.']],
+          [['Why negatives reverse order', 'Por qué el negativo invierte'], ['Multiplying or dividing by a negative mirrors the number line across 0: 2 < 5 flips to −2 > −5.', 'Multiplicar o dividir por un negativo espeja la recta respecto al 0: 2 < 5 se invierte a −2 > −5.']],
+          [['When to flip', 'Cuándo invertir'], ['ALWAYS flip < ↔ > or ≤ ↔ ≥ when multiplying or dividing by a negative — including −x ≥ 7 → x ≤ −7.', 'SIEMPRE invierte < ↔ > o ≤ ↔ ≥ al multiplicar o dividir por un negativo, incluso en −x ≥ 7 → x ≤ −7.']],
+          [['When NOT to flip', 'Cuándo NO invertir'], ['Never flip when adding, subtracting, or dividing a negative by a positive: 3x < −12 stays x < −4.', 'Nunca inviertas al sumar, restar o dividir un negativo entre un positivo: 3x < −12 sigue siendo x < −4.']],
+          [['Test one point to verify', 'Prueba un punto para verificar'], ['Plug an easy number (like 0) from your solution side into the ORIGINAL inequality to confirm the shading direction.', 'Sustituye un número fácil (como 0) de tu lado solución en la desigualdad ORIGINAL para confirmar el sentido.']],
         ],
         watchOut: [
-          'Do not flip the sign just because the right side is negative! In 3x < −12, you divide by positive 3, so the sign stays < (x < −4). Flip only when the number you multiply or divide by is negative.',
-          '¡No inviertas el signo solo porque el lado derecho sea negativo! En 3x < −12 divides entre 3 positivo, así que el signo sigue siendo < (x < −4). Invierte únicamente cuando el número por el que multiplicas o divides es negativo.',
+          'Do not flip the sign just because the right side is negative! In 3x < −12, dividing by positive 3 keeps x < −4 (NOT x > −4). Conversely, forgetting to flip in −2x < 10 gives x < −5, which fails when you test −6: −2(−6) = 12 is not < 10.',
+          '¡No inviertas el signo solo porque el lado derecho sea negativo! En 3x < −12, dividir entre 3 positivo mantiene x < −4 (NO x > −4). Al revés, olvidar invertir en −2x < 10 da x < −5, que falla al probar −6: −2(−6) = 12 no es < 10.',
         ],
         exTitle: ['Solve −2x < 10', 'Resuelve −2x < 10'],
         exSteps: [
@@ -525,7 +700,7 @@ export const UNITS_2_6: Unit[] = [
           ['Check with test value 0: −2(0) = 0 < 10 ✓', 'Comprueba con el valor 0: −2(0) = 0 < 10 ✓'],
         ],
         exAnswer: 'x > −5',
-        callout: ['Flip the inequality sign ONLY when you multiply or divide both sides by a negative number — never when adding, subtracting, or using positives.', 'Invierte el signo SOLO al multiplicar o dividir ambos lados por un número negativo: nunca al sumar, restar ni operar con positivos.'],
+        callout: ['Flip the sign ONLY when multiplying or dividing by a negative — then test one point in the original inequality.', 'Invierte el signo SOLO al multiplicar o dividir por un negativo, y comprueba un punto en la desigualdad original.'],
         kind: 'numberline', goal: ['Solve −2x < 10 and place the new boundary on the line.', 'Resuelve −2x < 10 y ubica el nuevo límite en la recta.'], hint: ['Dividing by −2 flips the direction.', 'Dividir entre −2 invierte la dirección.'], params: { mode: 'inequality', target: -5, min: -10, max: 10 },
         quiz: eqQuiz('solve-inequalities', [
           ['Solve: x + 4 ≤ 9', 'Resuelve: x + 4 ≤ 9', ['x ≤ 13', 'x ≤ 5', 'x ≥ 5', 'x < 5'], 1, 'Subtract 4 from both sides (no flip when subtracting): x ≤ 5.', 'Resta 4 en ambos lados (restar no invierte el signo): x ≤ 5.'],
@@ -538,28 +713,28 @@ export const UNITS_2_6: Unit[] = [
       mk({
         id: '3.3', unitId: 'u3', skill: 'compound-inequalities', minutes: 14,
         title: ['Compound Inequalities', 'Desigualdades compuestas'],
-        objective: ['Read, solve, and graph "and" compound inequalities like −2 < x ≤ 5.', 'Leer, resolver y graficar desigualdades compuestas con «y» como −2 < x ≤ 5.'],
+        objective: ['Read, solve, and graph "and" and "or" compound inequalities, including special cases.', 'Leer, resolver y graficar desigualdades compuestas con «y» y con «o», incluidos casos especiales.'],
         teach: [
           [
-            'Many real measurements must stay between a floor and a ceiling at the same time — like normal body temperature (97 ≤ T ≤ 99) or fasting glucose (70 ≤ G ≤ 99). Writing −2 < x ≤ 5 means BOTH x > −2 AND x ≤ 5 hold simultaneously, shading the overlap segment between the two ends:',
-            'Muchas mediciones reales deben mantenerse entre un piso y un techo a la vez, como la temperatura normal (97 ≤ T ≤ 99) o la glucosa en ayunas (70 ≤ G ≤ 99). Escribir −2 < x ≤ 5 significa que se cumplen AMBAS: x > −2 Y x ≤ 5, sombreando el segmento entre ambos extremos:',
+            'A compound inequality joins two bounds with AND (intersection) or OR (union). An AND condition requires BOTH inequalities to hold simultaneously — like normal temperature (97 ≤ T ≤ 99) or sandwiched −2 < x ≤ 5 (x > −2 AND x ≤ 5), shading only the overlap segment. By contrast, an OR condition like x ≤ −2 or x > 3 keeps every number passing either bound, shading two outward rays.',
+            'Una desigualdad compuesta une dos límites con Y (intersección) o con O (unión). Una condición con Y exige que se cumplan AMBAS desigualdades a la vez —como temperatura normal (97 ≤ T ≤ 99) o −2 < x ≤ 5, es decir x > −2 Y x ≤ 5—, sombreando solo el segmento de intersección. En cambio, una condición con O como x ≤ −2 o x > 3 acepta todo número que cumpla un límite, sombreando dos rayos exteriores.',
           ],
           [
-            'To isolate x in the middle of a three-part inequality, apply every inverse operation equally to ALL THREE parts — left, middle, and right (if dividing by a negative, both signs flip together):',
-            'Para aislar x en el centro de una desigualdad de tres partes, aplica cada operación inversa por igual a LAS TRES partes —izquierda, centro y derecha— (si divides entre un negativo, ambos signos se invierten juntos):',
+            'To isolate x in the center of a sandwiched AND inequality like −1 ≤ 2x + 3 < 7, apply every inverse step equally to ALL THREE parts — left, middle, and right: subtract 3 everywhere (−4 ≤ 2x < 4), then divide everywhere by 2 (−2 ≤ x < 2). Dividing by a negative flips BOTH signs together. For OR inequalities, solve each branch separately and join them with "or".',
+            'Para aislar x en el centro de una desigualdad con Y como −1 ≤ 2x + 3 < 7, aplica cada paso inverso por igual a LAS TRES partes —izquierda, centro y derecha—: resta 3 en todo (−4 ≤ 2x < 4) y divide todo entre 2 (−2 ≤ x < 2). Dividir entre un negativo invierte AMBOS signos juntos. En desigualdades con O, resuelve cada rama aparte y únelas con «o».',
           ],
           [
-            'For an "and" interval, a test value must satisfy BOTH ends — in 97 ≤ T ≤ 99, 99.5 passes 97 ≤ 99.5 but fails 99.5 ≤ 99, putting it outside the range. (By contrast, an "or" condition — like an alert below 0°C or above 35°C — shades two outer rays because passing either end is enough.)',
-            'En un intervalo con «y», un valor debe cumplir AMBOS extremos: en 97 ≤ T ≤ 99, 99.5 cumple 97 ≤ 99.5 pero falla 99.5 ≤ 99, quedando fuera. (En cambio, una condición con «o» —como alerta bajo 0 °C o sobre 35 °C— sombrea dos rayos exteriores porque basta cumplir un extremo.)',
+            'Always sketch both rays to spot two classic SAT special cases: an impossible AND of non-overlapping rays (x < −1 AND x > 4) has no solution, while an OR of overlapping rays (x > −1 OR x < 4) covers the entire number line — all real numbers.',
+            'Dibuja siempre ambos rayos para detectar dos casos especiales del SAT: una Y imposible de rayos separados como x < −1 Y x > 4 no tiene solución, mientras una O de rayos cruzados como x > −1 O x < 4 cubre toda la recta numérica: todos los números reales.',
           ],
         ],
         visuals: [
-          { after: 0, graphic: { kind: 'numline', title: L('Overlap segment: −2 < x ≤ 5', 'Segmento de intersección: −2 < x ≤ 5'), variant: 'compound' } },
+          { after: 0, graphic: { kind: 'numline', title: L('AND intersection segment: −2 < x ≤ 5', 'Segmento de intersección (Y): −2 < x ≤ 5'), variant: 'compound' } },
           {
             after: 1,
             graphic: {
               kind: 'ladder',
-              title: L('Do the same step to all three parts: −1 ≤ 2x + 3 < 7', 'Aplica el mismo paso a las tres partes: −1 ≤ 2x + 3 < 7'),
+              title: L('Act on all three parts at once: −1 ≤ 2x + 3 < 7', 'Opera las tres partes a la vez: −1 ≤ 2x + 3 < 7'),
               steps: [
                 { parts: ['−1', '2x + 3', '7'], rel: ['≤', '<'], op: '−3', note: L('Subtract 3 from all three parts', 'Resta 3 en las tres partes') },
                 { parts: ['−4', '2x', '4'], rel: ['≤', '<'], op: '÷2', note: L('Divide all three parts by 2', 'Divide las tres partes entre 2') },
@@ -567,16 +742,49 @@ export const UNITS_2_6: Unit[] = [
               ],
             },
           },
+          {
+            after: 2,
+            graphic: {
+              kind: 'scene',
+              title: L('OR outward rays & compound special cases', 'Rayos exteriores (O) y casos especiales compuestos'),
+              frames: [
+                {
+                  scene: {
+                    kind: 'numberline', min: -6, max: 6,
+                    shade: [{ to: -2, tone: 'accent' }, { from: 3, tone: 'accent' }],
+                    points: [{ v: -2, tone: 'accent' }, { v: 3, open: true, tone: 'accent' }],
+                  },
+                  caption: L('OR union — x ≤ −2 or x > 3: two outward rays; passing either bound works.', 'Unión O — x ≤ −2 o x > 3: dos rayos exteriores; basta cumplir un extremo.'),
+                },
+                {
+                  scene: {
+                    kind: 'numberline', min: -6, max: 6,
+                    shade: [{ to: -1, tone: 'bad' }, { from: 4, tone: 'bad' }],
+                    points: [{ v: -1, open: true, tone: 'bad' }, { v: 4, open: true, tone: 'bad' }],
+                  },
+                  caption: L('Impossible AND — x < −1 and x > 4: zero overlap → no solution.', 'Y imposible — x < −1 y x > 4: sin intersección → sin solución.'),
+                },
+                {
+                  scene: {
+                    kind: 'numberline', min: -6, max: 6,
+                    shade: [{ from: -1, tone: 'good' }, { to: 4, tone: 'good' }],
+                    points: [{ v: -1, open: true, tone: 'accent' }, { v: 4, open: true, tone: 'accent2' }],
+                  },
+                  caption: L('All-real OR — x > −1 or x < 4: rays overlap to cover every real number.', 'O total — x > −1 o x < 4: los rayos se cruzan y cubren todos los reales.'),
+                },
+              ],
+            },
+          },
         ],
         keyPoints: [
-          [['Reading a < x ≤ b', 'Leer a < x ≤ b'], ['Means x sits between a and b: greater than a AND at most b.', 'Significa que x está entre a y b: mayor que a Y como máximo b.']],
-          [['Three-part balance', 'Equilibrio en tres partes'], ['Whatever you do to isolate x in the middle, do to BOTH the left and right ends.', 'Todo lo que hagas para despejar x en el centro, hazlo también en AMBOS extremos.']],
-          [['Both bounds must hold', 'Ambas condiciones cuentan'], ['A value is in the interval only when it satisfies both the lower and upper bounds.', 'Un valor pertenece al intervalo solo si cumple a la vez el límite inferior y el superior.']],
-          [['Check each endpoint', 'Revisa cada extremo'], ['Each end has its own symbol: −3 ≤ x < 1 includes −3 (closed) and excludes 1 (open).', 'Cada extremo tiene su símbolo: −3 ≤ x < 1 incluye −3 (cerrado) y excluye 1 (abierto).']],
+          [['AND = intersection (between)', 'Y = intersección (entre extremos)'], ['a < x ≤ b requires BOTH bounds simultaneously; only the overlap segment is shaded.', 'a < x ≤ b exige AMBOS límites a la vez; solo se sombrea el segmento de intersección.']],
+          [['Three-part balance', 'Equilibrio en tres partes'], ['Apply every inverse move to left, middle, AND right; dividing by a negative flips BOTH signs.', 'Aplica cada operación inversa a izquierda, centro Y derecha; dividir por un negativo invierte AMBOS signos.']],
+          [['OR = union (either ray)', 'O = unión (cualquier rayo)'], ['Solve each branch separately — x ≤ −2 or x > 3 keeps every number satisfying either inequality.', 'Resuelve cada rama por separado: x ≤ −2 o x > 3 incluye todo número que cumpla alguna desigualdad.']],
+          [['Contradiction vs. all reals', 'Contradicción vs. todos los reales'], ['Disjoint AND, like x < −1 and x > 4, has no solution; overlapping OR, like x > −1 or x < 4, gives all real numbers.', 'Una Y sin cruce, como x < −1 y x > 4, no tiene solución; una O con cruce, como x > −1 o x < 4, da todos los reales.']],
         ],
         watchOut: [
-          'Do not apply an operation to only two of the three parts. In −1 ≤ 2x + 3 < 7, subtracting 3 from the middle and right while leaving −1 untouched breaks the lower bound — every step must hit left, middle, AND right.',
-          'No apliques una operación solo a dos de las tres partes. En −1 ≤ 2x + 3 < 7, restar 3 en el centro y la derecha dejando intacto el −1 rompe el límite inferior: cada paso debe aplicarse a izquierda, centro Y derecha.',
+          'Do not skip the left bound in −1 ≤ 2x + 3 < 7 (subtracting 3 only from middle and right wrongly leaves −1 ≤ 2x < 4 instead of −4 ≤ 2x < 4), and do not confuse AND with OR: x < −1 AND x > 4 has no solution, not two outward rays.',
+          'No olvides el límite izquierdo en −1 ≤ 2x + 3 < 7 (restar 3 solo en centro y derecha deja mal −1 ≤ 2x < 4 en vez de −4 ≤ 2x < 4), ni confundas Y con O: x < −1 Y x > 4 no tiene solución, no dos rayos exteriores.',
         ],
         exTitle: ['Solve −1 ≤ 2x + 3 < 7', 'Resuelve −1 ≤ 2x + 3 < 7'],
         exSteps: [
@@ -584,7 +792,7 @@ export const UNITS_2_6: Unit[] = [
           ['Divide all three parts by 2: −2 ≤ x < 2', 'Divide las tres partes entre 2: −2 ≤ x < 2'],
         ],
         exAnswer: '−2 ≤ x < 2',
-        callout: ['Healthy ranges work this way: a temperature, a blood-sugar reading, or a safe speed must stay at or above one bound and at or below another — both at once.', 'Los rangos saludables funcionan así: una temperatura, una lectura de glucosa o una velocidad segura debe mantenerse en un límite o por encima y en otro o por debajo, ambos a la vez.'],
+        callout: ['AND keeps only the overlap (act on all three parts); OR keeps either ray — sketch both to spot special cases.', '«Y» guarda solo la intersección (opera las tres partes); «O» guarda cualquier rayo: dibuja ambos para casos especiales.'],
         kind: 'numberline', goal: ['Shade the interval −2 ≤ x < 2 on the number line.', 'Sombrea el intervalo −2 ≤ x < 2 en la recta numérica.'], hint: ['Closed at −2, open at 2.', 'Cerrado en −2, abierto en 2.'], params: { mode: 'interval', target: -2, target2: 2, min: -6, max: 6 },
         quiz: eqQuiz('compound-inequalities', [
           ['In −2 < x ≤ 5, is 5 a solution?', 'En −2 < x ≤ 5, ¿es 5 solución?', ['Yes / Sí', 'No / No', 'Only if x = 5 / Solo si x = 5', 'Never / Nunca'], 0, '5 is greater than −2 and ≤ includes 5 itself, so both bounds hold.', '5 es mayor que −2 y el símbolo ≤ incluye al propio 5, así que se cumplen ambos límites.'],
@@ -600,24 +808,24 @@ export const UNITS_2_6: Unit[] = [
         objective: ['Translate real-world limits and goals into inequalities, solve them, and round appropriately in context.', 'Traducir límites y metas reales a desigualdades, resolverlas y redondear adecuadamente según el contexto.'],
         teach: [
           [
-            'Phrases like "at most", "no more than", "under", "at least", and "more than" signal an inequality rather than an equation. With a $60 budget for $12 items, total spending 12x may equal $60 or stay below it: 12x ≤ 60 → x ≤ 5.',
-            'Frases como «como máximo», «no más de», «menos de», «al menos» y «más de» indican una desigualdad. Con un presupuesto de $60 para artículos de $12, el gasto 12x puede igualar $60 o quedar por debajo: 12x ≤ 60 → x ≤ 5.',
+            'Budget caps, weight limits, and savings goals translate into inequalities: "at most" gives ≤, "under" gives <, and "at least" gives ≥. With $60 for $12 items, 12x ≤ 60 gives x ≤ 5. Many SAT problems combine a fixed baseline with a variable load — an elevator with a 1000 lb cap carrying four 180-lb riders (720 lb) plus x lb cargo obeys 720 + x ≤ 1000, so x ≤ 280 lb.',
+            'Presupuestos, topes de peso y metas se traducen en desigualdades: «como máximo» usa ≤, «menos de» usa < y «al menos» usa ≥. Con $60 para artículos de $12, 12x ≤ 60 da x ≤ 5. Muchos problemas del SAT suman una base fija y una variable: un ascensor con tope de 1000 lb que lleva cuatro personas de 180 lb (720 lb) más x lb cumple 720 + x ≤ 1000, dando x ≤ 280 lb.',
           ],
           [
-            'Many limits combine a fixed load with a variable amount — like an elevator with a 1,000 lb cap carrying four 180-lb people (720 lb) plus x lb of cargo:',
-            'Muchos límites combinan una carga fija con una variable, como un ascensor con tope de 1,000 lb que ya lleva cuatro personas de 180 lb (720 lb) más x lb de carga:',
+            'For whole-number items, NEVER round to the nearest integer — let the inequality decide! Maximums (≤, <) always round DOWN: under $50 on $8 coffees gives 8c < 50 → c < 6.25, so 6 coffees ($48 < $50). Minimums (≥, >) always round UP — a huge SAT trap! For 42 riders in 10-seat vans, 10n ≥ 42 gives n ≥ 4.2, requiring 5 whole vans since 4 hold only 40.',
+            'En artículos enteros, NUNCA redondees al entero más cercano: decide la desigualdad. Máximos (≤, <) bajan siempre: menos de $50 en cafés de $8 da 8c < 50 → c < 6.25, es decir 6 cafés ($48 < $50). Mínimos (≥, >) suben siempre, ¡gran trampa del SAT! Para 42 viajeros en furgonetas de 10 plazas, 10n ≥ 42 da n ≥ 4.2, exigiendo 5 furgonetas porque 4 solo llevan 40.',
           ],
           [
-            'When an answer must be a whole number (coffees, tickets, full weeks), the inequality\'s direction tells you which way to round — NEVER just to the nearest integer:',
-            'Cuando la respuesta debe ser entera (cafés, entradas, semanas completas), la dirección de la desigualdad decide hacia dónde redondear, NUNCA el redondeo automático al entero más cercano:',
+            'Enforce whole-number domain limits too: real item counts must be integers ≥ 0, so x ≤ 5 allows 0, 1, 2, 3, 4, or 5. Test your rounded integer and its neighbor (5 vans seat 50 ≥ 42; 4 seat 40 < 42) to catch off-by-one slips.',
+            'Aplica también el dominio entero: cantidades reales deben ser enteros ≥ 0, así que x ≤ 5 permite 0, 1, 2, 3, 4 o 5. Prueba tu entero redondeado y su vecino (5 furgonetas sientan 50 ≥ 42; 4 sientan 40 < 42) para evitar errores por una unidad.',
           ],
         ],
         visuals: [
           {
-            after: 1,
+            after: 0,
             graphic: {
               kind: 'ladder',
-              title: L('Fixed load + cargo within 1,000 lb cap', 'Carga fija + mercancía dentro del tope de 1,000 lb'),
+              title: L('Fixed load + cargo within 1000 lb cap', 'Carga fija + mercancía dentro del tope de 1000 lb'),
               steps: [
                 { parts: ['720 + x', '1000'], rel: '≤', op: '−720', note: L('Subtract 720 from both sides', 'Resta 720 en ambos lados') },
                 { parts: ['x', '280'], rel: '≤', badge: { tone: 'good', text: L('At most 280 lb cargo', 'Máximo 280 lb de carga') } },
@@ -625,7 +833,7 @@ export const UNITS_2_6: Unit[] = [
             },
           },
           {
-            after: 2,
+            after: 1,
             graphic: {
               kind: 'compare',
               title: L('Whole-unit rounding: maximums DOWN, minimums UP', 'Redondeo entero: máximos ABAJO, mínimos ARRIBA'),
@@ -641,28 +849,28 @@ export const UNITS_2_6: Unit[] = [
                   footer: L('7 coffees ($56) would break the $50 limit.', '7 cafés ($56) superarían el límite de $50.'),
                 },
                 {
-                  heading: L('Minimum: at least $500 ($40/wk)', 'Mínimo: al menos $500 ($40/sem)'),
+                  heading: L('Minimum: 42 riders in 10-seat vans', 'Mínimo: 42 viajeros en furgonetas de 10'),
                   tone: 'accent2',
                   steps: [
-                    { parts: ['40w', '500'], rel: '≥', op: '÷40' },
-                    { parts: ['w', '12.5'], rel: '≥' },
-                    { parts: ['13'], badge: { tone: 'good', text: L('Round UP ↑ ($520 ≥ $500)', 'Redondea ARRIBA ↑ ($520 ≥ $500)') } },
+                    { parts: ['10n', '42'], rel: '≥', op: '÷10' },
+                    { parts: ['n', '4.2'], rel: '≥' },
+                    { parts: ['5'], badge: { tone: 'good', text: L('Round UP ↑ (50 seats ≥ 42)', 'Redondea ARRIBA ↑ (50 plazas ≥ 42)') } },
                   ],
-                  footer: L('12 weeks ($480) would fall short of $500.', '12 semanas ($480) no alcanzarían los $500.'),
+                  footer: L('4 vans hold only 40 riders — 2 would be left behind!', '4 furgonetas solo llevan 40: ¡quedarían 2 sin asiento!'),
                 },
               ],
             },
           },
         ],
         keyPoints: [
-          [['At most / no more than (≤)', 'Como máximo / no más de (≤)'], ['Sets a ceiling that includes the boundary: capacity of 8 people → p ≤ 8.', 'Fija un techo que incluye el límite: capacidad de 8 personas → p ≤ 8.']],
-          [['At least / minimum (≥)', 'Al menos / mínimo (≥)'], ['Sets a floor that includes the boundary: save at least $200 → 25w ≥ 200.', 'Fija un piso que incluye el límite: ahorrar al menos $200 → 25w ≥ 200.']],
-          [['Under / over (< or >)', 'Menos de / más de (< o >)'], ['Strict limits exclude the boundary: under $50 → 8c < 50.', 'Los límites estrictos excluyen el extremo: menos de $50 → 8c < 50.']],
-          [['Context rounding', 'Redondeo según contexto'], ['Round DOWN for maximums (stay under the cap); round UP for minimums (reach the goal).', 'Redondea HACIA ABAJO en máximos (sin pasarte del tope) y HACIA ARRIBA en mínimos (para alcanzar la meta).']],
+          [['Match wording to ≤, ≥, <, >', 'Empareja frases con ≤, ≥, <, >'], ['"At most" / "no more than" → ≤; "at least" / "minimum" → ≥; "under" → <; "more than" → >.', '«Como máximo» / «no más de» → ≤; «al menos» / «mínimo» → ≥; «menos de» → <; «más de» → >.']],
+          [['Fixed + variable constraints', 'Restricción fija + variable'], ['Add baseline fees or weights to the variable term before comparing to the cap (720 + x ≤ 1000).', 'Suma costos o pesos fijos al término variable antes de comparar con el tope (720 + x ≤ 1000).']],
+          [['Maximums DOWN, minimums UP', 'Máximos ABAJO, mínimos ARRIBA'], ['Never round blindly to the nearest integer: c < 6.25 rounds DOWN to 6, while n ≥ 4.2 vans rounds UP to 5.', 'Nunca redondees al entero más cercano: c < 6.25 baja a 6, mientras n ≥ 4.2 furgonetas sube a 5.']],
+          [['Whole-number domain & neighbor check', 'Dominio entero y prueba del vecino'], ['Counts must be whole numbers ≥ 0; plug both your rounded integer and its neighbor into the original cap.', 'Las cantidades deben ser enteros ≥ 0; comprueba tu entero redondeado y su vecino en el límite original.']],
         ],
         watchOut: [
-          'Never use automatic nearest-integer rounding on whole-item inequalities. If a budget gives x ≤ 5.8, rounding up to 6 overspends; if a savings goal gives w ≥ 12.2, rounding down to 12 comes up short.',
-          'Nunca redondees automáticamente al entero más cercano en desigualdades de unidades enteras. Si un presupuesto da x ≤ 5.8, subir a 6 se pasa del tope; si una meta de ahorro da w ≥ 12.2, bajar a 12 se queda corto.',
+          'Never use nearest-integer rounding on whole-item inequalities! For 42 riders in 10-seat vans, n ≥ 4.2 looks close to 4, yet 4 vans hold only 40 (leaving 2 behind) — you must round UP to 5. Likewise, a budget giving x ≤ 5.8 must round DOWN to 5.',
+          '¡Nunca uses redondeo al entero más cercano en desigualdades de artículos enteros! Para 42 viajeros en furgonetas de 10 asientos, n ≥ 4.2 parece cerca de 4, pero 4 furgonetas solo llevan 40 (dejan a 2 fuera): debes subir a 5. Igual, un presupuesto x ≤ 5.8 debe bajar a 5.',
         ],
         exTitle: ['How many $12 items fit a $60 budget?', '¿Cuántos artículos de $12 caben en $60?'],
         exSteps: [
@@ -671,7 +879,7 @@ export const UNITS_2_6: Unit[] = [
           ['Interpret in context: at most 5 whole items', 'Interpreta en contexto: como máximo 5 artículos enteros'],
         ],
         exAnswer: 'x ≤ 5',
-        callout: ['Solve the inequality first, then let the real-world limit decide: maximums round down to stay safe, minimums round up to reach the target.', 'Resuelve primero la desigualdad y deja que el límite real decida: los máximos redondean hacia abajo para no pasarse y los mínimos hacia arriba para cumplir la meta.'],
+        callout: ['Solve first, then let the constraint round whole items: maximums round down, minimums round up — test both neighbors.', 'Resuelve primero y deja que el límite redondee enteros: máximos hacia abajo, mínimos hacia arriba; prueba ambos vecinos.'],
         kind: 'budget', goal: ['Adjust items purchased so the total stays within the $60 budget.', 'Ajusta los artículos comprados para que el total quede dentro de los $60.'], hint: ['Each item costs $12. Stay at or under $60.', 'Cada artículo cuesta $12. Mantente en $60 o menos.'], params: { mode: 'ceiling', target: 60, fixed: 0, per: 12 },
         quiz: eqQuiz('inequality-word-problems', [
           ['"At most 10" means:', '«Como máximo 10» significa:', ['x > 10', 'x ≥ 10', 'x ≤ 10', 'x < 10'], 2, '"At most 10" allows 10 or anything smaller: x ≤ 10.', '«Como máximo 10» permite 10 o cualquier valor menor: x ≤ 10.'],

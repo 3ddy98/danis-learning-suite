@@ -1196,7 +1196,7 @@ export const U21: Unit = {
                 heading: L('Trap: keeping signs & r²', 'Trampa: conservar signos y r²'),
                 tone: 'bad',
                 steps: [
-                  { parts: ['(x − 2)² + (y + 1)²', '9'] },
+                  { parts: ['(x − 2)² + (y + 1)² = 9'] },
                   { parts: ['h = −2, k = 1'], badge: { tone: 'bad', text: L('Unflipped signs', 'Signos sin cambiar') } },
                   { parts: ['r', '9'], badge: { tone: 'bad', text: L('Forgot √', 'Olvidó √') } },
                 ],
@@ -1206,7 +1206,7 @@ export const U21: Unit = {
                 heading: L('Rule: opposite signs & √(r²)', 'Regla: signos opuestos y √(r²)'),
                 tone: 'good',
                 steps: [
-                  { parts: ['(x − 2)² + (y − (−1))²', '3²'] },
+                  { parts: ['(x − 2)² + (y − (−1))² = 3²'] },
                   { parts: ['h = 2, k = −1'], badge: { tone: 'good', text: L('Opposite signs', 'Signos opuestos') } },
                   { parts: ['r', '√9 = 3'], badge: { tone: 'good', text: L('Radius r = 3', 'Radio r = 3') } },
                 ],

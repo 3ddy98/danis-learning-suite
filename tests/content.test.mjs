@@ -82,17 +82,9 @@ test('all 87 SAT Math lessons (Steps 1–5) have concise teaching prose, inline 
   assert.equal(psda.length, 12)
   assert.equal(geoTrig.length, 12)
   assert.equal(lessons.length, 87)
-  // Every newly authored SAT Math expansion lesson (Units 13–21) also enforces 2 authored alts per worked-example step.
-  for (const l of [...advMath2, ...psda, ...geoTrig]) {
-    for (const [ei, ex] of (l.examples ?? []).entries()) {
-      for (const [si, st] of ex.steps.entries()) {
-        assert.equal(st.alts?.length, 2, `${l.id} ex${ei + 1} step ${si + 1}: expected 2 authored alts`)
-      }
-    }
-  }
   for (const l of lessons) {
     assert.ok(l.teach.length >= 3, `${l.id}: expected at least 3 teach paragraphs`)
-    assert.ok(l.visuals && l.visuals.length >= 1, `${l.id}: expected at least 1 inline visual`)
+    assert.ok(l.visuals && l.visuals.length >= 2, `${l.id}: expected at least 2 inline visuals`)
     for (const [vi, v] of l.visuals.entries()) {
       assert.ok(v.after >= 0 && v.after < l.teach.length, `${l.id}: visual after=${v.after} out of range`)
       if (v.graphic.kind === 'scene') {
@@ -100,13 +92,19 @@ test('all 87 SAT Math lessons (Steps 1–5) have concise teaching prose, inline 
         v.graphic.frames.forEach((fr, fi) => checkSceneFrame(fr.scene, `${l.id} visual ${vi} frame ${fi}`))
       }
     }
-    assert.ok(l.keyPoints && l.keyPoints.length >= 3, `${l.id}: expected at least 3 keyPoints`)
+    for (const [ei, ex] of (l.examples ?? []).entries()) {
+      for (const [si, st] of ex.steps.entries()) {
+        assert.equal(st.alts?.length, 2, `${l.id} ex${ei + 1} step ${si + 1}: expected 2 authored alts`)
+        if (st.op === 'both') assert.ok(st.focus, `${l.id} ex${ei + 1} step ${si + 1}: both step requires focus`)
+      }
+    }
+    assert.ok(l.keyPoints && l.keyPoints.length >= 4, `${l.id}: expected at least 4 keyPoints`)
     assert.ok(l.watchOut?.en && l.watchOut?.es, `${l.id}: missing watchOut`)
     for (const lang of ['en', 'es']) {
       const teachWords = l.teach.reduce((sum, p) => sum + wc(p[lang]), 0)
       const totalWords = teachWords + l.keyPoints.reduce((s, k) => s + wc(k.label[lang]) + wc(k.text[lang]), 0) + wc(l.watchOut[lang]) + wc(l.callout[lang])
-      assert.ok(teachWords >= 80, `${l.id} [${lang}]: teach too short (${teachWords} words)`)
-      assert.ok(totalWords >= 210, `${l.id} [${lang}]: total Learn content too short (${totalWords} words)`)
+      assert.ok(teachWords >= 165, `${l.id} [${lang}]: teach too short (${teachWords} words)`)
+      assert.ok(totalWords >= 280, `${l.id} [${lang}]: total Learn content too short (${totalWords} words)`)
       for (const kp of l.keyPoints) assert.ok(kp.label[lang].trim() && kp.text[lang].trim(), `${l.id} [${lang}]: blank keyPoint`)
       const visible = [
         ...l.teach.map(x => x[lang]),
@@ -157,6 +155,11 @@ test('mathify produces balanced TeX without bare currency delimiters, stray care
         ...l.keyPoints.flatMap(k => [k.label[lang], k.text[lang]]),
         l.watchOut[lang], l.callout[lang],
         ...(l.example ? [l.example.title[lang], l.example.answer[lang], ...l.example.steps.map(s => s[lang])] : []),
+        ...(l.examples ?? []).flatMap(ex => [
+          ex.title[lang], ex.start, ex.answer[lang],
+          ...(ex.check ? [ex.check.math, ...(ex.check.note ? [ex.check.note[lang]] : [])] : []),
+          ...ex.steps.flatMap(st => [st.do[lang], st.math, ...(st.alts ?? []).flatMap(a => [a.do[lang], a.why[lang]])]),
+        ]),
         ...l.quiz.flatMap(q => [q.prompt[lang], q.explanation[lang]]),
         ...(HISTORY[l.id] ? [HISTORY[l.id].title[lang], HISTORY[l.id].story[lang], HISTORY[l.id].wordOrigin.roots[lang], HISTORY[l.id].funFact[lang]] : []),
       ]

@@ -25,13 +25,19 @@ const GRAPH_INEQ: Lesson['examples'] = [
         op: 'graph', do: L('Mark −1 with a closed circle', 'Marca −1 con un círculo cerrado'), focus: '−1', math: 'x = −1',
         why: L('≥ means "greater than or equal to", so −1 itself is a solution: the circle is filled in.', '≥ significa «mayor o igual que», así que el propio −1 es solución: el círculo va relleno.'),
         scene: { ...NL5, points: [{ v: -1 }] },
-        alts: [{ do: L('Mark −1 with an open circle', 'Marca −1 con un círculo abierto'), why: L('An open circle leaves −1 out, but −1 ≥ −1 is true: the "or equal" part includes it.', 'Un círculo abierto deja fuera el −1, pero −1 ≥ −1 es verdadero: la parte «o igual» lo incluye.') }],
+        alts: [
+          { do: L('Mark −1 with an open circle', 'Marca −1 con un círculo abierto'), why: L('An open circle leaves −1 out, but −1 ≥ −1 is true: the "or equal" part includes it.', 'Un círculo abierto deja fuera el −1, pero −1 ≥ −1 es verdadero: la parte «o igual» lo incluye.') },
+          { do: L('Mark +1 with a closed circle', 'Marca +1 con un círculo cerrado'), why: L('The boundary in x ≥ −1 is negative: place the circle at −1, left of 0.', 'El límite en x ≥ −1 es negativo: coloca el círculo en −1, a la izquierda del 0.') },
+        ],
       },
       {
         op: 'graph', do: L('Shade to the right of −1', 'Sombrea a la derecha de −1'), math: 'x ≥ −1',
         why: L('Greater numbers lie to the right. Test 0: 0 ≥ −1 is true, and 0 is on the right.', 'Los números mayores están a la derecha. Prueba 0: 0 ≥ −1 es verdadero, y 0 está a la derecha.'),
         scene: { ...NL5, points: [{ v: -1 }], shade: [{ from: -1 }] },
-        alts: [{ do: L('Shade to the left of −1', 'Sombrea a la izquierda de −1'), why: L('Test −2, a number on the left: −2 ≥ −1 is false, so the left side holds no solutions.', 'Prueba −2, un número de la izquierda: −2 ≥ −1 es falso, así que a la izquierda no hay soluciones.') }],
+        alts: [
+          { do: L('Shade to the left of −1', 'Sombrea a la izquierda de −1'), why: L('Test −2, a number on the left: −2 ≥ −1 is false, so the left side holds no solutions.', 'Prueba −2, un número de la izquierda: −2 ≥ −1 es falso, así que a la izquierda no hay soluciones.') },
+          { do: L('Mark only −1 and do not shade', 'Marca solo −1 y no sombrees'), why: L('x ≥ −1 holds for every number greater than −1 too, not just −1 itself.', 'x ≥ −1 se cumple para todo número mayor que −1 también, no solo para el propio −1.') },
+        ],
       },
     ],
     check: { math: '0 ≥ −1', why: L('Test 0, a shaded number: 0 ≥ −1 is true. Every number from −1 upward works.', 'Prueba 0, un número sombreado: 0 ≥ −1 es verdadero. Sirve todo número de −1 hacia arriba.') },
@@ -46,13 +52,19 @@ const GRAPH_INEQ: Lesson['examples'] = [
         op: 'graph', do: L('Mark −2 with a closed circle', 'Marca −2 con un círculo cerrado'), focus: '−2', math: 'x = −2',
         why: L('≤ means "less than or equal to", so the endpoint −2 belongs to the answer.', '≤ significa «menor o igual que», así que el extremo −2 pertenece a la respuesta.'),
         scene: { ...NL5, points: [{ v: -2 }] },
-        alts: [{ do: L('Mark −2 with an open circle', 'Marca −2 con un círculo abierto'), why: L('Open circles are for < and >. Here −2 ≤ −2 is true, so −2 is included.', 'Los círculos abiertos son para < y >. Aquí −2 ≤ −2 es verdadero, así que −2 está incluido.') }],
+        alts: [
+          { do: L('Mark −2 with an open circle', 'Marca −2 con un círculo abierto'), why: L('Open circles are for < and >. Here −2 ≤ −2 is true, so −2 is included.', 'Los círculos abiertos son para < y >. Aquí −2 ≤ −2 es verdadero, así que −2 está incluido.') },
+          { do: L('Mark 2 with a closed circle', 'Marca 2 con un círculo cerrado'), why: L('The minus sign puts the boundary at −2, left of 0, not at 2.', 'El signo menos coloca el límite en −2, a la izquierda del 0, no en 2.') },
+        ],
       },
       {
         op: 'graph', do: L('Shade to the left of −2', 'Sombrea a la izquierda de −2'), math: 'x ≤ −2',
         why: L('Smaller numbers lie to the left: −3, −2.5 and −10 are all less than −2.', 'Los números menores están a la izquierda: −3, −2.5 y −10 son todos menores que −2.'),
         scene: { ...NL5, points: [{ v: -2 }], shade: [{ to: -2 }] },
-        alts: [{ do: L('Shade toward 0, to the right', 'Sombrea hacia el 0, a la derecha'), why: L('Test 0: 0 ≤ −2 is false, so 0 is not a solution. Here the shading runs away from 0.', 'Prueba 0: 0 ≤ −2 es falso, así que 0 no es solución. Aquí el sombreado se aleja del 0.') }],
+        alts: [
+          { do: L('Shade toward 0, to the right', 'Sombrea hacia el 0, a la derecha'), why: L('Test 0: 0 ≤ −2 is false, so 0 is not a solution. Here the shading runs away from 0.', 'Prueba 0: 0 ≤ −2 es falso, así que 0 no es solución. Aquí el sombreado se aleja del 0.') },
+          { do: L('Shade only between −2 and 0', 'Sombrea solo entre −2 y 0'), why: L('x ≤ −2 runs left without stopping, and numbers between −2 and 0 are greater than −2.', 'x ≤ −2 sigue hacia la izquierda sin parar, y los números entre −2 y 0 son mayores que −2.') },
+        ],
       },
     ],
     check: { math: '−3 ≤ −2', why: L('Test −3, a shaded number: −3 lies left of −2, so −3 ≤ −2 is true.', 'Prueba −3, un número sombreado: −3 está a la izquierda de −2, así que −3 ≤ −2 es verdadero.') },
@@ -76,7 +88,10 @@ const GRAPH_INEQ: Lesson['examples'] = [
         op: 'substitute', do: L('Test 55: put it in for s', 'Prueba 55: ponlo en lugar de s'), focus: 's', math: '55 > 50',
         why: L('55 ≤ 50 is false, because 55 is more than 50: 55 is not legal, and it sits outside the shading.', '55 ≤ 50 es falso, porque 55 es más que 50: 55 no es legal, y queda fuera del sombreado.'),
         scene: { ...SPEED, points: [{ v: 50 }, { v: 55, tone: 'bad', label: '55' }], shade: [{ to: 50 }] },
-        alts: [{ do: L('Call 55 legal: it is close to 50', 'Da 55 por legal: está cerca de 50'), why: L('Close does not count: the limit is a hard edge, and 55 ≤ 50 is false.', 'Estar cerca no cuenta: el límite es un borde fijo, y 55 ≤ 50 es falso.') }],
+        alts: [
+          { do: L('Call 55 legal: it is close to 50', 'Da 55 por legal: está cerca de 50'), why: L('Close does not count: the limit is a hard edge, and 55 ≤ 50 is false.', 'Estar cerca no cuenta: el límite es un borde fijo, y 55 ≤ 50 es falso.') },
+          { do: L('Say 50 is not legal either', 'Di que 50 tampoco es legal'), why: L('≤ includes equality: 50 ≤ 50 is true, so driving at 50 is legal, whereas 55 is over the limit.', '≤ incluye la igualdad: 50 ≤ 50 es verdadero, así que ir a 50 es legal, mientras que 55 pasa el límite.') },
+        ],
       },
     ],
     check: { math: '50 ≤ 50', why: L('Test the limit itself: 50 ≤ 50 is true, so 50 is legal, as the closed circle shows.', 'Prueba el propio límite: 50 ≤ 50 es verdadero, así que 50 es legal, como muestra el círculo cerrado.') },
@@ -110,7 +125,10 @@ const SOLVE_INEQ: Lesson['examples'] = [
       {
         op: 'evaluate', do: L('Simplify both sides', 'Simplifica ambos lados'), focus: '10/(−2)', math: 'x > −5',
         why: L('−2x ÷ (−2) = x, and a positive divided by a negative is negative: 10 ÷ (−2) = −5.', '−2x ÷ (−2) = x, y un positivo entre un negativo da negativo: 10 ÷ (−2) = −5.'),
-        alts: [{ do: L('Write x > 5', 'Escribe x > 5'), why: L('10 ÷ (−2) is negative: −5, not 5.', '10 ÷ (−2) es negativo: −5, no 5.') }],
+        alts: [
+          { do: L('Write x > 5', 'Escribe x > 5'), why: L('10 ÷ (−2) is negative: −5, not 5.', '10 ÷ (−2) es negativo: −5, no 5.') },
+          { do: L('Flip the sign a second time: x < −5', 'Invierte el signo una segunda vez: x < −5'), why: L('The sign already flipped when dividing by −2. Simplifying 10/(−2) = −5 keeps >.', 'El signo ya se invirtió al dividir entre −2. Simplificar 10/(−2) = −5 mantiene >.') },
+        ],
       },
     ],
     check: { math: '−2(0) < 10', why: L('Test 0, a number in x > −5, in the original: −2 × 0 = 0, and 0 < 10 is true.', 'Prueba 0, un número de x > −5, en la original: −2 × 0 = 0, y 0 < 10 es verdadero.') },
@@ -133,7 +151,10 @@ const SOLVE_INEQ: Lesson['examples'] = [
       {
         op: 'evaluate', do: L('Simplify both sides', 'Simplifica ambos lados'), focus: '12/(−3)', math: 'x ≤ −4',
         why: L('−3x ÷ (−3) = x and 12 ÷ (−3) = −4.', '−3x ÷ (−3) = x y 12 ÷ (−3) = −4.'),
-        alts: [{ do: L('Write x ≤ 4', 'Escribe x ≤ 4'), why: L('12 ÷ (−3) is negative: −4, not 4.', '12 ÷ (−3) es negativo: −4, no 4.') }],
+        alts: [
+          { do: L('Write x ≤ 4', 'Escribe x ≤ 4'), why: L('12 ÷ (−3) is negative: −4, not 4.', '12 ÷ (−3) es negativo: −4, no 4.') },
+          { do: L('Flip the sign back to ≥: x ≥ −4', 'Devuelve el signo a ≥: x ≥ −4'), why: L('Simplifying 12/(−3) = −4 does not divide by a negative again, so ≤ stays.', 'Simplificar 12/(−3) = −4 no divide otra vez entre un negativo, así que ≤ se queda.') },
+        ],
       },
     ],
     check: { math: '−3(−5) ≥ 12', why: L('Test −5, a number in x ≤ −4, in the original: −3 × (−5) = 15, and 15 ≥ 12 is true.', 'Prueba −5, un número de x ≤ −4, en la original: −3 × (−5) = 15, y 15 ≥ 12 es verdadero.') },
@@ -157,7 +178,10 @@ const SOLVE_INEQ: Lesson['examples'] = [
         op: 'both', do: L('Multiply both sides by 4', 'Multiplica ambos lados por 4'), sym: '×4', focus: 'x/4', math: 'x > 12',
         why: L('x/4 is a quarter of x, and four quarters make x. 4 is positive, so the direction stays.', 'x/4 es un cuarto de x, y cuatro cuartos forman x. 4 es positivo, así que la dirección se mantiene.'),
         scene: { ...NLQ, points: [{ v: 12, open: true }], shade: [{ from: 12 }], hops: [{ from: 3, to: 12, label: '×4' }] },
-        alts: [{ do: L('Divide both sides by 4', 'Divide ambos lados entre 4'), why: L('x is already divided by 4; dividing again gives x/16 > 3/4. Undo ÷ with ×.', 'x ya está dividida entre 4; dividir otra vez da x/16 > 3/4. Deshaz ÷ con ×.') }],
+        alts: [
+          { do: L('Divide both sides by 4', 'Divide ambos lados entre 4'), why: L('x is already divided by 4; dividing again gives x/16 > 3/4. Undo ÷ with ×.', 'x ya está dividida entre 4; dividir otra vez da x/16 > 3/4. Deshaz ÷ con ×.') },
+          { do: L('Multiply by 4 and flip the sign: x < 12', 'Multiplica por 4 e invierte el signo: x < 12'), why: L('4 is positive, so multiplying keeps the order of the number line and > stays.', '4 es positivo, así que multiplicar mantiene el orden de la recta y > se queda.') },
+        ],
       },
     ],
     check: { math: '16/4 − 1 > 2', why: L('Test 16, a number in x > 12: 16 ÷ 4 − 1 = 3, and 3 > 2 is true.', 'Prueba 16, un número de x > 12: 16 ÷ 4 − 1 = 3, y 3 > 2 es verdadero.') },
@@ -217,7 +241,10 @@ const COMPOUND: Lesson['examples'] = [
         op: 'both', do: L('Divide all three parts by 2', 'Divide las tres partes entre 2'), sym: '÷2', focus: '2x', math: '−2 ≤ x < 2',
         why: L('2 is positive, so both signs stay: −4 ÷ 2 = −2 and 4 ÷ 2 = 2.', '2 es positivo, así que ambos signos se quedan: −4 ÷ 2 = −2 y 4 ÷ 2 = 2.'),
         scene: { ...NLC, points: [{ v: -2 }, { v: 2, open: true }], shade: [{ from: -2, to: 2 }], hops: [{ from: -4, to: -2, label: '÷2' }, { from: 4, to: 2, label: '÷2' }] },
-        alts: [{ do: L('Divide by 2 and flip both signs', 'Divide entre 2 e invierte ambos signos'), why: L('Flip only for a negative divisor. 2 is positive, so ≤ and < stay.', 'Solo se invierte con un divisor negativo. 2 es positivo, así que ≤ y < se quedan.') }],
+        alts: [
+          { do: L('Divide by 2 and flip both signs', 'Divide entre 2 e invierte ambos signos'), why: L('Flip only for a negative divisor. 2 is positive, so ≤ and < stay.', 'Solo se invierte con un divisor negativo. 2 es positivo, así que ≤ y < se quedan.') },
+          { do: L('Divide only the middle by 2: −4 ≤ x < 4', 'Divide solo el centro entre 2: −4 ≤ x < 4'), why: L('Both endpoints must be divided by 2 too, or the interval stretches twice as wide as it should.', 'Ambos extremos también deben dividirse entre 2, o el intervalo queda el doble de ancho.') },
+        ],
       },
     ],
     check: { math: '−1 ≤ 2(0) + 3 < 7', why: L('Test 0, a shaded number: 2 × 0 + 3 = 3, and −1 ≤ 3 < 7 holds at both ends.', 'Prueba 0, un número sombreado: 2 × 0 + 3 = 3, y −1 ≤ 3 < 7 se cumple en ambos extremos.') },
@@ -232,12 +259,18 @@ const COMPOUND: Lesson['examples'] = [
         op: 'both', do: L('Subtract 4 from all three parts', 'Resta 4 en las tres partes'), sym: '−4', focus: '+ 4', math: '−4 < x ≤ 5',
         why: L('One x sits in the middle. Taking 4 off it, and off both ends, keeps all three parts in step.', 'Una x está en el centro. Quitarle 4, y también a ambos extremos, mantiene las tres partes a la par.'),
         scene: { ...NLC2, points: [{ v: -4, open: true }, { v: 5 }], shade: [{ from: -4, to: 5 }], hops: [{ from: 0, to: -4, label: '−4' }, { from: 9, to: 5, label: '−4' }] },
-        alts: [{ do: L('Subtract 4 from the middle only', 'Resta 4 solo en el centro'), why: L('That gives 0 < x ≤ 9, a different interval: 9 would count, but 9 + 4 = 13 is more than 9.', 'Eso da 0 < x ≤ 9, otro intervalo: el 9 contaría, pero 9 + 4 = 13 es más que 9.') }],
+        alts: [
+          { do: L('Subtract 4 from the middle only', 'Resta 4 solo en el centro'), why: L('That gives 0 < x ≤ 9, a different interval: 9 would count, but 9 + 4 = 13 is more than 9.', 'Eso da 0 < x ≤ 9, otro intervalo: el 9 contaría, pero 9 + 4 = 13 es más que 9.') },
+          { do: L('Add 4 to all three parts', 'Suma 4 en las tres partes'), why: L('That gives 4 < x + 8 ≤ 13: adding 4 makes + 4 bigger instead of undoing it.', 'Eso da 4 < x + 8 ≤ 13: sumar 4 agranda el + 4 en vez de deshacerlo.') },
+        ],
       },
       {
         op: 'rewrite', do: L('Read it as two conditions that hold together', 'Léelo como dos condiciones que se cumplen a la vez'), focus: '−4 < x ≤ 5', math: 'x > −4, x ≤ 5',
         why: L('−4 < x ≤ 5 means x > −4 and x ≤ 5 at once. Each end has its own symbol: open at −4, closed at 5.', '−4 < x ≤ 5 significa x > −4 y x ≤ 5 a la vez. Cada extremo tiene su símbolo: abierto en −4, cerrado en 5.'),
-        alts: [{ do: L('Close the circle at −4 too', 'Cierra también el círculo en −4'), why: L('−4 < x is strict: −4 < −4 is false, so −4 is left out. Only the 5 end has ≤.', '−4 < x es estricta: −4 < −4 es falso, así que −4 queda fuera. Solo el extremo 5 lleva ≤.') }],
+        alts: [
+          { do: L('Close the circle at −4 too', 'Cierra también el círculo en −4'), why: L('−4 < x is strict: −4 < −4 is false, so −4 is left out. Only the 5 end has ≤.', '−4 < x es estricta: −4 < −4 es falso, así que −4 queda fuera. Solo el extremo 5 lleva ≤.') },
+          { do: L('Write x < −4 and x ≤ 5', 'Escribe x < −4 y x ≤ 5'), why: L('−4 < x means −4 is smaller than x, so x is greater than −4: x > −4, not x < −4.', '−4 < x significa que −4 es menor que x, así que x es mayor que −4: x > −4, no x < −4.') },
+        ],
       },
     ],
     check: { math: '0 < 1 + 4 ≤ 9', why: L('Test 1, a shaded number: 1 + 4 = 5, and 0 < 5 ≤ 9 holds at both ends.', 'Prueba 1, un número sombreado: 1 + 4 = 5, y 0 < 5 ≤ 9 se cumple en ambos extremos.') },
@@ -251,13 +284,19 @@ const COMPOUND: Lesson['examples'] = [
       {
         op: 'rewrite', do: L('Split it into its two ends', 'Sepáralo en sus dos extremos'), focus: '70 ≤ G ≤ 99', math: 'G ≥ 70, G ≤ 99',
         why: L('70 ≤ G ≤ 99 means both at once: at least 70 and at most 99.', '70 ≤ G ≤ 99 significa ambas cosas a la vez: al menos 70 y como máximo 99.'),
-        alts: [{ do: L('Read it as G ≥ 70 or G ≤ 99', 'Léelo como G ≥ 70 o G ≤ 99'), why: L('With "or", every reading passes one end or the other, even 500. A range needs both ends at once.', 'Con «o», toda lectura cumple un extremo o el otro, incluso 500. Un rango necesita ambos extremos a la vez.') }],
+        alts: [
+          { do: L('Read it as G ≥ 70 or G ≤ 99', 'Léelo como G ≥ 70 o G ≤ 99'), why: L('With "or", every reading passes one end or the other, even 500. A range needs both ends at once.', 'Con «o», toda lectura cumple un extremo o el otro, incluso 500. Un rango necesita ambos extremos a la vez.') },
+          { do: L('Write G ≤ 70 and G ≤ 99', 'Escribe G ≤ 70 y G ≤ 99'), why: L('70 ≤ G puts 70 on the low side of G, which reads as G ≥ 70, not G ≤ 70.', '70 ≤ G pone el 70 en el lado bajo de G, lo que se lee como G ≥ 70, no G ≤ 70.') },
+        ],
       },
       {
         op: 'substitute', do: L('Test G = 105 at both ends', 'Prueba G = 105 en ambos extremos'), math: '105 ≥ 70, 105 > 99',
         why: L('105 passes the lower end but fails the upper one, because 105 ≤ 99 is false. Failing either end puts a value outside.', '105 cumple el extremo inferior pero no el superior, porque 105 ≤ 99 es falso. Fallar cualquiera de los extremos deja el valor fuera.'),
         scene: { ...GLUCOSE, points: [{ v: 70 }, { v: 99 }, { v: 105, tone: 'bad', label: '105' }], shade: [{ from: 70, to: 99 }] },
-        alts: [{ do: L('Test only the lower end: 105 ≥ 70, so it is normal', 'Prueba solo el extremo inferior: 105 ≥ 70, así que es normal'), why: L('Both ends must hold. 105 ≤ 99 is false, so 105 is outside the range.', 'Deben cumplirse ambos extremos. 105 ≤ 99 es falso, así que 105 queda fuera del rango.') }],
+        alts: [
+          { do: L('Test only the lower end: 105 ≥ 70, so it is normal', 'Prueba solo el extremo inferior: 105 ≥ 70, así que es normal'), why: L('Both ends must hold. 105 ≤ 99 is false, so 105 is outside the range.', 'Deben cumplirse ambos extremos. 105 ≤ 99 es falso, así que 105 queda fuera del rango.') },
+          { do: L('Call 105 inside the range because it is near 99', 'Di que 105 está dentro del rango porque está cerca de 99'), why: L('99 is the strict top of 70 ≤ G ≤ 99, so any value above 99 fails G ≤ 99.', '99 es el tope exacto de 70 ≤ G ≤ 99, así que cualquier valor mayor que 99 no cumple G ≤ 99.') },
+        ],
       },
     ],
     check: { math: '105 − 99 = 6', why: L('105 is 6 above the top of the range, outside the shading on the right.', '105 está 6 por encima del tope del rango, fuera del sombreado por la derecha.') },
@@ -308,13 +347,19 @@ const WORD_INEQ: Lesson['examples'] = [
       {
         op: 'rewrite', do: L('Translate "at most $90": 15t ≤ 90', 'Traduce «como máximo $90»: 15t ≤ 90'), focus: '?', math: '15t ≤ 90',
         why: L('t is the number of tickets and 15t their cost. "At most" lets the cost reach 90 but never pass it.', 't es el número de entradas y 15t su costo. «Como máximo» deja que el costo llegue a 90 pero nunca lo pase.'),
-        alts: [{ do: L('Write 15t < 90', 'Escribe 15t < 90'), why: L('"At most" includes $90 itself: spending exactly $90 is allowed, so use ≤.', '«Como máximo» incluye los propios $90: gastar justo $90 está permitido, así que usa ≤.') }],
+        alts: [
+          { do: L('Write 15t < 90', 'Escribe 15t < 90'), why: L('"At most" includes $90 itself: spending exactly $90 is allowed, so use ≤.', '«Como máximo» incluye los propios $90: gastar justo $90 está permitido, así que usa ≤.') },
+          { do: L('Write 15t ≥ 90', 'Escribe 15t ≥ 90'), why: L('≥ means spending $90 or more. "At most $90" is a ceiling, so use ≤.', '≥ significa gastar $90 o más. «Como máximo $90» es un techo, así que usa ≤.') },
+        ],
       },
       {
         op: 'both', do: L('Divide both sides by 15', 'Divide ambos lados entre 15'), sym: '÷15', focus: '15t', math: 't ≤ 6',
         why: L('15 is positive, so the sign stays: 90 ÷ 15 = 6.', '15 es positivo, así que el signo se queda: 90 ÷ 15 = 6.'),
         scene: { kind: 'bar', bars: [{ parts: blocks(7, 15) }], limit: CAP90, label: L('Six $15 blocks reach the $90 line exactly; a 7th would cross it.', 'Seis bloques de $15 llegan justo a la línea de $90; un 7.º la cruzaría.') },
-        alts: [{ do: L('Multiply both sides by 15', 'Multiplica ambos lados por 15'), why: L('That gives 225t ≤ 1350, further from t on its own. Undo × 15 with ÷ 15.', 'Eso da 225t ≤ 1350, más lejos de t sola. Deshaz × 15 con ÷ 15.') }],
+        alts: [
+          { do: L('Multiply both sides by 15', 'Multiplica ambos lados por 15'), why: L('That gives 225t ≤ 1350, further from t on its own. Undo × 15 with ÷ 15.', 'Eso da 225t ≤ 1350, más lejos de t sola. Deshaz × 15 con ÷ 15.') },
+          { do: L('Subtract 15 from both sides', 'Resta 15 en ambos lados'), why: L('15t is 15 times t, not t + 15: subtracting 15 leaves 15t − 15 ≤ 75 instead of isolating t.', '15t es 15 por t, no t + 15: restar 15 deja 15t − 15 ≤ 75 en vez de despejar t.') },
+        ],
       },
     ],
     check: { math: '15(6) = 90 ≤ 90', why: L('6 tickets cost exactly $90, so they fit; a 7th would make $105.', '6 entradas cuestan justo $90, así que caben; una 7.ª haría $105.') },
@@ -328,18 +373,27 @@ const WORD_INEQ: Lesson['examples'] = [
       {
         op: 'rewrite', do: L('Translate "at least $500": 40w ≥ 500', 'Traduce «al menos $500»: 40w ≥ 500'), focus: '?', math: '40w ≥ 500',
         why: L('"At least" points the other way: the savings must reach 500 or go past it.', '«Al menos» apunta al otro lado: el ahorro debe llegar a 500 o pasarlo.'),
-        alts: [{ do: L('Write 40w ≤ 500', 'Escribe 40w ≤ 500'), why: L('≤ is "at most": it caps the savings instead of reaching the goal.', '≤ es «como máximo»: pone un tope al ahorro en vez de alcanzar la meta.') }],
+        alts: [
+          { do: L('Write 40w ≤ 500', 'Escribe 40w ≤ 500'), why: L('≤ is "at most": it caps the savings instead of reaching the goal.', '≤ es «como máximo»: pone un tope al ahorro en vez de alcanzar la meta.') },
+          { do: L('Write 40w > 500', 'Escribe 40w > 500'), why: L('> leaves out saving exactly $500. "At least" includes the $500 goal itself, so use ≥.', '> deja fuera ahorrar exactamente $500. «Al menos» incluye la propia meta de $500, así que usa ≥.') },
+        ],
       },
       {
         op: 'both', do: L('Divide both sides by 40', 'Divide ambos lados entre 40'), sym: '÷40', focus: '40w', math: 'w ≥ 12.5',
         why: L('40 is positive, so the sign stays: 500 ÷ 40 = 12.5.', '40 es positivo, así que el signo se queda: 500 ÷ 40 = 12.5.'),
-        alts: [{ do: L('Divide by 40 and flip the sign', 'Divide entre 40 e invierte el signo'), why: L('40 is positive, so there is no flip: the weeks must be 12.5 or more.', '40 es positivo, así que no se invierte: las semanas deben ser 12.5 o más.') }],
+        alts: [
+          { do: L('Divide by 40 and flip the sign', 'Divide entre 40 e invierte el signo'), why: L('40 is positive, so there is no flip: the weeks must be 12.5 or more.', '40 es positivo, así que no se invierte: las semanas deben ser 12.5 o más.') },
+          { do: L('Subtract 40 from both sides', 'Resta 40 en ambos lados'), why: L('40w is 40 times w: dividing by 40 counts how many $40 weeks reach $500.', '40w es 40 por w: dividir entre 40 cuenta cuántas semanas de $40 llegan a $500.') },
+        ],
       },
       {
         op: 'rewrite', do: L('Round up to whole weeks', 'Redondea hacia arriba a semanas enteras'), focus: '12.5', math: 'w ≥ 13',
         why: L('Only whole weeks count, and 12 is less than 12.5. For a minimum, round up: the first whole number that works is 13.', 'Solo cuentan semanas enteras, y 12 es menos que 12.5. Para un mínimo, redondea hacia arriba: el primer entero que sirve es 13.'),
         scene: { kind: 'bar', bars: [{ label: L('12 weeks', '12 semanas'), parts: [{ label: '480', size: 480, tone: 'accent' }] }, { label: L('13 weeks', '13 semanas'), parts: [{ label: '520', size: 520, tone: 'accent' }] }], total: GOAL500, label: L('12 weeks save $480, short of the goal; 13 weeks save $520, past it.', '12 semanas ahorran $480, por debajo de la meta; 13 semanas ahorran $520, por encima.') },
-        alts: [{ do: L('Round down to 12 weeks', 'Redondea hacia abajo a 12 semanas'), why: L('12 weeks save only 40 × 12 = $480, short of $500. For a minimum, round up.', '12 semanas ahorran solo 40 × 12 = $480, menos de $500. Para un mínimo, redondea hacia arriba.') }],
+        alts: [
+          { do: L('Round down to 12 weeks', 'Redondea hacia abajo a 12 semanas'), why: L('12 weeks save only 40 × 12 = $480, short of $500. For a minimum, round up.', '12 semanas ahorran solo 40 × 12 = $480, menos de $500. Para un mínimo, redondea hacia arriba.') },
+          { do: L('Leave the answer as 12.5 weeks', 'Deja la respuesta en 12.5 semanas'), why: L('You add $40 once each week, so only whole weeks count: after 12 weeks you have $480 and reach $500 at week 13.', 'Añades $40 una vez por semana, así que solo cuentan semanas enteras: tras 12 semanas tienes $480 y llegas a $500 en la semana 13.') },
+        ],
       },
     ],
     check: { math: '40(13) = 520 ≥ 500', why: L('13 weeks save $520, which reaches the goal; 12 weeks would save only $480.', '13 semanas ahorran $520, que alcanza la meta; 12 semanas ahorrarían solo $480.') },
@@ -372,7 +426,10 @@ const COORD: Lesson['examples'] = [
         op: 'graph', do: L('Then go up 4 and mark the point', 'Luego sube 4 y marca el punto'), math: '(−2, 4)',
         why: L('y = 4 is positive, so go up 4 from x = −2.', 'y = 4 es positivo, así que sube 4 desde x = −2.'),
         scene: { ...GRID, walk: { x: -2, y: 4 }, points: [{ x: -2, y: 4, label: '(−2, 4)' }] },
-        alts: [{ do: L('Go down 4', 'Baja 4'), why: L('4 is positive, and positive y goes up. Down 4 would land on (−2, −4).', '4 es positivo, y la y positiva sube. Bajar 4 llevaría a (−2, −4).') }],
+        alts: [
+          { do: L('Go down 4', 'Baja 4'), why: L('4 is positive, and positive y goes up. Down 4 would land on (−2, −4).', '4 es positivo, y la y positiva sube. Bajar 4 llevaría a (−2, −4).') },
+          { do: L('Go right 4 instead', 'Avanza 4 a la derecha en su lugar'), why: L('The second coordinate is y, which moves vertically. Going right 4 would land on (2, 0).', 'La segunda coordenada es y, que se mueve en vertical. Avanzar 4 a la derecha llevaría a (2, 0).') },
+        ],
       },
     ],
     check: { math: '−2 < 0, 4 > 0', why: L('x is negative and y positive: left of the y-axis and above the x-axis, in quadrant II, the top-left. That is where the point sits.', 'x es negativa e y positiva: a la izquierda del eje y y por encima del eje x, en el cuadrante II, arriba a la izquierda. Ahí está el punto.') },
@@ -387,13 +444,19 @@ const COORD: Lesson['examples'] = [
         op: 'graph', do: L('Walk along x: right 4', 'Avanza en x: 4 a la derecha'), focus: 'x = 4', math: '(4, 0)',
         why: L('Every point starts from the origin, and x always goes first: positive 4 moves right.', 'Todo punto parte del origen, y x siempre va primero: 4 positivo mueve a la derecha.'),
         scene: { ...GRID, walk: { x: 4, y: 0 } },
-        alts: [{ do: L('Walk left 3 along x', 'Avanza 3 a la izquierda en x'), why: L('That uses the second number as x and heads for (−3, 4). In (4, −3) the first number, 4, is x.', 'Eso usa el segundo número como x y lleva a (−3, 4). En (4, −3) el primer número, 4, es x.') }],
+        alts: [
+          { do: L('Walk left 3 along x', 'Avanza 3 a la izquierda en x'), why: L('That uses the second number as x and heads for (−3, 4). In (4, −3) the first number, 4, is x.', 'Eso usa el segundo número como x y lleva a (−3, 4). En (4, −3) el primer número, 4, es x.') },
+          { do: L('Walk left 4 along x', 'Avanza 4 a la izquierda en x'), why: L('4 is positive, and positive x moves right from the origin, not left.', '4 es positivo, y la x positiva avanza a la derecha desde el origen, no a la izquierda.') },
+        ],
       },
       {
         op: 'graph', do: L('Then go down 3 and mark the point', 'Luego baja 3 y marca el punto'), math: '(4, −3)',
         why: L('Negative y moves down: 3 below the x-axis.', 'La y negativa mueve hacia abajo: 3 por debajo del eje x.'),
         scene: { ...GRID, walk: { x: 4, y: -3 }, points: [{ x: 4, y: -3, label: '(4, −3)' }] },
-        alts: [{ do: L('Go up 3', 'Sube 3'), why: L('−3 is negative, and negative y goes down. Up 3 would land on (4, 3).', '−3 es negativo, y la y negativa baja. Subir 3 llevaría a (4, 3).') }],
+        alts: [
+          { do: L('Go up 3', 'Sube 3'), why: L('−3 is negative, and negative y goes down. Up 3 would land on (4, 3).', '−3 es negativo, y la y negativa baja. Subir 3 llevaría a (4, 3).') },
+          { do: L('Go left 3 along the x-axis', 'Avanza 3 a la izquierda por el eje x'), why: L('y = −3 is a vertical move, down 3 from (4, 0). Moving left stays on the x-axis at (1, 0).', 'y = −3 es un movimiento vertical, 3 hacia abajo desde (4, 0). Moverse a la izquierda sigue en el eje x en (1, 0).') },
+        ],
       },
     ],
     check: { math: '4 > 0, −3 < 0', why: L('x is positive and y negative: right of the y-axis and below the x-axis, in quadrant IV, the bottom-right.', 'x es positiva e y negativa: a la derecha del eje y y por debajo del eje x, en el cuadrante IV, abajo a la derecha.') },
@@ -417,13 +480,19 @@ const COORD: Lesson['examples'] = [
         op: 'graph', do: L('Read y: count up or down', 'Lee y: cuenta hacia arriba o hacia abajo'), math: 'x = −3, y = 1',
         why: L('The point is 1 unit above the x-axis, and up is positive.', 'El punto está 1 unidad por encima del eje x, y arriba es positivo.'),
         scene: { ...GRID, points: [{ x: -3, y: 1 }], walk: { x: -3, y: 1 } },
-        alts: [{ do: L('Read y = −1', 'Lee y = −1'), why: L('The point is above the x-axis, so y is positive: 1.', 'El punto está por encima del eje x, así que y es positiva: 1.') }],
+        alts: [
+          { do: L('Read y = −1', 'Lee y = −1'), why: L('The point is above the x-axis, so y is positive: 1.', 'El punto está por encima del eje x, así que y es positiva: 1.') },
+          { do: L('Read y = −3', 'Lee y = −3'), why: L('−3 is how far left the point sits, which is x. Its height above the x-axis is y = 1.', '−3 es cuánto está a la izquierda el punto, que es x. Su altura sobre el eje x es y = 1.') },
+        ],
       },
       {
         op: 'rewrite', do: L('Write the pair in order (x, y)', 'Escribe el par en orden (x, y)'), focus: 'x = −3, y = 1', math: '(−3, 1)',
         why: L('The order is part of the meaning: x first, then y.', 'El orden es parte del significado: primero x, luego y.'),
         scene: { ...GRID, points: [{ x: -3, y: 1, label: '(−3, 1)' }], walk: { x: -3, y: 1 } },
-        alts: [{ do: L('Write (1, −3)', 'Escribe (1, −3)'), why: L('(1, −3) is 1 right and 3 down, a point in quadrant IV. x comes first.', '(1, −3) está 1 a la derecha y 3 abajo, un punto del cuadrante IV. x va primero.') }],
+        alts: [
+          { do: L('Write (1, −3)', 'Escribe (1, −3)'), why: L('(1, −3) is 1 right and 3 down, a point in quadrant IV. x comes first.', '(1, −3) está 1 a la derecha y 3 abajo, un punto del cuadrante IV. x va primero.') },
+          { do: L('Write (3, 1)', 'Escribe (3, 1)'), why: L('Dropping the minus moves the point into quadrant I. Left of the y-axis keeps x = −3.', 'Quitar el signo menos mueve el punto al cuadrante I. A la izquierda del eje y se conserva x = −3.') },
+        ],
       },
     ],
     check: { math: '−3 < 0, 1 > 0', why: L('x is negative and y positive: quadrant II, the top-left, which is where the point sits.', 'x es negativa e y positiva: cuadrante II, arriba a la izquierda, que es donde está el punto.') },
@@ -457,13 +526,19 @@ const SLOPE: Lesson['examples'] = [
         op: 'evaluate', do: L('Subtract top and bottom', 'Resta arriba y abajo'), focus: '(6 − 2)/(3 − 1)', math: 'm = 4/2',
         why: L('From (1, 2) to (3, 6) the line rises 4 while it runs 2.', 'De (1, 2) a (3, 6) la recta sube 4 mientras avanza 2.'),
         scene: { ...S1, points: [P(1, 2), P(3, 6)], stairs: { x: 1, y: 2, run: 2, rise: 4 } },
-        alts: [{ do: L('Stop at the rise: m = 4', 'Quédate con la subida: m = 4'), why: L('4 is only the rise. Slope divides it by the run, 2.', '4 es solo la subida. La pendiente la divide entre el avance, 2.') }],
+        alts: [
+          { do: L('Stop at the rise: m = 4', 'Quédate con la subida: m = 4'), why: L('4 is only the rise. Slope divides it by the run, 2.', '4 es solo la subida. La pendiente la divide entre el avance, 2.') },
+          { do: L('Add instead of subtracting: m = 8/4', 'Suma en lugar de restar: m = 8/4'), why: L('Slope measures change by subtracting coordinates: (6 − 2)/(3 − 1) = 4/2, not (6 + 2)/(3 + 1).', 'La pendiente mide el cambio restando coordenadas: (6 − 2)/(3 − 1) = 4/2, no (6 + 2)/(3 + 1).') },
+        ],
       },
       {
         op: 'evaluate', do: L('Simplify the fraction', 'Simplifica la fracción'), focus: '4/2', math: 'm = 2',
         why: L('4/2 = 2: for every 1 step to the right, the line rises 2.', '4/2 = 2: por cada paso de 1 a la derecha, la recta sube 2.'),
         scene: { ...S1, fns: [{ f: line(2, 0), label: 'm = 2' }], points: [P(1, 2), P(3, 6)], stairs: { x: 1, y: 2, run: 1, rise: 2, count: 2 } },
-        alts: [{ do: L('Simplify 4/2 to 1/2', 'Simplifica 4/2 a 1/2'), why: L('4 ÷ 2 = 2. 1/2 would be 2 ÷ 4, run over rise.', '4 ÷ 2 = 2. 1/2 sería 2 ÷ 4, avance entre subida.') }],
+        alts: [
+          { do: L('Simplify 4/2 to 1/2', 'Simplifica 4/2 a 1/2'), why: L('4 ÷ 2 = 2. 1/2 would be 2 ÷ 4, run over rise.', '4 ÷ 2 = 2. 1/2 sería 2 ÷ 4, avance entre subida.') },
+          { do: L('Multiply instead: 4 × 2 = 8', 'Multiplica en su lugar: 4 × 2 = 8'), why: L('A fraction bar means division, rise divided by run: 4 ÷ 2 = 2, not 4 × 2.', 'La barra de fracción significa división, subida entre avance: 4 ÷ 2 = 2, no 4 × 2.') },
+        ],
       },
     ],
     check: { math: '2 + 2 × 2 = 6', why: L('From (1, 2), two steps of up 2 for each 1 to the right reach y = 6 at x = 3: the slope fits both points.', 'Desde (1, 2), dos pasos de subir 2 por cada 1 a la derecha llegan a y = 6 en x = 3: la pendiente encaja con ambos puntos.') },
@@ -477,18 +552,27 @@ const SLOPE: Lesson['examples'] = [
       {
         op: 'rewrite', do: L('Write the slope formula', 'Escribe la fórmula de la pendiente'), math: 'm = (y₂ − y₁)/(x₂ − x₁)',
         why: L('Rise over run, read off two points: the change in y over the change in x.', 'Subida entre avance, leída de dos puntos: el cambio en y entre el cambio en x.'),
-        alts: [{ do: L('Write m = (x₂ − x₁)/(y₂ − y₁)', 'Escribe m = (x₂ − x₁)/(y₂ − y₁)'), why: L('That is run over rise, upside down. The change in y goes on top.', 'Eso es avance entre subida, al revés. El cambio en y va arriba.') }],
+        alts: [
+          { do: L('Write m = (x₂ − x₁)/(y₂ − y₁)', 'Escribe m = (x₂ − x₁)/(y₂ − y₁)'), why: L('That is run over rise, upside down. The change in y goes on top.', 'Eso es avance entre subida, al revés. El cambio en y va arriba.') },
+          { do: L('Write m = (y₂ + y₁)/(x₂ + x₁)', 'Escribe m = (y₂ + y₁)/(x₂ + x₁)'), why: L('Slope uses the change between points, so you subtract the coordinates rather than adding them.', 'La pendiente usa el cambio entre los puntos, así que restas las coordenadas en lugar de sumarlas.') },
+        ],
       },
       {
         op: 'substitute', do: L('Substitute in the same order', 'Sustituye en el mismo orden'), focus: '(y₂ − y₁)/(x₂ − x₁)', math: 'm = (7 − 1)/(2 − 0)',
         why: L('(2, 7) is point 2 and (0, 1) is point 1, on top and below alike.', '(2, 7) es el punto 2 y (0, 1) el punto 1, igual arriba que abajo.'),
-        alts: [{ do: L('Write m = (7 − 1)/(0 − 2)', 'Escribe m = (7 − 1)/(0 − 2)'), why: L('Top and bottom must walk the same direction. Mixing them gives −3, a falling line, but this line rises.', 'Arriba y abajo deben ir en la misma dirección. Mezclarlos da −3, una recta que baja, pero esta recta sube.') }],
+        alts: [
+          { do: L('Write m = (7 − 1)/(0 − 2)', 'Escribe m = (7 − 1)/(0 − 2)'), why: L('Top and bottom must walk the same direction. Mixing them gives −3, a falling line, but this line rises.', 'Arriba y abajo deben ir en la misma dirección. Mezclarlos da −3, una recta que baja, pero esta recta sube.') },
+          { do: L('Subtract x from y in each point: (7 − 2)/(1 − 0)', 'Resta x de y en cada punto: (7 − 2)/(1 − 0)'), why: L('Keep y-values together on top and x-values together below: (7 − 1)/(2 − 0).', 'Mantén los valores de y juntos arriba y los de x juntos abajo: (7 − 1)/(2 − 0).') },
+        ],
       },
       {
         op: 'evaluate', do: L('Simplify', 'Simplifica'), focus: '(7 − 1)/(2 − 0)', math: 'm = 6/2 = 3',
         why: L('Up 6 over 2 across: each step to the right climbs 3.', 'Sube 6 en 2 de avance: cada paso a la derecha sube 3.'),
         scene: { ...S2, fns: [{ f: line(3, 1), label: 'm = 3' }], points: [P(0, 1), P(2, 7)], stairs: { x: 0, y: 1, run: 1, rise: 3, count: 2 } },
-        alts: [{ do: L('Stop at the rise: m = 6', 'Quédate con la subida: m = 6'), why: L('x moves 2, not 1, so divide the rise by the run: 6/2 = 3.', 'x avanza 2, no 1, así que divide la subida entre el avance: 6/2 = 3.') }],
+        alts: [
+          { do: L('Stop at the rise: m = 6', 'Quédate con la subida: m = 6'), why: L('x moves 2, not 1, so divide the rise by the run: 6/2 = 3.', 'x avanza 2, no 1, así que divide la subida entre el avance: 6/2 = 3.') },
+          { do: L('Invert the fraction: m = 2/6 = 1/3', 'Invierte la fracción: m = 2/6 = 1/3'), why: L('6 is the rise on top and 2 is the run below, so 6/2 = 3, not 1/3.', '6 es la subida arriba y 2 es el avance abajo, así que 6/2 = 3, no 1/3.') },
+        ],
       },
     ],
     check: { math: '1 + 3 × 2 = 7', why: L('From (0, 1), two steps of up 3 for each 1 to the right reach (2, 7).', 'Desde (0, 1), dos pasos de subir 3 por cada 1 a la derecha llegan a (2, 7).') },
@@ -502,13 +586,19 @@ const SLOPE: Lesson['examples'] = [
       {
         op: 'substitute', do: L('Put both points into the slope formula', 'Sustituye ambos puntos en la fórmula de la pendiente'), math: 'm = (0 − 6)/(3 − 0)',
         why: L('y shrinks from 6 to 0 while x grows from 0 to 3: point 2 minus point 1, top and bottom.', 'y baja de 6 a 0 mientras x crece de 0 a 3: punto 2 menos punto 1, arriba y abajo.'),
-        alts: [{ do: L('Drop the minus: m = (6 − 0)/(3 − 0)', 'Quita el menos: m = (6 − 0)/(3 − 0)'), why: L('That subtracts in opposite orders, 6 − 0 on top but 3 − 0 below. The line falls, so the rise is 0 − 6 = −6.', 'Eso resta en órdenes opuestos: 6 − 0 arriba pero 3 − 0 abajo. La recta baja, así que la subida es 0 − 6 = −6.') }],
+        alts: [
+          { do: L('Drop the minus: m = (6 − 0)/(3 − 0)', 'Quita el menos: m = (6 − 0)/(3 − 0)'), why: L('That subtracts in opposite orders, 6 − 0 on top but 3 − 0 below. The line falls, so the rise is 0 − 6 = −6.', 'Eso resta en órdenes opuestos: 6 − 0 arriba pero 3 − 0 abajo. La recta baja, así que la subida es 0 − 6 = −6.') },
+          { do: L('Put x on top: m = (3 − 0)/(0 − 6)', 'Pon x arriba: m = (3 − 0)/(0 − 6)'), why: L('That is run over rise, −1/2. Change in y goes on top and change in x below.', 'Eso es avance entre subida, −1/2. El cambio en y va arriba y el cambio en x abajo.') },
+        ],
       },
       {
         op: 'evaluate', do: L('Simplify', 'Simplifica'), focus: '(0 − 6)/(3 − 0)', math: 'm = −6/3 = −2',
         why: L('A negative rise is a fall: down 2 for every 1 to the right.', 'Una subida negativa es una bajada: baja 2 por cada 1 a la derecha.'),
         scene: { ...S1, fns: [{ f: line(-2, 6), label: 'm = −2' }], points: [P(0, 6), P(3, 0)], stairs: { x: 0, y: 6, run: 1, rise: -2, count: 3 } },
-        alts: [{ do: L('Write m = −1/2', 'Escribe m = −1/2'), why: L('That is run over rise. −6 ÷ 3 = −2.', 'Eso es avance entre subida. −6 ÷ 3 = −2.') }],
+        alts: [
+          { do: L('Write m = −1/2', 'Escribe m = −1/2'), why: L('That is run over rise. −6 ÷ 3 = −2.', 'Eso es avance entre subida. −6 ÷ 3 = −2.') },
+          { do: L('Write m = 2, dropping the negative sign', 'Escribe m = 2, quitando el signo negativo'), why: L('A negative divided by a positive is negative: −6/3 = −2, matching a falling line.', 'Un negativo entre un positivo es negativo: −6/3 = −2, como corresponde a una recta que baja.') },
+        ],
       },
     ],
     check: { math: '6 − 2 × 3 = 0', why: L('From (0, 6), three steps of down 2 for each 1 to the right land on (3, 0).', 'Desde (0, 6), tres pasos de bajar 2 por cada 1 a la derecha llegan a (3, 0).') },
@@ -530,27 +620,39 @@ const SLOPE_INTERCEPT: Lesson['examples'] = [
       {
         op: 'rewrite', do: L('Read the slope m and the intercept b', 'Lee la pendiente m y el intercepto b'), focus: '2x + 1', math: 'm = 2, b = 1',
         why: L('In y = mx + b, the number times x is the slope and the number added on is where the line crosses the y-axis.', 'En y = mx + b, el número que multiplica a x es la pendiente y el número que se suma es donde la recta cruza el eje y.'),
-        alts: [{ do: L('Read m = 1, b = 2', 'Lee m = 1, b = 2'), why: L('Swapped: the slope is the number multiplying x (2), and b is the number on its own (1).', 'Al revés: la pendiente es el número que multiplica a x (2), y b es el número solo (1).') }],
+        alts: [
+          { do: L('Read m = 1, b = 2', 'Lee m = 1, b = 2'), why: L('Swapped: the slope is the number multiplying x (2), and b is the number on its own (1).', 'Al revés: la pendiente es el número que multiplica a x (2), y b es el número solo (1).') },
+          { do: L('Include x in the slope: m = 2x', 'Incluye x en la pendiente: m = 2x'), why: L('The slope m is just the number multiplying x, so m = 2 without the x.', 'La pendiente m es solo el número que multiplica a x, así que m = 2 sin la x.') },
+        ],
       },
       {
         op: 'graph', do: L('Plot b on the y-axis', 'Ubica b en el eje y'), focus: 'b = 1', math: '(0, 1)',
         why: L('At x = 0 the line is at y = b, so it crosses the y-axis at (0, 1).', 'En x = 0 la recta está en y = b, así que cruza el eje y en (0, 1).'),
         scene: { kind: 'plane', x: [-3, 5], y: [-2, 6], points: [{ x: 0, y: 1, label: '(0, 1)', tone: 'accent2' }] },
-        alts: [{ do: L('Plot (1, 0)', 'Ubica (1, 0)'), why: L('b is a y-value: the point is 0 across and 1 up, on the y-axis.', 'b es un valor de y: el punto está 0 a la derecha y 1 arriba, sobre el eje y.') }],
+        alts: [
+          { do: L('Plot (1, 0)', 'Ubica (1, 0)'), why: L('b is a y-value: the point is 0 across and 1 up, on the y-axis.', 'b es un valor de y: el punto está 0 a la derecha y 1 arriba, sobre el eje y.') },
+          { do: L('Plot (0, 2) using the slope as the start', 'Ubica (0, 2) usando la pendiente como inicio'), why: L('2 is the slope m, not the y-intercept. The line starts on the y-axis at b = 1, so at (0, 1).', '2 es la pendiente m, no el intercepto en y. La recta empieza en el eje y en b = 1, así que en (0, 1).') },
+        ],
       },
       {
         op: 'graph', do: L('From b, go right 1 and up 2, twice', 'Desde b, avanza 1 a la derecha y sube 2, dos veces'), focus: '(0, 1)', math: '(0, 1) → (1, 3) → (2, 5)',
         why: L('A slope of 2 means a rise of 2 for every run of 1.', 'Una pendiente de 2 significa subir 2 por cada avance de 1.'),
         scene: { kind: 'plane', x: [-3, 5], y: [-2, 6], stairs: { x: 0, y: 1, run: 1, rise: 2, count: 2 },
           points: [{ x: 0, y: 1, tone: 'accent2' }, { x: 1, y: 3, tone: 'accent2' }, { x: 2, y: 5, label: '(2, 5)', tone: 'accent2' }] },
-        alts: [{ do: L('Go right 2 and up 1', 'Avanza 2 a la derecha y sube 1'), why: L('That is a slope of 1/2. Slope is rise over run: up 2 for each 1 across.', 'Esa es una pendiente de 1/2. La pendiente es subida entre avance: sube 2 por cada 1 a la derecha.') }],
+        alts: [
+          { do: L('Go right 2 and up 1', 'Avanza 2 a la derecha y sube 1'), why: L('That is a slope of 1/2. Slope is rise over run: up 2 for each 1 across.', 'Esa es una pendiente de 1/2. La pendiente es subida entre avance: sube 2 por cada 1 a la derecha.') },
+          { do: L('Step from the origin (0, 0) instead of (0, 1)', 'Avanza desde el origen (0, 0) en vez de (0, 1)'), why: L('The line crosses the y-axis at b = 1, so the slope steps must start at (0, 1), not (0, 0).', 'La recta cruza el eje y en b = 1, así que los pasos de la pendiente deben partir de (0, 1), no de (0, 0).') },
+        ],
       },
       {
         op: 'graph', do: L('Draw the line through the points', 'Traza la recta por los puntos'), math: 'y = 2x + 1',
         why: L('Two points fix a line and the third confirms it. Extend it in both directions.', 'Dos puntos fijan una recta y el tercero lo confirma. Extiéndela en ambos sentidos.'),
         scene: { kind: 'plane', x: [-3, 5], y: [-2, 6], fns: [{ f: line(2, 1), label: 'y = 2x + 1' }], stairs: { x: 0, y: 1, run: 1, rise: 2, count: 2 },
           points: [{ x: 0, y: 1, tone: 'accent2' }, { x: 1, y: 3, tone: 'accent2' }, { x: 2, y: 5, tone: 'accent2' }] },
-        alts: [{ do: L('Join (0, 1) to (2, 5) and stop there', 'Une (0, 1) con (2, 5) y detente ahí'), why: L('y = 2x + 1 holds for every x, not only from 0 to 2: the line runs on past both points.', 'y = 2x + 1 se cumple para todo x, no solo de 0 a 2: la recta sigue más allá de ambos puntos.') }],
+        alts: [
+          { do: L('Join (0, 1) to (2, 5) and stop there', 'Une (0, 1) con (2, 5) y detente ahí'), why: L('y = 2x + 1 holds for every x, not only from 0 to 2: the line runs on past both points.', 'y = 2x + 1 se cumple para todo x, no solo de 0 a 2: la recta sigue más allá de ambos puntos.') },
+          { do: L('Draw the line through the origin (0, 0) too', 'Traza la recta pasando también por el origen (0, 0)'), why: L('At x = 0, y = 2(0) + 1 = 1, so (0, 0) is not on the line.', 'En x = 0, y = 2(0) + 1 = 1, así que (0, 0) no está en la recta.') },
+        ],
       },
     ],
     check: { math: '5 = 2(2) + 1', why: L('The point (2, 5) is on the line: put x = 2 into the equation and you get y = 5.', 'El punto (2, 5) está en la recta: pon x = 2 en la ecuación y obtienes y = 5.') },
@@ -564,27 +666,39 @@ const SLOPE_INTERCEPT: Lesson['examples'] = [
       {
         op: 'rewrite', do: L('Read the slope m and the intercept b', 'Lee la pendiente m y el intercepto b'), focus: '−x + 4', math: 'm = −1, b = 4',
         why: L('−x is −1 times x, so the slope is −1. The 4 is where the line crosses the y-axis.', '−x es −1 por x, así que la pendiente es −1. El 4 es donde la recta cruza el eje y.'),
-        alts: [{ do: L('Read m = 1, b = 4', 'Lee m = 1, b = 4'), why: L('The minus sign belongs to the slope: −x is −1 times x, so m = −1.', 'El signo menos pertenece a la pendiente: −x es −1 por x, así que m = −1.') }],
+        alts: [
+          { do: L('Read m = 1, b = 4', 'Lee m = 1, b = 4'), why: L('The minus sign belongs to the slope: −x is −1 times x, so m = −1.', 'El signo menos pertenece a la pendiente: −x es −1 por x, así que m = −1.') },
+          { do: L('Read m = 0, because no number is written before x', 'Lee m = 0, porque no hay ningún número escrito antes de x'), why: L('A lone −x has an unwritten coefficient of −1, not 0: 0x would make x disappear.', 'Una −x sola tiene un coeficiente implícito de −1, no 0: 0x haría desaparecer la x.') },
+        ],
       },
       {
         op: 'graph', do: L('Plot b on the y-axis', 'Ubica b en el eje y'), focus: 'b = 4', math: '(0, 4)',
         why: L('The line crosses the y-axis at y = b, which is (0, 4).', 'La recta cruza el eje y en y = b, que es (0, 4).'),
         scene: { kind: 'plane', x: [-2, 6], y: [-2, 6], points: [{ x: 0, y: 4, label: '(0, 4)', tone: 'accent2' }] },
-        alts: [{ do: L('Plot (4, 0) on the x-axis', 'Ubica (4, 0) en el eje x'), why: L('b is where the line meets the y-axis, so the point is (0, 4): 0 across, 4 up.', 'b es donde la recta corta el eje y, así que el punto es (0, 4): 0 a la derecha, 4 arriba.') }],
+        alts: [
+          { do: L('Plot (4, 0) on the x-axis', 'Ubica (4, 0) en el eje x'), why: L('b is where the line meets the y-axis, so the point is (0, 4): 0 across, 4 up.', 'b es donde la recta corta el eje y, así que el punto es (0, 4): 0 a la derecha, 4 arriba.') },
+          { do: L('Plot (0, −1) on the y-axis', 'Ubica (0, −1) en el eje y'), why: L('−1 is the slope m. The y-intercept is b = 4, so the line starts at (0, 4).', '−1 es la pendiente m. El intercepto en y es b = 4, así que la recta empieza en (0, 4).') },
+        ],
       },
       {
         op: 'graph', do: L('From b, go right 1 and down 1, twice', 'Desde b, avanza 1 a la derecha y baja 1, dos veces'), focus: '(0, 4)', math: '(0, 4) → (1, 3) → (2, 2)',
         why: L('A negative slope falls: each step to the right goes down 1.', 'Una pendiente negativa baja: cada paso a la derecha desciende 1.'),
         scene: { kind: 'plane', x: [-2, 6], y: [-2, 6], stairs: { x: 0, y: 4, run: 1, rise: -1, count: 2 },
           points: [{ x: 0, y: 4, tone: 'accent2' }, { x: 1, y: 3, tone: 'accent2' }, { x: 2, y: 2, label: '(2, 2)', tone: 'accent2' }] },
-        alts: [{ do: L('Go right 1 and up 1', 'Avanza 1 a la derecha y sube 1'), why: L('That would be a slope of +1. With m = −1 the line falls as you move right.', 'Esa sería una pendiente de +1. Con m = −1 la recta baja al avanzar a la derecha.') }],
+        alts: [
+          { do: L('Go right 1 and up 1', 'Avanza 1 a la derecha y sube 1'), why: L('That would be a slope of +1. With m = −1 the line falls as you move right.', 'Esa sería una pendiente de +1. Con m = −1 la recta baja al avanzar a la derecha.') },
+          { do: L('Go left 1 and down 1', 'Avanza 1 a la izquierda y baja 1'), why: L('Left 1 and down 1 is −1/(−1) = +1, a rising line. For m = −1, move right 1 and down 1.', '1 a la izquierda y 1 abajo es −1/(−1) = +1, una recta que sube. Para m = −1, avanza 1 a la derecha y baja 1.') },
+        ],
       },
       {
         op: 'graph', do: L('Draw the line through the points', 'Traza la recta por los puntos'), math: 'y = −x + 4',
         why: L('The points line up; the line through them is the graph.', 'Los puntos quedan alineados; la recta que pasa por ellos es la gráfica.'),
         scene: { kind: 'plane', x: [-2, 6], y: [-2, 6], fns: [{ f: line(-1, 4), label: 'y = −x + 4' }], stairs: { x: 0, y: 4, run: 1, rise: -1, count: 2 },
           points: [{ x: 0, y: 4, tone: 'accent2' }, { x: 1, y: 3, tone: 'accent2' }, { x: 2, y: 2, tone: 'accent2' }] },
-        alts: [{ do: L('Join (0, 4) to (2, 2) and stop there', 'Une (0, 4) con (2, 2) y detente ahí'), why: L('The equation holds for every x, so the line goes on past both points in both directions.', 'La ecuación se cumple para todo x, así que la recta sigue más allá de ambos puntos en los dos sentidos.') }],
+        alts: [
+          { do: L('Join (0, 4) to (2, 2) and stop there', 'Une (0, 4) con (2, 2) y detente ahí'), why: L('The equation holds for every x, so the line goes on past both points in both directions.', 'La ecuación se cumple para todo x, así que la recta sigue más allá de ambos puntos en los dos sentidos.') },
+          { do: L('Draw a horizontal line through y = 4', 'Traza una recta horizontal por y = 4'), why: L('A horizontal line has slope 0. Here m = −1, so the line slopes down through (1, 3) and (2, 2).', 'Una recta horizontal tiene pendiente 0. Aquí m = −1, así que la recta baja pasando por (1, 3) y (2, 2).') },
+        ],
       },
     ],
     check: { math: '2 = −2 + 4', why: L('Put x = 2 into the equation: −2 + 4 = 2, so (2, 2) is on the line.', 'Pon x = 2 en la ecuación: −2 + 4 = 2, así que (2, 2) está en la recta.') },
@@ -599,21 +713,30 @@ const SLOPE_INTERCEPT: Lesson['examples'] = [
         op: 'graph', do: L('Find where the line crosses the y-axis', 'Halla dónde cruza la recta el eje y'), focus: 'b', math: 'b = −2',
         why: L('The line meets the y-axis at (0, −2), and that y-value is b.', 'La recta corta el eje y en (0, −2), y ese valor de y es b.'),
         scene: { kind: 'plane', x: [-2, 6], y: [-4, 4], fns: [{ f: line(0.5, -2) }], points: [{ x: 0, y: -2, label: '(0, −2)', tone: 'accent2' }] },
-        alts: [{ do: L('Read where it crosses the x-axis', 'Lee dónde cruza el eje x'), why: L('That point, (4, 0), is where y = 0. b is where the line meets the y-axis.', 'Ese punto, (4, 0), es donde y = 0. b es donde la recta corta el eje y.') }],
+        alts: [
+          { do: L('Read where it crosses the x-axis', 'Lee dónde cruza el eje x'), why: L('That point, (4, 0), is where y = 0. b is where the line meets the y-axis.', 'Ese punto, (4, 0), es donde y = 0. b es donde la recta corta el eje y.') },
+          { do: L('Read b = 2, dropping the negative sign', 'Lee b = 2, quitando el signo negativo'), why: L('The line crosses the y-axis below the origin at (0, −2), so b = −2, not 2.', 'La recta cruza el eje y debajo del origen en (0, −2), así que b = −2, no 2.') },
+        ],
       },
       {
         op: 'graph', do: L('From (0, −2), count rise over run', 'Desde (0, −2), cuenta subida entre avance'), focus: 'b = −2', math: 'm = 1/2, b = −2',
         why: L('From (0, −2), go right 2 and up 1 to land on the line again: a rise of 1 over a run of 2.', 'Desde (0, −2), avanza 2 a la derecha y sube 1 para volver a la recta: subida 1 entre avance 2.'),
         scene: { kind: 'plane', x: [-2, 6], y: [-4, 4], fns: [{ f: line(0.5, -2) }], stairs: { x: 0, y: -2, run: 2, rise: 1, count: 2 },
           points: [{ x: 0, y: -2, tone: 'accent2' }, { x: 2, y: -1, tone: 'accent2' }, { x: 4, y: 0, tone: 'accent2' }] },
-        alts: [{ do: L('Count run over rise: m = 2', 'Cuenta avance entre subida: m = 2'), why: L('Slope is rise over run, up over across: 1/2, not 2.', 'La pendiente es subida entre avance: 1/2, no 2.') }],
+        alts: [
+          { do: L('Count run over rise: m = 2', 'Cuenta avance entre subida: m = 2'), why: L('Slope is rise over run, up over across: 1/2, not 2.', 'La pendiente es subida entre avance: 1/2, no 2.') },
+          { do: L('Write a negative slope: m = −1/2', 'Escribe una pendiente negativa: m = −1/2'), why: L('The line rises as you move right, from (0, −2) to (2, −1), so the slope is positive: 1/2.', 'La recta sube al avanzar a la derecha, de (0, −2) a (2, −1), así que la pendiente es positiva: 1/2.') },
+        ],
       },
       {
         op: 'substitute', do: L('Put m and b into y = mx + b', 'Pon m y b en y = mx + b'), focus: 'm = 1/2, b = −2', math: 'y = (1/2)x − 2',
         why: L('The slope multiplies x and b is added at the end; adding −2 is subtracting 2.', 'La pendiente multiplica a x y b se suma al final; sumar −2 es restar 2.'),
         scene: { kind: 'plane', x: [-2, 6], y: [-4, 4], fns: [{ f: line(0.5, -2), label: 'y = (1/2)x − 2' }], stairs: { x: 0, y: -2, run: 2, rise: 1, count: 2 },
           points: [{ x: 0, y: -2, tone: 'accent2' }, { x: 2, y: -1, tone: 'accent2' }, { x: 4, y: 0, tone: 'accent2' }] },
-        alts: [{ do: L('Write y = −2x + 1/2', 'Escribe y = −2x + 1/2'), why: L('Swapped: the slope, 1/2, multiplies x, and b = −2 is added at the end.', 'Al revés: la pendiente, 1/2, multiplica a x, y b = −2 se suma al final.') }],
+        alts: [
+          { do: L('Write y = −2x + 1/2', 'Escribe y = −2x + 1/2'), why: L('Swapped: the slope, 1/2, multiplies x, and b = −2 is added at the end.', 'Al revés: la pendiente, 1/2, multiplica a x, y b = −2 se suma al final.') },
+          { do: L('Write y = (1/2)x + 2', 'Escribe y = (1/2)x + 2'), why: L('The y-intercept is −2, below the x-axis, so the constant term is − 2, not + 2.', 'El intercepto en y es −2, por debajo del eje x, así que el término constante es − 2, no + 2.') },
+        ],
       },
     ],
     check: { math: '0 = (1/2)(4) − 2', why: L('The line passes through (4, 0): half of 4 is 2, and 2 − 2 = 0.', 'La recta pasa por (4, 0): la mitad de 4 es 2, y 2 − 2 = 0.') },
@@ -651,14 +774,20 @@ const EQ_DATA: Lesson['examples'] = [
         op: 'rewrite', do: L('Read b where x is 0', 'Lee b donde x vale 0'), math: 'm = 15, b = 10',
         why: L('b is the starting value: y when x = 0, in the first row.', 'b es el valor inicial: y cuando x = 0, en la primera fila.'),
         scene: { kind: 'table', head: XY, rows: PAY, focus: { row: 0 } },
-        alts: [{ do: L('Read b = 25, the y at x = 1', 'Lee b = 25, la y en x = 1'), why: L('b is the value at x = 0, which is 10. 25 comes one step later.', 'b es el valor en x = 0, que es 10. 25 llega un paso después.') }],
+        alts: [
+          { do: L('Read b = 25, the y at x = 1', 'Lee b = 25, la y en x = 1'), why: L('b is the value at x = 0, which is 10. 25 comes one step later.', 'b es el valor en x = 0, que es 10. 25 llega un paso después.') },
+          { do: L('Read b = 0, the first x-value', 'Lee b = 0, el primer valor de x'), why: L('b is the y-value when x = 0, not the x-value itself: at x = 0 the table gives y = 10.', 'b es el valor de y cuando x = 0, no el valor de x: en x = 0 la tabla da y = 10.') },
+        ],
       },
       {
         op: 'substitute', do: L('Put m and b into y = mx + b', 'Pon m y b en y = mx + b'), focus: 'm = 15, b = 10', math: 'y = 15x + 10',
         why: L('The slope multiplies x, and the starting value is added on.', 'La pendiente multiplica a x, y el valor inicial se suma.'),
         scene: { kind: 'plane', x: [-1, 4], y: [0, 60], yScale: 10, fns: [{ f: line(15, 10), label: 'y = 15x + 10' }],
           points: [{ x: 0, y: 10, tone: 'accent2' }, { x: 1, y: 25, tone: 'accent2' }, { x: 2, y: 40, label: '(2, 40)', tone: 'accent2' }] },
-        alts: [{ do: L('Write y = 10x + 15', 'Escribe y = 10x + 15'), why: L('Swapped: 15 is the rate, so it multiplies x; 10 is the start, added on.', 'Al revés: 15 es la tasa, así que multiplica a x; 10 es el inicio, que se suma.') }],
+        alts: [
+          { do: L('Write y = 10x + 15', 'Escribe y = 10x + 15'), why: L('Swapped: 15 is the rate, so it multiplies x; 10 is the start, added on.', 'Al revés: 15 es la tasa, así que multiplica a x; 10 es el inicio, que se suma.') },
+          { do: L('Write y = 15x, leaving out b', 'Escribe y = 15x, dejando fuera b'), why: L('Without + 10, x = 0 would give y = 0 instead of 10 from the table.', 'Sin + 10, x = 0 daría y = 0 en lugar del 10 de la tabla.') },
+        ],
       },
     ],
     check: { math: '15(2) + 10 = 40', why: L('Check with the row (2, 40): 15 × 2 + 10 = 30 + 10 = 40.', 'Comprueba con la fila (2, 40): 15 × 2 + 10 = 30 + 10 = 40.') },
@@ -673,20 +802,29 @@ const EQ_DATA: Lesson['examples'] = [
         op: 'evaluate', do: L('Find the jump per order', 'Halla el salto por pedido'), math: 'm = 9 − 5 = 4',
         why: L('Each extra order adds the same $4, so the rate is m = 4 per order.', 'Cada pedido más suma los mismos $4, así que la tasa es m = 4 por pedido.'),
         scene: { kind: 'table', head: FEE_HEAD, rows: FEES, focus: { col: 1 }, diffs: [{ label: L('jump', 'salto'), values: ['+4', '+4'] }] },
-        alts: [{ do: L('Read m = 5, the first cost', 'Lee m = 5, el primer costo'), why: L('$5 is the cost before any order: that is b. The rate is the jump per order.', '$5 es el costo antes de cualquier pedido: eso es b. La tasa es el salto por pedido.') }],
+        alts: [
+          { do: L('Read m = 5, the first cost', 'Lee m = 5, el primer costo'), why: L('$5 is the cost before any order: that is b. The rate is the jump per order.', '$5 es el costo antes de cualquier pedido: eso es b. La tasa es el salto por pedido.') },
+          { do: L('Read m = 9, the cost for 1 order', 'Lee m = 9, el costo de 1 pedido'), why: L('$9 includes the $5 base fee plus 1 order. Subtract to find the per-order rate: 9 − 5 = 4.', '$9 incluye la tarifa base de $5 más 1 pedido. Resta para hallar la tasa por pedido: 9 − 5 = 4.') },
+        ],
       },
       {
         op: 'rewrite', do: L('Read the base fee b at x = 0', 'Lee la tarifa base b en x = 0'), math: 'm = 4, b = 5',
         why: L('With no orders the cost is $5: the value before anything ships.', 'Sin pedidos el costo es $5: el valor antes de enviar nada.'),
         scene: { kind: 'table', head: FEE_HEAD, rows: FEES, focus: { row: 0 } },
-        alts: [{ do: L('Read b = 9, the cost for 1 order', 'Lee b = 9, el costo de 1 pedido'), why: L('b is the value at 0 orders, $5. $9 already includes one order.', 'b es el valor con 0 pedidos, $5. $9 ya incluye un pedido.') }],
+        alts: [
+          { do: L('Read b = 9, the cost for 1 order', 'Lee b = 9, el costo de 1 pedido'), why: L('b is the value at 0 orders, $5. $9 already includes one order.', 'b es el valor con 0 pedidos, $5. $9 ya incluye un pedido.') },
+          { do: L('Read b = 4, the jump between rows', 'Lee b = 4, el salto entre filas'), why: L('4 is the slope m, the cost per order. The base fee b is the starting cost at x = 0, which is 5.', '4 es la pendiente m, el costo por pedido. La tarifa base b es el costo inicial en x = 0, que es 5.') },
+        ],
       },
       {
         op: 'substitute', do: L('Put m and b into y = mx + b', 'Pon m y b en y = mx + b'), focus: 'm = 4, b = 5', math: 'y = 4x + 5',
         why: L('$4 per order times x orders, plus the $5 base fee.', '$4 por pedido por x pedidos, más la tarifa base de $5.'),
         scene: { kind: 'plane', x: [-1, 4], y: [0, 20], yScale: 2, fns: [{ f: line(4, 5), label: 'y = 4x + 5' }],
           points: [{ x: 0, y: 5, tone: 'accent2' }, { x: 1, y: 9, tone: 'accent2' }, { x: 2, y: 13, label: '(2, 13)', tone: 'accent2' }] },
-        alts: [{ do: L('Write y = 4x', 'Escribe y = 4x'), why: L('That leaves out the $5 base fee: 0 orders would cost $0, not $5.', 'Eso deja fuera la tarifa base de $5: 0 pedidos costarían $0, no $5.') }],
+        alts: [
+          { do: L('Write y = 4x', 'Escribe y = 4x'), why: L('That leaves out the $5 base fee: 0 orders would cost $0, not $5.', 'Eso deja fuera la tarifa base de $5: 0 pedidos costarían $0, no $5.') },
+          { do: L('Write y = 5x + 4', 'Escribe y = 5x + 4'), why: L('Swapped: $4 multiplies each order x, while the $5 base fee is added once.', 'Al revés: $4 multiplica cada pedido x, mientras que la tarifa base de $5 se suma una vez.') },
+        ],
       },
     ],
     check: { math: '4(2) + 5 = 13', why: L('2 orders: 4 × 2 + 5 = 8 + 5 = 13, the last row of the table.', '2 pedidos: 4 × 2 + 5 = 8 + 5 = 13, la última fila de la tabla.') },
@@ -701,23 +839,35 @@ const EQ_DATA: Lesson['examples'] = [
         op: 'evaluate', do: L('Find the slope first', 'Halla primero la pendiente'), math: 'm = (13 − 7)/(3 − 1) = 3',
         why: L('Slope needs only the two points: up 6 while x moves 2, so 6/2 = 3.', 'La pendiente solo necesita los dos puntos: sube 6 mientras x avanza 2, así que 6/2 = 3.'),
         scene: { ...TWO_PTS, points: [P(1, 7), P(3, 13)], stairs: { x: 1, y: 7, run: 1, rise: 3, count: 2 } },
-        alts: [{ do: L('Use m = 13 − 7 = 6', 'Usa m = 13 − 7 = 6'), why: L('x jumps by 2 here, not 1: divide the change in y by the change in x, 6/2 = 3.', 'Aquí x salta 2, no 1: divide el cambio en y entre el cambio en x, 6/2 = 3.') }],
+        alts: [
+          { do: L('Use m = 13 − 7 = 6', 'Usa m = 13 − 7 = 6'), why: L('x jumps by 2 here, not 1: divide the change in y by the change in x, 6/2 = 3.', 'Aquí x salta 2, no 1: divide el cambio en y entre el cambio en x, 6/2 = 3.') },
+          { do: L('Put x on top: m = (3 − 1)/(13 − 7)', 'Pon x arriba: m = (3 − 1)/(13 − 7)'), why: L('That is run over rise, 1/3. Slope puts the change in y on top: (13 − 7)/(3 − 1) = 3.', 'Eso es avance entre subida, 1/3. La pendiente pone arriba el cambio en y: (13 − 7)/(3 − 1) = 3.') },
+        ],
       },
       {
         op: 'substitute', do: L('Put m and the point (1, 7) into y = mx + b', 'Pon m y el punto (1, 7) en y = mx + b'), math: '7 = 3(1) + b',
         why: L('Neither point has x = 0, so feed one known point into y = mx + b and solve for b.', 'Ningún punto tiene x = 0, así que mete un punto conocido en y = mx + b y despeja b.'),
-        alts: [{ do: L('Take b = 7, the first y-value', 'Toma b = 7, el primer valor de y'), why: L('7 is y at x = 1, not at x = 0. Substitute the point and solve for b.', '7 es la y en x = 1, no en x = 0. Sustituye el punto y despeja b.') }],
+        alts: [
+          { do: L('Take b = 7, the first y-value', 'Toma b = 7, el primer valor de y'), why: L('7 is y at x = 1, not at x = 0. Substitute the point and solve for b.', '7 es la y en x = 1, no en x = 0. Sustituye el punto y despeja b.') },
+          { do: L('Swap x and y: 1 = 3(7) + b', 'Intercambia x e y: 1 = 3(7) + b'), why: L('In (1, 7), x is 1 and y is 7, so 7 goes on the y-side and 1 goes in for x.', 'En (1, 7), x es 1 e y es 7, así que 7 va en el lado de y y 1 va en lugar de x.') },
+        ],
       },
       {
         op: 'both', do: L('Subtract 3 from both sides', 'Resta 3 en ambos lados'), sym: '−3', focus: '3(1)', math: '4 = b',
         why: L('3(1) = 3 is added to b, so taking 3 off both sides leaves b alone: 7 − 3 = 4.', '3(1) = 3 se suma a b, así que quitar 3 en ambos lados deja b sola: 7 − 3 = 4.'),
-        alts: [{ do: L('Add 3 to both sides', 'Suma 3 en ambos lados'), why: L('3 is added to b, so undo it by subtracting. Adding gives 10 = 6 + b.', '3 se suma a b, así que se deshace restando. Sumar da 10 = 6 + b.') }],
+        alts: [
+          { do: L('Add 3 to both sides', 'Suma 3 en ambos lados'), why: L('3 is added to b, so undo it by subtracting. Adding gives 10 = 6 + b.', '3 se suma a b, así que se deshace restando. Sumar da 10 = 6 + b.') },
+          { do: L('Divide both sides by 3', 'Divide ambos lados entre 3'), why: L('3 is added to b, not multiplying b: undo + 3 with − 3 to get b = 4.', '3 se suma a b, no multiplica a b: deshaz + 3 con − 3 para obtener b = 4.') },
+        ],
       },
       {
         op: 'substitute', do: L('Put m and b into y = mx + b', 'Pon m y b en y = mx + b'), math: 'y = 3x + 4',
         why: L('m = 3 and b = 4 drop into their places.', 'm = 3 y b = 4 caen en su lugar.'),
         scene: { ...TWO_PTS, fns: [{ f: line(3, 4), label: 'y = 3x + 4' }], points: [P(1, 7), P(3, 13), { x: 0, y: 4, label: 'b = 4', tone: 'accent' }] },
-        alts: [{ do: L('Write y = 4x + 3', 'Escribe y = 4x + 3'), why: L('Swapped: the slope, 3, multiplies x, and b = 4 is added.', 'Al revés: la pendiente, 3, multiplica a x, y b = 4 se suma.') }],
+        alts: [
+          { do: L('Write y = 4x + 3', 'Escribe y = 4x + 3'), why: L('Swapped: the slope, 3, multiplies x, and b = 4 is added.', 'Al revés: la pendiente, 3, multiplica a x, y b = 4 se suma.') },
+          { do: L('Write y = 3x + 7', 'Escribe y = 3x + 7'), why: L('7 is the y-value at x = 1, not the y-intercept. Solving gave b = 4.', '7 es el valor de y en x = 1, no el intercepto en y. Al despejar se obtuvo b = 4.') },
+        ],
       },
     ],
     check: { math: '3(3) + 4 = 13', why: L('Verify with the second point (3, 13): 3 × 3 + 4 = 9 + 4 = 13.', 'Verifica con el segundo punto (3, 13): 3 × 3 + 4 = 9 + 4 = 13.') },
