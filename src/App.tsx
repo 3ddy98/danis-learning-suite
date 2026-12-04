@@ -14,6 +14,7 @@ import TopicPage from './pages/TopicPage'
 import LessonPage from './pages/LessonPage'
 import TestPage from './pages/TestPage'
 import RadioExamPage from './pages/RadioExamPage'
+import RadioLearnView from './pages/RadioLearnView'
 import ProgressPage from './pages/ProgressPage'
 import ReviewPage from './pages/ReviewPage'
 import SettingsPage from './pages/SettingsPage'
@@ -78,12 +79,14 @@ export default function App() {
   const topicMatch = route.match(/^topic\/(.+)$/)
   const lessonMatch = route.match(/^lesson\/(.+)$/)
   const testMatch = route.match(/^test\/(.+)$/)
+  const radioLearnMatch = route.match(/^radio\/([^/]+)\/learn\/([^/]+)(?:\/([^/]+))?$/)
   const radioMatch = route.match(/^radio\/([^/]+)\/(exam|drill|group|study)(?:\/([^/]+))?(?:\/(all))?$/)
   let page: React.ReactNode
   // key: a different topic/lesson/unit is a fresh page, never the previous one's step or result.
   if (topicMatch) page = <TopicPage key={topicMatch[1]} id={topicMatch[1]} {...props} />
   else if (lessonMatch) page = <LessonPage key={lessonMatch[1]} id={lessonMatch[1]} {...props} />
   else if (testMatch) page = <TestPage key={testMatch[1]} id={testMatch[1]} {...props} />
+  else if (radioLearnMatch) page = <RadioLearnView key={route} poolId={radioLearnMatch[1]} subId={radioLearnMatch[2]} focusGroup={radioLearnMatch[3]} {...props} />
   else if (radioMatch) page = <RadioExamPage key={route} poolId={radioMatch[1]} mode={radioMatch[2] as 'exam' | 'drill' | 'group' | 'study'} scope={radioMatch[3]} all={radioMatch[4] === 'all'} {...props} />
   else if (route === 'catalog') page = <CatalogPage {...props} />
   else if (route === 'progress') page = <ProgressPage {...props} />

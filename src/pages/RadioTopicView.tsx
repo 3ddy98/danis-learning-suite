@@ -6,6 +6,7 @@ import {
   subelementLabel,
   type RadioPool,
 } from '../data/radio/index'
+import { findRadioGuide } from '../data/radio/guides/index'
 import { radioTopicSummary } from '../radioLogic'
 import type { PageProps } from '../types'
 import { t } from '../i18n'
@@ -111,11 +112,16 @@ export default function RadioTopicView({
           `Selecciona exactamente 1 pregunta de cada uno de los ${pool.exam_questions} grupos oficiales del temario NCVEC, igual que en un examen real. Necesitas ${pool.passing_score} de ${pool.exam_questions} (${summary.passPct}%) o más para aprobar.`,
         )}</p>
         <div className="radio-hero-actions">
-          <button type="button" className="btn primary big" onClick={() => nav(`radio/${pool.id}/exam`)}>
-            <Icon name="clipboard" size={18} /> {tr('Start official practice exam', 'Empezar simulacro oficial')} <Icon name="arrow-right" />
+          <button type="button" className="btn primary big" onClick={() => nav(`radio/${pool.id}/learn/${(summary.nextSub ?? pool.subelements[0]).id}`)}>
+            <Icon name="book" size={18} /> {summary.startedSubs === 0
+              ? tr(`Start studying: ${(summary.nextSub ?? pool.subelements[0]).id}`, `Empezar a estudiar: ${(summary.nextSub ?? pool.subelements[0]).id}`)
+              : tr(`Read guide: ${(summary.nextSub ?? pool.subelements[0]).id}`, `Leer guía: ${(summary.nextSub ?? pool.subelements[0]).id}`)} <Icon name="arrow-right" />
           </button>
-          <button type="button" className="btn" onClick={() => nav(`radio/${pool.id}/study`)}>
-            <Icon name="book" size={16} /> {tr(`Study all ${pool.pool_size} questions`, `Estudiar las ${pool.pool_size} preguntas`)}
+          <button type="button" className="btn big" onClick={() => nav(`radio/${pool.id}/exam`)}>
+            <Icon name="clipboard" size={18} /> {tr('Official practice exam', 'Simulacro oficial')}
+          </button>
+          <button type="button" className="btn ghost" onClick={() => nav(`radio/${pool.id}/study`)}>
+            {tr(`Browse ${pool.pool_size} Qs`, `Ver ${pool.pool_size} preg.`)}
           </button>
         </div>
       </div>
@@ -162,10 +168,33 @@ export default function RadioTopicView({
     </section>}
 
     <section className="coursepath" aria-labelledby="radio-subs-title">
-      <h2 id="radio-subs-title">{tr('Exam Subelements & Syllabus Groups', 'Subelementos y grupos del temario')}</h2>
+      <h2 id="radio-subs-title">{tr('Study Guides, Subelements & Syllabus Groups', 'Guías de estudio, subelementos y grupos')}</h2>
+      <div className="radio-flow" aria-label={tr('How to pass this license exam', 'Cómo aprobar esta licencia')}>
+        <div className="radio-flow-step">
+          <span className="radio-flow-num" aria-hidden="true">1</span>
+          <div>
+            <strong>{tr('Read the Study Guide', 'Lee la guía de estudio')}</strong>
+            <span>{tr('Learn the FCC rules, band plans, formulas, and schematic walkthroughs that inform every question.', 'Aprende las reglas FCC, bandas, fórmulas y diagramas que explican cada pregunta.')}</span>
+          </div>
+        </div>
+        <div className="radio-flow-step">
+          <span className="radio-flow-num" aria-hidden="true">2</span>
+          <div>
+            <strong>{tr('Drill each subelement', 'Practica cada subelemento')}</strong>
+            <span>{tr('Check your recall with instant feedback, rule references, and AI tutor explanations.', 'Comprueba lo aprendido con corrección inmediata, citas FCC y explicaciones del tutor.')}</span>
+          </div>
+        </div>
+        <div className="radio-flow-step">
+          <span className="radio-flow-num" aria-hidden="true">3</span>
+          <div>
+            <strong>{tr('Pass the official simulation', 'Aprueba el simulacro oficial')}</strong>
+            <span>{tr(`Take ${pool.exam_questions}-question 1-per-group exams until you consistently beat ${pool.passing_score}/${pool.exam_questions}.`, `Haz simulacros de ${pool.exam_questions} preguntas hasta superar ${pool.passing_score}/${pool.exam_questions} con soltura.`)}</span>
+          </div>
+        </div>
+      </div>
       <p className="small muted">{tr(
-        `Drill by subelement or narrow down to a single syllabus group. Errata applied: ${pool.errata}.`,
-        `Practica por subelemento o concéntrate en un grupo específico. Erratas aplicadas: ${pool.errata}.`,
+        `Errata applied: ${pool.errata}. Every subelement below includes a full bilingual Study Guide plus targeted drills.`,
+        `Erratas aplicadas: ${pool.errata}. Cada subelemento incluye una guía bilingüe completa más práctica dirigida.`,
       )}</p>
 
       {pool.subelements.map((sub, idx) => {
@@ -198,14 +227,17 @@ export default function RadioTopicView({
 
           <div id={`sub-${sub.id}`} className="unitbody" hidden={!open}>
             <div className="radio-sub-actions">
-              <button type="button" className="btn primary small" onClick={() => nav(`radio/${pool.id}/drill/${sub.id}`)}>
+              <button type="button" className="btn primary small" onClick={() => nav(`radio/${pool.id}/learn/${sub.id}`)}>
+                <Icon name="book" size={15} /> {tr(`Read Study Guide${findRadioGuide(sub.id) ? ` (~${findRadioGuide(sub.id)!.minutes} min)` : ''}`, `Leer guía de estudio${findRadioGuide(sub.id) ? ` (~${findRadioGuide(sub.id)!.minutes} min)` : ''}`)}
+              </button>
+              <button type="button" className="btn small" onClick={() => nav(`radio/${pool.id}/drill/${sub.id}`)}>
                 <Icon name="target" size={15} /> {tr(`Drill ${Math.min(12, sub.pool_questions)} Qs`, `Practicar ${Math.min(12, sub.pool_questions)} preg.`)}
               </button>
               {sub.pool_questions > 12 && <button type="button" className="btn small" onClick={() => nav(`radio/${pool.id}/drill/${sub.id}/all`)}>
                 {tr(`Drill all ${sub.pool_questions}`, `Practicar todas (${sub.pool_questions})`)}
               </button>}
               <button type="button" className="btn ghost small" onClick={() => nav(`radio/${pool.id}/study/${sub.id}`)}>
-                <Icon name="book" size={15} /> {tr('Study pool', 'Estudiar banco')}
+                {tr('Browse Q&A', 'Ver banco')}
               </button>
             </div>
 
@@ -223,11 +255,14 @@ export default function RadioTopicView({
                     </span>
                   </div>
                   <div className="radio-gacts">
+                    <button type="button" className="btn small" onClick={() => nav(`radio/${pool.id}/learn/${sub.id}/${g.group}`)}>
+                      <Icon name="book" size={13} /> {tr('Learn', 'Estudiar')}
+                    </button>
                     <button type="button" className="btn small" onClick={() => nav(`radio/${pool.id}/group/${g.group}`)}>
                       {tr('Drill', 'Practicar')}
                     </button>
                     <button type="button" className="btn ghost small" onClick={() => nav(`radio/${pool.id}/study/${g.group}`)}>
-                      {tr('Study', 'Estudiar')}
+                      {tr('Pool', 'Banco')}
                     </button>
                   </div>
                 </li>

@@ -151,10 +151,13 @@ function RadioStudyView({ pool, initialScope, lang, setTutorCtx }: {
             ))}
           </ul>
           <div className="radio-study-foot">
-            <div>
+            <div className="radio-fb-acts">
               {hideAnswers && <button type="button" className="btn small" onClick={() => setRevealed(r => ({ ...r, [q.id]: !r[q.id] }))}>
                 {showAns ? tr(lang, 'Hide answer', 'Ocultar respuesta') : tr(lang, 'Reveal answer', 'Ver respuesta')}
               </button>}
+              <button type="button" className="btn ghost small" onClick={() => nav(`radio/${pool.id}/learn/${q.subelement}/${q.group}`)}>
+                <Icon name="book" size={15} /> {tr(lang, `Read guide (${q.group})`, `Leer guía (${q.group})`)}
+              </button>
             </div>
             <button type="button" className="btn ghost small" onClick={() => askRadioTutor(q, q.correct_answer, lang)}>
               <Icon name="chat" size={15} /> {tr(lang, 'Ask tutor to explain', 'Pedir explicación al tutor')}
@@ -445,9 +448,14 @@ export default function RadioExamPage({
                   <dd>{q.correct_answer}. {q.correct_text}</dd>
                 </>}
               </dl>
-              <button type="button" className="btn small" onClick={() => askRadioTutor(q, picked, lang)}>
-                <Icon name="chat" size={16} /> {ok ? tr(lang, 'Ask tutor for details', 'Pedir más contexto al tutor') : tr(lang, 'Ask the tutor why', 'Pregunta al tutor por qué')}
-              </button>
+              <div className="radio-fb-acts">
+                <button type="button" className="btn small" onClick={() => nav(`radio/${pool.id}/learn/${q.subelement}/${q.group}`)}>
+                  <Icon name="book" size={15} /> {tr(lang, `Read guide (${q.group})`, `Leer guía (${q.group})`)}
+                </button>
+                <button type="button" className="btn small" onClick={() => askRadioTutor(q, picked, lang)}>
+                  <Icon name="chat" size={16} /> {ok ? tr(lang, 'Ask tutor for details', 'Pedir más contexto al tutor') : tr(lang, 'Ask the tutor why', 'Pregunta al tutor por qué')}
+                </button>
+              </div>
             </li>
           })}
         </ol>
@@ -524,9 +532,14 @@ export default function RadioExamPage({
           {tr(lang, 'Official answer', 'Respuesta oficial')}: <strong>{item.q.correct_text}</strong>
           {item.q.reference ? ` · FCC Part ${item.q.reference}` : ''}.
         </p>
-        <button type="button" className="btn small" onClick={() => askRadioTutor(item.q, sel, lang)}>
-          <Icon name="chat" size={16} /> {okNow ? tr(lang, 'Ask tutor to explain why', 'Pedir explicación al tutor') : tr(lang, 'Ask the tutor why', 'Pregunta al tutor por qué')}
-        </button>
+        <div className="radio-fb-acts">
+          <button type="button" className="btn small" onClick={() => nav(`radio/${pool.id}/learn/${item.q.subelement}/${item.q.group}`)}>
+            <Icon name="book" size={15} /> {tr(lang, `Read guide (${item.q.group})`, `Leer guía (${item.q.group})`)}
+          </button>
+          <button type="button" className="btn small" onClick={() => askRadioTutor(item.q, sel, lang)}>
+            <Icon name="chat" size={16} /> {okNow ? tr(lang, 'Ask tutor to explain why', 'Pedir explicación al tutor') : tr(lang, 'Ask the tutor why', 'Pregunta al tutor por qué')}
+          </button>
+        </div>
       </div>}
 
       <div className="qactions">

@@ -111,12 +111,15 @@
   border-radius: var(--radius-sm);
   background: #fff;
   text-align: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 .radio-fig img {
   display: block;
-  max-width: min(100%, 540px);
-  max-height: 360px;
+  max-width: 100%;
   width: auto;
+  max-height: 360px;
   height: auto;
   margin: 0 auto;
 }
@@ -184,8 +187,106 @@
 .radio-study-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-2); padding-top: var(--sp-2); border-top: 1px solid var(--line) }
 .radio-langnote { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); color: var(--muted) }
 
+/* Subelement Study Guide (Learn mode) */
+.radio-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: var(--sp-4) 0;
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.radio-flow-step { display: flex; align-items: flex-start; gap: var(--sp-3); font-size: var(--fs-sm); line-height: 1.4 }
+.radio-flow-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.radio-flow-step strong { display: block; color: var(--ink) }
+.radio-flow-step span { color: var(--muted); font-size: var(--fs-xs) }
+
+.radio-learn { min-width: 0; max-width: 100% }
+.radio-learn-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--sp-3) var(--sp-4);
+}
+.radio-learn-quick { display: flex; flex-wrap: wrap; gap: var(--sp-2) }
+.radio-guide-card { padding: var(--sp-6); min-width: 0; max-width: 100% }
+.radio-toc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.radio-toc-pills { display: flex; flex-wrap: wrap; gap: 6px }
+.radio-toc-pills .filterchip { min-height: 30px; padding: 0 10px; font-size: var(--fs-xs) }
+
+.radio-sections { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); margin: var(--sp-3) 0 var(--sp-5); min-width: 0 }
+.radio-sec {
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  scroll-margin-top: 84px;
+}
+.radio-sec.active { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent) }
+.radio-sec-head h3 { margin: var(--sp-1) 0 var(--sp-3); font-size: var(--fs-xl); line-height: 1.25 }
+.radio-sec .read { margin: 0 0 var(--sp-3) }
+
+.radio-table-wrap { margin: var(--sp-4) 0; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch }
+.radio-table-title { margin: 0 0 var(--sp-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+.radio-reftable { width: 100%; min-width: 0; font-size: var(--fs-sm); background: var(--card); border-radius: var(--radius-sm) }
+.radio-reftable th, .radio-reftable td { padding: 8px 12px; text-align: left; vertical-align: top }
+
+.radio-guide-fig { margin: var(--sp-4) 0; min-width: 0; max-width: 100% }
+.radio-callouts {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: var(--sp-3) var(--sp-4);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 6px var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+.radio-sec-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+.radio-learn-nav { justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2) }
+.radio-learn-next { display: flex; flex-wrap: wrap; gap: var(--sp-2) }
+.radio-fb-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2) }
+
 @media (max-width: 820px) {
-  .catcards, .radio-hero { grid-template-columns: 1fr }
+  .catcards, .radio-hero, .radio-flow { grid-template-columns: 1fr }
   .radio-grouprow { grid-template-columns: 1fr; align-items: flex-start }
   .radio-gacts { justify-content: flex-start }
+  .radio-guide-card { padding: var(--sp-4) }
+  .radio-sec { padding: var(--sp-4) }
 }

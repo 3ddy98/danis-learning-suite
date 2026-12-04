@@ -80,10 +80,10 @@ code { font-size: .9em }
 }
 .navlink:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent) }
 .navlink[aria-current="page"] { color: var(--accent); background: var(--accent-soft) }
-.navuser { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto }
+.navuser { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; min-width: 0 }
 .topbar .btn { white-space: nowrap }
 .userchip {
-  display: inline-flex; align-items: center; gap: var(--sp-1); min-width: 0; max-width: 14em;
+  display: inline-flex; align-items: center; gap: var(--sp-1); min-width: 0; max-width: 10em;
   color: var(--muted); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap;
 }
 .userchip > span { overflow: hidden; text-overflow: ellipsis }
@@ -96,7 +96,7 @@ code { font-size: .9em }
 .tutor-toggle[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent) }
 
 /* Not enough room for the full bar (narrow screens, or the tutor panel open beside it): nav folds into a menu. */
-@container topbar (max-width: 1000px) {
+@container topbar (max-width: 1080px) {
   .hamburger { display: inline-grid }
   .mainnav {
     display: none; position: absolute; top: 100%; left: 0; right: 0;
