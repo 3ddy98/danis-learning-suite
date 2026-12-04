@@ -738,7 +738,7 @@ const GCF: Example[] = [
       {
         op: 'factor', do: L('Take 2x out in front of a bracket', 'Saca 2x delante de un paréntesis'), math: '2x(2x + 1)',
         why: L('Both terms carry the factor 2x, so it moves outside; what is left of each term goes inside. In the picture, 2x is the height of the box and 2x + 1 its width.', 'Los dos términos llevan el factor 2x, así que sale fuera; lo que queda de cada término va dentro. En el dibujo, 2x es la altura de la caja y 2x + 1 su anchura.'),
-        scene: { kind: 'area', rows: ['2x'], cols: ['2x', '1'], cells: [['4x²', '2x']], focus: [[0, 0], [0, 1]] },
+        scene: { kind: 'area', rows: ['2x'], cols: ['2x', '1'], cells: [['4x²', '2x']] },
         alts: [{ do: L('Write 2x(2x)', 'Escribe 2x(2x)'), why: L('That drops the + 1: 2x(2x) is only 4x². The 1 keeps the 2x term.', 'Eso pierde el + 1: 2x(2x) es solo 4x². El 1 conserva el término 2x.') }],
       },
     ],
@@ -780,7 +780,7 @@ const GCF: Example[] = [
       {
         op: 'factor', do: L('Take 3x out in front of a bracket', 'Saca 3x delante de un paréntesis'), math: '3x(x − 2)',
         why: L('3x leaves x from the first term and −2 from the second. In the picture, 3x is the height of the box and x − 2 its width.', '3x deja x del primer término y −2 del segundo. En el dibujo, 3x es la altura de la caja y x − 2 su anchura.'),
-        scene: { kind: 'area', rows: ['3x'], cols: ['x', '−2'], cells: [['3x²', '−6x']], focus: [[0, 0], [0, 1]] },
+        scene: { kind: 'area', rows: ['3x'], cols: ['x', '−2'], cells: [['3x²', '−6x']] },
         alts: [{ do: L('Write 3x(x + 2)', 'Escribe 3x(x + 2)'), why: L('The second term is −6x, and −6x ÷ 3x = −2: the minus stays.', 'El segundo término es −6x, y −6x ÷ 3x = −2: el menos se queda.') }],
       },
     ],
