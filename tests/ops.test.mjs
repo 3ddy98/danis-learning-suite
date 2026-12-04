@@ -47,6 +47,9 @@ test('strikes: the undone term, or the terms that cancel when eliminating', () =
   assert.deepEqual(cut(sys, strikes({ op: 'eliminate', sym: '+' }, sys)), ['+ y', '− y'])
   const sys2 = '2x + y = 7, x + y = 4'
   assert.deepEqual(cut(sys2, strikes({ op: 'eliminate', sym: '−' }, sys2)), ['+ y', '+ y'])
+  // a leading minus belongs to the term: −2x and 2x cancel when added
+  const sys3 = '2x + 3y = 13, −2x + y = 3'
+  assert.deepEqual(cut(sys3, strikes({ op: 'eliminate', sym: '+' }, sys3)), ['2x', '−2x'])
 })
 
 test('fresh marks only what changed, and nothing when everything did', () => {

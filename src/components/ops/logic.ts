@@ -89,11 +89,12 @@ export function partRanges(line: string, parts: string[]): (Range | null)[] {
 function letterTerms(eq: Piece) {
   const ts = sides(toks(eq.text, eq.at)).left
   return ts.flatMap((t, k) => {
-    const m = /^(\d*\.?\d*)([a-zA-Z]+)$/.exec(t.text)
+    // A leading minus can be part of the term itself ("−2x + 3y = 4"), not only a separate operator.
+    const m = /^([−-]?)(\d*\.?\d*)([a-zA-Z]+)$/.exec(t.text)
     if (t.kind !== 'term' || !m) return []
     const sign = ts[k - 1]?.kind === 'op' ? ts[k - 1] : null
-    const c = (m[1] ? Number(m[1]) : 1) * (sign && sign.text !== '+' ? -1 : 1)
-    return [{ v: m[2], c, range: [sign?.at ?? t.at, t.at + t.text.length] as Range }]
+    const c = (m[2] ? Number(m[2]) : 1) * (m[1] ? -1 : 1) * (sign && sign.text !== '+' ? -1 : 1)
+    return [{ v: m[3], c, range: [sign?.at ?? t.at, t.at + t.text.length] as Range }]
   })
 }
 
