@@ -111,5 +111,5 @@
 }
 
 /* The reference drawer is a grid item, so without this a wide table figure (12.5) widens the whole page on a phone;
-   with it, the table scrolls inside its own wrapper. Lives here rather than in lesson.css, which the other engineer edits. */
+   with it, the table scrolls inside its own wrapper. */
 .refdrawer { min-width: 0 }

@@ -156,47 +156,11 @@
 .extab { min-height: 36px; padding: var(--sp-1) var(--sp-4); border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted); font: 600 var(--fs-sm)/1.2 var(--font-ui); cursor: pointer }
 .extab.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow-1) }
 .extitle { margin: 0 0 var(--sp-3); font-size: var(--fs-lg) }
-.exdots { display: flex; gap: var(--sp-2); margin: 0 0 var(--sp-3) }
-.exdot { width: 32px; height: 32px; border: 1.5px solid var(--line); border-radius: 50%; background: var(--card); color: var(--muted); font: 700 var(--fs-xs)/1 var(--font-ui); cursor: pointer }
-.exdot.done { background: var(--accent-soft); border-color: var(--accent); color: var(--accent) }
-.exdot.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
-.exdot:disabled { opacity: .55; cursor: default }
-.exstage { padding: var(--sp-4); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); text-align: center }
-.exghost { margin-bottom: var(--sp-2); color: var(--muted); opacity: .75 }
-.exghost > .ico { display: block; margin: var(--sp-1) auto 0; color: var(--accent2) }
-.exlabel { display: block; margin: 0 0 var(--sp-1); font: 600 var(--fs-xs)/1.4 var(--font-ui); color: var(--muted) }
-.exlabel.cur { font-size: var(--fs-sm); color: var(--accent2) }
-.excalled { display: inline-flex; align-items: center; gap: var(--sp-1); margin-left: var(--sp-2); color: var(--good) }
-.exmath { font-family: var(--font-read); line-height: 1.6; overflow-wrap: anywhere }
-.exmath.ghost { font-size: var(--fs-md) }
-.exmath.current { padding: var(--sp-3); font-size: var(--fs-xl); background: var(--card); border: 1.5px solid var(--accent); border-radius: var(--radius-sm) }
-.extok { display: inline-block; margin: 0 .14em }
-/* Amber fill plus an underline, so the change does not rely on colour alone. */
-.extok.moved { padding: 0 .2em; border-radius: var(--radius-sm); background: var(--accent2-soft); color: var(--accent2); box-shadow: inset 0 -2px 0 var(--accent2); animation: extok-in 200ms var(--ease) both }
-@keyframes extok-in { from { transform: translateY(-6px); opacity: 0 } to { transform: none; opacity: 1 } }
-.exwhy { max-width: var(--measure); margin: var(--sp-3) auto 0; font-family: var(--font-read); font-size: var(--fs-md); line-height: 1.6; text-align: left }
-.exwhy strong, .exanswer strong { font-family: var(--font-ui); font-size: var(--fs-sm) }
-.exanswer { margin: var(--sp-3) 0 0; font-family: var(--font-read); font-size: var(--fs-lg) }
-.exlegend { margin: var(--sp-2) 0 0 }
-.expredict { margin-top: var(--sp-4); padding: var(--sp-4); background: var(--accent-soft); border: 1px dashed var(--accent); border-radius: var(--radius) }
-.expq { margin: 0 0 var(--sp-3); font-weight: 650 }
-.expchoices { display: flex; flex-wrap: wrap; gap: var(--sp-2) }
-.expchoice { display: inline-flex; align-items: center; gap: var(--sp-1); text-align: left }
-.expchoice.no { text-decoration: line-through; opacity: .65 }
-.exnudge { margin: var(--sp-3) 0 0 }
-.expredict > .link { margin-top: var(--sp-3) }
-.excontrols { margin-top: var(--sp-4) }
-
-@media (prefers-reduced-motion: reduce) {
-  .extok.moved { animation: none }
-}
 
 /* ---------- Phone: only the current step keeps its visible label ---------- */
 @media (max-width: 640px) {
   .stepbtn { padding: var(--sp-1) }
   .stepbtn:not(.current) .steplbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
   .stepper li + li::before { margin: 0 var(--sp-1) }
-  .exmath.current { font-size: var(--fs-lg) }
-  .exstage { padding: var(--sp-3) }
   .refbody { padding: 0 var(--sp-2) var(--sp-3) }
 }

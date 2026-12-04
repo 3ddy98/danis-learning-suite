@@ -616,12 +616,7 @@ function textProblems(l) {
 
 /* ---------- The tests ---------- */
 
-// Findings in the other engineer's files (curriculum*.ts): reported to them, listed here instead of failing the build.
-// Delete a line once it is fixed; the test then holds the fix.
-const THEIRS = ['6.3 Q2:', '3.4 Q5 prompt (es):']
-const report = (name, all) => {
-  const known = all.filter(p => THEIRS.some(k => p.startsWith(k))), problems = all.filter(p => !known.includes(p))
-  if (known.length) console.log(`known, in the other engineer's files (${name}):\n  ${known.join('\n  ')}`)
+const report = (name, problems) => {
   if (DUMP && problems.length) console.log(`\n## ${name}\n${problems.join('\n')}`)
   assert.deepEqual(problems, [], `${name}:\n${problems.join('\n')}`)
 }

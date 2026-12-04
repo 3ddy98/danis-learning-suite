@@ -8,7 +8,7 @@ Decisions taken:
 - The six adult-specific bits of text are fixed in the source and go live with the next deploy.
 - Design the new examples and minigames while building Part 2, then retrofit Part 1 to the same design.
 - Deploying is not part of this request: I will ask before replacing the live app.
-- Work is split by lesson step with another engineer (your decision, 2026-12-03): they own lesson writing and the Learn step on `main`; this build owns worked examples, games, figures and Part 2 on the `part-2` branch. `main` is merged into `part-2` after the wave 1 review, keeping their text. Both sides should end on one shared ladder and op-chip component, so the Learn step and the examples look alike.
+- (Ended 2026-12-03: `part-2` was fast-forwarded into `main`, the second worktree removed, and one folder now builds and serves the app.) Work is split by lesson step with another engineer (your decision, 2026-12-03): they own lesson writing and the Learn step on `main`; this build owns worked examples, games, figures and Part 2 on the `part-2` branch. `main` is merged into `part-2` after the wave 1 review, keeping their text. Both sides should end on one shared ladder and op-chip component, so the Learn step and the examples look alike.
 
 ## 1. What is wrong today
 
