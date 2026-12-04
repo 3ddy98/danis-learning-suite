@@ -205,6 +205,16 @@ export function resolveThreadTarget(lang: Lang, lessonId: string, fallbackTitle?
   return { label: fallbackTitle || lessonId, href: null }
 }
 
+/** Strip lightweight markdown / LaTeX tokens for single-line thread previews. */
+export function cleanPreview(text: string, maxLen = 96): string {
+  const plain = (text || '')
+    .replace(/\$\$?|\*\*|__|`|\\(?:frac|text|cdot|times|sqrt)\b/g, ' ')
+    .replace(/[#*_~>{}]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return plain.length > maxLen ? `${plain.slice(0, maxLen - 1).trimEnd()}…` : plain
+}
+
 /** Merges server-loaded history with any in-flight local messages without creating StrictMode duplicates. */
 export function mergeHistoryMessages(loaded: TutorMessage[], current: TutorMessage[]): TutorMessage[] {
   if (!current.length) return loaded

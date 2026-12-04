@@ -5,7 +5,7 @@
   --t-soft:color-mix(in srgb,var(--tutor-ink) 8%,var(--tutor-bg));
   --t-muted:color-mix(in srgb,var(--tutor-ink) 72%,var(--tutor-bg));
   --t-accent:#2db39c;
-  position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(92vw,420px);
+  position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(92vw,var(--tutor-w,420px));
   display:flex;flex-direction:column;
   background:var(--tutor-bg);color:var(--tutor-ink);font-family:var(--font-ui);font-size:var(--fs-sm);
   border-left:1px solid var(--t-line);
@@ -21,9 +21,6 @@
     transition:background var(--dur) var(--ease);
   }
   .tutor-resizer:hover,.tutor-resizer:focus-visible{background:color-mix(in srgb,var(--t-accent) 45%,transparent);outline:none}
-}
-@media (max-width:1099.98px){
-  .tutor-widebtn{display:none}
 }
 @media (max-width:1099.98px) and (prefers-reduced-motion:no-preference){
   .tutor{animation:tutor-in var(--dur) var(--ease)}
@@ -49,12 +46,15 @@
 .tutor-ibtn:hover{background:var(--t-soft)}
 .tutor-ibtn.danger{border-color:#f87171;color:#fecaca;background:rgba(248,113,113,.16)}
 .tutor-confirm{white-space:nowrap;padding:0 2px}
+@media (max-width:699.98px){
+  .tutor-ibtn.tutor-widebtn{display:none}
+}
 
 /* Tabs & Modes */
 .tutor-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px var(--sp-3);border-bottom:1px solid var(--t-line);background:color-mix(in srgb,var(--tutor-ink) 3%,var(--tutor-bg))}
 .tutor-tab{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:32px;padding:4px 8px;border:0;border-radius:var(--radius-sm);
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+  min-height:32px;padding:4px 6px;border:0;border-radius:var(--radius-sm);
   background:transparent;color:var(--t-muted);font-size:var(--fs-xs);font-weight:600;cursor:pointer;
   transition:background var(--dur) var(--ease),color var(--dur) var(--ease);
 }

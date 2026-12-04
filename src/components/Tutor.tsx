@@ -10,6 +10,7 @@ import {
   TUTOR_WIDE_W,
   TUTOR_WIDTH_KEY,
   clampTutorWidth,
+  cleanPreview,
   effectiveTutorMode,
   isExamLocked,
   mergeHistoryMessages,
@@ -611,7 +612,7 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
                       <strong>{target.label}</strong>
                       <span className="tutor-time">{relativeTime(th.updatedAt, lang)}</span>
                     </span>
-                    <span className="tutor-threadprev">{th.preview.replace(/\s+/g, ' ').slice(0, 96)}</span>
+                    <span className="tutor-threadprev">{cleanPreview(th.preview)}</span>
                     <span className="tutor-threadmeta">{th.count} {tr('messages', 'mensajes')}</span>
                   </button>
                 </li>

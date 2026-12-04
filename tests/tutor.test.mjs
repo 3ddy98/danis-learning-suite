@@ -9,6 +9,7 @@ const {
   TUTOR_MAX_W,
   TUTOR_MIN_W,
   clampTutorWidth,
+  cleanPreview,
   effectiveTutorMode,
   isExamLocked,
   isRadioContext,
@@ -100,4 +101,6 @@ test('clampTutorWidth, relativeTime, and parseUtc handle both SQLite and Postgre
   const now = new Date('2026-12-04T20:05:00Z')
   assert.equal(relativeTime('2026-12-04 20:00:00', 'en', now), '5m ago')
   assert.equal(relativeTime('2026-12-04T20:00:00.000Z', 'es', now), 'Hace 5 min')
+
+  assert.equal(cleanPreview('**Slope** is $$m = \\frac{y_2 - y_1}{x_2 - x_1}$$'), 'Slope is m = y 2 - y 1 x 2 - x 1')
 })
