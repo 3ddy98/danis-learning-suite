@@ -8,7 +8,7 @@ import Interactive from '../components/Interactive'
 import { QuizRunner } from '../components/Assessment'
 import MathText from '../components/MathText'
 import Icon from '../components/Icon'
-import LessonFigure from '../components/LessonFigure'
+import LessonHistory from '../components/LessonHistory'
 import LearnVisual from '../components/LearnVisual'
 import ExamplePlayer from '../components/ExamplePlayer'
 import { STEPS, nextAfter, resumeStep, type Step } from '../components/lesson/logic'
@@ -121,13 +121,13 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
 
     <div className="lessonwrap">
       <div className="lessonbody">
-        <aside className={`refdrawer ${refOpen ? 'open' : ''}`} aria-label={es ? 'Referencia' : 'Reference'}>
+        <aside className={`refdrawer ${refOpen ? 'open' : ''}`} aria-label={es ? 'Historia del álgebra' : 'Algebra in history'}>
           <button type="button" className="refhead" aria-expanded={refOpen} aria-controls="lesson-ref" onClick={() => setRefChoice(!refOpen)}>
-            <Icon name="image" />
-            <span>{es ? 'Gráfico de referencia' : 'Reference graphic'}</span>
+            <Icon name="book" />
+            <span>{es ? 'Historia del álgebra' : 'Algebra in history'}</span>
             <span className="refchev"><Icon name="chevron-down" /></span>
           </button>
-          {refOpen && <div id="lesson-ref" className="refbody"><LessonFigure lesson={lesson} lang={lang} /></div>}
+          {refOpen && <div id="lesson-ref" className="refbody"><LessonHistory lessonId={lesson.id} lang={lang} /></div>}
         </aside>
 
         <div className="lessonmain">

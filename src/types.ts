@@ -89,6 +89,15 @@ export interface KeyPoint {
   text: LText
 }
 
+export interface HistoryNote {
+  era: LText
+  title: LText
+  figure: LText
+  story: LText
+  wordOrigin: { term: LText; roots: LText }
+  funFact: LText
+}
+
 export interface LadderStep {
   /** 1 expression (simplify), 2 sides (equation/inequality), or 3 parts (compound inequality). */
   parts: string[]

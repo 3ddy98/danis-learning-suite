@@ -6,6 +6,7 @@ import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
 const { TOPICS } = await import('../src/data/topics.ts')
+const { HISTORY } = await import('../src/data/history.ts')
 const { mathify } = await import('../src/mathify.ts')
 
 const part1 = TOPICS.find(t => t.id === 'algebra-1').units.flatMap(u => u.lessons)
@@ -142,6 +143,7 @@ test('mathify produces balanced TeX without bare currency delimiters, stray care
         l.watchOut[lang], l.callout[lang],
         ...(l.example ? [l.example.title[lang], l.example.answer[lang], ...l.example.steps.map(s => s[lang])] : []),
         ...l.quiz.flatMap(q => [q.prompt[lang], q.explanation[lang]]),
+        ...(HISTORY[l.id] ? [HISTORY[l.id].title[lang], HISTORY[l.id].story[lang], HISTORY[l.id].wordOrigin.roots[lang], HISTORY[l.id].funFact[lang]] : []),
       ]
       for (const txt of texts) {
         const out = mathify(txt)
@@ -157,5 +159,24 @@ test('mathify produces balanced TeX without bare currency delimiters, stray care
         assert.ok(!/\^/.test(outsideTex), `${l.id} [${lang}]: stray ^ outside TeX in "${out}"`)
       }
     }
+  }
+})
+
+test('every lesson has a unique, complete bilingual math-history sidebar note', () => {
+  const ids = new Set(lessons.map(l => l.id))
+  assert.deepEqual(Object.keys(HISTORY).sort(), [...ids].sort(), 'HISTORY keys must match the 51 lesson ids exactly')
+  const seenEn = new Set(), seenEs = new Set()
+  for (const l of lessons) {
+    const h = HISTORY[l.id]
+    assert.ok(h, `${l.id}: missing HISTORY note`)
+    for (const lang of ['en', 'es']) {
+      for (const f of [h.era[lang], h.title[lang], h.figure[lang], h.story[lang], h.wordOrigin.term[lang], h.wordOrigin.roots[lang], h.funFact[lang]]) {
+        assert.ok(f && f.trim().length >= 2, `${l.id} [${lang}]: empty history field`)
+      }
+      assert.ok(wc(h.story[lang]) >= 35, `${l.id} [${lang}]: history story too short`)
+    }
+    assert.ok(!seenEn.has(h.title.en), `${l.id}: duplicate EN history title "${h.title.en}"`)
+    assert.ok(!seenEs.has(h.title.es), `${l.id}: duplicate ES history title "${h.title.es}"`)
+    seenEn.add(h.title.en); seenEs.add(h.title.es)
   }
 })

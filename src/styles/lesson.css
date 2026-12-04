@@ -63,11 +63,17 @@
 .refchev { display: inline-flex; margin-left: auto; color: var(--muted); transition: transform var(--dur) var(--ease) }
 .refdrawer.open .refchev { transform: rotate(180deg) }
 .refbody { padding: 0 var(--sp-4) var(--sp-4); border-top: 1px solid var(--line) }
-.lessonfig { margin: var(--sp-3) 0 0 }
-.lessonfig figcaption {
-  margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-3);
-  background: var(--accent-soft); border-radius: var(--radius-sm); font-size: var(--fs-sm); line-height: 1.5;
-}
+.hist { margin-top: var(--sp-3); display: grid; gap: var(--sp-3) }
+.hist-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 }
+.hist-era { font: 700 var(--fs-xs)/1.3 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+.hist-fig { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font: 700 var(--fs-xs)/1.3 var(--font-ui) }
+.hist-title { margin: 0; font: 700 var(--fs-md)/1.35 var(--font-ui); color: var(--ink) }
+.hist-story { margin: 0; font-family: var(--font-read); font-size: var(--fs-sm); line-height: 1.6; color: var(--ink) }
+.hist-roots { padding: var(--sp-2) var(--sp-3); background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: var(--radius-sm) }
+.hist-tag { margin: 0 0 2px; font: 700 var(--fs-xs)/1.2 var(--font-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--accent) }
+.hist-roottext { margin: 0; font-family: var(--font-read); font-size: var(--fs-sm); line-height: 1.5; color: var(--ink) }
+.hist-fact { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--accent2-soft); border-radius: var(--radius-sm); font-family: var(--font-read); font-size: var(--fs-sm); line-height: 1.5; color: var(--ink) }
+.hist-fact > .ico { flex: none; margin-top: 3px; color: var(--accent2) }
 
 /* ---------- Learn: reading passages ---------- */
 .learn .sect { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent) }
@@ -170,5 +176,5 @@
   .stepbtn { padding: var(--sp-1) }
   .stepbtn:not(.current) .steplbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
   .stepper li + li::before { margin: 0 var(--sp-1) }
-  .refbody { padding: 0 var(--sp-2) var(--sp-3) }
+  .refbody { padding: 0 var(--sp-3) var(--sp-3) }
 }
