@@ -61,7 +61,7 @@ test('lessons match the spec: ids, units, skills, minutes, titles and games', ()
   ]
   assert.deepEqual(lessons.map(l => [l.id, l.unitId, l.skill, l.minutes, l.title.en, l.title.es, l.interactive.kind, l.interactive.params.mode]), spec)
   for (const l of lessons) {
-    assert.equal(l.teach.length, 2, `${l.id} teach is two paragraphs`)
+    assert.ok(l.teach.length >= 3, `${l.id} teach has at least three paragraphs`)
     assert.deepEqual(l.quiz.map(q => q.difficulty), [1, 2, 3, 3, 3], l.id)
     assert.equal(l.examples.length, 3, `${l.id} has three worked examples`)
     assert.ok(l.figure.scene && l.figure.caption.en && l.figure.caption.es, `${l.id} has a figure`)

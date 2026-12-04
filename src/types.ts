@@ -113,7 +113,8 @@ export type LearnGraphic =
   | { kind: 'compare'; title?: LText; cols: { heading: LText; tone?: 'accent' | 'accent2' | 'good' | 'bad'; steps: LadderStep[]; footer?: LText }[] }
   | { kind: 'arcs'; title?: LText; factor: string; terms: string[]; products: string[]; result: string; rest?: string; caption?: LText; reverse?: boolean }
   | { kind: 'numline'; title?: LText; variant: 'distance' | 'ineq' | 'flip' | 'compound' }
-  | { kind: 'diagram'; title?: LText; variant: 'translate' | 'sub-order' | 'quadrants' | 'slopes' | 'slope-int' | 'table-rate' | 'sys-cases' | 'breakeven' | 'area' | 'exp-expand' }
+  | { kind: 'scene'; title?: LText; frames: { scene: Scene; caption?: LText }[] }
+  | { kind: 'diagram'; title?: LText; variant: 'translate' | 'sub-order' | 'quadrants' | 'slopes' | 'slope-int' | 'table-rate' | 'sys-cases' | 'breakeven' | 'area' | 'exp-expand' | 'vlt' | 'sci-move' | 'exp-anatomy' | 'parabola-parts' | 'vertex-shift' | 'discriminant' }
 
 export interface LearnVisualItem {
   /** Index of the teach paragraph this graphic appears directly below (0 = Core idea, 1+ = Going deeper). */

@@ -465,11 +465,80 @@ export const U10: Unit = {
       title: L('Special Products', 'Productos notables'),
       objective: L('Expand (a + b)², (a − b)² and (a + b)(a − b) on sight.', 'Desarrollar (a + b)², (a − b)² y (a + b)(a − b) a simple vista.'),
       teach: [
-        L('(x + 3)² means (x + 3)(x + 3), so every term multiplies every term: x² + 3x + 3x + 9 = x² + 6x + 9, not x² + 9. The area model shows why: a square with sides x + 3 splits into an x² square, a 3 by 3 square worth 9, and two rectangles of 3x each. Those two rectangles make the middle term, 6x.',
-          '(x + 3)² significa (x + 3)(x + 3), así que cada término multiplica a cada término: x² + 3x + 3x + 9 = x² + 6x + 9, no x² + 9. El modelo de área muestra por qué: un cuadrado de lado x + 3 se divide en un cuadrado x², un cuadrado de 3 por 3 que vale 9 y dos rectángulos de 3x cada uno. Esos dos rectángulos forman el término central, 6x.'),
-        L('Three patterns come up so often that they are worth knowing on sight: (a + b)² = a² + 2ab + b², (a − b)² = a² − 2ab + b², and (a + b)(a − b) = a² − b², where the middle terms cancel. They also make mental arithmetic quick: 21 × 19 = (20 + 1)(20 − 1), which is 400 − 1 = 399.',
-          'Hay tres patrones tan frecuentes que conviene reconocerlos a simple vista: (a + b)² = a² + 2ab + b², (a − b)² = a² − 2ab + b², y (a + b)(a − b) = a² − b², donde los términos centrales se cancelan. También agilizan el cálculo mental: 21 × 19 = (20 + 1)(20 − 1), que es 400 − 1 = 399.'),
+        L('Squaring a binomial means multiplying the entire binomial by itself: (x + 3)² = (x + 3)(x + 3), so every term multiplies every term to give x² + 3x + 3x + 9 = x² + 6x + 9. An area model makes this impossible to miss: a square of side x + 3 holds an x² square, a 3 × 3 corner (9), and TWO 3x rectangles that combine into the middle term 6x.',
+          'Elevar un binomio al cuadrado significa multiplicarlo entero por sí mismo: (x + 3)² = (x + 3)(x + 3), así que cada término multiplica a cada término para dar x² + 3x + 3x + 9 = x² + 6x + 9. Un modelo de área lo hace imposible de olvidar: un cuadrado de lado x + 3 contiene un cuadrado x², una esquina de 3 × 3 (9) y DOS rectángulos de 3x que forman el término central 6x.'),
+        L('Three special product patterns appear throughout algebra and are worth spotting on sight: the square of a sum (a + b)² = a² + 2ab + b², the square of a difference (a − b)² = a² − 2ab + b², and the product of a sum and difference (a + b)(a − b) = a² − b², where the two middle rectangles, +a·b and −a·b, add to 0.',
+          'Tres patrones de productos notables aparecen por toda el álgebra y conviene verlos a simple vista: el cuadrado de una suma (a + b)² = a² + 2ab + b², el cuadrado de una diferencia (a − b)² = a² − 2ab + b² y el producto de suma por diferencia (a + b)(a − b) = a² − b², donde los dos rectángulos centrales, +a·b y −a·b, suman 0.'),
+        L('When a carries a coefficient, square the whole term: in (3x + 1)², a = 3x gives (3x)² = 9x², the middle term is 2·3x·1 = 6x, and 1² = 1, yielding 9x² + 6x + 1. The difference-of-squares pattern also powers fast mental math: 52 × 48 = (50 + 2)(50 − 2) = 2500 − 4 = 2496.',
+          'Cuando a lleva coeficiente, eleva el término entero al cuadrado: en (3x + 1)², a = 3x da (3x)² = 9x², el término central es 2·3x·1 = 6x y 1² = 1, lo que da 9x² + 6x + 1. La diferencia de cuadrados también agiliza el cálculo mental: 52 × 48 = (50 + 2)(50 − 2) = 2500 − 4 = 2496.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('Why (x + 3)² has a middle term: the 4 regions of the square', 'Por qué (x + 3)² tiene término central: las 4 regiones del cuadrado'),
+            frames: [
+              {
+                scene: { kind: 'area', rows: ['x', '3'], cols: ['x', '3'], cells: [['x²', '3x'], ['3x', '9']], missing: [[0, 1], [1, 0]] },
+                caption: L('Squaring only the ends gives x² and 9 — leaving 2 empty strips!', 'Elevar solo los extremos da x² y 9, ¡y deja 2 franjas vacías!'),
+              },
+              {
+                scene: area(['x', '3'], ['x', '3'], [['x²', '3x'], ['3x', '9']], MIDDLE),
+                caption: L('The 2 matching strips contribute 3x + 3x = 6x.', 'Las 2 franjas iguales aportan 3x + 3x = 6x.'),
+              },
+              {
+                scene: area(['x', '3'], ['x', '3'], [['x²', '3x'], ['3x', '9']]),
+                caption: L('All 4 regions together: (x + 3)² = x² + 6x + 9.', 'Las 4 regiones juntas: (x + 3)² = x² + 6x + 9.'),
+              },
+            ],
+          },
+        },
+        {
+          after: 1,
+          graphic: {
+            kind: 'compare',
+            title: L('The three special product patterns side by side', 'Los tres patrones de productos notables frente a frente'),
+            cols: [
+              {
+                heading: L('Square of a sum', 'Cuadrado de una suma'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['(a + b)²'] },
+                  { parts: ['a² + 2ab + b²'] },
+                  { parts: ['(x + 4)² = x² + 8x + 16'], badge: { tone: 'good', text: L('+2ab middle', 'centro +2ab') } },
+                ],
+              },
+              {
+                heading: L('Square of a difference', 'Cuadrado de una diferencia'),
+                tone: 'accent2',
+                steps: [
+                  { parts: ['(a − b)²'] },
+                  { parts: ['a² − 2ab + b²'] },
+                  { parts: ['(x − 6)² = x² − 12x + 36'], badge: { tone: 'info', text: L('+b² stays positive', '+b² sigue positivo') } },
+                ],
+              },
+              {
+                heading: L('Sum × difference', 'Suma × diferencia'),
+                tone: 'good',
+                steps: [
+                  { parts: ['(a + b)(a − b)'] },
+                  { parts: ['a² − b²'] },
+                  { parts: ['21 × 19 = 20² − 1² = 399'], badge: { tone: 'good', text: L('Middle adds to 0', 'El centro suma 0') } },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Square of a sum', 'Cuadrado de una suma'), text: L('(a + b)² = a² + 2ab + b² — always 3 terms, with middle term +2ab.', '(a + b)² = a² + 2ab + b²: siempre 3 términos, con término central +2ab.') },
+        { label: L('Square of a difference', 'Cuadrado de una diferencia'), text: L('(a − b)² = a² − 2ab + b² — the middle term is negative, and (−b)² = +b² is always positive.', '(a − b)² = a² − 2ab + b²: el término central es negativo y (−b)² = +b² es siempre positivo.') },
+        { label: L('Difference of squares', 'Diferencia de cuadrados'), text: L('(a + b)(a − b) = a² − b² — opposite middle terms, +a·b and −a·b, add to 0.', '(a + b)(a − b) = a² − b²: los términos centrales opuestos, +a·b y −a·b, suman 0.') },
+        { label: L('Square the coefficient too', 'Eleva también el coeficiente'), text: L('In (3x + 1)², a = 3x, so a² = (3x)² = 9x², not 3x².', 'En (3x + 1)², a = 3x, así que a² = (3x)² = 9x², no 3x².') },
+      ],
+      watchOut: L('Do not distribute an exponent over addition or subtraction. (x + 4)² is x² + 8x + 16, not x² + 16; and (x − 6)² ends with +36 (since (−6)(−6) = 36), not −36.',
+        'No repartas un exponente sobre una suma o una resta. (x + 4)² es x² + 8x + 16, no x² + 16; y (x − 6)² termina en +36 (porque (−6)(−6) = 36), no en −36.'),
       callout: L('(x + 5)² ≠ x² + 25. The middle term, 10x, is the one everyone forgets.', '(x + 5)² ≠ x² + 25. El término central, 10x, es el que todo el mundo olvida.'),
       interactive: {
         kind: 'tiles',
@@ -501,11 +570,58 @@ export const U10: Unit = {
       title: L('Factoring ax² + bx + c', 'Factorizar ax² + bx + c'),
       objective: L('Factor trinomials whose leading coefficient is not 1, using the AC (grouping) method.', 'Factorizar trinomios cuyo coeficiente principal no es 1, con el método AC (por agrupación).'),
       teach: [
-        L('To factor 2x² + 7x + 3, multiply the first and last coefficients: a·c = 2·3 = 6. Look for two numbers whose product is 6 and whose sum is the middle coefficient, 7: they are 6 and 1. Use them to split the middle term: 2x² + 7x + 3 = 2x² + 6x + x + 3. Now there are four terms, ready to group.',
-          'Para factorizar 2x² + 7x + 3, multiplica el primer coeficiente por el último: a·c = 2·3 = 6. Busca dos números cuyo producto sea 6 y cuya suma sea el coeficiente central, 7: son 6 y 1. Úsalos para separar el término central en dos: 2x² + 7x + 3 = 2x² + 6x + x + 3. Ahora hay cuatro términos, listos para agrupar.'),
-        L('Group the terms in pairs and take out each pair\'s common factor: 2x(x + 3) + 1(x + 3). Both groups share (x + 3), so 2x² + 7x + 3 = (2x + 1)(x + 3). Always take out a GCF first: 4x² + 14x + 6 = 2(2x² + 7x + 3), which is 2(2x + 1)(x + 3). Then check by expanding: (2x + 1)(x + 3) = 2x² + 6x + x + 3, which is 2x² + 7x + 3 ✓.',
-          'Agrupa los términos de dos en dos y saca el factor común de cada par: 2x(x + 3) + 1(x + 3). Los dos grupos comparten (x + 3), así que 2x² + 7x + 3 = (2x + 1)(x + 3). Saca siempre primero el MCD: 4x² + 14x + 6 = 2(2x² + 7x + 3), que es 2(2x + 1)(x + 3). Después comprueba desarrollando: (2x + 1)(x + 3) = 2x² + 6x + x + 3, que es 2x² + 7x + 3 ✓.'),
+        L('When the leading coefficient a in ax² + bx + c is not 1, the coefficient a interacts with the outer product, so you cannot just look for factors of c alone. Instead, use the AC (grouping) method: first compute a·c, then find two numbers that multiply to a·c and add to b.',
+          'Cuando el coeficiente principal a en ax² + bx + c no es 1, el número a influye en el producto exterior, así que no basta buscar factores solo de c. Usa el método AC (por agrupación): calcula primero a·c y busca dos números que multiplicados den a·c y sumados den b.'),
+        L('For 2x² + 7x + 3, a·c = 2·3 = 6. The pair with product 6 and sum 7 is 6 and 1. Split the middle term 7x into 6x + x, group in pairs, and pull out each pair’s common factor: 2x(x + 3) + 1(x + 3). Because both groups share (x + 3), factor it out to get (2x + 1)(x + 3).',
+          'Para 2x² + 7x + 3, a·c = 2·3 = 6. El par con producto 6 y suma 7 es 6 y 1. Separa el término central 7x en 6x + x, agrupa por parejas y saca el factor común de cada pareja: 2x(x + 3) + 1(x + 3). Como ambos grupos comparten (x + 3), sácalo para obtener (2x + 1)(x + 3).'),
+        L('Always check for a greatest common factor first so you work with smaller numbers — and finish completely. For example, 6x² + 12x + 6 pulls out 6 to become 6(x² + 2x + 1) = 6(x + 1)². Expand your factors at the end to verify that the outer and inner terms add back to bx.',
+          'Busca siempre primero un máximo común divisor para trabajar con números más pequeños y factorizar por completo. Por ejemplo, en 6x² + 12x + 6 sacas 6 para obtener 6(x² + 2x + 1) = 6(x + 1)². Desarrolla tus factores al final para verificar que los términos exterior e interior vuelvan a sumar bx.'),
       ],
+      visuals: [
+        {
+          after: 1,
+          graphic: {
+            kind: 'ladder',
+            title: L('Factoring 2x² + 7x + 3 with the AC & grouping method', 'Factorizar 2x² + 7x + 3 con el método AC y agrupación'),
+            steps: [
+              { parts: ['2x² + 7x + 3'], note: L('a·c = 2·3 = 6; pair with product 6 and sum 7 is 6, 1', 'a·c = 2·3 = 6; par con producto 6 y suma 7 es 6, 1') },
+              { parts: ['2x² + 6x + x + 3'], op: '7x → 6x + x', note: L('Rewrite 7x as 6x + x (now 4 terms)', 'Reescribe 7x como 6x + x (ahora 4 términos)') },
+              { parts: ['2x(x + 3) + 1(x + 3)'], op: '( ) + ( )', note: L('Factor each pair — matching (x + 3) appears!', 'Factoriza cada par: ¡aparece (x + 3) repetido!') },
+              { parts: ['(2x + 1)(x + 3)'], badge: { tone: 'good', text: L('Factored', 'Factorizado') } },
+            ],
+            check: L('Check: 2x² + 6x + x + 3 = 2x² + 7x + 3 ✓', 'Comprueba: 2x² + 6x + x + 3 = 2x² + 7x + 3 ✓'),
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'scene',
+            title: L('Area model for 2x² + 7x + 3 = (2x + 1)(x + 3)', 'Modelo de área para 2x² + 7x + 3 = (2x + 1)(x + 3)'),
+            frames: [
+              {
+                scene: { kind: 'area', rows: ['2x', '1'], cols: ['x', '3'], cells: [['2x²', '6x'], ['x', '3']], missing: [[0, 1], [1, 0]] },
+                caption: L('Place 2x² and 3 in opposite corners (product 6x²).', 'Coloca 2x² y 3 en esquinas opuestas (producto 6x²).'),
+              },
+              {
+                scene: area(['2x', '1'], ['x', '3'], [['2x²', '6x'], ['x', '3']], MIDDLE),
+                caption: L('Fill the other 2 corners with 6x and x (sum 7x, product 6x²).', 'Llena las otras 2 esquinas con 6x y x (suma 7x, producto 6x²).'),
+              },
+              {
+                scene: area(['2x', '1'], ['x', '3'], [['2x²', '6x'], ['x', '3']]),
+                caption: L('Read the outer sides: (2x + 1) by (x + 3).', 'Lee los lados exteriores: (2x + 1) por (x + 3).'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Step 1: GCF first', 'Paso 1: MCD primero'), text: L('Factor out any common factor before running AC — in 4x² + 14x + 6, pulling out 2 shrinks a·c from 24 to 6.', 'Saca cualquier factor común antes del método AC: en 4x² + 14x + 6, sacar 2 baja a·c de 24 a 6.') },
+        { label: L('Step 2: Product a·c, sum b', 'Paso 2: Producto a·c, suma b'), text: L('Include signs! For 2x² − x − 6, a·c = −12 and b = −1, giving the pair −4 and 3.', '¡Incluye signos! Para 2x² − x − 6, a·c = −12 y b = −1, dando el par −4 y 3.') },
+        { label: L('Step 3: Matching parentheses', 'Paso 3: Paréntesis iguales'), text: L('After grouping pairs, both halves must reveal the exact same binomial factor — if not, recheck the signs.', 'Al agrupar pares, ambas mitades deben mostrar exactamente el mismo binomio; si no, revisa los signos.') },
+        { label: L('Step 4: Expand to verify', 'Paso 4: Desarrolla para comprobar'), text: L('Multiplying back checks the middle term immediately.', 'Multiplicar de vuelta comprueba al instante el término central.') },
+      ],
+      watchOut: L('Do not stop when a binomial factor still has a common factor inside it, and do not guess factors without checking the middle term. In 2x² + 5x + 2, (2x + 2)(x + 1) gets 2x² and 2 right, yet gives 4x in the middle instead of 5x — the right factorization is (2x + 1)(x + 2).',
+        'No te detengas si un paréntesis aún tiene factor común, ni adivines sin comprobar el término central. En 2x² + 5x + 2, (2x + 2)(x + 1) acierta 2x² y 2, pero da 4x en el centro en vez de 5x: la factorización correcta es (2x + 1)(x + 2).'),
       callout: L('Take out the GCF before anything else. It keeps the numbers small.', 'Saca el MCD antes que nada: así los números se quedan pequeños.'),
       interactive: {
         kind: 'tiles',
@@ -537,11 +653,65 @@ export const U10: Unit = {
       title: L('Difference of Squares & Perfect-Square Trinomials', 'Diferencia de cuadrados y trinomios cuadrados perfectos'),
       objective: L('Recognise and factor a² − b² and a² ± 2ab + b².', 'Reconocer y factorizar a² − b² y a² ± 2ab + b².'),
       teach: [
-        L('Factoring a special product is the last lesson run backwards. x² − 49 = (x + 7)(x − 7), because when you expand (x + 7)(x − 7) the middle terms cancel. So look for two perfect squares with a minus sign between them: x² and 49 = 7². A sum of squares is different: x² + 49 does not factor into binomials with real numbers.',
-          'Factorizar un producto notable es la lección anterior al revés. x² − 49 = (x + 7)(x − 7), porque al desarrollar (x + 7)(x − 7) los términos centrales se cancelan. Así que busca dos cuadrados perfectos con un signo menos entre ellos: x² y 49 = 7². Una suma de cuadrados es distinta: x² + 49 no se factoriza en binomios con números reales.'),
-        L('A trinomial is a perfect square when its first and last terms are squares and its middle term is twice the product of their roots. In x² + 10x + 25 the roots are x and 5, and 2·x·5 = 10x, so x² + 10x + 25 = (x + 5)². In 9x² − 12x + 4 the roots are 3x and 2, and 2·3x·2 = 12x, so 9x² − 12x + 4 = (3x − 2)². Squares can carry a coefficient too: 4x² − 25 = (2x)² − 5², so it factors as (2x + 5)(2x − 5).',
-          'Un trinomio es un cuadrado perfecto cuando su primer y su último término son cuadrados y el término central es el doble del producto de sus raíces. En x² + 10x + 25 las raíces son x y 5, y 2·x·5 = 10x, así que x² + 10x + 25 = (x + 5)². En 9x² − 12x + 4 las raíces son 3x y 2, y 2·3x·2 = 12x, así que 9x² − 12x + 4 = (3x − 2)². Los cuadrados también pueden llevar un coeficiente: 4x² − 25 = (2x)² − 5², así que se factoriza como (2x + 5)(2x − 5).'),
+        L('Factoring special patterns simply runs the special products from Lesson 10.1 in reverse. Whenever you see two perfect squares separated by a MINUS sign — a² − b² — it splits immediately into (a + b)(a − b), because the middle terms +ab and −ab add to 0. For instance, 4x² − 25 = (2x)² − 5² = (2x + 5)(2x − 5).',
+          'Factorizar patrones notables simplemente aplica al revés los productos notables de la lección 10.1. Cuando veas dos cuadrados perfectos separados por un signo MENOS — a² − b² — se separan al instante en (a + b)(a − b), porque los términos centrales +ab y −ab suman 0. Por ejemplo, 4x² − 25 = (2x)² − 5² = (2x + 5)(2x − 5).'),
+        L('Watch the sign between the two squares: a SUM of squares such as x² + 49 or x² + 16 does NOT factor into real binomials. Two numbers with the same sign give a nonzero middle term, while opposite signs produce a minus sign on the constant — so a² + b² is prime over the real numbers.',
+          'Vigila el signo entre los dos cuadrados: una SUMA de cuadrados como x² + 49 o x² + 16 NO se factoriza en binomios reales. Dos números del mismo signo dejan término central distinto de cero, y signos opuestos dejan menos en la constante, así que a² + b² no se factoriza en los reales.'),
+        L('A three-term polynomial is a perfect-square trinomial when both ends are positive squares (a² and b²) AND the middle term equals ±2ab. In 9x² − 12x + 4, the roots are 3x and 2; checking 2·3x·2 = 12x matches the middle term with a minus sign, giving (3x − 2)².',
+          'Un polinomio de tres términos es un trinomio cuadrado perfecto cuando sus dos extremos son cuadrados positivos (a² y b²) Y el término central vale ±2ab. En 9x² − 12x + 4, las raíces son 3x y 2; comprobar 2·3x·2 = 12x coincide con el centro con signo menos, dando (3x − 2)².'),
       ],
+      visuals: [
+        {
+          after: 1,
+          graphic: {
+            kind: 'compare',
+            title: L('Difference of squares ✓ vs. Sum of squares ✗', 'Diferencia de cuadrados ✓ frente a suma de cuadrados ✗'),
+            cols: [
+              {
+                heading: L('Minus sign: factors ✓', 'Signo menos: se factoriza ✓'),
+                tone: 'good',
+                steps: [
+                  { parts: ['4x² − 25'] },
+                  { parts: ['(2x)² − 5²'], note: L('Take square root of each term', 'Saca raíz de cada término') },
+                  { parts: ['(2x + 5)(2x − 5)'], badge: { tone: 'good', text: L('Opposite signs', 'Signos opuestos') } },
+                ],
+                footer: L('+10x and −10x add to 0.', '+10x y −10x suman 0.'),
+              },
+              {
+                heading: L('Plus sign: prime ✗', 'Signo más: no se factoriza ✗'),
+                tone: 'bad',
+                steps: [
+                  { parts: ['x² + 16'] },
+                  { parts: ['(x + 4)(x − 4) = x² − 16'], note: L('Wrong last sign', 'Último signo mal') },
+                  { parts: ['(x + 4)² = x² + 8x + 16'], badge: { tone: 'bad', text: L('Extra +8x', 'Sobra +8x') } },
+                ],
+                footer: L('No real binomials give x² + 16.', 'Ningún binomio real da x² + 16.'),
+              },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'ladder',
+            title: L('Checking a perfect-square trinomial: 9x² − 12x + 4', 'Comprobar un trinomio cuadrado perfecto: 9x² − 12x + 4'),
+            steps: [
+              { parts: ['9x² − 12x + 4'], note: L('Check both ends: (3x)² and 2²', 'Revisa ambos extremos: (3x)² y 2²') },
+              { parts: ['2 · (3x) · 2 = 12x'], note: L('Does 2ab match the middle term? Yes ✓', '¿2ab coincide con el centro? Sí ✓') },
+              { parts: ['(3x − 2)²'], badge: { tone: 'good', text: L('Copy middle sign (−)', 'Copia el signo central (−)') } },
+            ],
+            check: L('Check: (3x − 2)² = 9x² − 12x + 4 ✓', 'Comprueba: (3x − 2)² = 9x² − 12x + 4 ✓'),
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Difference of squares', 'Diferencia de cuadrados'), text: L('a² − b² = (a + b)(a − b) — take the square root of BOTH coefficient and variable: 4x² − 1 = (2x + 1)(2x − 1).', 'a² − b² = (a + b)(a − b): saca raíz tanto del coeficiente como de la variable: 4x² − 1 = (2x + 1)(2x − 1).') },
+        { label: L('Sum of squares does not factor', 'Suma de cuadrados no se factoriza'), text: L('a² + b² (like x² + 16 or x² + 9) cannot be factored into real binomials.', 'a² + b² (como x² + 16 o x² + 9) no puede factorizarse en binomios reales.') },
+        { label: L('Perfect-square trinomial test', 'Prueba del cuadrado perfecto'), text: L('Verify all 3 checks: first term = a², last term = +b², and middle term = ±2ab.', 'Comprueba los 3 pasos: primer término = a², último = +b² y centro = ±2ab.') },
+        { label: L('Watch higher even powers', 'Atención a potencias pares'), text: L('x⁴ − 1 factors first as (x² + 1)(x² − 1), and x² − 1 factors again into (x + 1)(x − 1).', 'x⁴ − 1 se factoriza primero como (x² + 1)(x² − 1), y x² − 1 vuelve a factorizarse en (x + 1)(x − 1).') },
+      ],
+      watchOut: L('Do not forget to take the square root of the leading coefficient, and do not confuse a² − b² with (a − b)². In 4x² − 1, √(4x²) is 2x (not 4x), so it factors as (2x + 1)(2x − 1) — whereas (2x − 1)² would expand to 4x² − 4x + 1.',
+        'No olvides sacar la raíz cuadrada del coeficiente principal, ni confundas a² − b² con (a − b)². En 4x² − 1, √(4x²) es 2x (no 4x), así que se factoriza como (2x + 1)(2x − 1), mientras que (2x − 1)² daría 4x² − 4x + 1.'),
       callout: L('A sum of squares such as x² + 9 does not factor.', 'Una suma de cuadrados como x² + 9 no se factoriza.'),
       interactive: {
         kind: 'tiles',
@@ -573,11 +743,85 @@ export const U10: Unit = {
       title: L('Factoring Completely: a Strategy', 'Factorizar por completo: una estrategia'),
       objective: L('Choose the right method and factor polynomials completely.', 'Elegir el método adecuado y factorizar polinomios por completo.'),
       teach: [
-        L('Work through the same checklist every time. (1) Take out the GCF. (2) Count the terms. With two terms, is it a difference of squares? With three, is it a perfect square? If not, use x² + bx + c or the AC method. (3) Look at each factor again: does it factor further? (4) Expand to check.',
-          'Sigue la misma lista cada vez. (1) Saca el MCD. (2) Cuenta los términos. Con dos términos, ¿es una diferencia de cuadrados? Con tres, ¿es un cuadrado perfecto? Si no, usa x² + bx + c o el método AC. (3) Revisa cada factor: ¿se puede factorizar más? (4) Desarrolla para comprobar.'),
-        L('For example, 3x² − 27 = 3(x² − 9), which is 3(x + 3)(x − 3). And 2x³ + 10x² + 12x = 2x(x² + 5x + 6), which is 2x(x + 2)(x + 3). In both, taking out the GCF first turned a hard problem into a familiar one. Choosing the method yourself, in mixed practice, is what makes factoring stick.',
-          'Por ejemplo, 3x² − 27 = 3(x² − 9), que es 3(x + 3)(x − 3). Y 2x³ + 10x² + 12x = 2x(x² + 5x + 6), que es 2x(x + 2)(x + 3). En los dos casos, sacar primero el MCD convirtió un problema difícil en uno conocido. Elegir tú el método, con ejercicios mezclados, es lo que hace que factorizar se vuelva automático.'),
+        L('When a polynomial appears without a label telling you which factoring method to use, follow the exact same 4-step checklist every time. Step 1 is ALWAYS to factor out the greatest common factor (GCF) — numbers AND shared variables like x. Pulling out the GCF immediately reveals patterns that were hidden.',
+          'Cuando aparece un polinomio sin pista sobre qué método de factorización usar, sigue siempre la misma lista de 4 pasos. El paso 1 es SIEMPRE sacar el máximo común divisor (MCD): números Y variables compartidas como x. Sacar el MCD revela al instante patrones que estaban ocultos.'),
+        L('Next, count the terms inside the parentheses. With 2 terms, check whether it is a difference of squares a² − b² (remembering a² + b² does not factor). With 3 terms, check for a perfect-square trinomial first; if not, factor x² + bx + c directly or use the AC method.',
+          'Después, cuenta los términos dentro del paréntesis. Con 2 términos, comprueba si es una diferencia de cuadrados a² − b² (recordando que a² + b² no se factoriza). Con 3 términos, revisa primero si es un trinomio cuadrado perfecto; si no, factoriza x² + bx + c o usa el método AC.'),
+        L('Finally, never stop after just 1 step — inspect every factor in your answer to see if any piece factors again, and keep the GCF out front. For instance, 3x² − 27 becomes 3(x² − 9), which still splits into 3(x + 3)(x − 3); and 2x³ + 10x² + 12x becomes 2x(x² + 5x + 6) = 2x(x + 2)(x + 3).',
+          'Por último, nunca te detengas tras solo 1 paso: revisa cada factor de tu respuesta por si alguna parte vuelve a factorizarse, y conserva el MCD delante. Por ejemplo, 3x² − 27 pasa a 3(x² − 9), que aún se separa en 3(x + 3)(x − 3); y 2x³ + 10x² + 12x pasa a 2x(x² + 5x + 6) = 2x(x + 2)(x + 3).'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('The 4-step factoring checklist', 'La lista de 4 pasos para factorizar'),
+            frames: [
+              { scene: { kind: 'flow', focus: 0, nodes: [
+                { label: L('1. Factor out the GCF', '1. Saca el MCD'), value: L('numbers & x', 'números y x') },
+                { label: L('2. Count the terms', '2. Cuenta los términos'), value: L('2 → a² − b² · 3 → trinomial', '2 → a² − b² · 3 → trinomio') },
+                { label: L('3. Check every factor again', '3. Revisa cada factor'), value: L('anything left?', '¿queda algo?') },
+                { label: L('4. Expand to verify', '4. Desarrolla y comprueba'), value: '✓' },
+              ] }, caption: L('Step 1: ALWAYS pull out the GCF first (numbers and variables).', 'Paso 1: saca SIEMPRE el MCD primero (números y variables).') },
+              { scene: { kind: 'flow', focus: 1, nodes: [
+                { label: L('1. Factor out the GCF', '1. Saca el MCD'), value: L('numbers & x', 'números y x') },
+                { label: L('2. Count the terms', '2. Cuenta los términos'), value: L('2 → a² − b² · 3 → trinomial', '2 → a² − b² · 3 → trinomio') },
+                { label: L('3. Check every factor again', '3. Revisa cada factor'), value: L('anything left?', '¿queda algo?') },
+                { label: L('4. Expand to verify', '4. Desarrolla y comprueba'), value: '✓' },
+              ] }, caption: L('Step 2: 2 terms → difference of squares? 3 terms → perfect square or AC.', 'Paso 2: 2 términos → ¿diferencia de cuadrados? 3 términos → cuadrado perfecto o AC.') },
+              { scene: { kind: 'flow', focus: 2, nodes: [
+                { label: L('1. Factor out the GCF', '1. Saca el MCD'), value: L('numbers & x', 'números y x') },
+                { label: L('2. Count the terms', '2. Cuenta los términos'), value: L('2 → a² − b² · 3 → trinomial', '2 → a² − b² · 3 → trinomio') },
+                { label: L('3. Check every factor again', '3. Revisa cada factor'), value: L('anything left?', '¿queda algo?') },
+                { label: L('4. Expand to verify', '4. Desarrolla y comprueba'), value: '✓' },
+              ] }, caption: L('Step 3: Look inside every bracket — can any factor split further?', 'Paso 3: mira dentro de cada paréntesis: ¿algún factor se divide más?') },
+              { scene: { kind: 'flow', focus: 3, nodes: [
+                { label: L('1. Factor out the GCF', '1. Saca el MCD'), value: L('numbers & x', 'números y x') },
+                { label: L('2. Count the terms', '2. Cuenta los términos'), value: L('2 → a² − b² · 3 → trinomial', '2 → a² − b² · 3 → trinomio') },
+                { label: L('3. Check every factor again', '3. Revisa cada factor'), value: L('anything left?', '¿queda algo?') },
+                { label: L('4. Expand to verify', '4. Desarrolla y comprueba'), value: '✓' },
+              ] }, caption: L('Step 4: Multiply your factors back to confirm they match the original.', 'Paso 4: multiplica tus factores para confirmar que vuelven al original.') },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'compare',
+            title: L('How pulling out the GCF unlocks the next step', 'Cómo sacar el MCD desbloquea el siguiente paso'),
+            cols: [
+              {
+                heading: L('2 terms after GCF: 3x² − 27', '2 términos tras MCD: 3x² − 27'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['3x² − 27'], op: '3( )' },
+                  { parts: ['3(x² − 9)'], op: 'a² − b²' },
+                  { parts: ['3(x + 3)(x − 3)'], badge: { tone: 'good', text: L('Complete', 'Completo') } },
+                ],
+                footer: L('x² − 9 splits further!', '¡x² − 9 se factoriza más!'),
+              },
+              {
+                heading: L('3 terms after GCF: 2x³ + 10x² + 12x', '3 términos tras MCD: 2x³ + 10x² + 12x'),
+                tone: 'accent2',
+                steps: [
+                  { parts: ['2x³ + 10x² + 12x'], op: '2x' },
+                  { parts: ['2x(x² + 5x + 6)'], op: '2 · 3 = 6' },
+                  { parts: ['2x(x + 2)(x + 3)'], badge: { tone: 'good', text: L('Complete', 'Completo') } },
+                ],
+                footer: L('Keep 2x out front.', 'Mantén 2x delante.'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Always check GCF first', 'Busca siempre el MCD primero'), text: L('Check both numbers and variables: in x³ − 9x, pulling out x reveals x(x² − 9) = x(x + 3)(x − 3).', 'Revisa números y variables: en x³ − 9x, sacar x revela x(x² − 9) = x(x + 3)(x − 3).') },
+        { label: L('Count the remaining terms', 'Cuenta los términos restantes'), text: L('2 terms → look for a² − b²; 3 terms → look for perfect square or trinomial pairs.', '2 términos → busca a² − b²; 3 términos → busca cuadrado perfecto o parejas de trinomio.') },
+        { label: L('Factor completely', 'Factoriza por completo'), text: L('Keep going until no factor can break down any further and no bracket still hides a common factor.', 'Sigue hasta que ningún factor se divida más y ningún paréntesis esconda un factor común.') },
+        { label: L('Keep every factor', 'Conserva cada factor'), text: L('Never drop the GCF you pulled out — it is part of the final product.', 'Nunca borres el MCD que sacaste: forma parte del producto final.') },
+      ],
+      watchOut: L('Do not stop halfway after pulling out the GCF, and do not leave a common factor inside one of the brackets. Writing 2x² − 8 = 2(x² − 4) or 3x² + 15x + 18 = (3x + 6)(x + 3) is unfinished — finish completely to 2(x + 2)(x − 2) and 3(x + 2)(x + 3).',
+        'No te detengas a medias tras sacar el MCD, ni dejes un factor común dentro de un paréntesis. Escribir 2x² − 8 = 2(x² − 4) o 3x² + 15x + 18 = (3x + 6)(x + 3) queda incompleto: termina en 2(x + 2)(x − 2) y 3(x + 2)(x + 3).'),
       callout: L('You are done only when no factor can be factored again.', 'Solo has terminado cuando ningún factor se puede factorizar más.'),
       interactive: {
         kind: 'steps',

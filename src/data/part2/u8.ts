@@ -493,11 +493,66 @@ export const U8: Unit = {
       title: L('Rearranging Formulas', 'Despejar fórmulas'),
       objective: L('Solve a formula for any one of its letters with the same inverse steps as an equation.', 'Despejar cualquier letra de una fórmula con los mismos pasos inversos que en una ecuación.'),
       teach: [
-        L('A formula is an equation with several letters. To solve for one letter, treat the others as numbers and undo what surrounds it, just as you would solve 3x = 12. In d = rt (distance = rate × time), solve for t by dividing both sides by r: t = d/r.',
-          'Una fórmula es una ecuación con varias letras. Para despejar una letra, trata las demás como números y deshaz lo que la rodea, igual que al resolver 3x = 12. En d = rt (distancia = rapidez × tiempo), despeja t dividiendo ambos lados entre r: t = d/r.'),
-        L('Some formulas take two steps. To solve P = 2l + 2w (the perimeter of a rectangle) for w, subtract 2l from both sides, then divide both sides by 2: w = (P − 2l)/2. In the same way, F = 1.8C + 32 becomes C = (F − 32)/1.8. Rearrange once, then reuse the result for as many values as you like, the way a spreadsheet column does.',
-          'Algunas fórmulas piden dos pasos. Para despejar w en P = 2l + 2w (el perímetro de un rectángulo de largo l y ancho w), resta 2l a ambos lados y luego divide ambos lados entre 2: w = (P − 2l)/2. Del mismo modo, F = 1.8C + 32 se convierte en C = (F − 32)/1.8. Despeja una vez y reutiliza el resultado con todos los valores que quieras, como hace una columna de una hoja de cálculo.'),
+        L('A formula is an equation that links several letters — like d = rt (distance = rate × time) or P = 2l + 2w. To solve for one target letter, treat every other letter like an ordinary number and undo what surrounds your target with the exact same inverse operations you already know.',
+          'Una fórmula es una ecuación que une varias letras, como d = rt (distancia = rapidez × tiempo) o P = 2l + 2w. Para despejar una letra objetivo, trata las demás letras como números comunes y deshaz lo que la rodea con exactamente las mismas operaciones inversas que ya conoces.'),
+        L('Multi-step formulas follow the exact same reverse order of operations as multi-step equations. In P = 2l + 2w, w is multiplied by 2 and then has 2l added. Subtract 2l from both sides first (P − 2l = 2w), then divide the entire left side by 2 to get w = (P − 2l)/2.',
+          'Las fórmulas de varios pasos siguen el mismo orden inverso que las ecuaciones de varios pasos. En P = 2l + 2w, w se multiplica por 2 y luego se le suma 2l. Resta 2l a ambos lados primero (P − 2l = 2w) y después divide todo el lado izquierdo entre 2 para obtener w = (P − 2l)/2.'),
+        L('Rearranging a formula once pays off whenever you need to convert many values, just like a spreadsheet column. Turning F = 1.8C + 32 into C = (F − 32)/1.8 lets you substitute any Fahrenheit temperature — for instance, F = 50 gives C = (50 − 32)/1.8 = 10.',
+          'Despejar una fórmula una sola vez ahorra trabajo cuando necesitas convertir muchos valores, igual que una columna de una hoja de cálculo. Pasar de F = 1.8C + 32 a C = (F − 32)/1.8 te permite sustituir cualquier temperatura en Fahrenheit: por ejemplo, F = 50 da C = (50 − 32)/1.8 = 10.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'compare',
+            title: L('Same inverse steps: numbers vs. letters', 'Los mismos pasos inversos: números frente a letras'),
+            cols: [
+              {
+                heading: L('Ordinary equation (solve for x)', 'Ecuación común (despeja x)'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['2x + 6', '20'], op: '−6' },
+                  { parts: ['2x', '14'], op: '÷2' },
+                  { parts: ['x', '7'], badge: { tone: 'good', text: L('x isolated', 'x despejada') } },
+                ],
+                footer: L('Undo +6, then undo ×2.', 'Deshaz +6 y luego ×2.'),
+              },
+              {
+                heading: L('Formula P = 2l + 2w (solve for w)', 'Fórmula P = 2l + 2w (despeja w)'),
+                tone: 'accent2',
+                steps: [
+                  { parts: ['2w + 2l', 'P'], op: '−2l' },
+                  { parts: ['2w', 'P − 2l'], op: '÷2' },
+                  { parts: ['w', '(P − 2l)/2'], badge: { tone: 'good', text: L('w isolated', 'w despejada') } },
+                ],
+                footer: L('Undo +2l, then divide the whole side by 2.', 'Deshaz +2l y divide todo el lado entre 2.'),
+              },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'ladder',
+            title: L('Rearranging F = 1.8C + 32 for C', 'Despejar C en F = 1.8C + 32'),
+            steps: [
+              { parts: ['F', '1.8C + 32'], op: '−32', note: L('Subtract 32 from both sides first', 'Resta 32 a ambos lados primero') },
+              { parts: ['F − 32', '1.8C'], op: '÷1.8', note: L('Divide the entire side F − 32 by 1.8', 'Divide todo el lado F − 32 entre 1.8') },
+              { parts: ['(F − 32)/1.8', 'C'], note: L('Swap sides to read C first', 'Intercambia los lados para leer C primero') },
+              { parts: ['C', '(F − 32)/1.8'], badge: { tone: 'good', text: L('Ready to reuse', 'Lista para reutilizar') } },
+            ],
+            check: L('Check at F = 50: C = (50 − 32)/1.8 = 18/1.8 = 10 ✓', 'Comprueba con F = 50: C = (50 − 32)/1.8 = 18/1.8 = 10 ✓'),
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Treat other letters as numbers', 'Trata otras letras como números'), text: L('You cannot combine P − 2l into a single number, so simply leave the operation written.', 'No puedes combinar P − 2l en un solo número, así que deja escrita la operación.') },
+        { label: L('Reverse order of operations', 'Orden inverso de operaciones'), text: L('Undo addition or subtraction outside the target term before undoing multiplication or division.', 'Deshaz la suma o resta fuera del término objetivo antes de deshacer multiplicación o división.') },
+        { label: L('Group the whole numerator', 'Agrupa todo el numerador'), text: L('Use parentheses when dividing a sum or difference: write (P − 2l)/2 and (F − 32)/1.8.', 'Usa paréntesis al dividir una suma o resta: escribe (P − 2l)/2 y (F − 32)/1.8.') },
+        { label: L('Test with easy numbers', 'Comprueba con números sencillos'), text: L('Pick values that satisfy the original formula and verify your rearranged formula gives back the target value.', 'Elige valores que cumplan la fórmula original y comprueba que la despejada devuelva la letra objetivo.') },
+      ],
+      watchOut: L('Do not divide only one term when undoing a coefficient. In F = 1.8C + 32, dividing by 1.8 before subtracting 32 gives F/1.8 = C + 32/1.8, not C = F/1.8 − 32. Subtract 32 first, then divide the whole side: C = (F − 32)/1.8.',
+        'No dividas solo un término al quitar un coeficiente. En F = 1.8C + 32, dividir entre 1.8 antes de restar 32 da F/1.8 = C + 32/1.8, no C = F/1.8 − 32. Resta 32 primero y divide todo el lado: C = (F − 32)/1.8.'),
       callout: L('Divide the whole side: (P − 2l)/2, not P − 2l/2.', 'Divide todo el lado: (P − 2l)/2, no P − 2l/2.'),
       examples: FORMULA_EXAMPLES, figure: FORMULA_FIGURE,
       interactive: {
@@ -532,11 +587,65 @@ export const U8: Unit = {
       title: L('Point-Slope & Standard Form', 'Formas punto-pendiente y estándar'),
       objective: L('Write a line from a point and a slope, and move between slope-intercept, point-slope and standard form.', 'Escribir una recta a partir de un punto y una pendiente, y pasar entre las formas pendiente-intercepto, punto-pendiente y estándar.'),
       teach: [
-        L('Point-slope form is y − y₁ = m(x − x₁): it builds a line from one point (x₁, y₁) and the slope m. The line through (2, 3) with slope 4 is y − 3 = 4(x − 2). Use it when the point you know is not the y-intercept: a taxi that charges $14 for a 4 km ride and $2.50 for each extra km is y − 14 = 2.5(x − 4).',
-          'La forma punto-pendiente es y − y₁ = m(x − x₁): construye una recta con un punto (x₁, y₁) y la pendiente m. La recta que pasa por (2, 3) con pendiente 4 es y − 3 = 4(x − 2). Úsala cuando el punto que conoces no es la intersección con el eje y: un taxi que cobra $14 por un viaje de 4 km y $2.50 por cada km extra es y − 14 = 2.5(x − 4).'),
-        L('Standard form is Ax + By = C. Its intercepts come quickly: in 3x + 2y = 12, putting x = 0 gives y = 6, and putting y = 0 gives x = 4. Solving for y gives slope-intercept form, y = −1.5x + 6. All three forms describe the same line, and each one answers a different question fastest.',
-          'La forma estándar es Ax + By = C. Sus intersecciones con los ejes salen rápido: en 3x + 2y = 12, con x = 0 queda y = 6, y con y = 0 queda x = 4. Al despejar y se obtiene la forma pendiente-intercepto, y = −1.5x + 6. Las tres formas describen la misma recta, y cada una responde más rápido a una pregunta distinta.'),
+        L('When you know a line’s slope m and any point (x₁, y₁) — not just the y-intercept — point-slope form writes the line directly: y − y₁ = m(x − x₁). For the line through (2, 3) with slope 4, substitute into the form to get y − 3 = 4(x − 2). If you start with two points, calculate m first, then use either point.',
+          'Cuando conoces la pendiente m de una recta y cualquier punto (x₁, y₁) — no solo el intercepto con el eje y — la forma punto-pendiente escribe la recta al instante: y − y₁ = m(x − x₁). Para la recta por (2, 3) con pendiente 4, sustituye y obtienes y − 3 = 4(x − 2). Si tienes dos puntos, calcula m primero y usa cualquiera de los dos.'),
+        L('You can convert point-slope form into slope-intercept form (y = mx + b) in two steps: distribute m across the parentheses, then isolate y. Notice how negative coordinates flip the signs inside the form: through (5, −2) with slope 1/2, subtracting −2 turns y − (−2) into y + 2 = (1/2)(x − 5).',
+          'Puedes pasar la forma punto-pendiente a pendiente-intercepto (y = mx + b) en dos pasos: distribuye m en el paréntesis y despeja y. Fíjate en cómo las coordenadas negativas cambian el signo en la fórmula: por (5, −2) con pendiente 1/2, restar −2 convierte y − (−2) en y + 2 = (1/2)(x − 5).'),
+        L('Standard form writes both variables on one side: Ax + By = C. It shines for finding both axis intercepts fast: in 3x + 2y = 12, setting x = 0 gives 2y = 12 → (0, 6), and setting y = 0 gives 3x = 12 → (4, 0). Solving for y reveals slope-intercept form, y = −1.5x + 6 — all three forms describe the exact same line.',
+          'La forma estándar coloca ambas variables en un lado: Ax + By = C. Destaca para hallar ambos interceptos muy rápido: en 3x + 2y = 12, poner x = 0 da 2y = 12 → (0, 6), y poner y = 0 da 3x = 12 → (4, 0). Despejar y muestra la forma pendiente-intercepto, y = −1.5x + 6: las tres formas describen exactamente la misma recta.'),
       ],
+      visuals: [
+        {
+          after: 1,
+          graphic: {
+            kind: 'ladder',
+            title: L('Point-slope to slope-intercept: (2, 3), m = 4', 'De punto-pendiente a pendiente-intercepto: (2, 3), m = 4'),
+            steps: [
+              { parts: ['y − 3', '4(x − 2)'], note: L('Substitute (x₁, y₁) = (2, 3) and m = 4', 'Sustituye (x₁, y₁) = (2, 3) y m = 4') },
+              { parts: ['y − 3', '4x − 8'], op: '+3', note: L('Distribute 4, then add 3 to both sides', 'Distribuye 4 y suma 3 a ambos lados') },
+              { parts: ['y', '4x − 5'], badge: { tone: 'good', text: L('Slope 4, intercept (0, −5)', 'Pendiente 4, intercepto (0, −5)') } },
+            ],
+            check: L('Check (2, 3): 4(2) − 5 = 8 − 5 = 3 ✓', 'Comprueba (2, 3): 4(2) − 5 = 8 − 5 = 3 ✓'),
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'compare',
+            title: L('Fast intercepts from Standard Form: 3x + 2y = 12', 'Interceptos rápidos en forma estándar: 3x + 2y = 12'),
+            cols: [
+              {
+                heading: L('y-intercept (set x = 0)', 'Intercepto en y (pon x = 0)'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['3(0) + 2y', '12'] },
+                  { parts: ['2y', '12'], op: '÷2' },
+                  { parts: ['y', '6'], badge: { tone: 'good', text: L('(0, 6)', '(0, 6)') } },
+                ],
+                footer: L('Crosses the y-axis at (0, 6).', 'Corta el eje y en (0, 6).'),
+              },
+              {
+                heading: L('x-intercept (set y = 0)', 'Intercepto en x (pon y = 0)'),
+                tone: 'accent2',
+                steps: [
+                  { parts: ['3x + 2(0)', '12'] },
+                  { parts: ['3x', '12'], op: '÷3' },
+                  { parts: ['x', '4'], badge: { tone: 'good', text: L('(4, 0)', '(4, 0)') } },
+                ],
+                footer: L('Crosses the x-axis at (4, 0).', 'Corta el eje x en (4, 0).'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Point-slope form', 'Forma punto-pendiente'), text: L('y − y₁ = m(x − x₁) uses slope m and any known point (x₁, y₁).', 'y − y₁ = m(x − x₁) usa la pendiente m y cualquier punto conocido (x₁, y₁).') },
+        { label: L('Slope-intercept form', 'Forma pendiente-intercepto'), text: L('y = mx + b shows slope m and y-intercept (0, b) immediately.', 'y = mx + b muestra al instante la pendiente m y el intercepto (0, b).') },
+        { label: L('Standard form', 'Forma estándar'), text: L('Ax + By = C gives quick intercepts: set x = 0 for the y-intercept and y = 0 for the x-intercept.', 'Ax + By = C da interceptos rápidos: pon x = 0 para el eje y, e y = 0 para el eje x.') },
+        { label: L('Two points → line', 'Dos puntos → recta'), text: L('First compute m = (y₂ − y₁) ÷ (x₂ − x₁), then plug either point into point-slope form.', 'Calcula primero m = (y₂ − y₁) ÷ (x₂ − x₁) y luego usa cualquiera de los puntos en punto-pendiente.') },
+      ],
+      watchOut: L('Do not swap x₁ and y₁ or drop a double negative in point-slope form. For (5, −2), x₁ = 5 stays with x as (x − 5), while y₁ = −2 goes with y as y − (−2) = y + 2 — not y − 2.',
+        'No intercambies x₁ e y₁ ni pierdas un doble negativo en punto-pendiente. Para (5, −2), x₁ = 5 va con x como (x − 5), mientras que y₁ = −2 va con y como y − (−2) = y + 2, no y − 2.'),
       callout: L('Mind the signs. Through (−1, 5), point-slope form is y − 5 = m(x + 1).', 'Cuidado con los signos. Por (−1, 5), la forma punto-pendiente es y − 5 = m(x + 1).'),
       examples: FORMS_EXAMPLES, figure: FORMS_FIGURE,
       interactive: {
@@ -571,11 +680,88 @@ export const U8: Unit = {
       title: L('Absolute Value: Equations & Graphs', 'Valor absoluto: ecuaciones y gráficas'),
       objective: L('Solve |x − c| = d, write tolerances as absolute value inequalities, and read the V graph.', 'Resolver |x − c| = d, escribir tolerancias como desigualdades con valor absoluto y leer la gráfica en V.'),
       teach: [
-        L('|x − 3| = 5 asks which numbers are 5 away from 3. There are two: 8 and −2. Split it into x − 3 = 5 or x − 3 = −5. A tolerance works the same way: a 500 g bag of rice may be off by up to 5 g, so its weight w meets |w − 500| ≤ 5.',
-          '|x − 3| = 5 pregunta qué números están a 5 de distancia de 3. Hay dos: 8 y −2. Se separa en x − 3 = 5 o x − 3 = −5. Una tolerancia funciona igual: una bolsa de arroz de 500 g puede desviarse hasta 5 g, así que su peso w cumple |w − 500| ≤ 5.'),
-        L('Isolate the absolute value before you split: 2|x + 1| − 4 = 6 gives 2|x + 1| = 10, then |x + 1| = 5, so x = 4 or x = −6. An absolute value is never negative, so |x| = −3 has no solution. The graph of y = |x| is a V with its vertex at (0, 0), and y = |x − h| + k moves the vertex to (h, k). For inequalities, |x − c| < d is one interval between two ends, while |x − c| > d is two rays pointing away from c.',
-          'Aísla el valor absoluto antes de separar: 2|x + 1| − 4 = 6 da 2|x + 1| = 10, luego |x + 1| = 5, así que x = 4 o x = −6. Un valor absoluto nunca es negativo, por eso |x| = −3 no tiene solución. La gráfica de y = |x| es una V con el vértice en (0, 0), e y = |x − h| + k lleva el vértice a (h, k). En las desigualdades, |x − c| < d es un solo intervalo entre dos extremos, mientras que |x − c| > d son dos semirrectas que se alejan de c.'),
+        L('Absolute value measures distance on a number line, so |x − 3| = 5 asks: "Which numbers sit exactly 5 units away from 3?" Moving 5 right lands on 8 and moving 5 left lands on −2. Algebraically, split the equation into two cases: x − 3 = 5 or x − 3 = −5.',
+          'El valor absoluto mide distancia en la recta numérica, así que |x − 3| = 5 pregunta: «¿qué números están exactamente a 5 unidades de 3?». Avanzar 5 a la derecha da 8 y 5 a la izquierda da −2. Algebraicamente, separa la ecuación en dos casos: x − 3 = 5 o x − 3 = −5.'),
+        L('Always isolate the absolute value bars BEFORE splitting into two cases. In 2|x + 1| − 4 = 6, add 4 to both sides (2|x + 1| = 10) and divide by 2 (|x + 1| = 5) first — then split to get x = 4 or x = −6. If isolating leaves a negative number on the right, like |x| = −3, stop immediately: a distance can never be negative, so there is no solution.',
+          'Aísla siempre las barras de valor absoluto ANTES de separar en dos casos. En 2|x + 1| − 4 = 6, suma 4 a ambos lados (2|x + 1| = 10) y divide entre 2 (|x + 1| = 5) primero; luego separa para hallar x = 4 o x = −6. Si al aislar queda un número negativo a la derecha, como |x| = −3, detente: una distancia nunca es negativa, así que no tiene solución.'),
+        L('Tolerance intervals use absolute value inequalities: a 500 g bag that may be off by up to 5 g satisfies |w − 500| ≤ 5, which rewrites as one middle interval 495 ≤ w ≤ 505. By contrast, |x − 3| ≥ 5 ("at least 5 away") gives two outward rays: x ≤ −2 or x ≥ 8. On a grid, y = |x| draws a V-shape with vertex (0, 0), and y = |x − h| + k shifts that vertex to (h, k).',
+          'Los márgenes de tolerancia usan desigualdades con valor absoluto: una bolsa de 500 g que puede variar hasta 5 g cumple |w − 500| ≤ 5, que es un solo intervalo central 495 ≤ w ≤ 505. En cambio, |x − 3| ≥ 5 («al menos a 5 de distancia») da dos semirrectas hacia fuera: x ≤ −2 o x ≥ 8. En la cuadrícula, y = |x| dibuja una V con vértice (0, 0), e y = |x − h| + k lleva el vértice a (h, k).'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('|x − 3| = 5 means 5 units away from 3', '|x − 3| = 5 significa a 5 unidades de 3'),
+            frames: [
+              { scene: { ...AROUND_3, points: [{ v: 3, label: CENTRE }] }, caption: L('Start at the centre, x = 3.', 'Empieza en el centro, x = 3.') },
+              { scene: { ...AROUND_3, points: [{ v: 3 }], hops: [{ from: 3, to: 8, label: '+5' }, { from: 3, to: -2, label: '−5' }] }, caption: L('Step 5 to the right (+5) and 5 to the left (−5).', 'Avanza 5 a la derecha (+5) y 5 a la izquierda (−5).') },
+              { scene: { ...AROUND_3, points: [{ v: 3 }, { v: -2, tone: 'good' }, { v: 8, tone: 'good' }], hops: [{ from: 3, to: 8, label: '+5' }, { from: 3, to: -2, label: '−5' }] }, caption: L('Two solutions: x = −2 and x = 8.', 'Dos soluciones: x = −2 y x = 8.') },
+            ],
+          },
+        },
+        {
+          after: 1,
+          graphic: {
+            kind: 'ladder',
+            title: L('Isolate first, then split: 2|x + 1| − 4 = 6', 'Aísla primero y luego separa: 2|x + 1| − 4 = 6'),
+            steps: [
+              { parts: ['2|x + 1| − 4', '6'], op: '+4', note: L('Add 4 to both sides', 'Suma 4 a ambos lados') },
+              { parts: ['2|x + 1|', '10'], op: '÷2', note: L('Divide both sides by 2', 'Divide ambos lados entre 2') },
+              { parts: ['|x + 1|', '5'], note: L('Now |…| is alone — split into +5 and −5', 'Ahora |…| está solo — separa en +5 y −5') },
+              { parts: ['x + 1 = 5  |  x + 1 = −5'], op: '−1', note: L('Subtract 1 in both cases', 'Resta 1 en ambos casos') },
+              { parts: ['x = 4  |  x = −6'], badge: { tone: 'good', text: L('2 solutions', '2 soluciones') } },
+            ],
+            check: L('Check: 2|4 + 1| − 4 = 6 and 2|−6 + 1| − 4 = 6 ✓', 'Comprueba: 2|4 + 1| − 4 = 6 y 2|−6 + 1| − 4 = 6 ✓'),
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'compare',
+            title: L('Three absolute value outcomes', 'Tres casos del valor absoluto'),
+            cols: [
+              {
+                heading: L('Within (≤): between', 'Dentro de (≤): entre'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['|w − 500|', '5'], rel: '≤' },
+                  { parts: ['−5', 'w − 500', '5'], rel: '≤', op: '+500' },
+                  { parts: ['495', 'w', '505'], rel: '≤', badge: { tone: 'good', text: L('1 interval', '1 intervalo') } },
+                ],
+                footer: L('Tolerance: 495 g to 505 g.', 'Tolerancia: de 495 g a 505 g.'),
+              },
+              {
+                heading: L('At least (≥): outside', 'Al menos (≥): fuera'),
+                tone: 'accent2',
+                steps: [
+                  { parts: ['|x − 3|', '5'], rel: '≥' },
+                  { parts: ['x − 3 ≤ −5  |  x − 3 ≥ 5'], op: '+3' },
+                  { parts: ['x ≤ −2  |  x ≥ 8'], badge: { tone: 'info', text: L('2 rays', '2 semirrectas') } },
+                ],
+                footer: L('Points 5 or more away from 3.', 'Puntos a 5 o más de 3.'),
+              },
+              {
+                heading: L('Negative right side', 'Lado derecho negativo'),
+                tone: 'bad',
+                steps: [
+                  { parts: ['|x| + 4', '1'], op: '−4' },
+                  { parts: ['|x|', '−3'], badge: { tone: 'bad', text: L('No solution', 'Sin solución') } },
+                ],
+                footer: L('Distance is never negative.', 'Una distancia nunca es negativa.'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Distance meaning', 'Significado de distancia'), text: L('|x − c| = d means x sits d units left or right of centre c.', '|x − c| = d significa que x está a d unidades a la izquierda o derecha del centro c.') },
+        { label: L('Isolate before splitting', 'Aísla antes de separar'), text: L('Undo any addition, subtraction, or multiplication outside the bars before writing the two cases.', 'Deshaz cualquier suma, resta o multiplicación fuera de las barras antes de escribir los dos casos.') },
+        { label: L('≤ vs. ≥ inequalities', 'Desigualdades ≤ frente a ≥'), text: L('|x − c| ≤ d gives one interval c − d ≤ x ≤ c + d; |x − c| ≥ d gives two outer rays.', '|x − c| ≤ d da un intervalo c − d ≤ x ≤ c + d; |x − c| ≥ d da dos semirrectas exteriores.') },
+        { label: L('V-shaped graph', 'Gráfica en V'), text: L('y = |x − h| + k is a V-graph whose vertex sits at (h, k).', 'y = |x − h| + k es una gráfica en V con vértice en (h, k).') },
+      ],
+      watchOut: L('Do not put ± on the final answer instead of splitting the inside expression. For |x − 2| = 7, the two cases are x − 2 = 7 (giving x = 9) and x − 2 = −7 (giving x = −5) — not x = ±9.',
+        'No pongas ± en la respuesta final en vez de separar la expresión interior. En |x − 2| = 7, los dos casos son x − 2 = 7 (que da x = 9) y x − 2 = −7 (que da x = −5), no x = ±9.'),
       callout: L('Isolate |…| before splitting. |x| = −3 has no solution.', 'Aísla |…| antes de separar. |x| = −3 no tiene solución.'),
       examples: ABS_EXAMPLES, figure: ABS_FIGURE,
       interactive: {
@@ -611,11 +797,65 @@ export const U8: Unit = {
       title: L('Systems of Linear Inequalities', 'Sistemas de desigualdades lineales'),
       objective: L('Graph a linear inequality as a half-plane and find the region that satisfies two at once.', 'Graficar una desigualdad lineal como un semiplano y hallar la región que cumple dos a la vez.'),
       teach: [
-        L('y > 2x + 1 is every point above the line y = 2x + 1. Draw the line dashed for > or <, because the line itself is left out, and solid for ≥ or ≤. To choose a side, test a point that is not on the line: (0, 0) gives 0 > 1, which is false, so shade the side without the origin.',
-          'y > 2x + 1 son todos los puntos por encima de la recta y = 2x + 1. Dibuja la recta discontinua para > o <, porque la recta misma queda fuera, y continua para ≥ o ≤. Para elegir el lado, prueba un punto que no esté en la recta: (0, 0) da 0 > 1, que es falso, así que sombrea el lado que no contiene el origen.'),
-        L('The solutions of a system are where the shadings overlap. Say tutoring pays $20 an hour (x hours) and café work pays $15 an hour (y hours), and you want to earn at least $300 while working at most 20 hours. That is 20x + 15y ≥ 300 and x + y ≤ 20. The plan (10, 8) works: 20(10) + 15(8) = 320 ≥ 300 and 10 + 8 = 18 ≤ 20.',
-          'Las soluciones de un sistema están donde los sombreados se superponen. Supón que dar clases particulares paga $20 la hora (x horas) y trabajar en una cafetería paga $15 la hora (y horas), y quieres ganar al menos $300 trabajando como mucho 20 horas. Eso es 20x + 15y ≥ 300 y x + y ≤ 20. El plan (10, 8) sirve: 20(10) + 15(8) = 320 ≥ 300 y 10 + 8 = 18 ≤ 20.'),
+        L('A linear inequality in two variables, like y > x + 2, splits the coordinate plane along its boundary line y = x + 2. Use a dashed line for < or > (boundary points are NOT included) and a solid line for ≤ or ≥ (boundary points ARE included).',
+          'Una desigualdad lineal en dos variables, como y > x + 2, divide el plano cartesiano por su recta frontera y = x + 2. Usa línea discontinua para < o > (los puntos de la recta NO se incluyen) y línea continua para ≤ o ≥ (los puntos de la recta SÍ se incluyen).'),
+        L('To decide which half-plane to shade, test one point that is NOT on the line — usually (0, 0). In y > x + 2, substituting (0, 0) gives 0 > 2, which is false, so shade the opposite side (above the line). When y is isolated, y > … shades above and y ≤ … shades below, even if the slope is negative.',
+          'Para decidir qué semiplano sombrear, prueba un punto que NO esté en la recta, casi siempre (0, 0). En y > x + 2, sustituir (0, 0) da 0 > 2, que es falso, así que sombrea el lado opuesto (encima de la recta). Cuando y está despejada, y > … sombrea arriba e y ≤ … sombrea abajo, incluso si la pendiente es negativa.'),
+        L('A system of two inequalities asks for every point that satisfies BOTH rules at once — the region where the two shadings overlap. Real budgets and schedules work this way: earning at least $300 (20x + 15y ≥ 300) in at most 20 hours (x + y ≤ 20) allows plans like (10, 8), because 320 ≥ 300 and 18 ≤ 20.',
+          'Un sistema de dos desigualdades busca todos los puntos que cumplen AMBAS reglas a la vez: la zona donde los dos sombreados se superponen. Presupuestos y horarios funcionan así: ganar al menos $300 (20x + 15y ≥ 300) en como mucho 20 horas (x + y ≤ 20) admite planes como (10, 8), porque 320 ≥ 300 y 18 ≤ 20.'),
       ],
+      visuals: [
+        {
+          after: 1,
+          graphic: {
+            kind: 'scene',
+            title: L('Graphing one inequality with a test point: y > x + 2', 'Graficar una desigualdad con punto de prueba: y > x + 2'),
+            frames: [
+              {
+                scene: { kind: 'plane', x: [-2, 6], y: [-1, 8], fns: [{ f: line(1, 2), dashed: true, label: 'y = x + 2' }] },
+                caption: L('Step 1: > is strict, so draw y = x + 2 as a dashed line.', 'Paso 1: > es estricto, así que traza y = x + 2 discontinua.'),
+              },
+              {
+                scene: { kind: 'plane', x: [-2, 6], y: [-1, 8], fns: [{ f: line(1, 2), dashed: true, label: 'y = x + 2' }], points: [{ x: 0, y: 0, label: '(0, 0)', tone: 'bad' }] },
+                caption: L('Step 2: test (0, 0) → 0 > 2 is false ✗ (leave this side unshaded).', 'Paso 2: prueba (0, 0) → 0 > 2 es falso ✗ (deja este lado sin sombrear).'),
+              },
+              {
+                scene: { kind: 'plane', x: [-2, 6], y: [-1, 8], fns: [{ f: line(1, 2), dashed: true, label: 'y = x + 2' }], shade: [{ f: line(1, 2), side: 'above' }], points: [{ x: 0, y: 0, label: '(0, 0)', tone: 'bad' }] },
+                caption: L('Step 3: shade the side without (0, 0) — above the line.', 'Paso 3: sombrea el lado sin (0, 0), por encima de la recta.'),
+              },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'scene',
+            title: L('System solutions sit in the overlap: y > x + 2 and y ≤ −x + 6', 'Las soluciones del sistema están en el cruce: y > x + 2 e y ≤ −x + 6'),
+            frames: [
+              {
+                scene: { kind: 'plane', x: [-2, 6], y: [-1, 8], fns: [{ f: line(1, 2), dashed: true, label: 'y = x + 2' }], shade: [{ f: line(1, 2), side: 'above' }] },
+                caption: L('First half-plane: above the dashed line y = x + 2.', 'Primer semiplano: encima de la recta discontinua y = x + 2.'),
+              },
+              {
+                scene: OVERLAP,
+                caption: L('Add y ≤ −x + 6: solid boundary, shaded below.', 'Añade y ≤ −x + 6: frontera continua, sombreada abajo.'),
+              },
+              {
+                scene: { ...OVERLAP, points: [{ x: 1, y: 4, label: '(1, 4)', tone: 'good' }] },
+                caption: L('(1, 4) sits in the overlap: 4 > 3 ✓ and 4 ≤ 5 ✓.', '(1, 4) está en la zona común: 4 > 3 ✓ y 4 ≤ 5 ✓.'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Dashed vs. solid boundary', 'Frontera discontinua frente a continua'), text: L('Use dashed for < or > (excludes the line) and solid for ≤ or ≥ (includes the line).', 'Usa discontinua para < o > (excluye la recta) y continua para ≤ o ≥ (incluye la recta).') },
+        { label: L('Test-point rule', 'Regla del punto de prueba'), text: L('Pick a point off the line such as (0, 0). If it makes the inequality true, shade its side; if false, shade the other side.', 'Elige un punto fuera de la recta, como (0, 0). Si cumple la desigualdad, sombrea su lado; si no, el otro.') },
+        { label: L('Overlap = system solution', 'Zona común = solución'), text: L('A point solves a system only if it satisfies EVERY inequality in the system.', 'Un punto resuelve un sistema solo si cumple TODAS sus desigualdades.') },
+        { label: L('Translating limits', 'Traducir límites'), text: L('"At most 30" means ≤ 30; "at least $200" means ≥ 200.', '«Como mucho 30» significa ≤ 30; «al menos $200» significa ≥ 200.') },
+      ],
+      watchOut: L('Do not test a point lying right on the boundary line, and remember a point on a dashed line is NOT a solution. For y > x and y < 4, (2, 2) lies on the dashed boundary y = x (2 > 2 is false), so it fails the system.',
+        'No pruebes un punto situado sobre la frontera, y recuerda que un punto sobre una línea discontinua NO es solución. Para y > x e y < 4, (2, 2) está sobre la frontera discontinua y = x (2 > 2 es falso), así que no cumple el sistema.'),
       callout: L('A dashed line means the line itself is not included. Test a point to pick the side.', 'Una recta discontinua significa que la recta misma no está incluida. Prueba un punto para elegir el lado.'),
       examples: REGION_EXAMPLES, figure: REGION_FIGURE,
       interactive: {
@@ -654,11 +894,71 @@ export const U8: Unit = {
       title: L('Lines of Best Fit', 'Rectas de mejor ajuste'),
       objective: L('Fit a line to data points, use it to predict, and find how far a point sits from the line.', 'Ajustar una recta a unos datos, usarla para predecir y hallar a qué distancia queda un punto de la recta.'),
       teach: [
-        L('Real data rarely sits exactly on a line. Plot pairs such as (hours of practice, score) as points and a trend often shows. A line of best fit runs through the middle of the points, with about as many above it as below. Its slope is the typical rate: how much y changes, on average, for each step of 1 in x.',
-          'Los datos reales casi nunca caen exactamente sobre una recta. Si dibujas pares como (horas de práctica, puntuación) como puntos, a menudo aparece una tendencia. Una recta de mejor ajuste pasa por el medio de los puntos, con más o menos tantos por encima como por debajo. Su pendiente es la tasa típica: cuánto cambia y, en promedio, por cada paso de 1 en x.'),
-        L('Use the line\'s equation to predict: if y = 6x + 52 fits the data, 6 hours predicts 6(6) + 52 = 88. Predict only near the data you have, because far outside it the trend may not hold. A residual is actual minus predicted. A point above the line has a positive residual and a point below it a negative one; the closer the residuals are to 0, the better the line fits.',
-          'Usa la ecuación de la recta para predecir: si y = 6x + 52 se ajusta a los datos, 6 horas predicen 6(6) + 52 = 88. Predice solo cerca de los datos que tienes, porque muy lejos de ellos la tendencia puede no mantenerse. Un residuo es el valor real menos el predicho. Un punto por encima de la recta tiene residuo positivo y uno por debajo, residuo negativo; cuanto más cerca de 0 estén los residuos, mejor se ajusta la recta.'),
+        L('Real-world data points rarely lie on one exact straight line, yet they often follow a clear trend. A line of best fit runs right through the middle of the points — balancing roughly as many points above the line as below it. An upward trend has a positive slope; a downward trend has a negative slope.',
+          'Los puntos de datos reales casi nunca caen sobre una recta exacta, pero suelen seguir una tendencia clara. Una recta de mejor ajuste pasa por el medio de los puntos, equilibrando más o menos tantos puntos por encima como por debajo. Una tendencia hacia arriba tiene pendiente positiva; una hacia abajo, pendiente negativa.'),
+        L('Once you have the line’s equation, substitute an x-value to predict y. If y = 6x + 52 models practice hours and test scores, 5 hours predicts 6(5) + 52 = 82. Trust predictions near the x-range of your data — far outside that range, the linear trend may no longer hold.',
+          'Cuando tienes la ecuación de la recta, sustituye un valor de x para predecir y. Si y = 6x + 52 modela horas de práctica y notas, 5 horas predicen 6(5) + 52 = 82. Confía en predicciones cercanas al rango de x de tus datos: muy lejos de él, la tendencia lineal puede dejar de mantenerse.'),
+        L('A residual measures how far a real data point sits vertically from the line: residual = actual − predicted. A point above the line gives a positive residual, and a point below gives a negative residual. Smaller residuals (closer to 0) mean a tighter fit.',
+          'Un residuo mide a qué distancia vertical queda un punto de datos real respecto a la recta: residuo = real − predicho. Un punto por encima de la recta da residuo positivo, y uno por debajo da residuo negativo. Residuos más pequeños (más cerca de 0) indican un mejor ajuste.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('Fitting a line and predicting from y = 6x + 52', 'Ajustar una recta y predecir con y = 6x + 52'),
+            frames: [
+              {
+                scene: { kind: 'plane', x: [1, 9], y: [60, 100], points: STUDY.points },
+                caption: L('Plot the data points: scores trend upward as practice hours rise.', 'Dibuja los puntos de datos: las notas siguen una tendencia al alza.'),
+              },
+              {
+                scene: STUDY,
+                caption: L('Draw y = 6x + 52 through the middle, balancing points above and below.', 'Traza y = 6x + 52 por el medio, equilibrando puntos arriba y abajo.'),
+              },
+              {
+                scene: { ...STUDY, trace: { f: STUDY_FIT, x: 5 }, points: [...(STUDY.points ?? []), { x: 5, y: 82, label: '(5, 82)', hollow: true, tone: 'accent2' }] },
+                caption: L('Predict at x = 5: y = 6(5) + 52 = 82 (actual score is 85).', 'Predice en x = 5: y = 6(5) + 52 = 82 (la nota real es 85).'),
+              },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'compare',
+            title: L('Residual = actual − predicted', 'Residuo = real − predicho'),
+            cols: [
+              {
+                heading: L('Point above the line (positive)', 'Punto arriba de la recta (positivo)'),
+                tone: 'good',
+                steps: [
+                  { parts: ['85 − 82'], note: L('Actual 85, predicted 82', 'Real 85, predicho 82') },
+                  { parts: ['+3'], badge: { tone: 'good', text: L('3 above line', '3 arriba') } },
+                ],
+                footer: L('Actual > predicted → positive residual.', 'Real > predicho → residuo positivo.'),
+              },
+              {
+                heading: L('Point below the line (negative)', 'Punto debajo de la recta (negativo)'),
+                tone: 'bad',
+                steps: [
+                  { parts: ['18 − 24'], note: L('Actual 18, predicted 24', 'Real 18, predicho 24') },
+                  { parts: ['−6'], badge: { tone: 'bad', text: L('6 below line', '6 abajo') } },
+                ],
+                footer: L('Actual < predicted → negative residual.', 'Real < predicho → residuo negativo.'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Balanced fit', 'Ajuste equilibrado'), text: L('A line of best fit does not have to pass through any specific data point; it balances points above and below.', 'Una recta de mejor ajuste no tiene que pasar por ningún punto concreto; equilibra puntos arriba y abajo.') },
+        { label: L('Slope = typical rate', 'Pendiente = tasa típica'), text: L('Positive slope means y tends to rise with x; negative slope means y tends to fall as x rises.', 'Pendiente positiva indica que y tiende a subir con x; pendiente negativa, que y tiende a bajar.') },
+        { label: L('Residual sign', 'Signo del residuo'), text: L('Residual = actual − predicted. Positive sits above the line; negative sits below the line.', 'Residuo = real − predicho. Positivo queda arriba de la recta; negativo queda debajo.') },
+        { label: L('Safe predictions', 'Predicciones fiables'), text: L('Predictions stay most trustworthy inside or near the x-values you actually observed.', 'Las predicciones son más fiables dentro o cerca de los valores de x que observaste.') },
+      ],
+      watchOut: L('Do not subtract predicted minus actual when computing a residual. If a data point has actual y = 40 and the line predicts 34, the point sits above the line, so the residual is 40 − 34 = 6, not 34 − 40 = −6.',
+        'No restes predicho menos real al calcular un residuo. Si un punto tiene valor real y = 40 y la recta predice 34, el punto queda encima de la recta, así que el residuo es 40 − 34 = 6, no 34 − 40 = −6.'),
       callout: L('A good fit balances the points above and below it. It does not have to touch any of them.', 'Un buen ajuste equilibra los puntos de arriba y de abajo. No tiene por qué tocar ninguno.'),
       examples: FIT_EXAMPLES, figure: FIT_FIGURE,
       interactive: {

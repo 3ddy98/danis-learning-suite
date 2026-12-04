@@ -451,11 +451,51 @@ export const U7: Unit = {
       title: L('What Is a Function?', '¿Qué es una función?'),
       objective: L('Decide whether a relation is a function from a list of pairs, a table, a graph or a rule.', 'Decidir si una relación es una función a partir de una lista de pares, una tabla, una gráfica o una regla.'),
       teach: [
-        L('A function gives exactly one output for each input. A vending machine is one: the same button always gives the same snack. If one button could give two different snacks, the machine would not be a function.',
-          'Una función da exactamente una salida para cada entrada. Una máquina expendedora lo es: el mismo botón siempre da el mismo producto. Si un botón pudiera dar dos productos distintos, la máquina no sería una función.'),
-        L('What breaks the rule is a repeated input with different outputs. Repeated outputs are fine: two people can share a birthday, but each person has only one birthday. On a graph, use the vertical line test: if any vertical line meets the graph more than once, it is not a function.',
-          'Lo que rompe la regla es una entrada repetida con salidas distintas. Las salidas repetidas no son problema: dos personas pueden cumplir años el mismo día, pero cada persona tiene un solo cumpleaños. En una gráfica, usa la prueba de la recta vertical: si alguna recta vertical corta la gráfica más de una vez, no es una función.'),
+        L('A function is a rule that matches every input with exactly one output. Think of a vending machine: pressing button B2 always drops the same snack. If one button could randomly drop two different snacks, the machine would fail the rule and would not be a function.',
+          'Una función es una regla que empareja cada entrada con exactamente una salida. Piensa en una máquina expendedora: pulsar el botón B2 siempre entrega el mismo producto. Si un botón pudiera entregar dos productos distintos, la máquina rompería la regla y no sería una función.'),
+        L('When reading a set of pairs or a mapping diagram, check the inputs (the first number in each pair). Repeated outputs are completely fine — Ana and Cai can share a birthday, and in y = x², both 2 and −2 give 4. Only a repeated input pointing to two different outputs breaks the rule.',
+          'Al leer un conjunto de pares o un diagrama de flechas, revisa las entradas (el primer número de cada par). Las salidas repetidas están permitidas: Ana y Cai pueden cumplir años el mismo día, y en y = x², tanto 2 como −2 dan 4. Solo una entrada repetida con dos salidas distintas rompe la regla.'),
+        L('On a coordinate graph, every vertical line stands for a single input x. That gives you the vertical line test: sweep a vertical line across the whole graph. If every vertical line crosses the graph at most once, it is a function; if any vertical line hits two or more points, it is not.',
+          'En una gráfica de coordenadas, cada recta vertical representa una sola entrada x. Así nace la prueba de la recta vertical: recorre toda la gráfica con una recta vertical. Si cada recta vertical corta la gráfica como máximo una vez, es una función; si alguna la corta en dos o más puntos, no lo es.'),
       ],
+      visuals: [
+        {
+          after: 1,
+          graphic: {
+            kind: 'scene',
+            title: L('Mapping test: shared output vs. split input', 'Prueba de flechas: salida compartida frente a entrada dividida'),
+            frames: [
+              {
+                scene: { kind: 'mapping', inputs: ['1', '2', '3'], outputs: ['4', '5'], arrows: [[0, 0], [1, 1], [2, 0]] },
+                caption: L('Function ✓ — inputs 1 and 3 share output 4, and every input has just 1 arrow.', 'Función ✓ — las entradas 1 y 3 comparten la salida 4, y cada entrada tiene solo 1 flecha.'),
+              },
+              {
+                scene: { kind: 'mapping', inputs: ['1', '2'], outputs: ['4', '5', '6'], arrows: [[0, 0], [1, 1], [0, 2]] },
+                caption: L('Check input 1: it sends an arrow to 4 and another arrow to 6.', 'Revisa la entrada 1: envía una flecha a 4 y otra flecha a 6.'),
+              },
+              {
+                scene: { kind: 'mapping', inputs: ['1', '2'], outputs: ['4', '5', '6'], arrows: [[0, 0], [1, 1], [0, 2]], flag: [0] },
+                caption: L('Not a function ✗ — one input (1) gives 2 different outputs (4 and 6).', 'No es función ✗ — una entrada (1) da 2 salidas distintas (4 y 6).'),
+              },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'diagram',
+            title: L('Vertical line test on a graph', 'Prueba de la recta vertical en una gráfica'),
+            variant: 'vlt',
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Core rule', 'Regla central'), text: L('Every input gets exactly 1 output. Inputs do not have to be numbers — people, dates, or buttons all work.', 'Cada entrada recibe exactamente 1 salida. Las entradas no tienen que ser números: personas, fechas o botones también sirven.') },
+        { label: L('Repeated outputs are allowed', 'Las salidas repetidas valen'), text: L('In {(3, 7), (5, 7), (8, 7)}, inputs 3, 5, and 8 each appear once, so it is a function even though all output 7.', 'En {(3, 7), (5, 7), (8, 7)}, las entradas 3, 5 y 8 aparecen una sola vez, así que es función aunque todas den 7.') },
+        { label: L('Vertical line test', 'Prueba de la recta vertical'), text: L('A graph is a function only if every vertical line meets it at most once — curves like y = x² pass, while a circle fails.', 'Una gráfica es función solo si toda recta vertical la corta como mucho una vez: curvas como y = x² pasan, pero un círculo no.') },
+      ],
+      watchOut: L('Do not reject a relation just because an output repeats. In y = x², (−2, 4) and (2, 4) share output 4, yet each input x gives only 1 output. Always check for a repeated input, not a repeated output.',
+        'No rechaces una relación solo porque una salida se repita. En y = x², (−2, 4) y (2, 4) comparten la salida 4, pero cada entrada x da solo 1 salida. Busca siempre una entrada repetida, no una salida repetida.'),
       callout: L('One input, one output. Two inputs may share an output; one input may never have two.', 'Una entrada, una salida. Dos entradas pueden compartir salida; una entrada nunca puede tener dos.'),
       examples: FUNCTION_EXAMPLES, figure: FUNCTION_FIGURE,
       interactive: {
@@ -497,11 +537,77 @@ export const U7: Unit = {
       title: L('Function Notation', 'Notación de funciones'),
       objective: L('Read, evaluate and solve with f(x), and say what it means in context.', 'Leer, evaluar y resolver con f(x), y explicar qué significa en contexto.'),
       teach: [
-        L('f(x), read "f of x", is the output of the function f for the input x. f(x) = 3x + 2 says the same as y = 3x + 2, but it gives the function a name and shows the input. So f(4) = 3(4) + 2 = 14: put 4 in, and 14 comes out.',
-          'f(x), que se lee «f de x», es la salida de la función f para la entrada x. f(x) = 3x + 2 dice lo mismo que y = 3x + 2, pero le pone nombre a la función y deja ver la entrada. Así, f(4) = 3(4) + 2 = 14: entra 4 y sale 14.'),
-        L('Notation asks two kinds of question. To evaluate, you are given the input and find the output. To solve, you are given the output and find the input: f(x) = 20 means 3x + 2 = 20, so x = 6. In context, if C(h) = 15h + 40 is the cost in dollars of h hours of a repair, then C(3) = 85 means 3 hours cost $85.',
-          'La notación plantea dos tipos de pregunta. Para evaluar, te dan la entrada y buscas la salida. Para resolver, te dan la salida y buscas la entrada: f(x) = 20 significa 3x + 2 = 20, así que x = 6. En contexto, si C(h) = 15h + 40 es el costo en dólares de h horas de una reparación, C(3) = 85 significa que 3 horas cuestan $85.'),
+        L('Function notation writes f(x) — read "f of x" — for the output of rule f when you feed in input x. Writing f(x) = 3x + 2 tells the same relationship as y = 3x + 2, while also naming the function and showing the input right inside the parentheses.',
+          'La notación de funciones escribe f(x) — que se lee «f de x» — para la salida de la regla f cuando entra x. Escribir f(x) = 3x + 2 expresa la misma relación que y = 3x + 2, pero además nombra la función y muestra la entrada dentro del paréntesis.'),
+        L('Function notation asks two opposite questions. To evaluate f(4), substitute 4 for x and calculate the output: f(4) = 3(4) + 2 = 14. To solve f(x) = 20, the output 20 is given, so set 3x + 2 = 20 and undo the steps to find the input x = 6.',
+          'La notación plantea dos preguntas opuestas. Para evaluar f(4), sustituye x por 4 y calcula la salida: f(4) = 3(4) + 2 = 14. Para resolver f(x) = 20, ya conoces la salida 20, así que iguala 3x + 2 = 20 y deshaz los pasos para hallar la entrada x = 6.'),
+        L('When substituting a negative number, wrap it in parentheses so the sign stays attached — in g(x) = x² − 3, g(−2) = (−2)² − 3 = 4 − 3 = 1. In real contexts, read the parentheses as the input and the number after = as the output: if C(h) = 15h + 40 is the dollar cost of h repair hours, C(3) = 85 means 3 hours cost $85.',
+          'Al sustituir un número negativo, enciérralo entre paréntesis para conservar su signo: en g(x) = x² − 3, g(−2) = (−2)² − 3 = 4 − 3 = 1. En contextos reales, lee el paréntesis como entrada y el número tras = como salida: si C(h) = 15h + 40 es el costo en dólares de h horas de reparación, C(3) = 85 significa que 3 horas cuestan $85.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('Following an input through f(x) = 3x + 2', 'Sigue una entrada a través de f(x) = 3x + 2'),
+            frames: [
+              { scene: flow([L('Input x', 'Entrada x'), '×3', '+2', L('Output f(x)', 'Salida f(x)')], ['4'], 0), caption: L('Start with input x = 4 inside f(4).', 'Empieza con la entrada x = 4 dentro de f(4).') },
+              { scene: flow([L('Input x', 'Entrada x'), '×3', '+2', L('Output f(x)', 'Salida f(x)')], ['4', '12'], 1), caption: L('Multiply by 3: 3(4) = 12.', 'Multiplica por 3: 3(4) = 12.') },
+              { scene: flow([L('Input x', 'Entrada x'), '×3', '+2', L('Output f(x)', 'Salida f(x)')], ['4', '12', '14'], 2), caption: L('Add 2: 12 + 2 = 14.', 'Suma 2: 12 + 2 = 14.') },
+              { scene: flow([L('Input x', 'Entrada x'), '×3', '+2', L('Output f(x)', 'Salida f(x)')], ['4', '12', '14', 'f(4) = 14'], 3), caption: L('Output: f(4) = 14.', 'Salida: f(4) = 14.') },
+            ],
+          },
+        },
+        {
+          after: 1,
+          graphic: {
+            kind: 'compare',
+            title: L('Evaluate vs. Solve for f(x) = 3x + 2', 'Evaluar frente a resolver en f(x) = 3x + 2'),
+            cols: [
+              {
+                heading: L('Evaluate f(4) — input given', 'Evaluar f(4) — dan la entrada'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['f(4)', '3(4) + 2'], note: L('Substitute x = 4', 'Sustituye x = 4') },
+                  { parts: ['f(4)', '12 + 2'] },
+                  { parts: ['f(4)', '14'], badge: { tone: 'good', text: L('Output is 14', 'Salida: 14') } },
+                ],
+                footer: L('Number inside f(…) is the input.', 'El número dentro de f(…) es la entrada.'),
+              },
+              {
+                heading: L('Solve f(x) = 20 — output given', 'Resolver f(x) = 20 — dan la salida'),
+                tone: 'accent2',
+                steps: [
+                  { parts: ['3x + 2', '20'], op: '−2' },
+                  { parts: ['3x', '18'], op: '÷3' },
+                  { parts: ['x', '6'], badge: { tone: 'good', text: L('Input is 6', 'Entrada: 6') } },
+                ],
+                footer: L('Number after = is the output.', 'El número tras = es la salida.'),
+              },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'ladder',
+            title: L('Evaluating with a negative input: g(x) = x² − 3', 'Evaluar con entrada negativa: g(x) = x² − 3'),
+            steps: [
+              { parts: ['g(−2)', '(−2)² − 3'], note: L('Wrap −2 in parentheses', 'Encierra −2 entre paréntesis') },
+              { parts: ['g(−2)', '4 − 3'], note: L('(−2)(−2) = 4, positive', '(−2)(−2) = 4, positivo') },
+              { parts: ['g(−2)', '1'], badge: { tone: 'good', text: L('Not −7', 'No −7') } },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Name, not multiplication', 'Nombre, no multiplicación'), text: L('f(x) names the output of rule f at input x; f(4) never means f × 4.', 'f(x) nombra la salida de la regla f en la entrada x; f(4) nunca significa f × 4.') },
+        { label: L('Evaluate vs. solve', 'Evaluar frente a resolver'), text: L('Find f(4) gives the input and asks for the output. Solve f(x) = 20 gives the output and asks for x.', 'Halla f(4) da la entrada y pide la salida. Resuelve f(x) = 20 da la salida y pide x.') },
+        { label: L('Parentheses protect signs', 'El paréntesis protege el signo'), text: L('When substituting a negative number into x², write (−2)² = 4 so the minus sign gets squared too.', 'Al sustituir un número negativo en x², escribe (−2)² = 4 para que el signo menos también se eleve al cuadrado.') },
+        { label: L('Reading context', 'Leer el contexto'), text: L('In C(10) = 50, the 10 inside is the input (10 photos) and 50 is the output ($50).', 'En C(10) = 50, el 10 de dentro es la entrada (10 fotos) y 50 es la salida ($50).') },
+      ],
+      watchOut: L('Do not mix up solving f(x) = 21 with evaluating f(21). For f(x) = 4x + 1, solving f(x) = 21 sets 4x + 1 = 21 to get x = 5, whereas substituting 21 for x computes f(21) = 85 — a completely different question.',
+        'No confundas resolver f(x) = 21 con evaluar f(21). En f(x) = 4x + 1, resolver f(x) = 21 iguala 4x + 1 = 21 para obtener x = 5, mientras que sustituir x por 21 calcula f(21) = 85, otra pregunta distinta.'),
       callout: L('f(2) means "put 2 in", not "f times 2". And f(x) = 20 asks for the input.', 'f(2) significa «mete el 2», no «f por 2». Y f(x) = 20 pregunta por la entrada.'),
       examples: NOTATION_EXAMPLES, figure: NOTATION_FIGURE,
       interactive: {
@@ -535,11 +641,58 @@ export const U7: Unit = {
       title: L('Domain, Range & Reading Graphs', 'Dominio, rango y lectura de gráficas'),
       objective: L('Find domain and range from a graph, a table or a situation, and read a graph\'s main features.', 'Hallar el dominio y el rango a partir de una gráfica, una tabla o una situación, y leer los rasgos principales de una gráfica.'),
       teach: [
-        L('The domain is every input the function allows; the range is every output that actually happens. A phone battery that drains from 100% to 0% in 10 hours has domain 0 ≤ t ≤ 10 (hours) and range 0 ≤ B ≤ 100 (percent). Context can shrink the domain: you cannot buy −2 or 2.5 tickets.',
-          'El dominio es toda entrada que la función admite; el rango es toda salida que de verdad ocurre. La batería de un teléfono que baja de 100% a 0% en 10 horas tiene dominio 0 ≤ t ≤ 10 (horas) y rango 0 ≤ B ≤ 100 (por ciento). El contexto puede achicar el dominio: no se pueden comprar −2 ni 2.5 boletos.'),
-        L('A graph also shows where the function rises (it is increasing) and falls (it is decreasing), its highest and lowest points, and where it crosses the axes. Between two points, the average rate of change is (change in output) ÷ (change in input): the idea of slope, used on any graph. If a room warms from 12 °C to 20 °C over 4 hours, the average rate is (20 − 12) ÷ 4 = 2 degrees per hour.',
-          'Una gráfica también muestra dónde la función sube (es creciente) y dónde baja (es decreciente), sus puntos más alto y más bajo, y dónde corta los ejes. Entre dos puntos, la tasa de cambio promedio es (cambio en la salida) ÷ (cambio en la entrada): la idea de pendiente, usada en cualquier gráfica. Si una habitación pasa de 12 °C a 20 °C en 4 horas, la tasa promedio es (20 − 12) ÷ 4 = 2 grados por hora.'),
+        L('The domain of a function is the set of all allowed inputs (read left to right along the x-axis), and the range is the set of all outputs that actually occur (read bottom to top along the y-axis). A battery draining from 100% to 0% in 10 hours has domain 0 ≤ t ≤ 10 and range 0 ≤ B ≤ 100.',
+          'El dominio de una función es el conjunto de todas las entradas permitidas (de izquierda a derecha sobre el eje x), y el rango es el conjunto de todas las salidas que ocurren (de abajo arriba sobre el eje y). Una batería que baja de 100% a 0% en 10 horas tiene dominio 0 ≤ t ≤ 10 y rango 0 ≤ B ≤ 100.'),
+        L('Real-world context also tells you whether the domain is continuous (every value on an interval) or discrete (separate whole numbers). If tickets cost $6 and you have at most $30, you can only buy 0, 1, 2, 3, 4, or 5 whole tickets — never −2 or 2.5 — so the domain is the list {0, 1, 2, 3, 4, 5}.',
+          'El contexto real también indica si el dominio es continuo (todos los valores de un intervalo) o discreto (números enteros separados). Si cada boleto cuesta $6 y tienes como máximo $30, solo puedes comprar 0, 1, 2, 3, 4 o 5 boletos enteros — nunca −2 ni 2.5 — así que el dominio es la lista {0, 1, 2, 3, 4, 5}.'),
+        L('Reading a graph left to right also reveals where the function is increasing (y rises as x rises) and decreasing (y falls as x rises). Between any two inputs a and b, the average rate of change is (f(b) − f(a)) ÷ (b − a): the same rise-over-run idea as slope, applied to any curve or segment.',
+          'Al leer una gráfica de izquierda a derecha también ves dónde la función es creciente (y sube cuando x sube) y decreciente (y baja cuando x sube). Entre dos entradas a y b, la tasa de cambio promedio es (f(b) − f(a)) ÷ (b − a): la misma idea de subida entre avance que la pendiente, aplicada a cualquier gráfica.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('Reading domain, range, and rising/falling intervals', 'Leer dominio, rango e intervalos crecientes y decrecientes'),
+            frames: [
+              {
+                scene: { ...PATH, brackets: [{ axis: 'x', from: 0, to: 6, label: DOMAIN }] },
+                caption: L('Domain along x (left to right): 0 ≤ x ≤ 6.', 'Dominio sobre x (izquierda a derecha): 0 ≤ x ≤ 6.'),
+              },
+              {
+                scene: { ...PATH, brackets: [{ axis: 'x', from: 0, to: 6, label: DOMAIN }, { axis: 'y', from: 1, to: 5, label: RANGE }] },
+                caption: L('Range along y (lowest to highest peak): 1 ≤ y ≤ 5.', 'Rango sobre y (del punto más bajo al pico más alto): 1 ≤ y ≤ 5.'),
+              },
+              {
+                scene: { ...PATH, segments: [{ from: [0, 1], to: [4, 5], tone: 'good' }, { from: [4, 5], to: [6, 2], tone: 'bad' }],
+                  brackets: [{ axis: 'x', from: 0, to: 4, label: L('rises', 'sube') }, { axis: 'x', from: 4, to: 6, label: L('falls', 'baja') }] },
+                caption: L('Increasing on 0 ≤ x ≤ 4 (green); decreasing on 4 ≤ x ≤ 6 (red).', 'Creciente en 0 ≤ x ≤ 4 (verde); decreciente en 4 ≤ x ≤ 6 (rojo).'),
+              },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'ladder',
+            title: L('Average rate of change from f(1) = 4 to f(3) = 10', 'Tasa de cambio promedio de f(1) = 4 a f(3) = 10'),
+            steps: [
+              { parts: ['(f(3) − f(1)) / (3 − 1)'], note: L('Change in output ÷ change in input', 'Cambio en la salida ÷ cambio en la entrada') },
+              { parts: ['(10 − 4) / (3 − 1)'], op: '−', note: L('Subtract end minus start on top and bottom', 'Resta final menos inicio arriba y abajo') },
+              { parts: ['6 / 2'], op: '÷2', note: L('Divide by the input gap', 'Divide entre el salto de entrada') },
+              { parts: ['3'], badge: { tone: 'good', text: L('+3 output per 1 in x', '+3 de salida por cada 1 en x') } },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Domain (x) vs. Range (y)', 'Dominio (x) frente a rango (y)'), text: L('Scan left-to-right for domain (inputs) and bottom-to-top for range (outputs) — include middle peaks or valleys, not just endpoints.', 'Recorre de izquierda a derecha el dominio (entradas) y de abajo arriba el rango (salidas), incluyendo picos o valles intermedios, no solo extremos.') },
+        { label: L('Discrete vs. continuous', 'Discreto frente a continuo'), text: L('Countable items like tickets use a set of whole numbers {0, 1, 2, …}; time or temperature uses an interval like 0 ≤ t ≤ 10.', 'Artículos contables como boletos usan números enteros {0, 1, 2, …}; tiempo o temperatura usan un intervalo como 0 ≤ t ≤ 10.') },
+        { label: L('Increasing & decreasing', 'Creciente y decreciente'), text: L('Always read left to right: going uphill means increasing (y rises as x rises); going downhill means decreasing.', 'Lee siempre de izquierda a derecha: subir significa creciente (y sube cuando x sube); bajar significa decreciente.') },
+        { label: L('Average rate of change', 'Tasa de cambio promedio'), text: L('Compute (f(b) − f(a)) ÷ (b − a) using only the two endpoints of the interval.', 'Calcula (f(b) − f(a)) ÷ (b − a) usando solo los dos extremos del intervalo.') },
+      ],
+      watchOut: L('Do not stop after subtracting the outputs when finding an average rate of change. From f(1) = 4 to f(3) = 10, the output rises by 10 − 4 = 6 over 3 − 1 = 2 input steps, so the rate is 6 ÷ 2 = 3, not 6.',
+        'No te detengas tras restar las salidas al hallar una tasa de cambio promedio. De f(1) = 4 a f(3) = 10, la salida sube 10 − 4 = 6 en 3 − 1 = 2 pasos de entrada, así que la tasa es 6 ÷ 2 = 3, no 6.'),
       callout: L('Read the domain left to right along the x-axis, and the range bottom to top along the y-axis.', 'Lee el dominio de izquierda a derecha sobre el eje x, y el rango de abajo arriba sobre el eje y.'),
       examples: DOMAIN_EXAMPLES, figure: DOMAIN_FIGURE,
       interactive: {
@@ -575,11 +728,65 @@ export const U7: Unit = {
       title: L('Arithmetic Sequences', 'Sucesiones aritméticas'),
       objective: L('Recognise arithmetic sequences, continue them and write the nth-term rule.', 'Reconocer sucesiones aritméticas, continuarlas y escribir la regla del término n-ésimo.'),
       teach: [
-        L('An arithmetic sequence adds the same amount each time. In 5, 8, 11, 14, … the common difference is d = 3. Rows of seats in a theatre, each with 2 more seats than the row in front, and a jar that gets the same deposit every week both grow this way.',
-          'Una sucesión aritmética suma la misma cantidad cada vez. En 5, 8, 11, 14, … la diferencia común es d = 3. Las filas de un teatro, cada una con 2 asientos más que la de delante, y un frasco que recibe el mismo depósito cada semana crecen así.'),
-        L('The nth term is aₙ = a₁ + (n − 1)d. For 5, 8, 11, … the 20th term is 5 + 19·3 = 62. The sequence is a linear function of n with slope d, so its graph is a row of dots on a line. The recursive rule aₙ = aₙ₋₁ + 3 (each term is the one before plus 3) and the explicit rule aₙ = 3n + 2 describe the same sequence.',
-          'El término n-ésimo es aₙ = a₁ + (n − 1)d. Para 5, 8, 11, … el término 20 es 5 + 19·3 = 62. La sucesión es una función lineal de n con pendiente d, así que su gráfica es una fila de puntos sobre una recta. La regla recursiva aₙ = aₙ₋₁ + 3 (cada término es el anterior más 3) y la regla explícita aₙ = 3n + 2 describen la misma sucesión.'),
+        L('An arithmetic sequence is a list of numbers that adds the same fixed step — the common difference d — from each term to the next. In 5, 8, 11, 14, … each jump adds d = 3; in 30, 24, 18, … the terms fall, so d = 24 − 30 = −6.',
+          'Una sucesión aritmética es una lista de números que suma siempre el mismo paso fijo — la diferencia común d — de un término al siguiente. En 5, 8, 11, 14, … cada salto suma d = 3; en 30, 24, 18, … los términos bajan, así que d = 24 − 30 = −6.'),
+        L('To jump straight to any term without listing every number in between, count how many steps of d separate term 1 from term n. Because term 1 has taken 0 steps, term n takes n − 1 steps: aₙ = a₁ + (n − 1)d. Simplifying turns this into a linear rule, such as aₙ = 5 + 3(n − 1) = 3n + 2.',
+          'Para saltar directo a cualquier término sin escribir toda la lista, cuenta cuántos pasos de d separan el término 1 del término n. Como el término 1 ha dado 0 pasos, el término n da n − 1 pasos: aₙ = a₁ + (n − 1)d. Al simplificar obtienes una regla lineal, como aₙ = 5 + 3(n − 1) = 3n + 2.'),
+        L('An arithmetic sequence is really a linear function whose domain is {1, 2, 3, …}, with slope d. You can also work backwards to find which term equals a target value: set a₁ + (n − 1)d equal to the target and solve for n.',
+          'Una sucesión aritmética es en realidad una función lineal con dominio {1, 2, 3, …} y pendiente d. También puedes trabajar al revés para hallar qué término alcanza un valor dado: iguala a₁ + (n − 1)d al valor buscado y despeja n.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('Seeing the constant difference d = +3', 'Ver la diferencia constante d = +3'),
+            frames: [
+              { scene: SEQ(terms(5, 3, [1, 2, 3, 4]), { focus: { row: 0 } }), caption: L('Term 1 starts at a₁ = 5 (0 steps taken).', 'El término 1 empieza en a₁ = 5 (0 pasos dados).') },
+              { scene: SEQ(terms(5, 3, [1, 2, 3, 4]), { diffs: [{ label: DIFF, values: ['+3', '+3', '+3'] }], focus: { row: 1 } }), caption: L('Each next row adds the same step d = +3.', 'Cada fila siguiente suma el mismo paso d = +3.') },
+              { scene: SEQ(terms(5, 3, [1, 2, 3, 4]), { diffs: [{ label: DIFF, values: ['+3', '+3', '+3'] }], focus: { row: 3 } }), caption: L('Term 4 took 3 jumps of 3: 5 + 3·3 = 14.', 'El término 4 dio 3 saltos de 3: 5 + 3·3 = 14.') },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'compare',
+            title: L('Two ways to use aₙ = a₁ + (n − 1)d', 'Dos formas de usar aₙ = a₁ + (n − 1)d'),
+            cols: [
+              {
+                heading: L('Find term 20 of 5, 8, 11, …', 'Halla el término 20 de 5, 8, 11, …'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['a₂₀', '5 + (20 − 1)·3'] },
+                  { parts: ['a₂₀', '5 + 19·3'] },
+                  { parts: ['a₂₀', '62'], badge: { tone: 'good', text: L('19 steps of 3', '19 pasos de 3') } },
+                ],
+                footer: L('Explicit rule: aₙ = 3n + 2.', 'Regla explícita: aₙ = 3n + 2.'),
+              },
+              {
+                heading: L('Which term of 4, 9, 14, … is 99?', '¿Qué término de 4, 9, 14, … es 99?'),
+                tone: 'accent2',
+                steps: [
+                  { parts: ['4 + 5(n − 1)', '99'], op: '−4' },
+                  { parts: ['5(n − 1)', '95'], op: '÷5' },
+                  { parts: ['n − 1', '19'], op: '+1' },
+                  { parts: ['n', '20'], badge: { tone: 'good', text: L('Term 20', 'Término 20') } },
+                ],
+                footer: L('Add 1 at the end: 19 steps → term 20.', 'Suma 1 al final: 19 pasos → término 20.'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Common difference d', 'Diferencia común d'), text: L('Always subtract term minus previous term (a₂ − a₁). When terms decrease, d is negative.', 'Resta siempre un término menos el anterior (a₂ − a₁). Cuando los términos bajan, d es negativa.') },
+        { label: L('Explicit formula', 'Fórmula explícita'), text: L('aₙ = a₁ + (n − 1)d jumps straight to term n without finding every term before it.', 'aₙ = a₁ + (n − 1)d salta directo al término n sin calcular todos los anteriores.') },
+        { label: L('Recursive vs. explicit', 'Recursiva frente a explícita'), text: L('Recursive (aₙ = aₙ₋₁ + 3) builds step by step; explicit (aₙ = 3n + 2) computes any term directly.', 'La recursiva (aₙ = aₙ₋₁ + 3) avanza paso a paso; la explícita (aₙ = 3n + 2) calcula cualquier término directo.') },
+        { label: L('Linear connection', 'Conexión lineal'), text: L('Plotted on a grid, the terms form dots along a straight line of slope d.', 'En una gráfica, los términos forman puntos alineados sobre una recta de pendiente d.') },
+      ],
+      watchOut: L('Do not multiply d by n instead of n − 1. For a₁ = 3 and d = 5, term 12 has taken only 11 steps: a₁₂ = 3 + 11·5 = 58. Using 3 + 12·5 = 63 lands one term too far (term 13).',
+        'No multipliques d por n en lugar de n − 1. Con a₁ = 3 y d = 5, el término 12 solo ha dado 11 pasos: a₁₂ = 3 + 11·5 = 58. Usar 3 + 12·5 = 63 se pasa un término (da el término 13).'),
       callout: L('Use n − 1, not n: the first term has taken no steps yet.', 'Usa n − 1, no n: el primer término todavía no ha dado ningún paso.'),
       examples: SEQUENCE_EXAMPLES, figure: SEQUENCE_FIGURE,
       interactive: {

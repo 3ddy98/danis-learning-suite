@@ -1,4 +1,4 @@
-// Content quality, inline visual, and math rendering checks for Algebra I lessons (EN + ES).
+// Content quality, inline visual, and math rendering checks for all Algebra I lessons (Part 1 + Part 2, EN + ES).
 // Run: node --test tests/content.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -8,9 +8,13 @@ registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } c
 const { TOPICS } = await import('../src/data/topics.ts')
 const { mathify } = await import('../src/mathify.ts')
 
-const lessons = TOPICS.find(t => t.id === 'algebra-1').units.flatMap(u => u.lessons)
+const part1 = TOPICS.find(t => t.id === 'algebra-1').units.flatMap(u => u.lessons)
+const part2 = TOPICS.find(t => t.id === 'algebra-1-part-2').units.flatMap(u => u.lessons)
+const lessons = [...part1, ...part2]
 const wc = s => s.trim().split(/\s+/).length
 const splitTitle = s => { const c = s.indexOf(':'); return c > 0 && !s.slice(0, c).includes('=') ? s.slice(0, c).trim() : '' }
+const exampleText = (l, lang) => (l.examples ?? []).map(ex => [ex.title[lang], ex.start, ...ex.steps.map(s => `${s.do[lang]}: ${s.math}`),
+  ...(ex.check ? [`${lang === 'es' ? 'Comprobación' : 'Check'}: ${ex.check.math}`] : []), ex.answer[lang]].join('\n')).join('\n\n')
 
 function visualTexts(g, lang) {
   const out = []
@@ -26,17 +30,59 @@ function visualTexts(g, lang) {
     }
   } else if (g.kind === 'arcs' && g.caption) {
     out.push(g.caption[lang])
+  } else if (g.kind === 'scene') {
+    for (const fr of g.frames) {
+      if (fr.caption) out.push(fr.caption[lang])
+      if (fr.scene.label) out.push(fr.scene.label[lang])
+    }
   }
   return out
 }
 
-test('all 25 Algebra I lessons have concise teaching prose, inline visuals, and complete bilingual content within tutor limits', () => {
-  assert.equal(lessons.length, 25)
+function checkSceneFrame(s, where) {
+  const inRange = (v, lo, hi, what) => assert.ok(typeof v === 'number' && v >= lo && v <= hi, `${where}: ${what} ${v} outside ${lo}..${hi}`)
+  switch (s.kind) {
+    case 'numberline':
+      assert.ok(s.min < s.max, `${where}: min < max`)
+      for (const p of s.points ?? []) inRange(p.v, s.min, s.max, 'point')
+      for (const h of s.hops ?? []) { inRange(h.from, s.min, s.max, 'hop start'); inRange(h.to, s.min, s.max, 'hop end') }
+      break
+    case 'plane': {
+      const [x0, x1] = s.x ?? [-6, 6], [y0, y1] = s.y ?? [-6, 6]
+      assert.ok(x0 < x1 && y0 < y1, `${where}: plane ranges increasing`)
+      for (const p of s.points ?? []) { inRange(p.x, x0, x1, 'point x'); inRange(p.y, y0, y1, 'point y') }
+      break
+    }
+    case 'area':
+      if (s.cells) assert.equal(s.cells.length, s.rows.length, `${where}: cells rows`)
+      for (const r of s.cells ?? []) assert.equal(r.length, s.cols.length, `${where}: cells cols`)
+      for (const [r, c] of [...(s.focus ?? []), ...(s.missing ?? [])]) assert.ok(r < s.rows.length && c < s.cols.length, `${where}: cell out of bounds`)
+      break
+    case 'table':
+      for (const r of s.rows ?? []) assert.equal(r.length, s.head.length, `${where}: table row width`)
+      break
+    case 'flow':
+      assert.ok(s.nodes?.length > 0, `${where}: flow nodes`)
+      if (s.focus !== undefined) assert.ok(s.focus >= 0 && s.focus < s.nodes.length, `${where}: flow focus`)
+      break
+    case 'mapping':
+      for (const [a, b] of s.arrows ?? []) assert.ok(a < s.inputs.length && b < s.outputs.length, `${where}: arrow out of bounds`)
+      break
+  }
+}
+
+test('all 51 Algebra I lessons (Part 1 + Part 2) have concise teaching prose, inline visuals, and complete bilingual content within tutor limits', () => {
+  assert.equal(part1.length, 25)
+  assert.equal(part2.length, 26)
   for (const l of lessons) {
     assert.ok(l.teach.length >= 3, `${l.id}: expected at least 3 teach paragraphs`)
     assert.ok(l.visuals && l.visuals.length >= 1, `${l.id}: expected at least 1 inline visual`)
-    for (const v of l.visuals) {
+    for (const [vi, v] of l.visuals.entries()) {
       assert.ok(v.after >= 0 && v.after < l.teach.length, `${l.id}: visual after=${v.after} out of range`)
+      if (v.graphic.kind === 'scene') {
+        assert.ok(v.graphic.frames.length >= 1, `${l.id} visual ${vi}: scene needs frames`)
+        v.graphic.frames.forEach((fr, fi) => checkSceneFrame(fr.scene, `${l.id} visual ${vi} frame ${fi}`))
+      }
     }
     assert.ok(l.keyPoints && l.keyPoints.length >= 3, `${l.id}: expected at least 3 keyPoints`)
     assert.ok(l.watchOut?.en && l.watchOut?.es, `${l.id}: missing watchOut`)
@@ -51,15 +97,15 @@ test('all 25 Algebra I lessons have concise teaching prose, inline visuals, and 
         ...l.keyPoints.map(k => `${k.label[lang]}: ${k.text[lang]}`),
         l.watchOut[lang],
         l.callout[lang],
-        ...l.example.steps.map(x => x[lang]),
+        exampleText(l, lang),
       ].join('\n')
       assert.ok(visible.length <= 4000, `${l.id} [${lang}]: visibleText (${visible.length}) exceeds 4000-char tutor slice`)
     }
   }
 })
 
-test('every lesson worked example step has a title in both languages so step prediction stays active', () => {
-  for (const l of lessons) {
+test('every legacy worked example step in Part 1 has a title in both languages', () => {
+  for (const l of part1) {
     assert.ok(l.example.steps.length >= 2, `${l.id}: expected at least 2 example steps`)
     for (const step of l.example.steps) {
       assert.ok(splitTitle(step.en), `${l.id} [en]: untitled example step "${step.en}"`)
@@ -94,8 +140,7 @@ test('mathify produces balanced TeX without bare currency delimiters, stray care
         ...l.visuals.flatMap(v => visualTexts(v.graphic, lang)),
         ...l.keyPoints.flatMap(k => [k.label[lang], k.text[lang]]),
         l.watchOut[lang], l.callout[lang],
-        l.example.title[lang], l.example.answer[lang],
-        ...l.example.steps.map(s => s[lang]),
+        ...(l.example ? [l.example.title[lang], l.example.answer[lang], ...l.example.steps.map(s => s[lang])] : []),
         ...l.quiz.flatMap(q => [q.prompt[lang], q.explanation[lang]]),
       ]
       for (const txt of texts) {

@@ -537,11 +537,65 @@ export const U12: Unit = {
       title: L('Solving with Square Roots', 'Resolver con raíces cuadradas'),
       objective: L('Solve ax² + c = d and a(x − h)² = k by taking square roots.', 'Resolver ax² + c = d y a(x − h)² = k sacando raíces cuadradas.'),
       teach: [
-        L('x² = 25 has two solutions, 5 and −5, because 5² = 25 and (−5)² = 25 too. You write both at once as x = ±5. The method: get the square alone on one side first, then take plus or minus the square root of both sides.',
-          'x² = 25 tiene dos soluciones, 5 y −5, porque 5² = 25 y también (−5)² = 25. Las dos se escriben a la vez como x = ±5. El método: primero deja el cuadrado solo en un lado y luego saca la raíz cuadrada de ambos lados, con más o menos.'),
-        L('3x² − 12 = 0 becomes 3x² = 12, then x² = 4, so x = 2 or x = −2. With a bracket, keep the bracket whole: (x − 4)² = 9 gives x − 4 = 3 or x − 4 = −3, so x = 7 or x = 1. The root is not always whole: x² = 10 gives x = √10 or x = −√10, about 3.16 and −3.16. And x² = −4 has no real solution, since no real number squared is negative. In a real situation, check which roots make sense: a square garden of 50 m² has sides of √50 = 5√2 ≈ 7.07 m, and the negative root is not a length.',
-          '3x² − 12 = 0 pasa a 3x² = 12, luego x² = 4, así que x = 2 o x = −2. Con un paréntesis, mantenlo entero: (x − 4)² = 9 da x − 4 = 3 o x − 4 = −3, así que x = 7 o x = 1. La raíz no siempre es entera: x² = 10 da x = √10 o x = −√10, unos 3.16 y −3.16. Y x² = −4 no tiene solución real, porque ningún número real al cuadrado es negativo. En una situación real, comprueba qué raíces tienen sentido: un jardín cuadrado de 50 m² tiene lados de √50 = 5√2 ≈ 7.07 m, y la raíz negativa no es una longitud.'),
+        L('When a quadratic equation has no x term — only x² or a squared bracket like (x − 4)² — you can solve it directly with square roots. Every positive number has TWO square roots: x² = 25 is satisfied by both 5 (5² = 25) and −5 ((−5)² = 25), written together as x = ±5.',
+          'Cuando una ecuación cuadrática no tiene término en x — solo x² o un paréntesis al cuadrado como (x − 4)² — puedes resolverla directamente con raíces cuadradas. Todo número positivo tiene DOS raíces cuadradas: x² = 25 se cumple con 5 (5² = 25) y con −5 ((−5)² = 25), escritos juntos como x = ±5.'),
+        L('Always isolate the squared piece FIRST before taking ± the square root. In 3x² − 12 = 0, add 12 to both sides (3x² = 12) and divide by 3 (x² = 4) before taking roots to get x = ±2. When a bracket is squared, like (x − 4)² = 9, keep the bracket intact and split into x − 4 = 3 or x − 4 = −3, giving x = 7 or x = 1.',
+          'Aísla siempre la parte al cuadrado PRIMERO antes de sacar ± la raíz cuadrada. En 3x² − 12 = 0, suma 12 a ambos lados (3x² = 12) y divide entre 3 (x² = 4) antes de sacar raíces para obtener x = ±2. Con un paréntesis al cuadrado, como (x − 4)² = 9, mantenlo entero y sepáralo en x − 4 = 3 o x − 4 = −3, dando x = 7 o x = 1.'),
+        L('Not every root is a whole number, and some equations have no real root at all. For x² = 10, the exact solutions are x = ±√10 (about ±3.16). For x² + 9 = 0, subtracting 9 gives x² = −9, which has no real solution because squaring any real number never produces a negative. In real contexts like a 50 m² square garden, keep only the positive side length √50 = 5√2 ≈ 7.07 m.',
+          'No toda raíz es entera, y algunas ecuaciones no tienen ninguna raíz real. En x² = 10, las soluciones exactas son x = ±√10 (cerca de ±3.16). En x² + 9 = 0, restar 9 da x² = −9, sin solución real porque elevar al cuadrado ningún número real da negativo. En contextos reales como un jardín cuadrado de 50 m², conserva solo el lado positivo √50 = 5√2 ≈ 7.07 m.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'ladder',
+            title: L('Isolate x² first, then take ±√: 3x² − 12 = 0', 'Aísla x² primero y luego saca ±√: 3x² − 12 = 0'),
+            steps: [
+              { parts: ['3x² − 12', '0'], op: '+12', note: L('Add 12 to both sides', 'Suma 12 a ambos lados') },
+              { parts: ['3x²', '12'], op: '÷3', note: L('Divide by 3 so x² is alone', 'Divide entre 3 para dejar x² sola') },
+              { parts: ['x²', '4'], op: '±√', note: L('Take both positive and negative roots', 'Saca la raíz positiva y la negativa') },
+              { parts: ['x', '±2'], badge: { tone: 'good', text: L('x = 2 or x = −2', 'x = 2 o x = −2') } },
+            ],
+            check: L('Check: 3(2)² − 12 = 0 and 3(−2)² − 12 = 0 ✓', 'Comprueba: 3(2)² − 12 = 0 y 3(−2)² − 12 = 0 ✓'),
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'compare',
+            title: L('Squared bracket vs. Negative right side', 'Paréntesis al cuadrado frente a lado derecho negativo'),
+            cols: [
+              {
+                heading: L('Keep bracket whole: (x − 4)² = 9', 'Mantén el paréntesis: (x − 4)² = 9'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['(x − 4)²', '9'], op: '±√' },
+                  { parts: ['x − 4 = 3  |  x − 4 = −3'], op: '+4' },
+                  { parts: ['x = 7  |  x = 1'], badge: { tone: 'good', text: L('2 roots', '2 raíces') } },
+                ],
+                footer: L('Add 4 to both +3 and −3.', 'Suma 4 tanto a +3 como a −3.'),
+              },
+              {
+                heading: L('Negative square: x² + 9 = 0', 'Cuadrado negativo: x² + 9 = 0'),
+                tone: 'bad',
+                steps: [
+                  { parts: ['x² + 9', '0'], op: '−9' },
+                  { parts: ['x²', '−9'], badge: { tone: 'bad', text: L('No real solution', 'Sin solución real') } },
+                ],
+                footer: L('No real number squares to −9.', 'Ningún real al cuadrado da −9.'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Isolate the square first', 'Aísla primero el cuadrado'), text: L('In 4x² = 100, divide by 4 first (x² = 25) before taking the root (x = ±5).', 'En 4x² = 100, divide primero entre 4 (x² = 25) antes de sacar la raíz (x = ±5).') },
+        { label: L('Always include ±', 'Incluye siempre ±'), text: L('Taking the square root of both sides yields 2 branches: positive and negative.', 'Sacar la raíz cuadrada a ambos lados da 2 ramas: positiva y negativa.') },
+        { label: L('Keep brackets intact', 'Conserva los paréntesis'), text: L('For (x − 3)² = 25, split x − 3 = ±5 first, then add 3 to get x = 8 or x = −2.', 'En (x − 3)² = 25, separa x − 3 = ±5 primero y luego suma 3 para hallar x = 8 o x = −2.') },
+        { label: L('Negative right side → no real root', 'Lado negativo → sin raíz real'), text: L('If isolating leaves x² = negative, stop — there is no real solution.', 'Si al aislar queda x² = negativo, detente: no hay solución real.') },
+      ],
+      watchOut: L('Do not take the square root before dividing away the leading coefficient, and do not forget the negative branch. In 4x² = 100, dividing by 4 gives x² = 25 and x = ±5 — whereas taking √100 = 10 without dividing by 4 gives the wrong answer ±10.',
+        'No saques la raíz cuadrada antes de dividir entre el coeficiente principal, ni olvides la rama negativa. En 4x² = 100, dividir entre 4 da x² = 25 y x = ±5, mientras que sacar √100 = 10 sin dividir entre 4 da la respuesta errónea ±10.'),
       callout: L('Don’t forget the negative root, unless the situation rules it out.', 'No olvides la raíz negativa, salvo que la situación la descarte.'),
       interactive: {
         kind: 'steps',
@@ -574,11 +628,60 @@ export const U12: Unit = {
       title: L('Completing the Square', 'Completar el cuadrado'),
       objective: L('Rewrite x² + bx + c in vertex form, and solve equations by completing the square.', 'Reescribir x² + bx + c en forma de vértice y resolver ecuaciones completando el cuadrado.'),
       teach: [
-        L('x² + 6x is an unfinished square. As tiles, it is an x-by-x square and six x-strips; put three strips along each of two sides and you get an L shape with a 3-by-3 gap in the corner. Adding (6/2)² = 9 unit tiles fills the gap: x² + 6x + 9 = (x + 3)².',
-          'x² + 6x es un cuadrado sin terminar. Con fichas, es un cuadrado de x por x y seis tiras x; pon tres tiras a lo largo de cada uno de dos lados y sale una L con un hueco de 3 por 3 en la esquina. Añadir (6/2)² = 9 fichas unidad llena el hueco: x² + 6x + 9 = (x + 3)².'),
-        L('To solve x² + 6x − 7 = 0, move the constant away: x² + 6x = 7. Add 9 to both sides to complete the square: (x + 3)² = 16. Then x + 3 = 4 or x + 3 = −4, so x = 1 or x = −7. The same move turns standard form into vertex form: y = x² + 6x + 5 becomes (x² + 6x + 9) − 9 + 5, which is y = (x + 3)² − 4, so the vertex is (−3, −4). Completing the square is also where the quadratic formula comes from.',
-          'Para resolver x² + 6x − 7 = 0, aparta la constante: x² + 6x = 7. Suma 9 a ambos lados para completar el cuadrado: (x + 3)² = 16. Entonces x + 3 = 4 o x + 3 = −4, así que x = 1 o x = −7. El mismo paso convierte la forma estándar en forma de vértice: y = x² + 6x + 5 se convierte en (x² + 6x + 9) − 9 + 5, es decir, y = (x + 3)² − 4, así que el vértice es (−3, −4). Completar el cuadrado es también el origen de la fórmula cuadrática.'),
+        L('Picture x² + 6x as algebra tiles: 1 x-by-x square and 6 x-strips. Split the 6 strips evenly — 3 along the right edge and 3 along the bottom — and you form an almost-complete square with a 3-by-3 corner missing. Adding (6/2)² = 9 unit tiles fills that corner to make a perfect square: x² + 6x + 9 = (x + 3)².',
+          'Imagina x² + 6x con fichas algebraicas: 1 cuadrado de x por x y 6 tiras x. Reparte las 6 tiras por igual — 3 en el borde derecho y 3 en el borde inferior — y formas un cuadrado casi completo al que le falta una esquina de 3 por 3. Sumar (6/2)² = 9 fichas unidad llena esa esquina y forma un cuadrado perfecto: x² + 6x + 9 = (x + 3)².'),
+        L('That single recipe — take half of b and square it, (b/2)² — solves equations that do not factor neatly. For x² + 6x − 7 = 0, add 7 to both sides (x² + 6x = 7), add (6/2)² = 9 to BOTH sides to keep the balance ((x + 3)² = 16), then take ±√ to get x + 3 = ±4, giving x = 1 or x = −7.',
+          'Esa misma receta — tomar la mitad de b y elevarla al cuadrado, (b/2)² — resuelve ecuaciones que no se factorizan con facilidad. En x² + 6x − 7 = 0, suma 7 a ambos lados (x² + 6x = 7), suma (6/2)² = 9 a AMBOS lados para mantener el equilibrio ((x + 3)² = 16), y saca ±√ para obtener x + 3 = ±4, dando x = 1 o x = −7.'),
+        L('The exact same move converts standard form into vertex form on one side of an equation: add AND subtract (b/2)² so the expression’s value stays unchanged. Thus y = x² + 6x + 5 becomes (x² + 6x + 9) − 9 + 5 = (x + 3)² − 4, revealing the vertex (−3, −4). Completing the square is also how the quadratic formula is derived.',
+          'Exactamente el mismo paso convierte la forma estándar en forma de vértice en un solo lado: suma Y resta (b/2)² para que el valor de la expresión no cambie. Así y = x² + 6x + 5 pasa a (x² + 6x + 9) − 9 + 5 = (x + 3)² − 4, mostrando el vértice (−3, −4). Completar el cuadrado es además de donde sale la fórmula cuadrática.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('Geometric view: filling the missing corner of x² + 6x', 'Vista geométrica: llenar la esquina que falta en x² + 6x'),
+            frames: [
+              {
+                scene: { kind: 'area', rows: ['x', '3'], cols: ['x', '3'], cells: [['x²', '3x'], ['3x', '9']], missing: [[1, 1]] },
+                caption: L('Split 6x into 3x + 3x along 2 sides: a 3 × 3 corner is missing.', 'Reparte 6x en 3x + 3x por 2 lados: falta una esquina de 3 × 3.'),
+              },
+              {
+                scene: { kind: 'area', rows: ['x', '3'], cols: ['x', '3'], cells: [['x²', '3x'], ['3x', '9']], focus: [[1, 1]] },
+                caption: L('Drop (6/2)² = 3² = 9 unit tiles into the corner.', 'Coloca (6/2)² = 3² = 9 fichas unidad en la esquina.'),
+              },
+              {
+                scene: { kind: 'area', rows: ['x', '3'], cols: ['x', '3'], cells: [['x²', '3x'], ['3x', '9']] },
+                caption: L('Complete square: x² + 6x + 9 = (x + 3)².', 'Cuadrado completo: x² + 6x + 9 = (x + 3)².'),
+              },
+            ],
+          },
+        },
+        {
+          after: 1,
+          graphic: {
+            kind: 'ladder',
+            title: L('Solving x² + 6x − 7 = 0 by completing the square', 'Resolver x² + 6x − 7 = 0 completando el cuadrado'),
+            steps: [
+              { parts: ['x² + 6x − 7', '0'], op: '+7', note: L('Move the constant term to the right', 'Pasa el término constante a la derecha') },
+              { parts: ['x² + 6x', '7'], op: '+9', note: L('Add (6/2)² = 9 to BOTH sides', 'Suma (6/2)² = 9 a AMBOS lados') },
+              { parts: ['x² + 6x + 9', '16'], note: L('Write left side as a squared binomial', 'Escribe el lado izquierdo como binomio al cuadrado') },
+              { parts: ['(x + 3)²', '16'], op: '±√', note: L('Take ± the square root of both sides', 'Saca ± la raíz cuadrada de ambos lados') },
+              { parts: ['x + 3 = 4  |  x + 3 = −4'], op: '−3' },
+              { parts: ['x = 1  |  x = −7'], badge: { tone: 'good', text: L('2 roots', '2 raíces') } },
+            ],
+            check: L('Check: 1² + 6(1) − 7 = 0 and (−7)² + 6(−7) − 7 = 0 ✓', 'Comprueba: 1² + 6(1) − 7 = 0 y (−7)² + 6(−7) − 7 = 0 ✓'),
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Magic corner number', 'Número de la esquina'), text: L('To turn x² + bx into a square, add (b/2)²: for x² + 10x add (10/2)² = 25 to get (x + 5)².', 'Para hacer cuadrado x² + bx, suma (b/2)²: en x² + 10x suma (10/2)² = 25 para obtener (x + 5)².') },
+        { label: L('Keep the sign of b/2', 'Conserva el signo de b/2'), text: L('In x² − 8x + 16, half of −8 is −4, so it writes as (x − 4)² (and (−4)² = +16 is always positive).', 'En x² − 8x + 16, la mitad de −8 es −4, así que queda (x − 4)² (y (−4)² = +16 es siempre positivo).') },
+        { label: L('Equations: add to both sides', 'Ecuaciones: suma a ambos lados'), text: L('In x² − 6x = 2, adding 9 to both sides gives (x − 3)² = 11 and x = 3 ± √11.', 'En x² − 6x = 2, sumar 9 a ambos lados da (x − 3)² = 11 y x = 3 ± √11.') },
+        { label: L('Vertex form: add and subtract', 'Forma de vértice: suma y resta'), text: L('On one side of y = x² + 2x − 3, add 1 and subtract 1: (x + 1)² − 1 − 3 = (x + 1)² − 4.', 'En un lado de y = x² + 2x − 3, suma 1 y resta 1: (x + 1)² − 1 − 3 = (x + 1)² − 4.') },
+      ],
+      watchOut: L('Do not forget to balance the equation when completing the square. In x² + 4x = 5, adding 4 ONLY to the left gives (x + 2)² = 5 (wrong!); adding 4 to BOTH sides gives (x + 2)² = 9, so x = 1 or x = −5.',
+        'No olvides equilibrar la ecuación al completar el cuadrado. En x² + 4x = 5, sumar 4 SOLO a la izquierda da (x + 2)² = 5 (¡error!); sumar 4 a AMBOS lados da (x + 2)² = 9, así que x = 1 o x = −5.'),
       callout: L('Add (b/2)² to both sides, not just one: the balance rule still holds.', 'Suma (b/2)² a ambos lados, no solo a uno: la regla de la balanza sigue valiendo.'),
       interactive: {
         kind: 'tiles',
@@ -613,11 +716,45 @@ export const U12: Unit = {
       title: L('The Quadratic Formula & the Discriminant', 'La fórmula cuadrática y el discriminante'),
       objective: L('Solve any quadratic with the quadratic formula, and use the discriminant to count the solutions.', 'Resolver cualquier cuadrática con la fórmula cuadrática y usar el discriminante para contar las soluciones.'),
       teach: [
-        L('Every equation ax² + bx + c = 0 can be solved with one formula: x = (−b ± √D)/(2a), where D = b² − 4ac. It always works, even when the quadratic does not factor. Before you start, write down a, b and c with their signs: in 2x² − 3x − 5 = 0, a = 2, b = −3 and c = −5.',
-          'Toda ecuación ax² + bx + c = 0 se resuelve con una sola fórmula: x = (−b ± √D)/(2a), donde D = b² − 4ac. Funciona siempre, incluso cuando la cuadrática no se factoriza. Antes de empezar, apunta a, b y c con sus signos: en 2x² − 3x − 5 = 0, a = 2, b = −3 y c = −5.'),
-        L('D = b² − 4ac is called the discriminant, and it counts the solutions before you solve. If D > 0 there are two, and the parabola crosses the x-axis twice; if D = 0 there is one, and the parabola just touches the axis; if D < 0 there are none, and it misses the axis. For 2x² + 3x − 2 = 0, D = 9 + 16 = 25, so x = (−3 ± 5)/4, which gives x = 1/2 or x = −2.',
-          'D = b² − 4ac se llama discriminante, y cuenta las soluciones antes de resolver. Si D > 0 hay dos, y la parábola corta el eje x dos veces; si D = 0 hay una, y la parábola solo toca el eje; si D < 0 no hay ninguna, y no llega al eje. Para 2x² + 3x − 2 = 0, D = 9 + 16 = 25, así que x = (−3 ± 5)/4, que da x = 1/2 o x = −2.'),
+        L('Completing the square works on any quadratic, and applying it once to the general equation ax² + bx + c = 0 produces the quadratic formula: x = (−b ± √D)/(2a), where D = b² − 4ac. It solves EVERY quadratic — even ones with messy irrational roots that never factor cleanly.',
+          'Completar el cuadrado funciona con cualquier cuadrática, y aplicarlo una vez a la ecuación general ax² + bx + c = 0 produce la fórmula cuadrática: x = (−b ± √D)/(2a), donde D = b² − 4ac. Resuelve TODA cuadrática, incluso las de raíces irracionales que no se factorizan.'),
+        L('Before substituting, make sure the equation equals 0 and list a, b, and c with their signs — in 3x² − 5x + 2 = 0, a = 3, b = −5, and c = 2. Next compute the discriminant D = b² − 4ac: it tells you right away how many real solutions exist and how the parabola meets the x-axis. If D > 0 there are 2 crossings; if D = 0 it touches 1 time; if D < 0 it misses the axis completely (0 real solutions).',
+          'Antes de sustituir, deja la ecuación igualada a 0 y apunta a, b y c con sus signos: en 3x² − 5x + 2 = 0, a = 3, b = −5 y c = 2. Luego calcula el discriminante D = b² − 4ac: te indica al instante cuántas soluciones reales existen y cómo corta la parábola el eje x. Si D > 0 hay 2 cortes; si D = 0 toca 1 vez; si D < 0 no toca el eje (0 soluciones reales).'),
+        L('Finally, substitute D into x = (−b ± √D)/(2a) and split the ± into both roots, dividing the ENTIRE numerator by 2a. For 2x² + 3x − 2 = 0, D = 3² − 4(2)(−2) = 9 + 16 = 25, so x = (−3 ± 5)/4 gives x = 1/2 or x = −2.',
+          'Por último, sustituye D en x = (−b ± √D)/(2a) y separa el ± en ambas raíces, dividiendo TODO el numerador entre 2a. Para 2x² + 3x − 2 = 0, D = 3² − 4(2)(−2) = 9 + 16 = 25, así que x = (−3 ± 5)/4 da x = 1/2 o x = −2.'),
       ],
+      visuals: [
+        {
+          after: 1,
+          graphic: {
+            kind: 'diagram',
+            title: L('Quadratic formula & the 3 discriminant cases', 'Fórmula cuadrática y los 3 casos del discriminante'),
+            variant: 'discriminant',
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'ladder',
+            title: L('Solving 2x² + 3x − 2 = 0 with the quadratic formula', 'Resolver 2x² + 3x − 2 = 0 con la fórmula cuadrática'),
+            steps: [
+              { parts: ['a = 2, b = 3, c = −2'], note: L('Read a, b, and c from ax² + bx + c = 0', 'Lee a, b y c de ax² + bx + c = 0') },
+              { parts: ['D', '3² − 4(2)(−2)'], note: L('Watch signs: −4(2)(−2) = +16', 'Vigila signos: −4(2)(−2) = +16') },
+              { parts: ['D', '9 + 16 = 25'], note: L('D > 0 → 2 real solutions (√25 = 5)', 'D > 0 → 2 soluciones reales (√25 = 5)') },
+              { parts: ['x', '(−3 ± 5) / 4'], op: '+ / −', note: L('Split the ± and divide both by 4', 'Separa el ± y divide ambos entre 4') },
+              { parts: ['x = 1/2  |  x = −2'], badge: { tone: 'good', text: L('2 real roots', '2 raíces reales') } },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Standard form first', 'Forma estándar primero'), text: L('Always rearrange to ax² + bx + c = 0 before reading a, b, and c with their signs.', 'Reordena siempre a ax² + bx + c = 0 antes de leer a, b y c con sus signos.') },
+        { label: L('Discriminant D = b² − 4ac', 'Discriminante D = b² − 4ac'), text: L('D > 0 → 2 real solutions; D = 0 → 1 real solution; D < 0 → 0 real solutions.', 'D > 0 → 2 soluciones reales; D = 0 → 1 solución real; D < 0 → 0 soluciones reales.') },
+        { label: L('Signs in −b and b²', 'Signos en −b y b²'), text: L('If b is negative, −b is positive, and b² is ALWAYS positive (for instance, (−5)² = 25).', 'Si b es negativo, −b es positivo, y b² es SIEMPRE positivo (por ejemplo, (−5)² = 25).') },
+        { label: L('Divide the whole top by 2a', 'Divide todo el numerador entre 2a'), text: L('In x = (2 ± 2√2)/2, divide BOTH terms by 2 to simplify to x = 1 ± √2.', 'En x = (2 ± 2√2)/2, divide AMBOS términos entre 2 para simplificar a x = 1 ± √2.') },
+      ],
+      watchOut: L('Do not forget to simplify the sign of −4ac when c is negative, and do not divide only the first term by 2a. In x² − 2x − 1 = 0, D = (−2)² − 4(1)(−1) = 4 + 4 = 8 (not 0), and (2 ± 2√2)/2 simplifies to 1 ± √2, not 1 ± 2√2.',
+        'No olvides el signo de −4ac cuando c es negativo, ni dividas solo el primer término entre 2a. En x² − 2x − 1 = 0, D = (−2)² − 4(1)(−1) = 4 + 4 = 8 (no 0), y (2 ± 2√2)/2 se simplifica a 1 ± √2, no a 1 ± 2√2.'),
       callout: L('When b is negative, −b is positive, and b² is never negative: (−4)² = 16.', 'Si b es negativo, −b es positivo, y b² nunca es negativo: (−4)² = 16.'),
       interactive: {
         kind: 'graph',
@@ -653,11 +790,97 @@ export const U12: Unit = {
       title: L('Choosing a Method', 'Elegir un método'),
       objective: L('Pick the quickest way to solve a quadratic: square roots, factoring, completing the square or the formula.', 'Elegir el camino más rápido para resolver una cuadrática: raíces cuadradas, factorización, completar el cuadrado o la fórmula.'),
       teach: [
-        L('Four methods, one question: which is quickest here? With no x term, use square roots. If it factors easily, factor. If a = 1 and b is even, completing the square is quick. Otherwise the formula always works. One test settles a lot: when the coefficients are whole numbers and the discriminant D = b² − 4ac is a perfect square, the quadratic factors.',
-          'Cuatro métodos, una pregunta: ¿cuál es el más rápido aquí? Sin término en x, usa raíces cuadradas. Si se factoriza con facilidad, factoriza. Si a = 1 y b es par, completar el cuadrado es rápido. Si no, la fórmula funciona siempre. Una prueba resuelve mucho: cuando los coeficientes son enteros y el discriminante D = b² − 4ac es un cuadrado perfecto, la cuadrática se factoriza.'),
-        L('A mixed set, side by side. 5x² = 80 has no x term: x² = 16, so x = 4 or x = −4. x² + x − 20 = 0 factors as (x + 5)(x − 4) = 0, so x = 4 or x = −5. x² + 10x + 7 = 0 has D = 72, not a perfect square, but b is even: (x + 5)² = 18, so x = −5 ± 3√2. 3x² − 7x + 1 = 0 fits no shortcut, so the formula gives x = (7 ± √37)/6. Practising the methods mixed together, not one at a time, is what builds the judgement.',
-          'Un repaso mezclado, uno junto a otro. 5x² = 80 no tiene término en x: x² = 16, así que x = 4 o x = −4. x² + x − 20 = 0 se factoriza como (x + 5)(x − 4) = 0, así que x = 4 o x = −5. x² + 10x + 7 = 0 tiene D = 72, que no es un cuadrado perfecto, pero b es par: (x + 5)² = 18, así que x = −5 ± 3√2. 3x² − 7x + 1 = 0 no encaja en ningún atajo, así que la fórmula da x = (7 ± √37)/6. Practicar los métodos mezclados, y no uno cada vez, es lo que entrena el criterio.'),
+        L('You now have 4 tools that all solve quadratic equations: square roots, factoring, completing the square, and the quadratic formula. Choosing the quickest tool saves time and avoids messy arithmetic — just scan the equation’s structure before jumping in.',
+          'Ahora tienes 4 herramientas que resuelven ecuaciones cuadráticas: raíces cuadradas, factorización, completar el cuadrado y la fórmula cuadrática. Elegir la herramienta más rápida ahorra tiempo y evita cuentas largas: observa primero la estructura de la ecuación antes de empezar.'),
+        L('Walk down the decision order: (1) No x term (b = 0)? Isolate the square and use square roots. (2) Easy factor pair — or whole-number coefficients whose discriminant D = b² − 4ac is a perfect square like 49? Factor it! (3) a = 1 and b is even? Completing the square stays free of fractions.',
+          'Recorre el orden de decisión: (1) ¿Sin término en x (b = 0)? Aísla el cuadrado y usa raíces cuadradas. (2) ¿Par de factores fácil, o coeficientes enteros cuyo discriminante D = b² − 4ac es cuadrado perfecto como 49? ¡Factoriza! (3) ¿a = 1 y b par? Completar el cuadrado evita fracciones.'),
+        L('Whenever none of those shortcuts fit — such as 3x² − 7x + 1 = 0, where a ≠ 1 and D = 37 is not a perfect square — go straight to the quadratic formula, which works on every equation without fail. Practising mixed equations side by side builds the instinct to pick the best route right away.',
+          'Cuando ningún atajo encaje — como en 3x² − 7x + 1 = 0, donde a ≠ 1 y D = 37 no es cuadrado perfecto — ve directo a la fórmula cuadrática, que funciona sin fallo en toda ecuación. Practicar ecuaciones mezcladas frente a frente entrena el instinto para elegir la mejor ruta al instante.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('4-step decision chart for choosing a method', 'Guía en 4 pasos para elegir método'),
+            frames: [
+              { scene: { kind: 'flow', focus: 0, nodes: [
+                { label: L('1. No x term (b = 0)?', '1. ¿Sin término en x (b = 0)?'), value: L('Square roots', 'Raíces cuadradas') },
+                { label: L('2. Factors cleanly (D is a square)?', '2. ¿Factoriza (D cuadrado perfecto)?'), value: L('Factoring', 'Factorización') },
+                { label: L('3. a = 1 and b is even?', '3. ¿a = 1 y b es par?'), value: L('Complete the square', 'Completar cuadrado') },
+                { label: L('4. Anything else', '4. Cualquier otro caso'), value: L('Quadratic formula', 'Fórmula cuadrática') },
+              ] }, caption: L('Check first: missing x term → isolate x² and take ±√.', 'Mira primero: sin término en x → aísla x² y saca ±√.') },
+              { scene: { kind: 'flow', focus: 1, nodes: [
+                { label: L('1. No x term (b = 0)?', '1. ¿Sin término en x (b = 0)?'), value: L('Square roots', 'Raíces cuadradas') },
+                { label: L('2. Factors cleanly (D is a square)?', '2. ¿Factoriza (D cuadrado perfecto)?'), value: L('Factoring', 'Factorización') },
+                { label: L('3. a = 1 and b is even?', '3. ¿a = 1 y b es par?'), value: L('Complete the square', 'Completar cuadrado') },
+                { label: L('4. Anything else', '4. Cualquier otro caso'), value: L('Quadratic formula', 'Fórmula cuadrática') },
+              ] }, caption: L('Next: perfect-square D (0, 1, 4, 9, …, 49) guarantees it factors!', 'Luego: D cuadrado perfecto (0, 1, 4, 9, …, 49) garantiza que factoriza.') },
+              { scene: { kind: 'flow', focus: 2, nodes: [
+                { label: L('1. No x term (b = 0)?', '1. ¿Sin término en x (b = 0)?'), value: L('Square roots', 'Raíces cuadradas') },
+                { label: L('2. Factors cleanly (D is a square)?', '2. ¿Factoriza (D cuadrado perfecto)?'), value: L('Factoring', 'Factorización') },
+                { label: L('3. a = 1 and b is even?', '3. ¿a = 1 y b es par?'), value: L('Complete the square', 'Completar cuadrado') },
+                { label: L('4. Anything else', '4. Cualquier otro caso'), value: L('Quadratic formula', 'Fórmula cuadrática') },
+              ] }, caption: L('If a = 1 and b is even, half of b is a clean whole number.', 'Si a = 1 y b es par, la mitad de b es un entero limpio.') },
+              { scene: { kind: 'flow', focus: 3, nodes: [
+                { label: L('1. No x term (b = 0)?', '1. ¿Sin término en x (b = 0)?'), value: L('Square roots', 'Raíces cuadradas') },
+                { label: L('2. Factors cleanly (D is a square)?', '2. ¿Factoriza (D cuadrado perfecto)?'), value: L('Factoring', 'Factorización') },
+                { label: L('3. a = 1 and b is even?', '3. ¿a = 1 y b es par?'), value: L('Complete the square', 'Completar cuadrado') },
+                { label: L('4. Anything else', '4. Cualquier otro caso'), value: L('Quadratic formula', 'Fórmula cuadrática') },
+              ] }, caption: L('Otherwise, the quadratic formula handles every remaining case.', 'Si no, la fórmula cuadrática resuelve cualquier caso restante.') },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'compare',
+            title: L('4 equations, 4 fastest methods side by side', '4 ecuaciones y sus 4 métodos más rápidos'),
+            cols: [
+              {
+                heading: L('Square roots: 5x² = 80', 'Raíces: 5x² = 80'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['x²', '16'], op: '±√' },
+                  { parts: ['x', '±4'], badge: { tone: 'good', text: L('No x term', 'Sin término x') } },
+                ],
+              },
+              {
+                heading: L('Factor: x² + x − 20 = 0', 'Factorizar: x² + x − 20 = 0'),
+                tone: 'good',
+                steps: [
+                  { parts: ['(x + 5)(x − 4)', '0'] },
+                  { parts: ['x = −5  |  x = 4'], badge: { tone: 'good', text: L('D = 81 = 9²', 'D = 81 = 9²') } },
+                ],
+              },
+              {
+                heading: L('Complete: x² + 10x + 7 = 0', 'Completar: x² + 10x + 7 = 0'),
+                tone: 'accent2',
+                steps: [
+                  { parts: ['(x + 5)²', '18'], op: '±√' },
+                  { parts: ['x', '−5 ± 3√2'], badge: { tone: 'info', text: L('a = 1, b even', 'a = 1, b par') } },
+                ],
+              },
+              {
+                heading: L('Formula: 3x² − 7x + 1 = 0', 'Fórmula: 3x² − 7x + 1 = 0'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['D', '49 − 12 = 37'] },
+                  { parts: ['x', '(7 ± √37)/6'], badge: { tone: 'info', text: L('Always works', 'Siempre sirve') } },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('No x term → square roots', 'Sin x → raíces cuadradas'), text: L('Equations like 3x² = 27 or (x − 3)² = 25 solve fastest by isolating the square.', 'Ecuaciones como 3x² = 27 o (x − 3)² = 25 salen más rápido aislando el cuadrado.') },
+        { label: L('Perfect-square D → factors', 'D cuadrado perfecto → factoriza'), text: L('When coefficients are whole numbers and D = b² − 4ac is a perfect square (like 49), the quadratic factors cleanly.', 'Con coeficientes enteros y D = b² − 4ac cuadrado perfecto (como 49), la cuadrática factoriza limpio.') },
+        { label: L('a = 1, even b → complete square', 'a = 1, b par → completar'), text: L('Halving an even b avoids fractions and quickly yields exact radical roots.', 'Sacar la mitad a un b par evita fracciones y da raíces exactas rápido.') },
+        { label: L('Universal backup → formula', 'Respaldo universal → fórmula'), text: L('Use x = (−b ± √D)/(2a) whenever a ≠ 1 and the equation does not factor easily.', 'Usa x = (−b ± √D)/(2a) cuando a ≠ 1 y la ecuación no factoriza fácil.') },
+      ],
+      watchOut: L('Do not waste time trying to factor a quadratic when D is not a perfect square, and do not divide by 2 instead of 2a in the formula. For 3x² − 7x + 1 = 0, a = 3 gives denominator 2a = 6, so x = (7 ± √37)/6, not (7 ± √37)/2.',
+        'No pierdas tiempo intentando factorizar cuando D no es cuadrado perfecto, ni dividas entre 2 en vez de 2a en la fórmula. En 3x² − 7x + 1 = 0, a = 3 da denominador 2a = 6, así que x = (7 ± √37)/6, no (7 ± √37)/2.'),
       callout: L('Check D first: a perfect-square D means the quadratic factors.', 'Mira D primero: si es un cuadrado perfecto, la cuadrática se factoriza.'),
       interactive: {
         kind: 'steps',
@@ -693,11 +916,83 @@ export const U12: Unit = {
       title: L('Linear, Exponential or Quadratic?', '¿Lineal, exponencial o cuadrática?'),
       objective: L('Decide which family fits a table, graph or situation, and use it to predict.', 'Decidir qué familia se ajusta a una tabla, una gráfica o una situación, y usarla para predecir.'),
       teach: [
-        L('With equal steps in x, the changes in y tell the three families apart. Constant first differences mean linear. Constant second differences, the differences of the differences, mean quadratic. A constant ratio, where each y is the one before times the same number, means exponential.',
-          'Con pasos iguales en x, los cambios en y distinguen las tres familias. Diferencias primeras constantes significan lineal. Diferencias segundas constantes, las diferencias de las diferencias, significan cuadrática. Una razón constante, en la que cada y es la anterior por el mismo número, significa exponencial.'),
-        L('For 1, 4, 9, 16 the first differences are 3, 5, 7 and the second differences are 2, 2: quadratic. For 3, 6, 12, 24 the differences keep changing, but every value is the one before times 2: exponential. Situations have signatures too: a fixed monthly fee adds the same amount each month (linear), a thrown object rises and falls (quadratic), and interest or a video being shared grows by the same percentage each step (exponential).',
-          'Para 1, 4, 9, 16 las diferencias primeras son 3, 5, 7 y las segundas son 2, 2: cuadrática. Para 3, 6, 12, 24 las diferencias cambian, pero cada valor es el anterior por 2: exponencial. Las situaciones también tienen su firma: una cuota mensual fija suma lo mismo cada mes (lineal), un objeto lanzado sube y baja (cuadrática), y el interés o un vídeo que se comparte crecen el mismo porcentaje en cada paso (exponencial).'),
+        L('Every function you studied in Algebra I belongs to one of three core families — linear, exponential, or quadratic — and a table with equal steps in x tells them apart cleanly. Check first differences (Δy): if the same amount is added each step, like 7, 10, 13, 16 (+3 every time), the model is linear.',
+          'Cada función que estudiaste en Álgebra I pertenece a una de tres familias centrales — lineal, exponencial o cuadrática — y una tabla con pasos iguales en x las distingue con claridad. Revisa las primeras diferencias (Δy): si se suma lo mismo en cada paso, como 7, 10, 13, 16 (+3 siempre), el modelo es lineal.'),
+        L('When first differences are NOT constant, check two things. First, compute the second differences (Δ²y, the differences of the differences): for 1, 4, 9, 16, Δy = 3, 5, 7 and Δ²y = 2, 2 — constant second differences mean quadratic. Second, divide consecutive outputs: for 3, 6, 12, 24, every ratio is ×2 — a constant ratio means exponential.',
+          'Cuando las primeras diferencias NO son constantes, revisa dos cosas. Primero calcula las segundas diferencias (Δ²y, las diferencias de las diferencias): en 1, 4, 9, 16, Δy = 3, 5, 7 y Δ²y = 2, 2: segundas diferencias constantes indican cuadrática. Segundo, divide salidas consecutivas: en 3, 6, 12, 24, cada razón es ×2: razón constante indica exponencial.'),
+        L('Real situations carry unmistakable signatures too. Adding a fixed amount per step (a taxi charging $3 plus $2 per km) is linear; rising and falling under gravity or maximizing area is quadratic; growing or losing by a fixed percentage each step (earning 4% interest or a car losing 20% per year) is exponential.',
+          'Las situaciones reales también tienen sellos inconfundibles. Sumar una cantidad fija por paso (un taxi que cobra $3 más $2 por km) es lineal; subir y bajar por gravedad o maximizar área es cuadrática; crecer o perder un porcentaje fijo por paso (ganar 4% de interés o un auto que pierde 20% al año) es exponencial.'),
       ],
+      visuals: [
+        {
+          after: 1,
+          graphic: {
+            kind: 'scene',
+            title: L('Testing tables with equal x steps: Δy, Δ²y, and ratios', 'Probar tablas con pasos iguales en x: Δy, Δ²y y razones'),
+            frames: [
+              {
+                scene: { kind: 'table', head: ['x', 'y'], rows: [['0', '7'], ['1', '10'], ['2', '13'], ['3', '16']],
+                  diffs: [{ label: 'Δy', values: ['+3', '+3', '+3'] }] },
+                caption: L('Linear: first differences Δy are constant (+3, +3, +3).', 'Lineal: las primeras diferencias Δy son constantes (+3, +3, +3).'),
+              },
+              {
+                scene: { kind: 'table', head: ['x', 'y'], rows: [['1', '1'], ['2', '4'], ['3', '9'], ['4', '16']],
+                  diffs: [{ label: 'Δy', values: ['+3', '+5', '+7'] }, { label: 'Δ²y', values: ['+2', '+2'] }] },
+                caption: L('Quadratic: first differences grow, while second differences Δ²y stay constant (+2, +2).', 'Cuadrática: las primeras crecen, pero las segundas diferencias Δ²y son constantes (+2, +2).'),
+              },
+              {
+                scene: { kind: 'table', head: ['x', 'y'], rows: [['0', '3'], ['1', '6'], ['2', '12'], ['3', '24']],
+                  diffs: [{ label: L('ratio', 'razón'), values: ['×2', '×2', '×2'] }] },
+                caption: L('Exponential: every y multiplies by the same ratio (×2, ×2, ×2).', 'Exponencial: cada y se multiplica por la misma razón (×2, ×2, ×2).'),
+              },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'compare',
+            title: L('Three function families compared', 'Comparación de las tres familias de funciones'),
+            cols: [
+              {
+                heading: L('Linear', 'Lineal'),
+                tone: 'accent',
+                steps: [
+                  { parts: ['y = mx + b'] },
+                  { parts: ['Δy = +d'], badge: { tone: 'info', text: L('Add same d', 'Suma mismo d') } },
+                ],
+                footer: L('Straight line · fixed rate per step.', 'Recta · tasa fija por paso.'),
+              },
+              {
+                heading: L('Quadratic', 'Cuadrática'),
+                tone: 'accent2',
+                steps: [
+                  { parts: ['y = ax² + bx + c'] },
+                  { parts: ['Δ²y = 2a'], badge: { tone: 'info', text: L('2nd diff constant', '2ª dif. constante') } },
+                ],
+                footer: L('Parabola · rises & falls, peak/valley.', 'Parábola · sube y baja, cima/valle.'),
+              },
+              {
+                heading: L('Exponential', 'Exponencial'),
+                tone: 'good',
+                steps: [
+                  { parts: ['y = a·bˣ'] },
+                  { parts: ['yₙ₊₁ / yₙ = b'], badge: { tone: 'good', text: L('Multiply by b', 'Multiplica por b') } },
+                ],
+                footer: L('J-curve · fixed % growth or decay.', 'Curva J · % fijo de crecimiento o caída.'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Linear test', 'Prueba lineal'), text: L('Constant first differences (+d) when x increases in equal steps; graph is a straight line.', 'Primeras diferencias constantes (+d) con pasos iguales en x; la gráfica es una recta.') },
+        { label: L('Quadratic test', 'Prueba cuadrática'), text: L('First differences grow evenly, making second differences constant (Δ²y = 2a); graph is a parabola.', 'Las primeras diferencias crecen igual, dejando segundas diferencias constantes (Δ²y = 2a); parábola.') },
+        { label: L('Exponential test', 'Prueba exponencial'), text: L('Constant multiplicative ratio (×b) between consecutive outputs; % growth (b > 1) or % decay (0 < b < 1).', 'Razón multiplicativa constante (×b) entre salidas seguidas; % de crecimiento (b > 1) o caída (0 < b < 1).') },
+        { label: L('Check equal x steps first', 'Revisa pasos iguales en x'), text: L('Difference and ratio tests require the x-values in your table to be evenly spaced.', 'Las pruebas de diferencias y razones exigen que los valores de x estén igualmente espaciados.') },
+      ],
+      watchOut: L('Do not assume any table that speeds up is exponential. In 3, 7, 13, 21, 31, the jumps grow (+4, +6, +8, +10), yet the ratios change (7/3 ≠ 13/7) while the second differences stay constant (+2, +2, +2) — so it is quadratic, not exponential.',
+        'No supongas que toda tabla que se acelera es exponencial. En 3, 7, 13, 21, 31, los saltos crecen (+4, +6, +8, +10), pero las razones cambian (7/3 ≠ 13/7) mientras las segundas diferencias son constantes (+2, +2, +2): es cuadrática, no exponencial.'),
       callout: L('Check the differences, then the second differences, then the ratios.', 'Mira las diferencias, luego las diferencias segundas y después las razones.'),
       interactive: {
         kind: 'graph',

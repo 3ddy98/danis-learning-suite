@@ -66,7 +66,7 @@ test('lesson ids, skills, minutes and order match the spec', () => {
   for (const l of U11.lessons) assert.equal(l.unitId, 'u11')
   for (const l of U12.lessons) assert.equal(l.unitId, 'u12')
   for (const l of Object.values(lessons)) {
-    assert.equal(l.teach.length, 2, `${l.id} teach`)
+    assert.ok(l.teach.length >= 3, `${l.id} teach`)
     assert.deepEqual(l.quiz.map(q => q.difficulty), [1, 2, 3, 3, 3], `${l.id} difficulties`)
     assert.ok(l.quiz.every(q => q.answer === 0 || q.answer < q.choices.length))
   }

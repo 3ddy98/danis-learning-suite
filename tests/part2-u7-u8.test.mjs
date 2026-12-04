@@ -66,7 +66,7 @@ test('lesson ids, units, skills, minutes, titles and game modes match the spec',
     assert.deepEqual([l.unitId, l.skill, l.minutes, l.title.en, l.title.es, l.interactive.kind, l.interactive.params.mode], [unitId, skill, minutes, en, es, kind, mode], id)
     assert.deepEqual(l.quiz.map(q => q.difficulty), [1, 2, 3, 3, 3], id)
     assert.ok(l.quiz.every(q => q.skill === skill), id)
-    assert.equal(l.teach.length, 2, `${id}: core idea, then going deeper`)
+    assert.ok(l.teach.length >= 3, `${id}: core idea, then going deeper`)
   }
   assert.deepEqual(Object.keys({ ...P7, ...P8 }).sort(), Object.keys(GENERATED).sort())
 })

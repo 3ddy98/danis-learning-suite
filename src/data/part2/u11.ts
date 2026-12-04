@@ -442,11 +442,45 @@ export const U11: Unit = {
       title: L('Parabolas & Their Features', 'La parábola y sus elementos'),
       objective: L('Identify a parabola’s vertex, axis of symmetry, zeros, y-intercept and direction.', 'Identificar el vértice, el eje de simetría, los ceros, la intersección con el eje y y la dirección de una parábola.'),
       teach: [
-        L('y = x² draws a U-shaped curve called a parabola. It passes through (−2, 4), (−1, 1), (0, 0), (1, 1) and (2, 4): every height on the left of 0 is repeated on the right, so the curve is symmetric about the vertical line through its turning point, the vertex. A thrown ball, the jet of a fountain and the cable of a suspension bridge all follow parabolas.',
-          'y = x² dibuja una curva en forma de U llamada parábola. Pasa por (−2, 4), (−1, 1), (0, 0), (1, 1) y (2, 4): cada altura a la izquierda de 0 se repite a la derecha, así que la curva es simétrica respecto a la recta vertical que pasa por su punto de giro, el vértice. Una pelota lanzada, el chorro de una fuente y el cable de un puente colgante siguen parábolas.'),
-        L('In y = ax² + bx + c each number tells you something. If a > 0 the parabola opens up and has a minimum; if a < 0 it opens down and has a maximum. The bigger a is, ignoring its sign, the narrower the curve. c is the y-intercept, because x = 0 leaves y = c. The axis of symmetry is x = −b/(2a), and the zeros are where the curve crosses the x-axis. For y = x² − 4x + 3 the axis is x = 4/2 = 2, y(2) = 4 − 8 + 3 = −1 gives the vertex (2, −1), and the zeros are 1 and 3.',
-          'En y = ax² + bx + c cada número dice algo. Si a > 0 la parábola abre hacia arriba y tiene un mínimo; si a < 0 abre hacia abajo y tiene un máximo. Cuanto mayor es a, sin contar el signo, más estrecha es la curva. c es la intersección con el eje y, porque x = 0 deja y = c. El eje de simetría es x = −b/(2a), y los ceros son los puntos donde la curva corta el eje x. Para y = x² − 4x + 3 el eje es x = 4/2 = 2, y(2) = 4 − 8 + 3 = −1 da el vértice (2, −1), y los ceros son 1 y 3.'),
+        L('A quadratic function y = ax² + bx + c draws a symmetric U-shaped curve called a parabola. The simplest parabola, y = x², passes through (−2, 4), (−1, 1), (0, 0), (1, 1), and (2, 4): every height on the left mirrors the exact same height on the right across a vertical line — the axis of symmetry — running straight through its turning point, the vertex.',
+          'Una función cuadrática y = ax² + bx + c dibuja una curva simétrica en forma de U llamada parábola. La parábola más simple, y = x², pasa por (−2, 4), (−1, 1), (0, 0), (1, 1) y (2, 4): cada altura a la izquierda se refleja igual a la derecha respecto a una recta vertical — el eje de simetría — que pasa justo por su punto de giro, el vértice.'),
+        L('Each coefficient in y = ax² + bx + c controls a visible feature. When a > 0, the parabola opens up and its vertex is a minimum; when a < 0, it opens down and its vertex is a maximum. Setting x = 0 leaves y = c, so (0, c) is always the y-intercept.',
+          'Cada coeficiente en y = ax² + bx + c controla un rasgo visible. Si a > 0, la parábola abre hacia arriba y su vértice es un mínimo; si a < 0, abre hacia abajo y su vértice es un máximo. Poner x = 0 deja y = c, así que (0, c) es siempre la intersección con el eje y.'),
+        L('Find the axis of symmetry directly with x = −b/(2a), or by averaging the two zeros (x-intercepts) since the curve is symmetric. Then substitute that x-value back into the equation to get the vertex’s y-coordinate: for y = x² − 4x + 3, x = −(−4)/2 = 2 and y(2) = 4 − 8 + 3 = −1, placing the vertex at (2, −1).',
+          'Halla el eje de simetría directamente con x = −b/(2a), o promediando los dos ceros (cortes con el eje x) gracias a la simetría. Luego sustituye esa x en la ecuación para obtener la coordenada y del vértice: en y = x² − 4x + 3, x = −(−4)/2 = 2 e y(2) = 4 − 8 + 3 = −1, situando el vértice en (2, −1).'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'diagram',
+            title: L('Key features of y = x² − 4x + 3', 'Elementos clave de y = x² − 4x + 3'),
+            variant: 'parabola-parts',
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'ladder',
+            title: L('Finding the axis and vertex of y = x² − 4x + 3', 'Hallar el eje y el vértice de y = x² − 4x + 3'),
+            steps: [
+              { parts: ['a = 1, b = −4, c = 3'], note: L('Read a, b, and c with their signs', 'Lee a, b y c con sus signos') },
+              { parts: ['x', '−(−4) / (2 · 1)'], op: '÷2', note: L('Axis formula: x = −b/(2a)', 'Fórmula del eje: x = −b/(2a)') },
+              { parts: ['x', '2'], note: L('Substitute x = 2 to find the y-coordinate', 'Sustituye x = 2 para hallar la coordenada y') },
+              { parts: ['y', '2² − 4(2) + 3 = −1'], badge: { tone: 'good', text: L('Vertex (2, −1)', 'Vértice (2, −1)') } },
+            ],
+            check: L('Zeros are 1 and 3; halfway between them is (1 + 3)/2 = 2 ✓', 'Los ceros son 1 y 3; el punto medio es (1 + 3)/2 = 2 ✓'),
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Direction & min/max', 'Dirección y mín./máx.'), text: L('a > 0 opens up (vertex is a minimum); a < 0 opens down (vertex is a maximum).', 'a > 0 abre hacia arriba (vértice mínimo); a < 0 abre hacia abajo (vértice máximo).') },
+        { label: L('y-intercept = c', 'Intercepto en y = c'), text: L('Substituting x = 0 eliminates every x-term, leaving (0, c) — keep its sign.', 'Sustituir x = 0 anula los términos con x y deja (0, c), con su signo.') },
+        { label: L('Axis of symmetry', 'Eje de simetría'), text: L('Use x = −b/(2a), or average the two x-intercepts: halfway between −1 and 5 is x = 2.', 'Usa x = −b/(2a) o promedia los dos ceros: a mitad de camino entre −1 y 5 está x = 2.') },
+        { label: L('Vertex coordinates', 'Coordenadas del vértice'), text: L('The axis gives the x-coordinate; plug that x back into y = ax² + bx + c to get the y-coordinate.', 'El eje da la coordenada x; sustituye esa x en y = ax² + bx + c para hallar la coordenada y.') },
+      ],
+      watchOut: L('Do not drop the minus sign in x = −b/(2a) or in c. For y = x² + 8x + 1, b = 8 gives x = −8/2 = −4 (not +4); and for y = x² + 5x − 7, the y-intercept is −7, not 7.',
+        'No olvides el signo menos en x = −b/(2a) ni en c. Para y = x² + 8x + 1, b = 8 da x = −8/2 = −4 (no +4); y para y = x² + 5x − 7, la intersección con el eje y es −7, no 7.'),
       callout: L('The vertex sits exactly halfway between the two zeros, so the axis is their average.', 'El vértice queda justo a medio camino entre los dos ceros, así que el eje es su promedio.'),
       interactive: {
         kind: 'graph',
@@ -485,11 +519,66 @@ export const U11: Unit = {
       title: L('Vertex Form & Transformations', 'Forma de vértice y transformaciones'),
       objective: L('Read and use y = a(x − h)² + k, and describe shifts, stretches and reflections.', 'Leer y usar y = a(x − h)² + k, y describir traslaciones, estiramientos y reflexiones.'),
       teach: [
-        L('In y = a(x − h)² + k the vertex is (h, k), so you can read it straight off the equation. y = (x − 3)² + 2 is y = x² moved 3 to the right and 2 up, with its vertex at (3, 2). Watch the sign inside the bracket: (x − 3) moves the graph right and (x + 3) moves it left, because x + 3 is x − (−3).',
-          'En y = a(x − h)² + k el vértice es (h, k), así que se lee directamente en la ecuación. y = (x − 3)² + 2 es y = x² desplazada 3 a la derecha y 2 hacia arriba, con el vértice en (3, 2). Fíjate en el signo dentro del paréntesis: (x − 3) mueve la gráfica a la derecha y (x + 3) la mueve a la izquierda, porque x + 3 es x − (−3).'),
-        L('The number a changes the shape. If a is above 1 or below −1, the parabola is narrower than y = x²; if a is between −1 and 1, it is wider; and if a < 0 it flips upside down. Expanding gives standard form back: (x − 3)² + 2 is x² − 6x + 9 + 2, which is x² − 6x + 11. These moves work for any graph: the absolute value V from lesson 8.3 shifts in exactly the same way.',
-          'El número a cambia la forma. Si a es mayor que 1 o menor que −1, la parábola es más estrecha que y = x²; si a está entre −1 y 1, es más ancha; y si a < 0 se da la vuelta. Al desarrollar vuelves a la forma estándar: (x − 3)² + 2 es x² − 6x + 9 + 2, es decir, x² − 6x + 11. Estos movimientos sirven para cualquier gráfica: la V del valor absoluto de la lección 8.3 se desplaza exactamente igual.'),
+        L('Vertex form writes a parabola as y = a(x − h)² + k so you can read its vertex (h, k) immediately without calculating −b/(2a). Think of it as moving the parent curve y = x²: h slides the graph left or right, and k slides it up or down.',
+          'La forma de vértice escribe una parábola como y = a(x − h)² + k para que leas su vértice (h, k) al instante sin calcular −b/(2a). Piénsalo como mover la curva base y = x²: h desplaza la gráfica horizontalmente y k la desplaza verticalmente.'),
+        L('Watch the sign inside the parentheses: because the form is (x − h), (x − 3)² shifts 3 units RIGHT (h = 3), whereas (x + 2)² = (x − (−2))² shifts 2 units LEFT (h = −2). The outside number k keeps its sign: +1 shifts up 1, and −7 shifts down 7.',
+          'Vigila el signo dentro del paréntesis: como la forma lleva (x − h), (x − 3)² desplaza 3 unidades a la DERECHA (h = 3), mientras que (x + 2)² = (x − (−2))² desplaza 2 unidades a la IZQUIERDA (h = −2). El número exterior k conserva su signo: +1 sube 1 y −7 baja 7.'),
+        L('The factor a controls steepness and direction: |a| > 1 makes the parabola narrower than y = x², 0 < |a| < 1 makes it wider, and a < 0 flips it upside down. To find a from the vertex and one extra point, substitute that point into y = a(x − h)² + k and solve for a; to return to standard form, expand the square and simplify.',
+          'El factor a controla la abertura y dirección: |a| > 1 hace la parábola más estrecha que y = x², 0 < |a| < 1 la ensancha, y a < 0 la invierte. Para hallar a con el vértice y otro punto, sustituye ese punto en y = a(x − h)² + k y despeja a; para volver a forma estándar, desarrolla el cuadrado y simplifica.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'diagram',
+            title: L('Anatomy of vertex form: y = a(x − h)² + k', 'Anatomía de la forma de vértice: y = a(x − h)² + k'),
+            variant: 'vertex-shift',
+          },
+        },
+        {
+          after: 1,
+          graphic: {
+            kind: 'scene',
+            title: L('Shifting, stretching, and flipping y = x²', 'Desplazar, estrechar e invertir y = x²'),
+            frames: [
+              {
+                scene: plane([-4, 6], [-2, 8], { fns: [{ f: PARENT, label: 'y = x²' }], points: [{ x: 0, y: 0, label: '(0, 0)', tone: 'accent' }] }),
+                caption: L('Start with the parent parabola y = x², vertex at (0, 0).', 'Empieza con la parábola base y = x², vértice en (0, 0).'),
+              },
+              {
+                scene: plane([-4, 6], [-2, 8], { fns: [{ f: PARENT, ghost: true }, { f: { type: 'vertex', a: 1, h: 3, k: 2 }, label: 'y = (x − 3)² + 2' }],
+                  points: [{ x: 3, y: 2, label: '(3, 2)', tone: 'accent2' }] }),
+                caption: L('(x − 3)² + 2 slides 3 right and 2 up → vertex (3, 2).', '(x − 3)² + 2 mueve 3 a la derecha y 2 arriba → vértice (3, 2).'),
+              },
+              {
+                scene: plane([-4, 6], [-2, 8], { fns: [{ f: PARENT, ghost: true }, { f: { type: 'vertex', a: -2, h: -1, k: 5 }, from: -3.2, to: 1.2 }],
+                  points: [{ x: -1, y: 5, label: '(−1, 5)', tone: 'accent2' }] }),
+                caption: L('−2(x + 1)² + 5 moves 1 left, 5 up, flips down, and narrows.', '−2(x + 1)² + 5 mueve 1 a la izquierda, 5 arriba, invierte y estrecha.'),
+              },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'ladder',
+            title: L('Expanding vertex form back to standard form', 'Pasar de forma de vértice a forma estándar'),
+            steps: [
+              { parts: ['y', '(x − 3)² + 2'], note: L('Expand (x − 3)² = x² − 6x + 9 first', 'Desarrolla primero (x − 3)² = x² − 6x + 9') },
+              { parts: ['y', 'x² − 6x + 9 + 2'], op: '9 + 2', note: L('Combine the constant terms', 'Combina los términos constantes') },
+              { parts: ['y', 'x² − 6x + 11'], badge: { tone: 'good', text: L('Standard form', 'Forma estándar') } },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Vertex (h, k)', 'Vértice (h, k)'), text: L('Flip the sign inside the parentheses for h, and keep the sign outside for k: y = (x + 2)² − 7 has vertex (−2, −7).', 'Invierte el signo dentro del paréntesis para h y mantén el de fuera para k: y = (x + 2)² − 7 tiene vértice (−2, −7).') },
+        { label: L('Width & reflection', 'Abertura y reflexión'), text: L('a = 3 makes y = 3x² narrower than y = x²; a = 0.5 makes it wider; a < 0 flips it down.', 'a = 3 hace y = 3x² más estrecha que y = x²; a = 0.5 la ensancha; a < 0 la invierte.') },
+        { label: L('Find a from a point', 'Hallar a con un punto'), text: L('Substitute the vertex (h, k) and one point (x, y) into y = a(x − h)² + k, then solve for a.', 'Sustituye el vértice (h, k) y un punto (x, y) en y = a(x − h)² + k y despeja a.') },
+        { label: L('Works for other graphs', 'Sirve en otras gráficas'), text: L('The exact same shift rules apply to absolute value V-graphs: y = a|x − h| + k.', 'Las mismas reglas de traslación valen para la V del valor absoluto: y = a|x − h| + k.') },
+      ],
+      watchOut: L('Do not shift right when you see a plus sign inside the parentheses. Shifting y = x² left 5 and down 3 puts h = −5, so x − (−5) becomes (x + 5): y = (x + 5)² − 3, not (x − 5)² − 3.',
+        'No desplaces a la derecha al ver un signo más dentro del paréntesis. Mover y = x² 5 a la izquierda y 3 abajo fija h = −5, así que x − (−5) pasa a (x + 5): y = (x + 5)² − 3, no (x − 5)² − 3.'),
       callout: L('y = (x + 4)² moves left, not right: its vertex is at x = −4.', 'y = (x + 4)² se mueve a la izquierda, no a la derecha: su vértice está en x = −4.'),
       interactive: {
         kind: 'graph',
@@ -526,11 +615,67 @@ export const U11: Unit = {
       title: L('Zeros: Solving by Factoring', 'Ceros: resolver factorizando'),
       objective: L('Solve quadratic equations by factoring with the zero product property, and connect the solutions to x-intercepts.', 'Resolver ecuaciones cuadráticas factorizando con la propiedad del producto cero, y relacionar las soluciones con los cortes con el eje x.'),
       teach: [
-        L('If two numbers multiply to 0, at least one of them is 0: if A·B = 0, then A = 0 or B = 0. So (x − 2)(x + 5) = 0 splits into x − 2 = 0 or x + 5 = 0, which gives x = 2 or x = −5. These are exactly the x-intercepts of y = (x − 2)(x + 5), the points where the height y is 0.',
-          'Si dos números multiplicados dan 0, al menos uno de ellos es 0: si A·B = 0, entonces A = 0 o B = 0. Así, (x − 2)(x + 5) = 0 se separa en x − 2 = 0 o x + 5 = 0, y da x = 2 o x = −5. Son justo los cortes con el eje x de y = (x − 2)(x + 5), los puntos donde la altura y vale 0.'),
-        L('The property only works with 0 on one side, so move everything there first: x² + 3x = 10 becomes x² + 3x − 10 = 0, then (x + 5)(x − 2) = 0, so x = −5 or x = 2. And never divide both sides by x: in x² = 4x, dividing leaves only x = 4 and loses x = 0. Instead write x² − 4x = 0 and factor: x(x − 4) = 0, so x = 0 or x = 4.',
-          'La propiedad solo funciona con 0 en un lado, así que primero pasa todo a ese lado: x² + 3x = 10 se convierte en x² + 3x − 10 = 0, luego (x + 5)(x − 2) = 0, así que x = −5 o x = 2. Y nunca dividas ambos lados entre x: en x² = 4x, dividir deja solo x = 4 y pierde x = 0. En su lugar escribe x² − 4x = 0 y factoriza: x(x − 4) = 0, así que x = 0 o x = 4.'),
+        L('The zero product property is simple and powerful: if two factors multiply to 0 (A·B = 0), at least one factor MUST be 0 (A = 0 or B = 0). That turns a factored quadratic like (x − 2)(x + 5) = 0 into two easy linear equations: x − 2 = 0 (x = 2) or x + 5 = 0 (x = −5). On the graph of y = (x − 2)(x + 5), those solutions are the x-intercepts (zeros) where y = 0.',
+          'La propiedad del producto cero es sencilla y potente: si dos factores multiplicados dan 0 (A·B = 0), al menos uno DEBE valer 0 (A = 0 o B = 0). Eso convierte una cuadrática factorizada como (x − 2)(x + 5) = 0 en dos ecuaciones lineales fáciles: x − 2 = 0 (x = 2) o x + 5 = 0 (x = −5). En la gráfica de y = (x − 2)(x + 5), esas soluciones son los ceros donde y = 0.'),
+        L('Because this property ONLY works when the product equals 0, your first step must always be to collect every term onto one side so the other side is 0. In x² + 3x = 10, subtract 10 from both sides to get x² + 3x − 10 = 0, factor as (x + 5)(x − 2) = 0, and solve each factor.',
+          'Como esta propiedad SOLO funciona cuando el producto vale 0, tu primer paso debe ser siempre reunir todos los términos en un lado para dejar 0 en el otro. En x² + 3x = 10, resta 10 a ambos lados para obtener x² + 3x − 10 = 0, factoriza como (x + 5)(x − 2) = 0 y resuelve cada factor.'),
+        L('Watch out for two real-world and algebraic traps. First, never divide both sides by x in an equation like x² = 4x — you would delete the valid root x = 0; instead subtract 4x and factor x(x − 4) = 0. Second, in geometry problems like a rug with area w(w + 4) = 45, check both roots and discard any negative length.',
+          'Atención a dos trampas algebraicas y reales. Primero, nunca dividas ambos lados entre x en una ecuación como x² = 4x, porque borrarías la solución válida x = 0; resta 4x y factoriza x(x − 4) = 0. Segundo, en problemas de geometría como una alfombra con área w(w + 4) = 45, revisa ambas raíces y descarta cualquier longitud negativa.'),
       ],
+      visuals: [
+        {
+          after: 1,
+          graphic: {
+            kind: 'ladder',
+            title: L('Set equal to 0 first, then factor: x² + 3x = 10', 'Iguala a 0 primero y luego factoriza: x² + 3x = 10'),
+            steps: [
+              { parts: ['x² + 3x', '10'], op: '−10', note: L('Subtract 10 from both sides to make 0', 'Resta 10 a ambos lados para dejar 0') },
+              { parts: ['x² + 3x − 10', '0'], note: L('Factor: 5 · (−2) = −10 and 5 − 2 = 3', 'Factoriza: 5 · (−2) = −10 y 5 − 2 = 3') },
+              { parts: ['(x + 5)(x − 2)', '0'], note: L('Set each factor equal to 0', 'Iguala cada factor a 0') },
+              { parts: ['x + 5 = 0  |  x − 2 = 0'], op: '−5 / +2' },
+              { parts: ['x = −5  |  x = 2'], badge: { tone: 'good', text: L('2 zeros', '2 ceros') } },
+            ],
+            check: L('Check: (−5)² + 3(−5) = 10 and 2² + 3(2) = 10 ✓', 'Comprueba: (−5)² + 3(−5) = 10 y 2² + 3(2) = 10 ✓'),
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'compare',
+            title: L('Why you never divide both sides by x: x² = 4x', 'Por qué nunca divides ambos lados entre x: x² = 4x'),
+            cols: [
+              {
+                heading: L('Factor out x (keeps all roots ✓)', 'Saca factor común x (conserva todo ✓)'),
+                tone: 'good',
+                steps: [
+                  { parts: ['x²', '4x'], op: '−4x' },
+                  { parts: ['x² − 4x', '0'] },
+                  { parts: ['x(x − 4)', '0'] },
+                  { parts: ['x = 0  |  x = 4'], badge: { tone: 'good', text: L('Both roots found', 'Ambas raíces') } },
+                ],
+                footer: L('Check x = 0: 0² = 4(0) ✓', 'Comprueba x = 0: 0² = 4(0) ✓'),
+              },
+              {
+                heading: L('Divide by x (loses x = 0 ✗)', 'Dividir entre x (pierde x = 0 ✗)'),
+                tone: 'bad',
+                steps: [
+                  { parts: ['x²', '4x'], op: '÷x' },
+                  { parts: ['x', '4'], badge: { tone: 'bad', text: L('Missing x = 0!', '¡Falta x = 0!') } },
+                ],
+                footer: L('Dividing by x forbids x = 0.', 'Dividir entre x prohíbe x = 0.'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Zero product property', 'Propiedad del producto cero'), text: L('If A·B = 0, then A = 0 or B = 0 — each solution has the opposite sign of the constant in (x + k).', 'Si A·B = 0, entonces A = 0 o B = 0: cada solución tiene el signo opuesto a la constante de (x + k).') },
+        { label: L('0 on one side first', '0 en un lado primero'), text: L('Never factor before subtracting terms so one side equals 0.', 'Nunca factorices antes de restar términos para que un lado sea 0.') },
+        { label: L('Factor GCF x, never ÷x', 'Factoriza x, nunca ÷x'), text: L('Equations like x² = 9x rewrite as x(x − 9) = 0, giving both x = 0 and x = 9.', 'Ecuaciones como x² = 9x se escriben x(x − 9) = 0 y dan tanto x = 0 como x = 9.') },
+        { label: L('Check context', 'Revisa el contexto'), text: L('Reject negative roots when solving for a physical length or time.', 'Descarta raíces negativas al buscar una longitud o un tiempo físico.') },
+      ],
+      watchOut: L('Do not read the solutions straight off the brackets without flipping signs. In (x − 3)(x + 8) = 0, solving x − 3 = 0 gives x = 3 and solving x + 8 = 0 gives x = −8 — not −3 and 8.',
+        'No leas las soluciones directamente del paréntesis sin cambiar el signo. En (x − 3)(x + 8) = 0, resolver x − 3 = 0 da x = 3 y resolver x + 8 = 0 da x = −8, no −3 y 8.'),
       callout: L('Set the equation to 0 before you factor, and never divide both sides by x.', 'Iguala la ecuación a 0 antes de factorizar, y nunca dividas ambos lados entre x.'),
       interactive: {
         kind: 'graph',
@@ -569,11 +714,57 @@ export const U11: Unit = {
       title: L('Maximum & Minimum Problems', 'Problemas de máximos y mínimos'),
       objective: L('Use the vertex to find the highest or lowest value in a situation.', 'Usar el vértice para hallar el valor más alto o más bajo en una situación.'),
       teach: [
-        L('When a quantity follows a parabola, its best value sits at the vertex. A ball thrown upwards is h = −5t² + 20t + 1 metres high after t seconds. The axis is t = −b/(2a) = −20/(−10) = 2, so the ball is highest after 2 seconds, at h(2) = −20 + 40 + 1 = 21 m.',
-          'Cuando una cantidad sigue una parábola, su mejor valor está en el vértice. Una pelota lanzada hacia arriba está a h = −5t² + 20t + 1 metros de altura a los t segundos. El eje es t = −b/(2a) = −20/(−10) = 2, así que la pelota llega a lo más alto a los 2 segundos, a h(2) = −20 + 40 + 1 = 21 m.'),
-        L('The same idea finds the best design or the best price. With 40 m of fence around a rectangular garden, a width of w leaves 20 − w for the length, so the area is A = w(20 − w). Its zeros are 0 and 20, so the top is at w = 10: a square with 10 m sides and an area of 100 m². A shop that sells 200 − 10p items at a price of p takes R = p(200 − 10p); its zeros are 0 and 20, so the best price is p = 10, for a revenue of 10 × 100 = 1000. Always read both coordinates of the vertex: when or which, and how much.',
-          'La misma idea encuentra el mejor diseño o el mejor precio. Con 40 m de valla alrededor de un huerto rectangular, un ancho w deja 20 − w para el largo, así que el área es A = w(20 − w). Sus ceros son 0 y 20, así que el máximo está en w = 10: un cuadrado de 10 m de lado y 100 m² de área. Una tienda que vende 200 − 10p artículos a un precio p ingresa R = p(200 − 10p); sus ceros son 0 y 20, así que el mejor precio es p = 10, con unos ingresos de 10 × 100 = 1000. Lee siempre las dos coordenadas del vértice: cuándo o cuál, y cuánto.'),
+        L('Whenever a real-world quantity follows a downward-opening parabola (a < 0), its greatest possible value sits at the vertex — and for an upward-opening parabola (a > 0), the vertex gives the lowest possible value. For a thrown ball at height h = −5t² + 20t + 1 metres after t seconds, t = −b/(2a) = −20/(−10) = 2 seconds gives the peak time, and substituting t = 2 gives the peak height h(2) = −20 + 40 + 1 = 21 m.',
+          'Cuando una cantidad real sigue una parábola que abre hacia abajo (a < 0), su valor máximo está en el vértice; si abre hacia arriba (a > 0), el vértice da el mínimo. Para una pelota lanzada a altura h = −5t² + 20t + 1 metros tras t segundos, t = −b/(2a) = −20/(−10) = 2 segundos indica cuándo llega arriba, y sustituir t = 2 da la altura máxima h(2) = −20 + 40 + 1 = 21 m.'),
+        L('When a quadratic starts in factored form, you do not even need to expand it first — just find the two zeros and average them to get the vertex’s x-coordinate! With 40 m of fence around a rectangle of width w, the length is 20 − w, so area A = w(20 − w) has zeros 0 and 20, peaking right halfway at w = 10 (a 10 × 10 square of area 100 m²).',
+          'Cuando una cuadrática viene factorizada, ni siquiera necesitas desarrollarla primero: halla los dos ceros y promédialos para obtener la x del vértice. Con 40 m de valla para un rectángulo de ancho w, el largo es 20 − w, así que el área A = w(20 − w) tiene ceros 0 y 20, con cima justo en medio, en w = 10 (un cuadrado de 10 × 10 con área 100 m²).'),
+        L('The same midpoint trick optimizes prices and revenue: if daily revenue at price p is R = p(200 − 10p), its zeros are p = 0 and p = 20, so the best price sits halfway at p = 10, earning R = 10 × 100 = 1000. Always check which coordinate of the vertex the question asks for: x tells WHEN or WHICH value is best, and y tells HOW MUCH the maximum or minimum is.',
+          'El mismo truco del punto medio optimiza precios e ingresos: si los ingresos diarios a precio p son R = p(200 − 10p), sus ceros son p = 0 y p = 20, así que el mejor precio queda a mitad de camino en p = 10, ingresando R = 10 × 100 = 1000. Revisa siempre qué coordenada del vértice pide la pregunta: x dice CUÁNDO o CUÁL valor conviene, e y dice CUÁNTO vale el máximo o mínimo.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('Two coordinates of the vertex: when (t) and how high (h)', 'Las dos coordenadas del vértice: cuándo (t) y qué altura (h)'),
+            frames: [
+              {
+                scene: plane([0, 5], [0, 25], { yScale: 5, fns: [{ f: quad(-5, 20, 1), label: 'h = −5t² + 20t + 1' }], points: [{ x: 0, y: 1, label: '(0, 1)', tone: 'accent' }] }),
+                caption: L('A ball leaves the hand at t = 0, h = 1 m, and arcs upward.', 'Una pelota sale de la mano en t = 0, h = 1 m, y sube en arco.'),
+              },
+              {
+                scene: plane([0, 5], [0, 25], { yScale: 5, fns: [{ f: quad(-5, 20, 1), label: 'h = −5t² + 20t + 1' }], segments: [{ from: [2, 0], to: [2, 25], tone: 'muted' }], points: [{ x: 2, y: 21, tone: 'accent2' }] }),
+                caption: L('Axis t = −20/(−10) = 2 s answers WHEN the ball peaks.', 'El eje t = −20/(−10) = 2 s responde CUÁNDO llega arriba.'),
+              },
+              {
+                scene: plane([0, 5], [0, 25], { yScale: 5, fns: [{ f: quad(-5, 20, 1), label: 'h = −5t² + 20t + 1' }], trace: { f: quad(-5, 20, 1), x: 2 }, points: [{ x: 2, y: 21, label: '(2, 21)', tone: 'good' }] }),
+                caption: L('h(2) = −5(4) + 40 + 1 = 21 m answers HOW HIGH it climbs.', 'h(2) = −5(4) + 40 + 1 = 21 m responde QUÉ ALTURA alcanza.'),
+              },
+            ],
+          },
+        },
+        {
+          after: 1,
+          graphic: {
+            kind: 'ladder',
+            title: L('Midpoint shortcut for factored models: A = w(20 − w)', 'Atajo del punto medio en forma factorizada: A = w(20 − w)'),
+            steps: [
+              { parts: ['w(20 − w)', '0'], note: L('Find where the expression equals 0', 'Halla dónde la expresión vale 0') },
+              { parts: ['w = 0  |  w = 20'], op: '÷2', note: L('Average the 2 zeros for the vertex x', 'Promedia los 2 ceros para la x del vértice') },
+              { parts: ['w', '(0 + 20)/2 = 10'], note: L('Substitute w = 10 back into A', 'Sustituye w = 10 de vuelta en A') },
+              { parts: ['A(10)', '10(20 − 10) = 100'], badge: { tone: 'good', text: L('Max area 100 m²', 'Área máx. 100 m²') } },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Vertex = optimum', 'Vértice = óptimo'), text: L('A downward parabola (a < 0) reaches its maximum at the vertex; an upward one (a > 0) reaches its minimum.', 'Una parábola hacia abajo (a < 0) logra su máximo en el vértice; hacia arriba (a > 0), su mínimo.') },
+        { label: L('Two ways to find x', 'Dos formas de hallar x'), text: L('Use x = −b/(2a) in standard form, or average the two zeros in factored form.', 'Usa x = −b/(2a) en forma estándar, o promedia los dos ceros en forma factorizada.') },
+        { label: L('Plug back for y', 'Sustituye para hallar y'), text: L('Once you know x, evaluate the function at that x to find the maximum or minimum output.', 'Cuando conozcas x, evalúa la función en esa x para hallar la salida máxima o mínima.') },
+        { label: L('Perimeter fence trick', 'Truco del perímetro'), text: L('Half the fence perimeter equals width + length: 60 m of fence means length = 30 − w, peaking at a 15 × 15 square.', 'La mitad de la valla es ancho + largo: 60 m de valla dan largo = 30 − w, máximo en un cuadrado de 15 × 15.') },
+      ],
+      watchOut: L('Do not answer with the x-coordinate when the question asks for the maximum value (y), or vice versa. For h = −5t² + 30t, t = 3 is WHEN the ball reaches the top, while h(3) = 45 m is HOW HIGH it gets.',
+        'No respondas con la coordenada x cuando la pregunta pide el valor máximo (y), ni al revés. Para h = −5t² + 30t, t = 3 indica CUÁNDO llega arriba la pelota, mientras que h(3) = 45 m indica QUÉ ALTURA alcanza.'),
       callout: L('The vertex answers two questions: its x says when or which, and its y says how much.', 'El vértice responde dos preguntas: su x dice cuándo o cuál, y su y dice cuánto.'),
       interactive: {
         kind: 'graph',

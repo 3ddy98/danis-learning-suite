@@ -409,11 +409,56 @@ export const U9: Unit = {
       title: L('Zero & Negative Exponents, Scientific Notation', 'Exponentes cero y negativos; notación científica'),
       objective: L('Use x⁰ = 1 and x⁻ⁿ = 1/xⁿ, and write very large and very small numbers in scientific notation.', 'Usar x⁰ = 1 y x⁻ⁿ = 1/xⁿ, y escribir números muy grandes y muy pequeños en notación científica.'),
       teach: [
-        L('Follow the pattern down: 2³ = 8, 2² = 4, 2¹ = 2. Each time the exponent drops by 1, the value halves, so the pattern carries on: 2⁰ = 1, 2⁻¹ = 1/2 and 2⁻² = 1/4. The same happens with any nonzero base, so 10⁰ = 1 too. A negative exponent means "one over", not a negative number: x⁻ⁿ = 1/xⁿ. The exponent rules still work: x⁵ · x⁻² = x³, because 5 + (−2) = 3.',
-          'Sigue el patrón hacia abajo: 2³ = 8, 2² = 4, 2¹ = 2. Cada vez que el exponente baja 1, el valor se reduce a la mitad, así que el patrón continúa: 2⁰ = 1, 2⁻¹ = 1/2 y 2⁻² = 1/4. Lo mismo ocurre con cualquier base distinta de cero, así que también 10⁰ = 1. Un exponente negativo significa «uno entre», no un número negativo: x⁻ⁿ = 1/xⁿ. Las reglas de los exponentes siguen valiendo: x⁵ · x⁻² = x³, porque 5 + (−2) = 3.'),
-        L('Scientific notation writes a number as a × 10ⁿ, with 1 ≤ a < 10. Large numbers get positive powers: 4,500,000 is 4.5 × 10⁶. Small numbers get negative powers: 0.00072 = 7.2 × 10⁻⁴, because the decimal point moves 4 places to the right to reach 7.2. To multiply, multiply the front numbers and add the powers: (3 × 10⁴)(2 × 10⁵) = 6 × 10⁹. This is how science writes scale: the Earth is about 1.5 × 10⁸ km from the Sun, and a typical cell is about 1 × 10⁻⁵ m across.',
-          'La notación científica escribe un número como a × 10ⁿ, con 1 ≤ a < 10. Los números grandes llevan potencias positivas: 4,500,000 es 4.5 × 10⁶. Los pequeños llevan potencias negativas: 0.00072 = 7.2 × 10⁻⁴, porque el punto decimal se mueve 4 lugares a la derecha hasta llegar a 7.2. Para multiplicar, multiplica los números de delante y suma las potencias: (3 × 10⁴)(2 × 10⁵) = 6 × 10⁹. Así se expresan las escalas en ciencia: la Tierra está a unos 1.5 × 10⁸ km del Sol, y una célula típica mide alrededor de 1 × 10⁻⁵ m.'),
+        L('Step down the powers of 2: 2³ = 8, 2² = 4, 2¹ = 2. Each time the exponent drops by 1, the value divides by 2. Continuing that exact pattern forces 2⁰ = 1, 2⁻¹ = 1/2, and 2⁻² = 1/4. For any nonzero base x, x⁰ = 1 and a negative exponent means "one over": x⁻ⁿ = 1/xⁿ.',
+          'Baja por las potencias de 2: 2³ = 8, 2² = 4, 2¹ = 2. Cada vez que el exponente baja 1, el valor se divide entre 2. Seguir ese mismo patrón obliga a que 2⁰ = 1, 2⁻¹ = 1/2 y 2⁻² = 1/4. Para cualquier base x distinta de cero, x⁰ = 1 y un exponente negativo significa «uno entre»: x⁻ⁿ = 1/xⁿ.'),
+        L('Because negative exponents simply extend the same division pattern, every exponent law still works unchanged — for example, x⁵ · x⁻² = x³ because 5 + (−2) = 3. Scientific notation uses powers of 10 in the form a × 10ⁿ with 1 ≤ a < 10: large numbers carry positive exponents (4,500,000 = 4.5 × 10⁶) and numbers below 1 carry negative exponents (0.00072 = 7.2 × 10⁻⁴).',
+          'Como los exponentes negativos solo continúan el mismo patrón de división, todas las leyes de exponentes siguen igual: por ejemplo, x⁵ · x⁻² = x³ porque 5 + (−2) = 3. La notación científica usa potencias de 10 en la forma a × 10ⁿ con 1 ≤ a < 10: los números grandes llevan exponente positivo (4,500,000 = 4.5 × 10⁶) y los menores que 1 llevan exponente negativo (0.00072 = 7.2 × 10⁻⁴).'),
+        L('To multiply two numbers in scientific notation, group the front numbers together and group the powers of 10 together: multiply the front numbers, and add the exponents. In (3 × 10⁴)(2 × 10⁵), multiply 3 × 2 = 6 and add 4 + 5 = 9 to get 6 × 10⁹.',
+          'Para multiplicar dos números en notación científica, agrupa los números de delante por un lado y las potencias de 10 por otro: multiplica los números de delante y suma los exponentes. En (3 × 10⁴)(2 × 10⁵), multiplica 3 × 2 = 6 y suma 4 + 5 = 9 para obtener 6 × 10⁹.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('Following the ÷2 pattern down to 2⁰ and 2⁻³', 'Seguir el patrón ÷2 hasta 2⁰ y 2⁻³'),
+            frames: [
+              { scene: halving(2), caption: L('2¹ = 2: each row down divides the previous value by 2.', '2¹ = 2: cada fila hacia abajo divide el valor anterior entre 2.') },
+              { scene: halving(3), caption: L('2⁰ = 2 ÷ 2 = 1 — any nonzero base to the 0 power is 1.', '2⁰ = 2 ÷ 2 = 1: toda base distinta de cero elevada a 0 vale 1.') },
+              { scene: halving(4), caption: L('2⁻¹ = 1 ÷ 2 = 1/2 — a fraction, not a negative number.', '2⁻¹ = 1 ÷ 2 = 1/2: una fracción, no un número negativo.') },
+              { scene: halving(5), caption: L('2⁻² = 1/2 ÷ 2 = 1/4 = 1/2² — negative exponent means reciprocal.', '2⁻² = 1/2 ÷ 2 = 1/4 = 1/2²: el exponente negativo significa recíproco.') },
+            ],
+          },
+        },
+        {
+          after: 1,
+          graphic: {
+            kind: 'diagram',
+            title: L('Scientific notation: shifting the decimal point', 'Notación científica: mover el punto decimal'),
+            variant: 'sci-move',
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'ladder',
+            title: L('Multiplying in scientific notation: (3 × 10⁴)(2 × 10⁵)', 'Multiplicar en notación científica: (3 × 10⁴)(2 × 10⁵)'),
+            steps: [
+              { parts: ['(3 × 10⁴)(2 × 10⁵)'], note: L('Group front numbers and powers of 10', 'Agrupa los números de delante y las potencias de 10') },
+              { parts: ['(3 × 2) × (10⁴ × 10⁵)'], op: '× / +', note: L('Multiply 3 × 2; add exponents 4 + 5', 'Multiplica 3 × 2; suma los exponentes 4 + 5') },
+              { parts: ['6 × 10⁹'], badge: { tone: 'good', text: L('1 ≤ 6 < 10', '1 ≤ 6 < 10') } },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Zero exponent', 'Exponente cero'), text: L('For any nonzero base, x⁰ = 1 (so 7⁰ = 1 and 10⁰ = 1, never 0).', 'Para cualquier base distinta de cero, x⁰ = 1 (así 7⁰ = 1 y 10⁰ = 1, nunca 0).') },
+        { label: L('Negative exponent', 'Exponente negativo'), text: L('x⁻ⁿ = 1/xⁿ takes the reciprocal; 3⁻² = 1/9, a small positive fraction.', 'x⁻ⁿ = 1/xⁿ toma el recíproco; 3⁻² = 1/9, una fracción positiva pequeña.') },
+        { label: L('Scientific notation form', 'Forma de notación científica'), text: L('Write a × 10ⁿ with 1 ≤ a < 10 — stop the decimal point right after the first nonzero digit.', 'Escribe a × 10ⁿ con 1 ≤ a < 10: detén el punto justo tras la primera cifra distinta de cero.') },
+        { label: L('Product rule still holds', 'La regla del producto sigue'), text: L('Multiply front numbers and add exponents of the same base: x⁶ · x⁻⁴ = x².', 'Multiplica los números de delante y suma los exponentes de igual base: x⁶ · x⁻⁴ = x².') },
+      ],
+      watchOut: L('Do not turn a negative exponent into a negative sign in front of the number. 3⁻² means 1/3² = 1/9, not −9 or −6; and 0.0035 is 3.5 × 10⁻³, not 35 × 10⁻⁴ (because 35 is not between 1 and 10).',
+        'No conviertas un exponente negativo en un signo menos delante del número. 3⁻² significa 1/3² = 1/9, no −9 ni −6; y 0.0035 es 3.5 × 10⁻³, no 35 × 10⁻⁴ (porque 35 no está entre 1 y 10).'),
       callout: L('5⁻² = 1/25, not −25: a negative exponent means one over. And any nonzero number to the power 0 is 1.', '5⁻² = 1/25, no −25: un exponente negativo significa «uno entre». Y cualquier número distinto de cero elevado a 0 es 1.'),
       interactive: {
         kind: 'machine',
@@ -445,11 +490,88 @@ export const U9: Unit = {
       title: L('Square Roots & Radicals', 'Raíces cuadradas y radicales'),
       objective: L('Find square roots, estimate irrational ones and simplify radicals such as √50.', 'Hallar raíces cuadradas, estimar las irracionales y simplificar radicales como √50.'),
       teach: [
-        L('√49 = 7 because 7² = 49: a square root undoes squaring. The perfect squares 1, 4, 9, 16, 25, 36, … have whole-number roots, but most numbers do not. √20 lies between 4 and 5, because 16 < 20 < 25, and it is about 4.47. It is irrational: its decimals never end and never repeat. A square rug with an area of 20 m² has sides √20 m long, a little under 4.5 m.',
-          '√49 = 7 porque 7² = 49: la raíz cuadrada es la operación inversa de elevar al cuadrado. Los cuadrados perfectos 1, 4, 9, 16, 25, 36, … tienen raíces enteras, pero la mayoría de los números no. √20 está entre 4 y 5, porque 16 < 20 < 25, y vale aproximadamente 4.47. Es irracional: sus decimales nunca terminan ni se repiten. Una alfombra cuadrada de 20 m² tiene lados de √20 m, algo menos de 4.5 m.'),
-        L('To simplify a radical, split off the largest perfect-square factor: √50 = √(25·2) = √25·√2 = 5√2. This works because √x·√y = √(xy). Like radicals combine the way like terms do: 3√2 + 4√2 = 7√2. But √2 + √3 does not simplify, just as x + y does not. A square root is also a power: √x is x to the power 1/2.',
-          'Para simplificar un radical, separa el mayor factor que sea un cuadrado perfecto: √50 = √(25·2) = √25·√2 = 5√2. Funciona porque √x·√y = √(xy). Los radicales semejantes se combinan como los términos semejantes: 3√2 + 4√2 = 7√2. Pero √2 + √3 no se simplifica, como tampoco x + y. Una raíz cuadrada también es una potencia: √x es x elevado a 1/2.'),
+        L('A square root undoes squaring: √49 = 7 because 7² = 49. Think of √N as the side length of a square whose area is N. Perfect squares (1, 4, 9, 16, 25, 36, 49, 64, 81, …) have whole-number roots, while numbers in between — like √20 — are irrational: since 16 < 20 < 25, √20 sits between 4 and 5 (about 4.47).',
+          'La raíz cuadrada deshace elevar al cuadrado: √49 = 7 porque 7² = 49. Piensa en √N como el lado de un cuadrado de área N. Los cuadrados perfectos (1, 4, 9, 16, 25, 36, 49, 64, 81, …) tienen raíces enteras, mientras que los números intermedios — como √20 — son irracionales: como 16 < 20 < 25, √20 está entre 4 y 5 (cerca de 4.47).'),
+        L('To simplify a radical, pull out the largest perfect-square factor using the product rule √(xy) = √x·√y. For √50, write √(25·2) = √25·√2 = 5√2. Always check that no perfect square larger than 1 still divides the number left under the root.',
+          'Para simplificar un radical, saca el mayor factor que sea cuadrado perfecto usando la regla del producto √(xy) = √x·√y. Para √50, escribe √(25·2) = √25·√2 = 5√2. Comprueba siempre que ningún cuadrado perfecto mayor que 1 siga dividiendo al número que queda dentro.'),
+        L('Like radicals — terms sharing the exact same root — combine just like like terms: 3√2 + 4√2 = (3 + 4)√2 = 7√2, while √2 + √3 cannot be combined. And remember that roots split over products, never over sums: evaluate inside √(36 + 64) first to get √100 = 10.',
+          'Los radicales semejantes — términos con exactamente la misma raíz — se combinan igual que términos semejantes: 3√2 + 4√2 = (3 + 4)√2 = 7√2, mientras que √2 + √3 no se puede juntar. Y recuerda que las raíces se separan en productos, nunca en sumas: suma primero dentro de √(36 + 64) para obtener √100 = 10.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'scene',
+            title: L('Estimating √20 between two perfect squares', 'Estimar √20 entre dos cuadrados perfectos'),
+            frames: [
+              {
+                scene: { kind: 'area', rows: ['4', '1'], cols: ['4', '1'], cells: [['16', '4'], ['4', '1']], focus: [[0, 0]], missing: [[0, 1], [1, 0], [1, 1]] },
+                caption: L('4 × 4 = 16 unit squares fit inside 20 (so √20 > 4).', '4 × 4 = 16 cuadrados unidad caben en 20 (así que √20 > 4).'),
+              },
+              {
+                scene: squares(20, L('20 unit squares: 16 make 4 × 4, plus 4 leftover.', '20 cuadrados unidad: 16 forman 4 × 4, más 4 que sobran.')),
+                caption: L('4 leftover squares are not enough to finish a 5 × 5 square (25).', 'Los 4 cuadrados que sobran no bastan para un cuadrado de 5 × 5 (25).'),
+              },
+              {
+                scene: { kind: 'area', rows: ['4', '1'], cols: ['4', '1'], cells: [['16', '4'], ['4', '1']], focus: [[0, 1]], missing: [[1, 0], [1, 1]] },
+                caption: L('Since 16 < 20 < 25, we know 4 < √20 < 5 (√20 ≈ 4.47).', 'Como 16 < 20 < 25, sabemos que 4 < √20 < 5 (√20 ≈ 4.47).'),
+              },
+            ],
+          },
+        },
+        {
+          after: 1,
+          graphic: {
+            kind: 'ladder',
+            title: L('Simplifying √50 with the largest square factor', 'Simplificar √50 con el mayor factor cuadrado'),
+            steps: [
+              { parts: ['√50'], note: L('Find the largest square factor of 50: 25', 'Busca el mayor factor cuadrado de 50: 25') },
+              { parts: ['√(25 · 2)'], note: L('Split the root of a product', 'Separa la raíz de un producto') },
+              { parts: ['√25 · √2'], op: '√25 = 5', note: L('Take the root of 25; √2 stays', 'Saca la raíz de 25; √2 se queda') },
+              { parts: ['5√2'], badge: { tone: 'good', text: L('Simplified', 'Simplificado') } },
+            ],
+            check: L('Check by squaring: (5√2)² = 25 · 2 = 50 ✓', 'Comprueba elevando al cuadrado: (5√2)² = 25 · 2 = 50 ✓'),
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'compare',
+            title: L('Products split under √ — sums do not', 'Los productos se separan bajo √ — las sumas no'),
+            cols: [
+              {
+                heading: L('Product: splits ✓', 'Producto: se separa ✓'),
+                tone: 'good',
+                steps: [
+                  { parts: ['√(9 · 16)'] },
+                  { parts: ['√9 · √16'] },
+                  { parts: ['3 · 4'] },
+                  { parts: ['12'], badge: { tone: 'good', text: L('12² = 144', '12² = 144') } },
+                ],
+                footer: L('√(xy) = √x · √y always holds.', '√(xy) = √x · √y siempre vale.'),
+              },
+              {
+                heading: L('Sum: add inside first!', 'Suma: ¡suma dentro primero!'),
+                tone: 'bad',
+                steps: [
+                  { parts: ['√(9 + 16)'] },
+                  { parts: ['√25'], note: L('Add 9 + 16 first', 'Suma 9 + 16 primero') },
+                  { parts: ['5'], badge: { tone: 'good', text: L('Not 3 + 4 = 7', 'No 3 + 4 = 7') } },
+                ],
+                footer: L('√(x + y) ≠ √x + √y.', '√(x + y) ≠ √x + √y.'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Estimate with perfect squares', 'Estima con cuadrados perfectos'), text: L('Bracket N between consecutive squares: 36 < 40 < 49 tells you 6 < √40 < 7.', 'Encierra N entre cuadrados seguidos: 36 < 40 < 49 indica que 6 < √40 < 7.') },
+        { label: L('Largest square factor', 'Mayor factor cuadrado'), text: L('Pull out the biggest square at once: √48 = √(16·3) = 4√3 (not unfinished 2√12).', 'Saca el mayor cuadrado de una vez: √48 = √(16·3) = 4√3 (no 2√12 sin terminar).') },
+        { label: L('Combine like radicals', 'Combina radicales semejantes'), text: L('Add the coefficients while keeping the radical unchanged: 5√2 + 3√2 = 8√2.', 'Suma los coeficientes y deja igual el radical: 5√2 + 3√2 = 8√2.') },
+        { label: L('Add inside before taking √', 'Suma dentro antes de sacar √'), text: L('Always simplify sums under a radical first: √(36 + 64) = √100 = 10.', 'Simplifica siempre las sumas dentro de una raíz primero: √(36 + 64) = √100 = 10.') },
+      ],
+      watchOut: L('Do not add the numbers under the radical when combining like radicals, and do not divide a number by 2 to find its square root. 5√2 + 3√2 is 8√2 (not 8√4), and √81 is 9 (because 9 × 9 = 81), not 40.5.',
+        'No sumes los números dentro de la raíz al combinar radicales semejantes, ni dividas entre 2 para sacar una raíz cuadrada. 5√2 + 3√2 es 8√2 (no 8√4), y √81 es 9 (porque 9 × 9 = 81), no 40.5.'),
       callout: L('√(x + y) ≠ √x + √y. For example, √(9 + 16) = √25 = 5, not 3 + 4 = 7.', '√(x + y) ≠ √x + √y. Por ejemplo, √(9 + 16) = √25 = 5, no 3 + 4 = 7.'),
       interactive: {
         kind: 'tiles',
@@ -481,11 +603,81 @@ export const U9: Unit = {
       title: L('Exponential Growth & Decay', 'Crecimiento y decaimiento exponencial'),
       objective: L('Model growth and decay with y = a·bˣ, reading a and b from a situation or a table.', 'Modelar el crecimiento y el decaimiento con y = a·bˣ, leyendo a y b en una situación o en una tabla.'),
       teach: [
-        L('Linear change adds the same amount at each step; exponential change multiplies by the same factor. In y = a·bˣ, a is the starting amount (the value when x = 0) and b is the factor applied at each step. When b > 1 the quantity grows, and when 0 < b < 1 it decays. A culture of 500 bacteria that doubles every hour follows y = 500·2ˣ, with x in hours: 500, 1000, 2000, 4000, …',
-          'El cambio lineal suma la misma cantidad en cada paso; el cambio exponencial multiplica por el mismo factor. En y = a·bˣ, a es la cantidad inicial (el valor cuando x = 0) y b es el factor que se aplica en cada paso. Si b > 1, la cantidad crece; si 0 < b < 1, decae. Un cultivo de 500 bacterias que se duplica cada hora sigue y = 500·2ˣ, con x en horas: 500, 1000, 2000, 4000, …'),
-        L('Percentages become factors. Growing 3% a year keeps the whole 100% and adds 3%, so b = 1.03. Losing 20% a year keeps 80%, so b = 0.80. A $20,000 car that loses 15% of its value each year is worth V = 20000·0.85ᵗ after t years. In a table, divide each output by the one before: if the ratio is always the same, the pattern is exponential, and that ratio is b.',
-          'Los porcentajes se convierten en factores. Crecer un 3% al año conserva el 100% y añade un 3%, así que b = 1.03. Perder un 20% al año conserva el 80%, así que b = 0.80. Un auto de $20,000 que pierde el 15% de su valor cada año vale V = 20000·0.85ᵗ al cabo de t años. En una tabla, divide cada salida entre la anterior: si el cociente es siempre el mismo, el patrón es exponencial, y ese cociente es b.'),
+        L('While linear change adds the same amount at every step, exponential change multiplies by the same constant factor at every step. In y = a·bˣ, a is the starting amount (when x = 0), b is the growth or decay factor, and x counts the steps. When b > 1 the quantity grows; when 0 < b < 1 it decays.',
+          'Mientras el cambio lineal suma la misma cantidad en cada paso, el cambio exponencial multiplica siempre por el mismo factor constante. En y = a·bˣ, a es la cantidad inicial (cuando x = 0), b es el factor de crecimiento o decaimiento, y x cuenta los pasos. Si b > 1 la cantidad crece; si 0 < b < 1 decae.'),
+        L('Percent changes turn directly into the factor b by asking what percent you KEEP after each step. Growing by 6% keeps 100% + 6% = 106%, so b = 1.06. Losing 15% keeps 100% − 15% = 85%, so b = 0.85: a $20,000 car loses 15% per year via V = 20000·0.85ᵗ.',
+          'Los cambios porcentuales se convierten en el factor b preguntando qué porcentaje CONSERVAS en cada paso. Crecer un 6% conserva 100% + 6% = 106%, así que b = 1.06. Perder un 15% conserva 100% − 15% = 85%, así que b = 0.85: un auto de $20,000 que pierde el 15% anual sigue V = 20000·0.85ᵗ.'),
+        L('To write an exponential rule from a table with equal steps in x, read a at x = 0 and divide each y-value by the previous y-value to find b. And when evaluating a·bˣ, compute the exponent bˣ first before multiplying by a.',
+          'Para escribir una regla exponencial desde una tabla con pasos iguales en x, lee a en x = 0 y divide cada valor de y entre el anterior para hallar b. Y al evaluar a·bˣ, calcula primero la potencia bˣ antes de multiplicar por a.'),
       ],
+      visuals: [
+        {
+          after: 0,
+          graphic: {
+            kind: 'diagram',
+            title: L('Anatomy of y = a · bˣ', 'Anatomía de y = a · bˣ'),
+            variant: 'exp-anatomy',
+          },
+        },
+        {
+          after: 1,
+          graphic: {
+            kind: 'compare',
+            title: L('Turning percentages into the factor b', 'Convertir porcentajes en el factor b'),
+            cols: [
+              {
+                heading: L('Growth: +6% per year', 'Crecimiento: +6% al año'),
+                tone: 'good',
+                steps: [
+                  { parts: ['100% + 6%'] },
+                  { parts: ['106%'] },
+                  { parts: ['b', '1.06'], badge: { tone: 'good', text: L('b > 1 (grows)', 'b > 1 (crece)') } },
+                ],
+                footer: L('Keep 100% and add 6%.', 'Conserva 100% y suma 6%.'),
+              },
+              {
+                heading: L('Decay: −15% per year', 'Decaimiento: −15% al año'),
+                tone: 'accent2',
+                steps: [
+                  { parts: ['100% − 15%'] },
+                  { parts: ['85%'] },
+                  { parts: ['b', '0.85'], badge: { tone: 'info', text: L('0 < b < 1 (decays)', '0 < b < 1 (decae)') } },
+                ],
+                footer: L('Keep 85%, not the 15% lost.', 'Conserva 85%, no el 15% perdido.'),
+              },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'scene',
+            title: L('Reading y = 4·3ˣ from a table', 'Leer y = 4·3ˣ en una tabla'),
+            frames: [
+              {
+                scene: { kind: 'table', head: ['x', 'y'], rows: [['0', '4'], ['1', '12'], ['2', '36'], ['3', '108']], focus: { row: 0 } },
+                caption: L('At x = 0, y = 4 — so the starting amount is a = 4.', 'En x = 0, y = 4: así que la cantidad inicial es a = 4.'),
+              },
+              {
+                scene: ratioTable([L('x', 'x'), L('y', 'y')], [0, 1, 2, 3], [4, 12, 36, 108], '×3', 1),
+                caption: L('Divide consecutive y-values: 12 ÷ 4 = 3, 36 ÷ 12 = 3, 108 ÷ 36 = 3.', 'Divide valores seguidos de y: 12 ÷ 4 = 3, 36 ÷ 12 = 3, 108 ÷ 36 = 3.'),
+              },
+              {
+                scene: ratioTable([L('x', 'x'), L('y', 'y')], [0, 1, 2, 3], [4, 12, 36, 108], '×3', 3),
+                caption: L('Constant ratio b = 3 gives the rule y = 4·3ˣ.', 'El cociente constante b = 3 da la regla y = 4·3ˣ.'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Start a and factor b', 'Inicio a y factor b'), text: L('In y = a·bˣ, a is the value at x = 0 (since b⁰ = 1) and b is the multiplier per step.', 'En y = a·bˣ, a es el valor en x = 0 (porque b⁰ = 1) y b es el multiplicador por paso.') },
+        { label: L('Growth vs. decay', 'Crecimiento frente a decaimiento'), text: L('Percent growth r gives b = 1 + r; percent decay r gives b = 1 − r (the share kept).', 'Un crecimiento porcentual r da b = 1 + r; un decaimiento r da b = 1 − r (la parte que queda).') },
+        { label: L('Exponent before multiply', 'Potencia antes de multiplicar'), text: L('In 1000·2³, compute 2³ = 8 first, then multiply 1000 × 8 = 8000.', 'En 1000·2³, calcula 2³ = 8 primero y luego multiplica 1000 × 8 = 8000.') },
+        { label: L('Table test', 'Prueba de la tabla'), text: L('Equal ratios between consecutive y-values signal an exponential model, and that ratio is b.', 'Cocientes iguales entre valores consecutivos de y indican un modelo exponencial, y ese cociente es b.') },
+      ],
+      watchOut: L('For a percent decrease, never use the percent lost as b, and never subtract the percent multiple times from the original price. A $400 phone losing 25% each year keeps 0.75 per year: 400·0.75² = $225, not $200.',
+        'En una bajada porcentual, nunca uses el porcentaje perdido como b ni restes el porcentaje varias veces del precio original. Un teléfono de $400 que pierde 25% al año conserva 0.75 cada año: 400·0.75² = $225, no $200.'),
       callout: L('A 20% decrease means multiplying by 0.80, not by 0.20.', 'Una disminución del 20% significa multiplicar por 0.80, no por 0.20.'),
       interactive: {
         kind: 'graph',
@@ -517,11 +709,63 @@ export const U9: Unit = {
       title: L('Geometric Sequences: Linear vs Exponential', 'Sucesiones geométricas: lineal frente a exponencial'),
       objective: L('Find terms of a geometric sequence and tell linear change from exponential change in tables, graphs and words.', 'Hallar términos de una sucesión geométrica y distinguir el cambio lineal del exponencial en tablas, gráficas y enunciados.'),
       teach: [
-        L('A geometric sequence multiplies by the same number, the common ratio r, to get each new term: 3, 6, 12, 24, … has r = 2. To jump straight to term n, multiply the first term by r once for every step after it: aₙ = a₁·rⁿ⁻¹. So the tenth term of 3, 6, 12, … is 3·2⁹ = 1536. Compare an arithmetic sequence, which adds the same difference d each time: 3, 5, 7, 9, …',
-          'Una sucesión geométrica multiplica por el mismo número, la razón común r, para obtener cada término nuevo: 3, 6, 12, 24, … tiene r = 2. Para saltar directamente al término n, multiplica el primer término por r una vez por cada paso que hay después de él: aₙ = a₁·rⁿ⁻¹. Así, el décimo término de 3, 6, 12, … es 3·2⁹ = 1536. Compárala con una sucesión aritmética, que suma la misma diferencia d cada vez: 3, 5, 7, 9, …'),
-        L('Exponential growth starts slowly, then runs away. Put a penny aside on day 1 and double it every day: on day 30 you have 0.01·2²⁹ = $5,368,709.12, while a steady $100 a day would only reach $3,000. However large a linear rate is, exponential growth overtakes it in the end. To tell them apart, look at the changes: a constant difference means linear, and a constant ratio means exponential.',
-          'El crecimiento exponencial empieza despacio y luego se dispara. Aparta un centavo el día 1 y duplícalo cada día: el día 30 tienes 0.01·2²⁹ = $5,368,709.12, mientras que $100 fijos al día solo llegarían a $3,000. Por grande que sea un ritmo lineal, el crecimiento exponencial acaba superándolo. Para distinguirlos, mira los cambios: una diferencia constante indica un patrón lineal, y un cociente constante, uno exponencial.'),
+        L('A geometric sequence multiplies by the same constant number — the common ratio r — to move from each term to the next. Find r by dividing any term by the term right before it: in 4, 12, 36, …, r = 12 ÷ 4 = 3; in 80, 40, 20, …, r = 40 ÷ 80 = 1/2.',
+          'Una sucesión geométrica multiplica siempre por el mismo número constante — la razón común r — para pasar de un término al siguiente. Halla r dividiendo cualquier término entre el anterior: en 4, 12, 36, …, r = 12 ÷ 4 = 3; en 80, 40, 20, …, r = 40 ÷ 80 = 1/2.'),
+        L('Because term 1 starts at a₁ before any multiplications happen, reaching term n requires n − 1 multiplications by r: aₙ = a₁·rⁿ⁻¹. For 5, 10, 20, … (where a₁ = 5 and r = 2), term 8 is a₈ = 5·2⁷ = 5·128 = 640.',
+          'Como el término 1 empieza en a₁ antes de multiplicar, llegar al término n requiere n − 1 multiplicaciones por r: aₙ = a₁·rⁿ⁻¹. Para 5, 10, 20, … (con a₁ = 5 y r = 2), el término 8 es a₈ = 5·2⁷ = 5·128 = 640.'),
+        L('Comparing linear (constant difference) and exponential (constant ratio) patterns reveals why multiplication dominates in the long run. Starting with $0.01 on day 1 and doubling daily reaches 0.01·2²⁹ = $5,368,709.12 on day 30 — dwarfing a steady $100 a day ($3,000). Exponential growth always overtakes linear growth eventually.',
+          'Comparar patrones lineales (diferencia constante) y exponenciales (cociente constante) muestra por qué multiplicar domina a largo plazo. Empezar con $0.01 el día 1 y duplicar cada día llega a 0.01·2²⁹ = $5,368,709.12 el día 30, muy por encima de $100 fijos al día ($3,000). El crecimiento exponencial siempre termina superando al lineal.'),
       ],
+      visuals: [
+        {
+          after: 1,
+          graphic: {
+            kind: 'ladder',
+            title: L('Finding term 8 of 5, 10, 20, … with aₙ = a₁·rⁿ⁻¹', 'Hallar el término 8 de 5, 10, 20, … con aₙ = a₁·rⁿ⁻¹'),
+            steps: [
+              { parts: ['r', '10 ÷ 5 = 2'], note: L('Common ratio: divide a term by the previous one', 'Razón común: divide un término entre el anterior') },
+              { parts: ['a₈', '5 · 2⁸⁻¹'], note: L('8 − 1 = 7 steps from term 1', '8 − 1 = 7 pasos desde el término 1') },
+              { parts: ['a₈', '5 · 2⁷'], op: '2⁷ = 128', note: L('Evaluate the power before multiplying by 5', 'Calcula la potencia antes de multiplicar por 5') },
+              { parts: ['a₈', '640'], badge: { tone: 'good', text: L('Term 8 = 640', 'Término 8 = 640') } },
+            ],
+          },
+        },
+        {
+          after: 2,
+          graphic: {
+            kind: 'scene',
+            title: L('Linear (+50 each step) vs. Exponential (×1.5 each step)', 'Lineal (+50 cada paso) frente a exponencial (×1.5 cada paso)'),
+            frames: [
+              {
+                scene: { kind: 'plane', x: [-1, 5], y: [0, 800], yScale: 100,
+                  fns: [{ f: { type: 'line', m: 50, b: 100 }, label: 'y = 100 + 50x', tone: 'accent2' }],
+                  points: [{ x: 0, y: 100, tone: 'accent2' }, { x: 1, y: 150, tone: 'accent2' }] },
+                caption: L('Linear y = 100 + 50x climbs at the same steady +50 every step.', 'La lineal y = 100 + 50x sube siempre a ritmo constante de +50.'),
+              },
+              {
+                scene: { kind: 'plane', x: [-1, 5], y: [0, 800], yScale: 100,
+                  fns: [{ f: { type: 'line', m: 50, b: 100 }, label: 'y = 100 + 50x', tone: 'accent2' }, { f: { type: 'exp', a: 100, b: 1.5 }, label: 'y = 100·1.5ˣ' }],
+                  points: [{ x: 0, y: 100, tone: 'ink' }, { x: 1, y: 150, label: '(1, 150)', tone: 'ink' }] },
+                caption: L('Both start at 100 and match at x = 1 (150).', 'Ambas empiezan en 100 y coinciden en x = 1 (150).'),
+              },
+              {
+                scene: { kind: 'plane', x: [-1, 5], y: [0, 800], yScale: 100,
+                  fns: [{ f: { type: 'line', m: 50, b: 100 }, label: 'y = 100 + 50x', tone: 'accent2' }, { f: { type: 'exp', a: 100, b: 1.5 }, label: 'y = 100·1.5ˣ' }],
+                  points: [{ x: 5, y: 350, label: '350', tone: 'accent2' }, { x: 5, y: 759.375, label: '759', tone: 'accent' }] },
+                caption: L('By x = 5, exponential multiplying (759) pulls far ahead of linear adding (350).', 'En x = 5, multiplicar exponencialmente (759) deja atrás a sumar (350).'),
+              },
+            ],
+          },
+        },
+      ],
+      keyPoints: [
+        { label: L('Common ratio r', 'Razón común r'), text: L('Divide a term by the previous term (a₂ ÷ a₁). A ratio between 0 and 1 shrinks the terms.', 'Divide un término entre el anterior (a₂ ÷ a₁). Una razón entre 0 y 1 reduce los términos.') },
+        { label: L('Explicit nth term', 'Término n-ésimo explícito'), text: L('aₙ = a₁·rⁿ⁻¹ uses n − 1 because term 1 has not multiplied by r yet.', 'aₙ = a₁·rⁿ⁻¹ usa n − 1 porque el término 1 aún no se ha multiplicado por r.') },
+        { label: L('Linear vs. exponential', 'Lineal frente a exponencial'), text: L('Constant differences (+d) mean arithmetic/linear; constant ratios (×r) mean geometric/exponential.', 'Diferencias constantes (+d) indican aritmética/lineal; cocientes constantes (×r), geométrica/exponencial.') },
+        { label: L('Long-run dominance', 'Dominio a largo plazo'), text: L('Any exponential growth with r > 1 eventually surpasses any linear pattern, no matter how large the linear head start.', 'Todo crecimiento exponencial con r > 1 acaba superando a cualquier patrón lineal, sin importar la ventaja inicial.') },
+      ],
+      watchOut: L('Do not use n instead of n − 1 in the exponent, and do not multiply a₁ by r before raising r to the power. For a₁ = 2 and r = 3, term 5 is a₅ = 2·3⁴ = 2·81 = 162 — not 2·3⁵ = 486 and not (2·3)⁴.',
+        'No uses n en lugar de n − 1 en el exponente, ni multipliques a₁ por r antes de elevar r a la potencia. Con a₁ = 2 y r = 3, el término 5 es a₅ = 2·3⁴ = 2·81 = 162, no 2·3⁵ = 486 ni (2·3)⁴.'),
       callout: L('Exponential growth starts slowly, then overtakes every linear pattern.', 'El crecimiento exponencial empieza despacio y luego supera a cualquier patrón lineal.'),
       interactive: {
         kind: 'machine',
