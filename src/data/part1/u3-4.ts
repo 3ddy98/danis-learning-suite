@@ -705,7 +705,7 @@ const EQ_DATA: Lesson['examples'] = [
       },
       {
         op: 'substitute', do: L('Put m and the point (1, 7) into y = mx + b', 'Pon m y el punto (1, 7) en y = mx + b'), math: '7 = 3(1) + b',
-        why: L('No row has x = 0, so feed one known point into y = mx + b and solve for b.', 'Ninguna fila tiene x = 0, así que mete un punto conocido en y = mx + b y despeja b.'),
+        why: L('Neither point has x = 0, so feed one known point into y = mx + b and solve for b.', 'Ningún punto tiene x = 0, así que mete un punto conocido en y = mx + b y despeja b.'),
         alts: [{ do: L('Take b = 7, the first y-value', 'Toma b = 7, el primer valor de y'), why: L('7 is y at x = 1, not at x = 0. Substitute the point and solve for b.', '7 es la y en x = 1, no en x = 0. Sustituye el punto y despeja b.') }],
       },
       {
