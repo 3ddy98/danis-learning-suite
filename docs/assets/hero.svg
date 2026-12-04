@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640" role="img" aria-label="Dani's Learning Suite — Learn it. Play it. Own it.">
+  <title>Dani's Learning Suite</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1714"/>
+      <stop offset="0.55" stop-color="#0f1d19"/>
+      <stop offset="1" stop-color="#12241f"/>
+    </linearGradient>
+    <radialGradient id="tealGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#146356" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#146356" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amberGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#b45309" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#b45309" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1.4" cy="1.4" r="1.2" fill="#ffffff" opacity=".055"/>
+    </pattern>
+    <filter id="discShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity=".45"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="640" fill="url(#bg)"/>
+  <rect width="1600" height="640" fill="url(#dots)"/>
+  <circle cx="150" cy="640" r="470" fill="url(#tealGlow)"/>
+  <circle cx="1500" cy="30" r="330" fill="url(#amberGlow)"/>
+
+  <!-- left: wordmark + slogan -->
+  <text x="110" y="154" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="22" font-weight="700" letter-spacing="6" fill="#2db39c">DANI'S LEARNING SUITE</text>
+  <text x="110" y="286" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="88" font-weight="700" letter-spacing="-2.5" fill="#f6f5f2">Learn it.</text>
+  <text x="110" y="382" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="88" font-weight="700" letter-spacing="-2.5" fill="#f6f5f2">Play it.</text>
+  <text x="110" y="478" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="88" font-weight="700" letter-spacing="-2.5" fill="#f59e0b">Own it.</text>
+  <text x="112" y="538" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="27" fill="#a7b8b3">Digital SAT Math · FCC Amateur Radio · English / Español</text>
+
+  <g font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="19" fill="#dbe4e0">
+    <rect x="110" y="570" width="210" height="48" rx="24" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".18"/>
+    <text x="130" y="601">87 SAT lessons</text>
+    <rect x="338" y="570" width="220" height="48" rx="24" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".18"/>
+    <text x="358" y="601">1,431 radio Qs</text>
+    <rect x="576" y="570" width="210" height="48" rx="24" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".18"/>
+    <text x="596" y="601">8 game engines</text>
+    <rect x="804" y="570" width="145" height="48" rx="24" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".18"/>
+    <text x="824" y="601">AI tutor</text>
+  </g>
+
+  <!-- right: panda on a light disc -->
+  <circle cx="1230" cy="320" r="268" fill="#f6f5f2" filter="url(#discShadow)"/>
+  <circle cx="1230" cy="320" r="292" fill="none" stroke="#2db39c" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round"/>
+  <circle cx="1230" cy="320" r="318" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="1"/>
+
+  <g transform="translate(990 40) scale(2.4)">
+    <path d="M66 104C50 124 44 152 50 172C55 187 78 191 100 191C122 191 145 187 150 172C156 152 150 124 134 104Z" fill="#ffffff" stroke="#1c2430" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="65" cy="118" r="17" fill="#1c2430"/>
+    <circle cx="135" cy="118" r="17" fill="#1c2430"/>
+    <g>
+      <ellipse cx="66" cy="178" rx="22" ry="15" fill="#1c2430"/>
+      <g fill="#566273">
+        <ellipse cx="66" cy="181.5" rx="7.5" ry="5.5"/>
+        <circle cx="57" cy="172.5" r="2.7"/>
+        <circle cx="66" cy="170" r="2.7"/>
+        <circle cx="75" cy="172.5" r="2.7"/>
+      </g>
+    </g>
+    <g>
+      <ellipse cx="134" cy="178" rx="22" ry="15" fill="#1c2430"/>
+      <g fill="#566273">
+        <ellipse cx="134" cy="181.5" rx="7.5" ry="5.5"/>
+        <circle cx="125" cy="172.5" r="2.7"/>
+        <circle cx="134" cy="170" r="2.7"/>
+        <circle cx="143" cy="172.5" r="2.7"/>
+      </g>
+    </g>
+    <line x1="64" y1="116" x2="80" y2="152" stroke="#1c2430" stroke-width="26" stroke-linecap="round"/>
+    <line x1="136" y1="116" x2="172" y2="86" stroke="#1c2430" stroke-width="26" stroke-linecap="round"/>
+    <g fill="#566273">
+      <circle cx="170.85" cy="86.96" r="5.5"/>
+      <circle cx="172.65" cy="77.53" r="2.6"/>
+      <circle cx="178.53" cy="80.56" r="2.6"/>
+      <circle cx="180.45" cy="86.89" r="2.6"/>
+    </g>
+    <circle cx="58" cy="34" r="16" fill="#1c2430"/>
+    <circle cx="142" cy="34" r="16" fill="#1c2430"/>
+    <ellipse cx="100" cy="72" rx="56" ry="46" fill="#ffffff" stroke="#1c2430" stroke-width="3"/>
+    <ellipse cx="76" cy="74" rx="12.5" ry="17" transform="rotate(30 76 74)" fill="#1c2430"/>
+    <ellipse cx="124" cy="74" rx="12.5" ry="17" transform="rotate(-30 124 74)" fill="#1c2430"/>
+    <g>
+      <circle cx="78" cy="71" r="4.8" fill="#ffffff"/>
+      <circle cx="78.6" cy="71.6" r="3.2" fill="#1c2430"/>
+      <circle cx="79.6" cy="70.2" r="1" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="122" cy="71" r="4.8" fill="#ffffff"/>
+      <circle cx="121.4" cy="71.6" r="3.2" fill="#1c2430"/>
+      <circle cx="123.6" cy="70.2" r="1" fill="#ffffff"/>
+    </g>
+    <g fill="#b45309" opacity=".2">
+      <ellipse cx="64" cy="95" rx="8" ry="5"/>
+      <ellipse cx="136" cy="95" rx="8" ry="5"/>
+    </g>
+    <path d="M93.5 89.5Q100 86 106.5 89.5Q105 95.5 100 96.5Q95 95.5 93.5 89.5Z" fill="#1c2430" stroke="#1c2430" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M100 96.5V101M92.5 100.5Q96.5 105 100 101Q103.5 105 107.5 100.5" fill="none" stroke="#1c2430" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#f59e0b">
+    <path d="M980 128l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" opacity=".9"/>
+    <path d="M1512 468l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z" opacity=".65"/>
+  </g>
+  <g fill="#2db39c">
+    <path d="M1062 556l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity=".8"/>
+    <circle cx="1484" cy="148" r="3.5" opacity=".8"/>
+  </g>
+</svg>

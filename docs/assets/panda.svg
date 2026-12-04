@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 200 200" role="img" aria-label="Dani's Learning Suite panda mascot waving">
+  <title>Dani's Learning Suite panda mascot</title>
+  <g>
+    <!-- body -->
+    <path d="M66 104C50 124 44 152 50 172C55 187 78 191 100 191C122 191 145 187 150 172C156 152 150 124 134 104Z" fill="#ffffff" stroke="#1c2430" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="65" cy="118" r="17" fill="#1c2430"/>
+    <circle cx="135" cy="118" r="17" fill="#1c2430"/>
+    <g>
+      <ellipse cx="66" cy="178" rx="22" ry="15" fill="#1c2430"/>
+      <g fill="#566273">
+        <ellipse cx="66" cy="181.5" rx="7.5" ry="5.5"/>
+        <circle cx="57" cy="172.5" r="2.7"/>
+        <circle cx="66" cy="170" r="2.7"/>
+        <circle cx="75" cy="172.5" r="2.7"/>
+      </g>
+    </g>
+    <g>
+      <ellipse cx="134" cy="178" rx="22" ry="15" fill="#1c2430"/>
+      <g fill="#566273">
+        <ellipse cx="134" cy="181.5" rx="7.5" ry="5.5"/>
+        <circle cx="125" cy="172.5" r="2.7"/>
+        <circle cx="134" cy="170" r="2.7"/>
+        <circle cx="143" cy="172.5" r="2.7"/>
+      </g>
+    </g>
+    <!-- left arm -->
+    <line x1="64" y1="116" x2="80" y2="152" stroke="#1c2430" stroke-width="26" stroke-linecap="round"/>
+    <!-- waving arm -->
+    <line x1="136" y1="116" x2="172" y2="86" stroke="#1c2430" stroke-width="26" stroke-linecap="round"/>
+    <g fill="#566273">
+      <circle cx="170.85" cy="86.96" r="5.5"/>
+      <circle cx="172.65" cy="77.53" r="2.6"/>
+      <circle cx="178.53" cy="80.56" r="2.6"/>
+      <circle cx="180.45" cy="86.89" r="2.6"/>
+    </g>
+    <!-- head -->
+    <circle cx="58" cy="34" r="16" fill="#1c2430"/>
+    <circle cx="142" cy="34" r="16" fill="#1c2430"/>
+    <ellipse cx="100" cy="72" rx="56" ry="46" fill="#ffffff" stroke="#1c2430" stroke-width="3"/>
+    <ellipse cx="76" cy="74" rx="12.5" ry="17" transform="rotate(30 76 74)" fill="#1c2430"/>
+    <ellipse cx="124" cy="74" rx="12.5" ry="17" transform="rotate(-30 124 74)" fill="#1c2430"/>
+    <g>
+      <circle cx="78" cy="71" r="4.8" fill="#ffffff"/>
+      <circle cx="78.6" cy="71.6" r="3.2" fill="#1c2430"/>
+      <circle cx="79.6" cy="70.2" r="1" fill="#ffffff"/>
+    </g>
+    <g>
+      <circle cx="122" cy="71" r="4.8" fill="#ffffff"/>
+      <circle cx="121.4" cy="71.6" r="3.2" fill="#1c2430"/>
+      <circle cx="123.6" cy="70.2" r="1" fill="#ffffff"/>
+    </g>
+    <g fill="#b45309" opacity=".2">
+      <ellipse cx="64" cy="95" rx="8" ry="5"/>
+      <ellipse cx="136" cy="95" rx="8" ry="5"/>
+    </g>
+    <path d="M93.5 89.5Q100 86 106.5 89.5Q105 95.5 100 96.5Q95 95.5 93.5 89.5Z" fill="#1c2430" stroke="#1c2430" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M100 96.5V101M92.5 100.5Q96.5 105 100 101Q103.5 105 107.5 100.5" fill="none" stroke="#1c2430" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

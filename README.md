@@ -1,71 +1,207 @@
-# Dani's Learning Suite
+<p align="center">
+  <img src="docs/assets/hero.png" alt="Dani's Learning Suite — the panda mascot waving beside the words Learn it. Play it. Own it." width="100%">
+</p>
 
-Local bilingual (English/Spanish) learning SPA for general maths learners. First topic: **Algebra I**, in two courses: *Part 1 · Equations & Lines* (units 0–6, 25 lessons) and *Part 2 · Functions & Quadratics* (units 7–12, 26 lessons: functions, formulas and absolute value, exponents and exponential growth, factoring, parabolas and quadratic equations). Part 1 opens with lesson 0.1, *You Already Use Algebra Every Day*: five everyday scenarios (splitting bills, unit prices, scaling recipes, travel time, work & savings) reframed as translations into mathematical language, with a Phrase Builder game.
-Every lesson: **Learn → Examples 1–3 (worked examples) → Play & Explore (minigame) → Quiz**. Worked examples follow one rule, *every operation is visible*: each move is named with an operation chip, the part it acts on is boxed, the change is written under both sides, cancelled terms are struck out, the whole ladder of lines stays on screen, a picture (balance, number line, tiles, area, plane, table, bar, flow) moves in step, and a check row puts the answer back. Before each move the learner can predict it from choices that include real wrong moves, each with its reason. Every unit ends with a **test**
-that scores you and builds a personal **review plan** naming the exact lessons to revisit.
-After a lesson is passed it comes back in a short **daily review** (spaced 1, 3, 7 and 14 days apart) so it is not forgotten.
-An **AI tutor** opens from the "Ask tutor" button in the top bar: a panel beside the page on wide screens, a drawer on phones. It reads the page you are on and answers questions about it.
-The mascot is an original panda (`src/components/Mascot.tsx`): landing page, logo, favicon and the new-learner greeting.
+<h1 align="center">Dani's Learning Suite</h1>
 
-## Run it
+<p align="center">
+  <strong>Learn it. Play it. Own it.</strong><br>
+  A bilingual, local-first study suite for <strong>Digital SAT Math</strong> and <strong>FCC Amateur Radio</strong> — with an AI tutor that can see the page you are on.
+</p>
+
+<p align="center">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white">
+  <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-3178c6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white">
+  <img alt="Node 26" src="https://img.shields.io/badge/Node-26-5fa04e?style=flat-square&logo=node.js&logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-local--first-003b57?style=flat-square&logo=sqlite&logoColor=white">
+  <img alt="English and Spanish" src="https://img.shields.io/badge/language-EN%20%2F%20ES-b45309?style=flat-square">
+  <img alt="Panda approved" src="https://img.shields.io/badge/panda-approved-146356?style=flat-square">
+</p>
+
+> Most study apps ask you to watch. This one asks you to move: predict the next algebra step, drag a balance until it levels, tune a radio band, then prove it in a quiz.
+
+---
+
+## What it is
+
+Dani's Learning Suite is a self-paced learning app that runs on your machine. It pairs short bilingual lessons with hands-on labs, worked examples, quizzes and spaced review — then wraps the whole thing in a small Node + SQLite backend so every learner gets their own progress, attempts and tutor history.
+
+- **87 Digital SAT Math lessons** across 21 units and 5 courses, from linear equations to geometry and trigonometry.
+- **1,431 official FCC Amateur Radio questions** across Technician, General and Amateur Extra, with 30 bilingual study guides and real exam simulation.
+- **An AI tutor** that reads the current lesson, streams its answer, offers Coach / Explain / Quiz styles, and can be asked about a highlighted excerpt.
+- **English and Spanish everywhere** — one switch flips the interface and the content without touching progress.
+
+<p align="center">
+  <img src="docs/assets/screenshot-landing.png" alt="The landing page: a welcoming panda, the lesson promise, and a no-account practice exercise." width="100%">
+</p>
+
+## The learning loop
+
+Every SAT Math lesson follows the same rhythm — no passive videos, no mystery steps.
+
+1. **Learn** — a short explanation in plain language, two or three animated visuals, key points and a common-mistake callout.
+2. **Examples** — three worked examples. Before each move is revealed, you predict it from real alternatives; a wrong choice explains *why* it is wrong.
+3. **Play** — one of eight interactive engines: balance lab, number line, graph lab, algebra tiles, function machine, bar model, expression lab or phrase builder. The game refuses a wrong move with a reason and unlocks the quiz when solved.
+4. **Quiz** — five skill-tagged questions, shuffled choices, instant feedback and an 80% pass mark. Missed questions can be retried, and some skills open endless generated practice.
+
+Around the loop:
+
+- **Unit tests** score 12 questions spread across the unit, break the result down by lesson, and build a personal review plan for anything below 70%.
+- **Mastery & streaks** mark a lesson *passed* at 80% and *mastered* after two successful recalls on separate days.
+- **Daily review** brings lessons back at 1, 3, 7 and 14-day intervals, so the work sticks.
+- **Multi-learner accounts** keep progress, attempts, review flags, subscriptions and tutor threads isolated per person.
+
+## Two tracks, one app
+
+### Digital SAT Math
+
+| Course | Units | Lessons | Focus |
+|---|---:|---:|---|
+| Algebra I · Part 1: Equations & Lines | 6 | 25 | Expressions, linear equations and inequalities, graphing, systems |
+| Algebra I · Part 2: Functions & Quadratics | 6 | 26 | Functions, absolute value, exponents, exponentials, factoring, parabolas |
+| Advanced Math: Polynomials, Rationals & Nonlinear Systems | 3 | 12 | Higher-degree polynomials, rational and radical equations, nonlinear systems |
+| Problem-Solving & Data Analysis | 3 | 12 | Ratios, percentages, distributions, scatterplots, probability, inference |
+| Geometry & Trigonometry | 3 | 12 | Angles, similar triangles, right-triangle trig, circles, area and volume |
+| **Total** | **21** | **87** | **261 worked examples · 435 quiz questions · 8 game engines** |
+
+### FCC Amateur Radio Licensing
+
+| License | Element | Question pool | Exam | Passing score |
+|---|---|---:|---:|---:|
+| Technician | 2 | 409 | 35 | 26 |
+| General | 3 | 423 | 35 | 26 |
+| Amateur Extra | 4 | 599 | 50 | 37 |
+| **Total** | | **1,431** | | |
+
+Each license includes the official NCVEC question pool, one-question-per-group exam simulation, subelement drills, group drills, searchable study mode, 14 schematic figures and 10 bilingual study guides — one for every subelement.
+
+## The AI tutor
+
+The tutor is a study partner, not an answer machine.
+
+- **Page-aware context** — it receives the lesson, unit, step, objective, visible text, current question and lab state.
+- **Streaming replies** — answers appear as they are written, and can be stopped mid-stream.
+- **Coach / Explain / Quiz modes** — Socratic hints, a structured walkthrough, or one check-for-understanding question at a time.
+- **Highlight to ask** — select prose in a lesson or radio guide and a floating “Ask tutor” pill appears.
+- **Pinned notes & recent threads** — save an explanation as a personal cheat sheet and jump back into any lesson conversation.
+- **Exam guardrail** — during a graded test the tutor is locked to conceptual hints; it refuses to reveal or eliminate answer choices.
+- **Markdown + MathJax** — tables, lists and LaTeX render properly in the chat.
+- **Server-side key only** — `OPENROUTER_API_KEY` never reaches the browser. Without a key, the rest of the app still works.
+
+## Quick start
+
+Requires **Node 26+** and npm.
 
 ```bash
+git clone https://github.com/3ddy98/danis-learning-suite.git
+cd danis-learning-suite
 npm install
-cp .env.example .env   # add your OPENROUTER_API_KEY (optional — app works without it)
+
+cp .env.example .env   # optional: add OPENROUTER_API_KEY for the tutor
 npm run dev            # UI http://localhost:5173 · API http://localhost:8787
 ```
 
-Production-local (single server serves UI + API):
+The API creates `data/app.db` on first run. That directory is gitignored because it holds real learner records.
+
+**Production-local** — one Node server serves the built UI and the API:
 
 ```bash
-npm run build && npm start   # http://localhost:8787
+npm run build
+npm start              # http://localhost:8787
 ```
 
-## Accounts — multiple learners
+**Optional PostgreSQL** — SQLite is the zero-config default, but the API can run on PostgreSQL. A Podman compose file is included:
 
-- **Sign up / Log in** windows on the landing page (email + password, hashed server-side with scrypt).
-- Each learner gets isolated progress, quiz/test attempts, review flags, and tutor history in SQLite (`data/app.db`).
-- Switch learners by logging out and in as someone else. Settings lists the names of the learners on this device (never their emails, and only to someone logged in).
+```bash
+podman volume create dls-pgdata
+podman compose up -d
+# set DATABASE_URL in .env, e.g.
+# postgresql://dls:dls_local_dev@127.0.0.1:5432/danis_learning_suite
+npm run db:migrate     # copy data/app.db into PostgreSQL (idempotent)
+```
 
-## Features
+Restart the API after changing `DATABASE_URL`. The async adapter lives in [`server/db.mjs`](server/db.mjs); leave `DATABASE_URL` empty to keep using `data/app.db`.
 
-- **Bilingual EN/ES**: one toggle switches all UI and lesson content instantly; progress is shared across languages.
-- **Reference figures**: every lesson has a figure drawn from data (`lesson.figure`, the same scene kinds as the examples) with a bilingual caption, in a reference panel that is open on Learn and one click away on the other steps.
-- **Structured text**: each lesson is organized as 1 · Core idea, 2 · Going deeper, 3 · Worked example (numbered steps), and a Remember callout.
-- **MathJax** (bundled locally from the `mathjax` npm package, tex-svg — no CDN) renders all math in lessons, quizzes, and interactives.
-- **8 reusable game engines** configured per lesson (51 configurations, `src/components/interactive/`, contracts in [BUILD-PLAN.md](docs/BUILD-PLAN.md) section 6): Number Line, Balance Lab, Graph Lab, Tile Lab, Bar Model, Function Machine, Expression Lab and Phrase Builder. Every game logs the learner's moves as a worked solution on the same ladder as the examples, moves its picture with each move, refuses a wrong move with a one-line reason, and works by mouse, touch and keyboard. Completing the game unlocks the quiz.
-- **Minigame pedagogy** follows the WWC practice guide *Teaching Strategies for Improving Algebra Knowledge* (`Resources/wwc_algebra_summary_072115.pdf`): (1) incomplete worked examples — predict the next step before it is revealed; (2) structure across representations — graphic, symbols, a numbers table, and a plain-language sentence stay on screen together, colour-linked, with precise language for every action ("subtract 5 from both sides", never "move the 5"); (3) a reflective prompt — "What are you trying to find?" — precedes manipulation. Concrete forms: hops and mirrored shading on the number line (dividing by a negative flips the line about 0), a balance that tips until both pans get the same move, slope as a staircase linked by colour to m and b, half-plane shading with test points, residual sticks for a line of best fit, algebra tiles with zero pairs and area rectangles for factoring and completing the square, tape diagrams with a limit line, and function machines that show every value passing through each box.
-- **Lesson quizzes**: 5 skill-tagged questions in shuffled order with shuffled choices, up to two answered by typing, instant feedback with the explanation, pass = 80%. The result lists every missed question and offers "Retry missed questions" and, for some skills, endless generated practice (`src/data/practice.ts`).
-- **Mastery, streak and daily review** (`src/learning.ts`): a lesson is *passed* at 80% and *mastered* once it has been recalled at 80% or more on two separate days. The dashboard shows the next lesson, a day streak and the reviews due; `#/review` runs a 6-question mixed session from the lessons that are due.
-- **Unit tests**: 12 questions per unit; the questions are spread evenly over the unit's lessons; results show a per-lesson breakdown, every question with its explanation, flag every lesson below 70%, and generate a one-click review plan. Passing a flagged lesson's quiz clears its flag.
-- **AI tutor sidebar**: sends the current topic/unit/lesson, step, visible lesson text, current question, last answer, and interactive state to a server-side OpenRouter proxy. The API key lives only in server `.env` (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`) and never reaches the browser. The tutor is Socratic and refuses to answer graded test questions directly. Without a key it shows an explicit setup message and the rest of the app keeps working.
+### Scripts
 
-## Extending to new topics
-
-The framework is topic-agnostic. To add a subject:
-
-1. Create a data file exporting `Unit[]` (lessons with bilingual `{en, es}` text, three worked examples, a figure, one game config, and 5 skill-tagged quiz questions per lesson) — mirror `src/data/part2/u7.ts`, and follow [AUTHORING.md](docs/AUTHORING.md). `tests/authoring.test.mjs` checks the rules.
-   (Part 1's lesson text lives in `src/data/curriculum*.ts`; its examples, figures and game configs live in `src/data/part1/`, laid over the lessons by id in `topics.ts`.)
-2. Add one entry to the registry in [topics.ts](/home/snakeope/Developer/DanisLearningSuite/src/data/topics.ts).
-
-Dashboard, routing, progress tracking, quizzes, tests, diagnosis, charts, and the AI tutor all iterate over the registry — no other code changes needed. Geometry, Money Math, and Data Literacy are already registered as "coming soon" placeholders.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite UI + API server with hot reload |
+| `npm run build` | Type-check with `tsc -b` and build the production bundle |
+| `npm start` | Serve `dist/` and the API from the Node server |
+| `npm test` | Unit tests + an API smoke test on a temporary database |
+| `npm run lint` | Oxlint the whole source tree |
 
 ## Architecture
 
 | Layer | Choice |
 |---|---|
-| Frontend | Vite + React + TypeScript SPA (hash routing), `src/`; design tokens in `src/styles/tokens.css` |
-| Math | MathJax 3 tex-svg (local bundle) |
-| API | Node `server/index.mjs` — auth, progress, attempts, review flags, tutor proxy |
-| Database | SQLite via Node's built-in `node:sqlite`, file `data/app.db` (tables: users, sessions, progress, attempts, review_flags, tutor_messages, settings) |
-| AI | OpenRouter chat completions, key server-side only |
+| Frontend | React 19 + TypeScript, Vite, hash routing, CSS design tokens |
+| Math | MathJax 3 `tex-svg`, bundled locally — no CDN at runtime |
+| API | Plain Node `http` server: auth, progress, attempts, review, tutor proxy, static SPA |
+| Database | SQLite by default through Node's built-in `node:sqlite` (`data/app.db`); PostgreSQL via the async adapter when `DATABASE_URL` is set |
+| Auth | Salted `scrypt` password hashes, bearer sessions, per-learner row isolation |
+| Tutor | OpenRouter chat completions, SSE streaming, key held only on the server |
+| Content | Typed TypeScript curriculum registry, checked by tests |
 
-Full design history: [PLAN.md](docs/PLAN.md) (10 planning iterations). The examples-and-games redesign and Part 2: [BUILD-PLAN.md](docs/BUILD-PLAN.md); how to write content: [AUTHORING.md](docs/AUTHORING.md).
+```
+src/
+  components/     UI, tutor, interactive labs, panda mascot
+  data/           lessons, examples, quizzes, radio pools and study guides
+  pages/          route views: landing, dashboard, lesson, test, radio, progress, settings
+  styles/         design tokens and feature CSS
+server/index.mjs  API + production static server
+tests/            node:test suites and API smoke test
+docs/             authoring rules, build plans, artwork
+```
 
-## Verify
+The app is driven by one registry, [`src/data/topics.ts`](src/data/topics.ts). Dashboard, catalog, routing, progress, quizzes, tests, diagnosis and the tutor all read from it, so a new subject is mostly data plus one registry entry.
+
+## Authoring content
+
+The curriculum is data, not hard-coded pages. The rules are strict on purpose:
+
+- [`docs/AUTHORING.md`](docs/AUTHORING.md) — schemas, engine contracts and copy-paste templates.
+- [`src/data/AGENTS.md`](src/data/AGENTS.md) — the non-negotiables for lessons, examples, games and quizzes.
+- `tests/authoring.test.mjs` and the `verify-*.test.mjs` suites enforce bilingual numeral parity, Unicode minus signs, valid game targets, quiz shape and generated-practice seeds.
+
+To add a subject: create a data file exporting `Unit[]`, attach it to a topic in `src/data/topics.ts`, and run the gate:
 
 ```bash
-npm run build   # TypeScript + production build
-npm test        # unit tests (tests/*.test.mjs) + API smoke test on a temporary database (never data/app.db)
-npm run lint
+npm run build && npm run lint && npm test
 ```
+
+## Data & privacy
+
+- Everything stays local by default: accounts, progress, attempts, notes and tutor history live in `data/app.db` (or your own PostgreSQL instance), which is gitignored along with `.env` and local snapshots.
+- Passwords are salted and hashed with `scrypt`; sessions are random bearer tokens.
+- The AI tutor only contacts OpenRouter when you send a message, and the API key stays on the server.
+- **Before exposing this to the public internet**, put it behind HTTPS, add login/tutor rate limits and session expiry, restrict CORS, and persist the database volume. The current setup is tuned for a trusted local machine.
+
+## Meet the panda
+
+<img align="right" width="160" src="docs/assets/panda-read.png" alt="The panda mascot reading a book">
+
+The panda is the app's original mascot, drawn as an inline SVG in [`src/components/Mascot.tsx`](src/components/Mascot.tsx). It has four poses — wave, read, cheer and a logo-friendly head — and its colours come from the same design tokens as the rest of the UI, so it works in light and dark themes.
+
+It blinks, waves and hops; all motion is disabled under `prefers-reduced-motion`. You will meet it on the landing page, in the logo and favicon, in the empty dashboard, and when a new learner finishes their first hands-on exercise.
+
+The artwork in this README lives in [`docs/assets/`](docs/assets): `hero.svg`, `panda.svg`, `panda-read.svg` and the rendered PNGs.
+
+## Credits
+
+- **NCVEC** — official FCC amateur radio question pools.
+- **What Works Clearinghouse** — *Teaching Strategies for Improving Algebra Knowledge*, the pedagogy behind the worked examples and labs ([summary PDF](Resources/wwc_algebra_summary_072115.pdf)).
+- **MathJax**, **React**, **Vite**, **better-react-mathjax** and **react-markdown** — the open-source foundations.
+- **OpenRouter** — optional AI tutor transport.
+
+## License
+
+No open-source license has been added yet. Until one is, the code and curriculum are all rights reserved. If you would like to reuse the project, please open an issue first.
+
+---
+
+<p align="center">
+  <sub>Built for Dani — and for anyone who learns best by doing.</sub>
+</p>
