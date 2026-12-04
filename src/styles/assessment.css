@@ -17,13 +17,14 @@
 .qprompt:focus{outline:none}
 
 .choices{display:grid;gap:var(--sp-2);margin:0 0 var(--sp-4)}
-.choice{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:52px;text-align:left;padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-3);border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--radius-sm);cursor:pointer;font:inherit;font-size:var(--fs-lg);transition:border-color var(--dur) var(--ease),background-color var(--dur) var(--ease)}
+.choice{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-3);width:100%;min-height:52px;text-align:left;padding:var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-3);border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--radius-sm);cursor:pointer;font:inherit;font-size:var(--fs-lg);transition:border-color var(--dur) var(--ease),background-color var(--dur) var(--ease)}
 .choice:hover:not(:disabled){border-color:var(--accent)}
 /* Checked choices stay fully readable; only the marked ones change. */
 .choice:disabled{cursor:default;color:var(--ink);opacity:1}
 .choice .key{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:var(--fs-sm);font-weight:700;color:var(--muted);background:var(--card)}
-.choice .ctext{flex:1;min-width:0}
-.choice .ctag{flex:none;font-size:var(--fs-xs);font-weight:700}
+/* Maths can't wrap, so the text keeps its width and the badge drops to its own line instead of covering it. */
+.choice .ctext{flex:1 1 0;min-width:min(100%,min-content)}
+.choice .ctag{flex:none;margin-left:auto;font-size:var(--fs-xs);font-weight:700}
 .choice.sel{border-color:var(--accent);background:var(--accent-soft)}
 .choice.sel .key{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .choice.right{border-color:var(--good);background:var(--good-soft)}
