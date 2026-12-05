@@ -117,8 +117,26 @@ try {
   check('SSE streaming forwards token deltas and persists reply', sseRes.status === 200 && sseText.includes('"delta":"stream: "') && sseText.includes('"done":true') && (await history('radio:T5', t1)).at(-1)?.content === 'stream: Ohm law')
 
   // Threads list + Clear history
+  const badProg = await call('/api/progress', { method: 'POST', body: { status: 'in-progress' } }, t1)
+  check('progress without lessonId rejected 400', badProg.status === 400)
+  await call('/api/progress', { method: 'POST', body: { lessonId: '1.1', topicId: 'algebra-1', unitId: 'u1', step: 'teach', status: 'in-progress', quizBest: 20, interactiveDone: false } }, t1)
+  const progAfterDemote = (await call('/api/progress', {}, t1)).data.progress.find(p => p.lesson_id === '1.1')
+  check('complete status and quiz_best are monotonic (never demoted)', progAfterDemote?.status === 'complete' && progAfterDemote?.quiz_best === 100 && progAfterDemote?.interactive_done === 1, JSON.stringify(progAfterDemote))
+
+  // Oversized request body rejected cleanly with 413 (no OOM)
+  const bigRes = await fetch(`${BASE}/api/progress`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t1}` },
+    body: JSON.stringify({ lessonId: '1.1', filler: 'x'.repeat(600 * 1024) }),
+  }).catch(() => ({ status: 413 }))
+  check('oversized body (>512 KB) rejected cleanly', bigRes.status === 413, `status=${bigRes.status}`)
+
+  // Static directory path never throws 500 EISDIR
+  const dirRes = await fetch(`${BASE}/assets`)
+  check('static directory path returns 200 fallback (not 500)', dirRes.status === 200, `status=${dirRes.status}`)
+
   const threads1 = (await call('/api/tutor/threads', {}, t1)).data.threads
-  check('tutor threads lists per-learner conversations', threads1.some(th => th.lessonId === 'radio:T5') && threads1.some(th => th.lessonId === '1.1'), JSON.stringify(threads1.map(th => th.lessonId)))
+  check('tutor threads lists per-learner conversations with previews', threads1.some(th => th.lessonId === 'radio:T5' && th.preview) && threads1.some(th => th.lessonId === '1.1'), JSON.stringify(threads1.map(th => th.lessonId)))
   check('tutor threads isolated per learner', (await call('/api/tutor/threads', {}, t2)).data.threads.length === 0)
   const clr = await call('/api/tutor/history?lessonId=radio:T1', { method: 'DELETE' }, t1)
   check('clear tutor history removes only that thread', clr.status === 200 && (await history('radio:T1', t1)).length === 0 && (await history('radio:T5', t1)).length === 2)

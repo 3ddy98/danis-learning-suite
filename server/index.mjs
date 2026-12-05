@@ -1,20 +1,56 @@
 import { createServer } from 'node:http'
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
-import { readFileSync, existsSync } from 'node:fs'
-import { join, extname } from 'node:path'
-import { createDb } from './db.mjs'
+import { readFileSync, existsSync, statSync } from 'node:fs'
+import { join, extname, resolve, sep } from 'node:path'
+import { createDb, fmtUtc, isUniqueError } from './db.mjs'
 
 const PORT = process.env.PORT || 8787
+const MAX_BODY_BYTES = 512 * 1024
+const SESSION_TTL_MS = Math.max(1, Number(process.env.SESSION_TTL_DAYS || 30)) * 86_400_000
 const db = await createDb()
 
 const hash = (pw, salt) => scryptSync(pw, salt, 64).toString('hex')
 const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS' }); res.end(JSON.stringify(obj)) }
-const body = req => new Promise(r => { let d = ''; req.on('data', c => d += c); req.on('end', () => { try { r(JSON.parse(d || '{}')) } catch { r({}) } }) })
+const parseUtc = s => new Date(/(?:Z|[+-]\d\d:?\d\d)$/.test(s) ? s : s.replace(' ', 'T') + 'Z')
+const sessionExpiry = () => fmtUtc(new Date(Date.now() + SESSION_TTL_MS))
+
+class HttpError extends Error {
+  constructor(status, message) { super(message); this.status = status }
+}
+
+const body = req => new Promise((resolveBody, rejectBody) => {
+  let bytes = 0
+  const chunks = []
+  let tooBig = false
+  req.on('data', chunk => {
+    if (tooBig) return
+    bytes += chunk.length
+    if (bytes > MAX_BODY_BYTES) {
+      tooBig = true
+      rejectBody(new HttpError(413, 'Request body too large.'))
+      req.destroy()
+      return
+    }
+    chunks.push(chunk)
+  })
+  req.on('end', () => {
+    if (tooBig) return
+    const raw = Buffer.concat(chunks).toString('utf8')
+    try { resolveBody(JSON.parse(raw || '{}')) } catch { resolveBody({}) }
+  })
+  req.on('error', err => { if (!tooBig) rejectBody(err) })
+})
+
 const authUser = async req => {
   const t = (req.headers.authorization || '').replace('Bearer ', '')
   if (!t) return null
-  const row = await db.get('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?', [t])
-  return row || null
+  const row = await db.get('SELECT u.*, s.expires_at AS session_expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?', [t])
+  if (!row) return null
+  if (row.session_expires_at && parseUtc(row.session_expires_at).getTime() <= Date.now()) {
+    await db.run('DELETE FROM sessions WHERE token=?', [t]).catch(() => {})
+    return null
+  }
+  return row
 }
 const publicUser = u => u && ({ id: u.id, name: u.name, email: u.email, locale: u.locale })
 
@@ -37,21 +73,22 @@ async function tutor(req, res, user) {
     ? 'EXAM GUARDRAIL ACTIVE: The learner is currently taking a graded or simulated exam. Provide conceptual hints, formulas, or rule reminders ONLY — NEVER reveal, confirm, or eliminate specific answer choices for the exam question.'
     : 'Do NOT directly answer an unsubmitted graded quiz/test question the learner pastes.'
   const quoteLine = typeof b.quote === 'string' && b.quote.trim() ? `\nHighlighted excerpt from the page: """${b.quote.trim().slice(0, 600)}"""` : ''
+  const subjectLine = ctx.subject ? ` (${ctx.subject})` : ''
   const system = `FORMATTING: Your replies are rendered as Markdown and LaTeX in the chat UI. Use Markdown freely (short headings, bullet and numbered lists, bold for key terms, tables when comparing, fenced code blocks for step-by-step work) and LaTeX for mathematics: inline $...$ and display $$...$$. Wrap algebraic equations in LaTeX delimiters instead of plain text, e.g. $3x + 5 = 20$. Write currency amounts as USD 50 (not with a dollar sign) outside math delimiters so they are not parsed as math. Keep answers concise, scannable, and structured.
 
-You are a patient study tutor for a learner in "Danis Learning Suite" (covering Digital SAT prep and FCC Amateur Radio licensing). Answer in ${b.lang === 'es' ? 'Spanish' : 'English'} unless the learner writes otherwise.
+You are a patient study tutor for a learner in "Dani's Learning Suite"${subjectLine}. Answer in ${b.lang === 'es' ? 'Spanish' : 'English'} unless the learner writes otherwise.
 ${MODE_PROMPT[mode]}
 ${guardrail}
 Current page context: topic=${ctx.topicId || ''}, unit=${ctx.unitId || ''}, lesson=${ctx.lessonId || ''} "${ctx.lessonTitle || ''}", step=${ctx.step || ''}. Lesson objective: ${ctx.objective || ''}. Visible page content: ${(ctx.visibleText || '').slice(0, 4000)} Current question (if any): ${ctx.currentQuestion || 'none'} Learner's last answer: ${ctx.lastAnswer || 'none'} Interactive state: ${JSON.stringify(ctx.interactiveState || {})}${quoteLine}`
 
-  const saveExchange = async reply => {
+  const saveExchange = reply => db.transaction(async tx => {
     const asked = (b.messages || []).at(-1)
     if (asked?.role === 'user' && typeof asked.content === 'string') {
-      await db.run('INSERT INTO tutor_messages(user_id,lesson_id,role,content) VALUES(?,?,?,?) RETURNING id', [user.id, ctx.lessonId || '', 'user', asked.content])
+      await tx.run('INSERT INTO tutor_messages(user_id,lesson_id,role,content) VALUES(?,?,?,?) RETURNING id', [user.id, ctx.lessonId || '', 'user', asked.content])
     }
-    const info = await db.run('INSERT INTO tutor_messages(user_id,lesson_id,role,content) VALUES(?,?,?,?) RETURNING id', [user.id, ctx.lessonId || '', 'assistant', reply])
+    const info = await tx.run('INSERT INTO tutor_messages(user_id,lesson_id,role,content) VALUES(?,?,?,?) RETURNING id', [user.id, ctx.lessonId || '', 'assistant', reply])
     return info.lastInsertRowid
-  }
+  })
 
   const wantStream = b.stream === true || String(req.headers.accept || '').includes('text/event-stream')
   const ac = new AbortController()
@@ -137,6 +174,16 @@ Current page context: topic=${ctx.topicId || ''}, unit=${ctx.unitId || ''}, less
   }
 }
 
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.json': 'application/json',
+  '.woff2': 'font/woff2',
+}
+
 const server = createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return json(res, 204, {})
   const url = new URL(req.url, 'http://localhost')
@@ -149,22 +196,30 @@ const server = createServer(async (req, res) => {
     if (path === '/api/auth/signup' && req.method === 'POST') {
       const b = await body(req)
       if (!b.name?.trim() || !b.email?.includes('@') || !b.password || b.password.length < 6) return json(res, 400, { error: 'Name, a valid email, and a password of at least 6 characters are required.' })
-      if (await db.get('SELECT id FROM users WHERE email=?', [b.email.toLowerCase()])) return json(res, 409, { error: 'An account with this email already exists. Log in instead.' })
+      const email = b.email.trim().toLowerCase()
       const salt = randomBytes(16).toString('hex')
-      const info = await db.run('INSERT INTO users(name,email,pass_hash,salt,locale) VALUES(?,?,?,?,?) RETURNING id', [b.name.trim(), b.email.toLowerCase(), hash(b.password, salt), salt, b.locale || 'en'])
-      const userId = info.lastInsertRowid
+      const passHash = hash(b.password, salt)
       const token = randomBytes(32).toString('hex')
-      await db.run('INSERT INTO sessions(token,user_id) VALUES(?,?)', [token, userId])
-      return json(res, 201, { token, user: publicUser(await db.get('SELECT * FROM users WHERE id=?', [userId])) })
+      try {
+        const userRow = await db.transaction(async tx => {
+          const info = await tx.run('INSERT INTO users(name,email,pass_hash,salt,locale) VALUES(?,?,?,?,?) RETURNING id', [b.name.trim(), email, passHash, salt, b.locale || 'en'])
+          await tx.run('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)', [token, info.lastInsertRowid, sessionExpiry()])
+          return tx.get('SELECT * FROM users WHERE id=?', [info.lastInsertRowid])
+        })
+        return json(res, 201, { token, user: publicUser(userRow) })
+      } catch (err) {
+        if (isUniqueError(err)) return json(res, 409, { error: 'An account with this email already exists. Log in instead.' })
+        throw err
+      }
     }
     if (path === '/api/auth/login' && req.method === 'POST') {
       const b = await body(req)
-      const u = await db.get('SELECT * FROM users WHERE email=?', [(b.email || '').toLowerCase()])
+      const u = await db.get('SELECT * FROM users WHERE email=?', [(b.email || '').trim().toLowerCase()])
       if (!u) return json(res, 401, { error: 'No account found for this email. Sign up first.' })
       const a = Buffer.from(hash(b.password || '', u.salt), 'hex'), c = Buffer.from(u.pass_hash, 'hex')
       if (a.length !== c.length || !timingSafeEqual(a, c)) return json(res, 401, { error: 'Incorrect password.' })
       const token = randomBytes(32).toString('hex')
-      await db.run('INSERT INTO sessions(token,user_id) VALUES(?,?)', [token, u.id])
+      await db.run('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)', [token, u.id, sessionExpiry()])
       return json(res, 200, { token, user: publicUser(u) })
     }
     if (path === '/api/auth/logout' && req.method === 'POST') { await db.run('DELETE FROM sessions WHERE token=?', [(req.headers.authorization || '').replace('Bearer ', '')]); return json(res, 200, { ok: true }) }
@@ -194,26 +249,33 @@ const server = createServer(async (req, res) => {
     if (path === '/api/progress' && req.method === 'GET') return json(res, 200, { progress: await db.all('SELECT * FROM progress WHERE user_id=?', [user.id]) })
     if (path === '/api/progress' && req.method === 'POST') {
       const b = await body(req)
+      const lessonId = typeof b.lessonId === 'string' ? b.lessonId.trim() : ''
+      if (!lessonId || lessonId.length > 96) return json(res, 400, { error: 'A valid lessonId is required.' })
       await db.run(`INSERT INTO progress(user_id,lesson_id,topic_id,unit_id,step,status,quiz_best,interactive_done,updated_at) VALUES(?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
         ON CONFLICT(user_id,lesson_id) DO UPDATE SET
+          topic_id=CASE WHEN excluded.topic_id != '' THEN excluded.topic_id ELSE progress.topic_id END,
+          unit_id=CASE WHEN excluded.unit_id != '' THEN excluded.unit_id ELSE progress.unit_id END,
           step=excluded.step,
-          status=excluded.status,
+          status=CASE WHEN progress.status = 'complete' THEN 'complete' ELSE excluded.status END,
           quiz_best=CASE WHEN excluded.quiz_best > progress.quiz_best THEN excluded.quiz_best ELSE progress.quiz_best END,
           interactive_done=CASE WHEN excluded.interactive_done > progress.interactive_done THEN excluded.interactive_done ELSE progress.interactive_done END,
           updated_at=CURRENT_TIMESTAMP`,
-        [user.id, b.lessonId, b.topicId || '', b.unitId || '', b.step || 'teach', b.status || 'in-progress', b.quizBest || 0, b.interactiveDone ? 1 : 0])
+        [user.id, lessonId, typeof b.topicId === 'string' ? b.topicId.slice(0, 64) : '', typeof b.unitId === 'string' ? b.unitId.slice(0, 64) : '', b.step || 'teach', b.status || 'in-progress', Math.max(0, Math.min(100, Math.round(Number(b.quizBest) || 0))), b.interactiveDone ? 1 : 0])
       return json(res, 200, { ok: true })
     }
     if (path === '/api/attempts' && req.method === 'POST') {
       const b = await body(req)
-      const info = await db.run('INSERT INTO attempts(user_id,ref_type,ref_id,score,passed,answers_json) VALUES(?,?,?,?,?,?) RETURNING id', [user.id, b.refType, b.refId, Math.round(b.score || 0), b.passed ? 1 : 0, JSON.stringify(b.perLesson || [])])
-      // diagnosis: flag lessons below 70% on a test
-      if (b.refType === 'test') for (const p of (b.perLesson || [])) {
-        if (p.pct < 70) await db.run('INSERT INTO review_flags(user_id,lesson_id,skill,source) VALUES(?,?,?,?) ON CONFLICT(user_id,lesson_id) DO UPDATE SET cleared=0,skill=excluded.skill,source=excluded.source', [user.id, p.lessonId, p.skill, `test:${b.refId}`])
-        else await db.run('UPDATE review_flags SET cleared=1 WHERE user_id=? AND lesson_id=?', [user.id, p.lessonId])
-      }
-      if (b.refType === 'quiz' && b.passed) await db.run('UPDATE review_flags SET cleared=1 WHERE user_id=? AND lesson_id=?', [user.id, b.refId])
-      return json(res, 201, { id: info.lastInsertRowid })
+      const id = await db.transaction(async tx => {
+        const info = await tx.run('INSERT INTO attempts(user_id,ref_type,ref_id,score,passed,answers_json) VALUES(?,?,?,?,?,?) RETURNING id', [user.id, b.refType, b.refId, Math.round(b.score || 0), b.passed ? 1 : 0, JSON.stringify(b.perLesson || [])])
+        // diagnosis: flag lessons below 70% on a test
+        if (b.refType === 'test') for (const p of (b.perLesson || [])) {
+          if (p.pct < 70) await tx.run('INSERT INTO review_flags(user_id,lesson_id,skill,source) VALUES(?,?,?,?) ON CONFLICT(user_id,lesson_id) DO UPDATE SET cleared=0,skill=excluded.skill,source=excluded.source', [user.id, p.lessonId, p.skill, `test:${b.refId}`])
+          else await tx.run('UPDATE review_flags SET cleared=1 WHERE user_id=? AND lesson_id=?', [user.id, p.lessonId])
+        }
+        if (b.refType === 'quiz' && b.passed) await tx.run('UPDATE review_flags SET cleared=1 WHERE user_id=? AND lesson_id=?', [user.id, b.refId])
+        return info.lastInsertRowid
+      })
+      return json(res, 201, { id })
     }
     if (path === '/api/attempts' && req.method === 'GET') return json(res, 200, { attempts: await db.all('SELECT * FROM attempts WHERE user_id=? ORDER BY id DESC LIMIT 1000', [user.id]) })
     if (path === '/api/review' && req.method === 'GET') return json(res, 200, { review: await db.all('SELECT * FROM review_flags WHERE user_id=? AND cleared=0', [user.id]) })
@@ -228,12 +290,15 @@ const server = createServer(async (req, res) => {
     }
     if (path === '/api/tutor/threads' && req.method === 'GET') {
       const rows = await db.all(`
-        SELECT m.lesson_id AS "lessonId", COUNT(*) AS count, MAX(m.created_at) AS "updatedAt",
-          (SELECT content FROM tutor_messages WHERE user_id=m.user_id AND lesson_id=m.lesson_id ORDER BY id DESC LIMIT 1) AS preview
-        FROM tutor_messages m
-        WHERE m.user_id=?
-        GROUP BY m.user_id, m.lesson_id
-        ORDER BY MAX(m.id) DESC
+        SELECT g.lesson_id AS "lessonId", g.cnt AS count, m.created_at AS "updatedAt", m.content AS preview
+        FROM (
+          SELECT user_id, lesson_id, COUNT(*) AS cnt, MAX(id) AS last_id
+          FROM tutor_messages
+          WHERE user_id=?
+          GROUP BY user_id, lesson_id
+        ) g
+        JOIN tutor_messages m ON m.id = g.last_id
+        ORDER BY g.last_id DESC
         LIMIT 40
       `, [user.id])
       const threads = rows.map(r => ({ ...r, count: Number(r.count) }))
@@ -262,13 +327,23 @@ const server = createServer(async (req, res) => {
     }
     if (path.startsWith('/api/')) return json(res, 404, { error: 'Not found' })
 
-    // serve built SPA in production
-    const dist = join(process.cwd(), 'dist')
-    let file = join(dist, path === '/' ? 'index.html' : path)
-    if (!existsSync(file) || !file.includes(dist)) file = join(dist, 'index.html')
-    if (existsSync(file)) { const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' }[extname(file)] || 'text/plain'; res.writeHead(200, { 'Content-Type': mime }); return res.end(readFileSync(file)) }
+    // Serve built SPA safely in production (strict directory containment + file check).
+    const dist = resolve(process.cwd(), 'dist')
+    const rel = (path === '/' ? 'index.html' : path).replace(/^\/+/, '')
+    let file = resolve(dist, rel)
+    const insideDist = file === dist || file.startsWith(dist + sep)
+    if (!insideDist || !existsSync(file) || !statSync(file).isFile()) {
+      file = join(dist, 'index.html')
+    }
+    if (existsSync(file) && statSync(file).isFile()) {
+      res.writeHead(200, { 'Content-Type': MIME[extname(file)] || 'application/octet-stream' })
+      return res.end(readFileSync(file))
+    }
     return json(res, 200, { message: 'API running. Start the Vite dev server for the UI, or run npm run build && npm start.' })
-  } catch (e) { return json(res, 500, { error: String(e.message || e) }) }
+  } catch (e) {
+    if (e instanceof HttpError) return json(res, e.status, { error: e.message })
+    return json(res, 500, { error: String(e.message || e) })
+  }
 })
 
 const shutdown = async () => { server.close(); await db.close().catch(() => {}); process.exit(0) }

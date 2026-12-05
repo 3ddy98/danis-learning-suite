@@ -40,9 +40,9 @@ try {
   const sessions = readAll('sessions')
   for (const r of sessions) {
     await client.query(
-      `INSERT INTO sessions(token, user_id, created_at)
-       VALUES($1,$2,$3) ON CONFLICT (token) DO NOTHING`,
-      [r.token, r.user_id, toTs(r.created_at)],
+      `INSERT INTO sessions(token, user_id, created_at, expires_at)
+       VALUES($1,$2,$3,$4) ON CONFLICT (token) DO NOTHING`,
+      [r.token, r.user_id, toTs(r.created_at), r.expires_at ? toTs(r.expires_at) : null],
     )
   }
 

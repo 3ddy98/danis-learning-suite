@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { Lesson, PageProps, Question } from '../types'
 import { t } from '../i18n'
 import { api } from '../api'
-import { findLesson } from '../data/topics'
+import { findCatalogLesson, findCategory, loadLessonsByIds, type LessonMeta } from '../data/catalog'
+import { isReviewableItem } from '../modules/registry'
 import { QUIZ_PASS, QuizRunner, Review } from '../components/Assessment'
 import Icon from '../components/Icon'
 import MathText from '../components/MathText'
@@ -17,33 +18,35 @@ type Kind = 'daily' | 'extra' // also the attempt's ref_id; learning.ts ignores 
 type Session = { kind: Kind; lessons: Lesson[]; questions: Question[]; more: number }
 type Done = { answers: Record<string, Answer>; results: ReturnType<typeof perLesson>; score: number; at: string }
 
-const lessonOf = (id: string) => findLesson(id)?.lesson
-const questionCount = (lessons: Lesson[]) => Math.min(SIZE, lessons.reduce((s, l) => s + l.quiz.length, 0))
+const lessonMetaOf = (id: string) => findCatalogLesson(id)?.lesson
+const questionCount = (lessons: LessonMeta[]) => Math.min(SIZE, lessons.length * 5)
 
 export default function ReviewPage({ lang, progress, attempts, loaded, refresh, setTutorCtx }: PageProps) {
   const es = lang === 'es'
   const tr = (en: string, sp: string) => (es ? sp : en)
   const [today] = useState(() => new Date())
   const [session, setSession] = useState<Session | null>(null)
+  const [starting, setStarting] = useState(false)
   const [current, setCurrent] = useState<{ q: Question; answer?: string } | null>(null)
   const [done, setDone] = useState<Done | null>(null)
   const [saveFailed, setSaveFailed] = useState(false)
   const headRef = useRef<HTMLHeadingElement>(null)
 
   const now = dayKey(today)
-  const schedule = reviewSchedule(progress, attempts)
-  const due = schedule.filter(s => s.due <= now).flatMap(s => lessonOf(s.lessonId) ?? [])
-  const passed = Object.keys(progress).filter(id => progress[id].quiz_best >= QUIZ_PASS && lessonOf(id))
+  const schedule = reviewSchedule(progress, attempts, isReviewableItem)
+  const due = schedule.filter(s => s.due <= now).flatMap(s => lessonMetaOf(s.lessonId) ?? [])
+  const passed = Object.keys(progress).filter(id => progress[id].quiz_best >= QUIZ_PASS && isReviewableItem(id))
   const lessonFor = (q: Question) => session?.lessons.find(l => l.quiz.includes(q))
   const kindName = (k: Kind) => (k === 'extra' ? tr('Extra practice', 'Práctica extra') : tr('Daily review', 'Repaso diario'))
 
   useEffect(() => {
-    const found = session && current && !done ? findLesson(lessonFor(current.q)?.id ?? '') : undefined
+    const found = session && current && !done ? findCatalogLesson(lessonFor(current.q)?.id ?? '') : undefined
     if (session && done) setTutorCtx({
       step: 'review-result',
       visibleText: session.questions.map(q => `${q.prompt[lang]} | ${tr('learner answered', 'respondió')}: ${answerText(q, done.answers[q.id], lang) || '—'} | ${tr('right answer', 'respuesta correcta')}: ${disp(q.choices[q.answer], lang)}`).join('\n'),
     })
     else if (session && current && found) setTutorCtx({
+      subject: findCategory(found.topic.category)?.title[lang],
       topicId: found.topic.id, unitId: found.unit.id, lessonId: found.lesson.id, lessonTitle: found.lesson.title[lang], objective: found.lesson.objective[lang],
       step: 'review', currentQuestion: current.q.prompt[lang], lastAnswer: current.answer,
       visibleText: `${kindName(session.kind)}: ${tr('mixed questions from', 'preguntas mezcladas de')} ${session.lessons.map(l => l.title[lang]).join(', ')}. ${tr('This question comes from the lesson', 'Esta pregunta es de la lección')} ${found.lesson.id} "${found.lesson.title[lang]}".`,
@@ -57,10 +60,18 @@ export default function ReviewPage({ lang, progress, attempts, loaded, refresh, 
 
   if (!loaded) return <p className="muted">{tr('Loading…', 'Cargando…')}</p>
 
-  const start = (kind: Kind, lessons: Lesson[]) => {
-    const picked = lessons.slice(0, SIZE / 2) // most overdue first; the rest wait for the next session
-    setSession({ kind, lessons: picked, questions: sampleTest(picked, SIZE), more: kind === 'daily' ? lessons.length - picked.length : 0 })
-    setCurrent(null); setDone(null); setSaveFailed(false); scrollTo(0, 0)
+  const start = async (kind: Kind, lessons: LessonMeta[]) => {
+    const pickedMeta = lessons.slice(0, SIZE / 2) // most overdue first; the rest wait for the next session
+    setStarting(true)
+    try {
+      const fullMap = await loadLessonsByIds(pickedMeta.map(l => l.id))
+      const picked = pickedMeta.flatMap(m => { const hit = fullMap.get(m.id); return hit ? [hit.lesson] : [] })
+      if (!picked.length) return
+      setSession({ kind, lessons: picked, questions: sampleTest(picked, SIZE), more: kind === 'daily' ? lessons.length - pickedMeta.length : 0 })
+      setCurrent(null); setDone(null); setSaveFailed(false); scrollTo(0, 0)
+    } finally {
+      setStarting(false)
+    }
   }
   const finish = async (score: number, _passed: boolean, answers: Record<string, Answer>) => {
     if (!session) return
@@ -84,7 +95,7 @@ export default function ReviewPage({ lang, progress, attempts, loaded, refresh, 
   if (session && done) {
     // This session as the schedule will see it once saved, so the dates shown are the ones the dashboard will use.
     const mine = { ref_type: 'review', ref_id: session.kind, score: done.score, passed: 0, created_at: done.at, answers_json: JSON.stringify(done.results) }
-    const after = reviewSchedule(progress, saveFailed ? attempts : [mine, ...attempts])
+    const after = reviewSchedule(progress, saveFailed ? attempts : [mine, ...attempts], isReviewableItem)
     const right = done.results.reduce((s, p) => s + p.correct, 0)
     const missed = session.questions.filter(q => !isCorrect(q, done.answers[q.id]))
     return <div className="rv">
@@ -96,7 +107,7 @@ export default function ReviewPage({ lang, progress, attempts, loaded, refresh, 
           ? tr('Extra practice keeps things fresh. It does not move your review dates.', 'La práctica extra mantiene fresco lo aprendido. No cambia tus fechas de repaso.')
           : tr('Lessons that held now wait longer before they come back. Any that slipped stay on your review list.', 'Las lecciones que siguen firmes tardarán más en volver. Las que se te escaparon siguen en tu lista de repaso.')}</p>
         <ul className="rv-results">{done.results.map(p => {
-          const l = lessonOf(p.lessonId), held = p.pct >= QUIZ_PASS, next = after.find(s => s.lessonId === p.lessonId)?.due
+          const l = lessonMetaOf(p.lessonId), held = p.pct >= QUIZ_PASS, next = after.find(s => s.lessonId === p.lessonId)?.due
           return l && <li key={p.lessonId} className={held ? 'held' : 'slipped'}>
             <span className="rv-mark" aria-hidden="true"><Icon name={held ? 'check' : 'refresh'} size={16} /></span>
             <span className="rv-what">
@@ -150,14 +161,14 @@ export default function ReviewPage({ lang, progress, attempts, loaded, refresh, 
         <li><Icon name="check" /> {tr('Each answer is checked straight away, with an explanation, and the tutor is on hand.', 'Cada respuesta se corrige al momento, con una explicación, y el tutor está a mano.')}</li>
         <li><Icon name="calendar" /> {tr('No pass mark. Lessons you remember come back after a longer break; any that slip stay on your list.', 'No hay nota mínima. Las lecciones que recuerdes volverán tras un descanso más largo; las que se te escapen seguirán en tu lista.')}</li>
       </ul>
-      <button type="button" className="btn primary big" onClick={() => start('daily', due)}>{tr('Start review', 'Empezar el repaso')} <Icon name="arrow-right" /></button>
+      <button type="button" className="btn primary big" disabled={starting} onClick={() => start('daily', due)}>{starting ? tr('Loading…', 'Cargando…') : tr('Start review', 'Empezar el repaso')} <Icon name="arrow-right" /></button>
     </section></div>
   }
 
   if (passed.length) {
     const next = schedule[0]?.due
     // Soonest due first; a passed lesson whose results aged out of the history still counts.
-    const pool = [...new Set([...schedule.map(s => s.lessonId), ...passed])].flatMap(id => lessonOf(id) ?? [])
+    const pool = [...new Set([...schedule.map(s => s.lessonId), ...passed])].flatMap(id => lessonMetaOf(id) ?? [])
     const n = questionCount(pool.slice(0, SIZE / 2))
     return <div className="rv">
       <section className="card" aria-labelledby="rv-title">
@@ -171,7 +182,7 @@ export default function ReviewPage({ lang, progress, attempts, loaded, refresh, 
         <h2 id="rv-extra-title">{tr('Want to practice anyway?', '¿Quieres practicar de todos modos?')}</h2>
         <p>{tr(`A short extra session from lessons you have passed: ${n} questions, ${minutes(n)}. It keeps things fresh but does not move your review dates, which depend on time passing.`,
           `Una sesión extra corta con lecciones que ya aprobaste: ${n} preguntas, ${minutes(n)}. Mantiene fresco lo aprendido, pero no cambia tus fechas de repaso, que dependen del tiempo que pasa.`)}</p>
-        <button type="button" className="btn" onClick={() => start('extra', pool)}><Icon name="target" size={16} /> {tr('Practice anyway', 'Practicar igualmente')}</button>
+        <button type="button" className="btn" disabled={starting} onClick={() => start('extra', pool)}><Icon name="target" size={16} /> {starting ? tr('Loading…', 'Cargando…') : tr('Practice anyway', 'Practicar igualmente')}</button>
       </section>
     </div>
   }

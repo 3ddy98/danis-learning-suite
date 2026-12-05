@@ -2,7 +2,7 @@
 process.env.TZ = 'America/Mexico_City' // UTC-6 all year: an evening attempt is stored on the next UTC day
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { localDay, lessonResults, masteryLevel, streak, weekActivity, dueReviews, nextLesson } from '../src/learning.ts'
+import { localDay, lessonResults, masteryLevel, masteryMap, reviewSchedule, streak, weekActivity, dueReviews, nextLesson } from '../src/learning.ts'
 
 const today = new Date(2026, 11, 10, 9) // 10 Dec 2026, 09:00 local
 // SQLite-style UTC timestamp for a local day `daysAgo` before today, at the given local hour
@@ -68,4 +68,15 @@ test('nextLesson is the first not-yet-passed lesson in course order', () => {
   assert.equal(nextLesson(['0.1', '1.1', '1.2'], {}), '0.1')
   assert.equal(nextLesson(['0.1', '1.1', '1.2'], { '0.1': row(100), '1.1': row(70), '1.2': row(90) }), '1.1')
   assert.equal(nextLesson(['0.1'], { '0.1': row(80) }), undefined)
+})
+
+test('masteryMap matches masteryLevel in a single pass and reviewSchedule respects include filter', () => {
+  const attempts = [quiz('1.1', 90, 5), quiz('1.1', 95, 2), quiz('1.2', 85, 3), quiz('radio:T1', 90, 2)]
+  const progress = { '1.1': row(95), '1.2': row(85), '2.1': row(40), 'radio:T1': row(90) }
+  const map = masteryMap(['1.1', '1.2', '2.1', '3.1'], progress, attempts)
+  assert.deepEqual(map, { '1.1': 'mastered', '1.2': 'passed', '2.1': 'started', '3.1': 'new' })
+
+  const filtered = reviewSchedule(progress, attempts, id => !id.startsWith('radio:'))
+  assert.ok(filtered.every(s => !s.lessonId.startsWith('radio:')), 'non-reviewable module items excluded from schedule')
+  assert.deepEqual(dueReviews(progress, attempts, today, id => !id.startsWith('radio:')), ['1.2'])
 })

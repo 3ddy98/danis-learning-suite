@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
-const { U3_4 } = await import('../src/data/part1/u3-4.ts')
+const { U3_4 } = await import('../src/data/sat/part1/u3-4.ts')
 const { allLessons } = await import('../src/data/topics.ts')
 const { lineConfig, readSet, moveOf, endsOf, inSet } = await import('../src/components/scene/lineLogic.ts')
 const { graphCfg } = await import('../src/components/scene/planeLogic.ts')

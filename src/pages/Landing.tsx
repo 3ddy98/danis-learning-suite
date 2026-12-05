@@ -1,17 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
-import { TOPICS, findLesson } from '../data/topics'
-import { findRadioPool, subelementLabel } from '../data/radio/index'
-import { L, type LText, type Lang, type User } from '../types'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { CATALOG_TOPICS } from '../data/catalog'
+import { findRadioMeta, subelementLabel } from '../data/radio/meta'
+import { formatCategoryNames } from '../modules/registry'
+import { L, type Interactive as InteractiveCfg, type LText, type Lang, type User } from '../types'
 import { t } from '../i18n'
 import { api } from '../api'
 import LangSwitch from '../components/LangSwitch'
 import { ThemeToggle } from '../components/ThemeSwitch'
 import type { ResolvedTheme, ThemePref } from '../theme'
 import Icon, { type IconName } from '../components/Icon'
-import Interactive from '../components/Interactive'
 import MathText from '../components/MathText'
 import Mascot from '../components/Mascot'
 import '../styles/landing.css'
+
+const Interactive = lazy(() => import('../components/Interactive'))
+
+const LANDING_DEMO: { title: LText; interactive: InteractiveCfg } = {
+  title: L('Two-Step Equations', 'Ecuaciones de dos pasos'),
+  interactive: {
+    kind: 'balance',
+    goal: L('Isolate x in 3x + 5 = 20 using two inverse steps.', 'Aísla x en 3x + 5 = 20 con dos pasos inversos.'),
+    hint: L('First remove the +5, then split into 3 groups.', 'Primero quita el +5, luego divide en 3 grupos.'),
+    params: { left: ['3x', '5'], right: ['20'] },
+  },
+}
 
 type Mode = 'login' | 'signup'
 
@@ -93,12 +105,12 @@ export default function Landing({ lang, setLang, resolvedTheme, setTheme, onAuth
   const [demoDone, setDemoDone] = useState(false)
   const doneRef = useRef<HTMLDivElement>(null)
   const es = lang === 'es'
-  const courses = TOPICS.filter(tp => tp.status === 'available')
-  const later = TOPICS.filter(tp => tp.status !== 'available')
-  const units = courses.flatMap(tp => tp.units)
+  const courses = CATALOG_TOPICS.filter(tp => tp.status === 'available')
+  const later = CATALOG_TOPICS.filter(tp => tp.status !== 'available')
+  const units = courses.flatMap(tp => tp.unitMeta)
   const lessons = units.flatMap(u => u.lessons)
   const minutes = lessons.map(l => l.minutes)
-  const demo = findLesson('2.2')!.lesson
+  const demo = LANDING_DEMO
   const p = demo.interactive.params
   const demoEq = `${(p.left as string[]).join(' + ')} = ${(p.right as string[]).join(' + ')}`
   const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
@@ -265,7 +277,9 @@ export default function Landing({ lang, setLang, resolvedTheme, setTheme, onAuth
               : 'Wrong choices are fine: the scale shows you why, and you can try again.'}</p>
           </div>
           <div className="landing-demo-play">
-            <Interactive cfg={demo.interactive} lang={lang} onComplete={() => setDemoDone(true)} onState={() => {}} doneText={lang === 'es' ? '¡Meta lograda! Dejaste x sola.' : 'Goal met! You got x on its own.'} />
+            <Suspense fallback={<p className="muted">{es ? 'Cargando ejercicio…' : 'Loading exercise…'}</p>}>
+              <Interactive cfg={demo.interactive} lang={lang} onComplete={() => setDemoDone(true)} onState={() => {}} doneText={lang === 'es' ? '¡Meta lograda! Dejaste x sola.' : 'Goal met! You got x on its own.'} />
+            </Suspense>
             <div aria-live="polite" ref={doneRef}>
               {demoDone && <div className="card landing-done">
                 <Mascot pose="cheer" size={112} />
@@ -283,9 +297,9 @@ export default function Landing({ lang, setLang, resolvedTheme, setTheme, onAuth
 
         <section className="shell landing-section" aria-labelledby="topics-title">
           <p className="landing-eyebrow">{t(lang, 'topics')}</p>
-          <h2 id="topics-title">{es ? 'SAT Digital y Licencias FCC de Radioaficionado' : 'Digital SAT & FCC Amateur Radio Licensing'}</h2>
+          <h2 id="topics-title">{formatCategoryNames(lang)}</h2>
           {courses.map(course => {
-            const pool = course.radioPool ? findRadioPool(course.radioPool) : undefined
+            const pool = course.radioPool ? findRadioMeta(course.radioPool) : undefined
             if (pool) {
               return <div className="card landing-course" key={course.id}>
                 <div className="landing-course-head">
@@ -305,19 +319,19 @@ export default function Landing({ lang, setLang, resolvedTheme, setTheme, onAuth
                 </ol>
               </div>
             }
-            const cl = course.units.flatMap(u => u.lessons)
+            const cl = course.unitMeta.flatMap(u => u.lessons)
             const ch = Math.round(cl.reduce((sum, l) => sum + l.minutes, 0) / 60)
-            const first = units.indexOf(course.units[0]) // units are numbered across courses, as on the dashboard
+            const first = units.indexOf(course.unitMeta[0]) // units are numbered across courses, as on the dashboard
             return <div className="card landing-course" key={course.id}>
               <div className="landing-course-head">
                 <h3>{course.title[lang]}</h3>
                 <span className="pill">{es ? 'Disponible' : 'Available now'}</span>
               </div>
               <p className="muted">{course.description[lang]} {es
-                ? `${course.units.length} unidades · ${cl.length} lecciones · unas ${ch} horas en total.`
-                : `${course.units.length} units · ${cl.length} lessons · about ${ch} hours in all.`}</p>
+                ? `${course.unitMeta.length} unidades · ${cl.length} lecciones · unas ${ch} horas en total.`
+                : `${course.unitMeta.length} units · ${cl.length} lessons · about ${ch} hours in all.`}</p>
               <ol className="landing-units" start={first + 1}>
-                {course.units.map((u, i) => (
+                {course.unitMeta.map((u, i) => (
                   <li key={u.id}>
                     <span>{es ? 'Unidad' : 'Unit'} {first + i + 1} · {u.lessons.length} {t(lang, 'lessons')}</span>
                     <strong>{u.title[lang]}</strong>

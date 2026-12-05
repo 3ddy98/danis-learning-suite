@@ -174,7 +174,7 @@ export type TutorMode = 'coach' | 'explain' | 'quiz'
 export interface TutorMessage { id?: number; role: 'user' | 'assistant'; content: string; created_at?: string; aborted?: boolean }
 export interface TutorThread { lessonId: string; count: number; updatedAt: string; preview: string }
 export interface TutorNote { id: number; lessonId: string; topicId: string; title: string; content: string; createdAt: string }
-export interface TutorContext { topicId?: string; unitId?: string; lessonId?: string; lessonTitle?: string; step?: string; objective?: string; visibleText?: string; currentQuestion?: string; lastAnswer?: string; interactiveState?: unknown }
+export interface TutorContext { subject?: string; topicId?: string; unitId?: string; lessonId?: string; lessonTitle?: string; step?: string; objective?: string; visibleText?: string; currentQuestion?: string; lastAnswer?: string; interactiveState?: unknown }
 
 /** Passed to every page by App; a page destructures only what it needs. */
 export interface PageProps {

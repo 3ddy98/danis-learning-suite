@@ -1,4 +1,4 @@
-import { HISTORY } from '../data/history'
+import { HISTORY } from '../data/sat/history'
 import type { Lang } from '../types'
 import Icon from './Icon'
 import MathText from './MathText'

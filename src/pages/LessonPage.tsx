@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { allLessons, findLesson } from '../data/topics'
-import type { Lang, Lesson, PageProps } from '../types'
+import { catalogLessonList, findCategory, loadLesson, type CatalogTopic } from '../data/catalog'
+import type { Lang, Lesson, PageProps, Unit } from '../types'
 import { t } from '../i18n'
 import { api } from '../api'
 import { nav } from '../nav'
@@ -9,7 +9,7 @@ import { QuizRunner } from '../components/Assessment'
 import MathText from '../components/MathText'
 import Icon from '../components/Icon'
 import LessonHistory from '../components/LessonHistory'
-import { HISTORY } from '../data/history'
+import { HISTORY } from '../data/sat/history'
 import LearnVisual from '../components/LearnVisual'
 import ExamplePlayer from '../components/ExamplePlayer'
 import { STEPS, nextAfter, resumeStep, type Step } from '../components/lesson/logic'
@@ -39,9 +39,22 @@ function Stepper({ step, lang, done, locked, go }: { step: Step; lang: Lang; don
   </nav>
 }
 
-export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }: PageProps & { id: string }) {
+export default function LessonPage(props: PageProps & { id: string }) {
+  const { id, lang } = props
   const es = lang === 'es'
-  const found = findLesson(id)
+  const [state, setState] = useState<{ id: string; found?: { topic: CatalogTopic; unit: Unit; lesson: Lesson }; ready: boolean }>({ id: '', ready: false })
+  useEffect(() => {
+    let active = true
+    loadLesson(id).then(f => { if (active) setState({ id, found: f, ready: true }) })
+    return () => { active = false }
+  }, [id])
+  if (!state.ready || state.id !== id) return <p className="muted">{es ? 'Cargando lección…' : 'Loading lesson…'}</p>
+  if (!state.found) return <p>{es ? 'No se encontró la lección.' : 'Lesson not found.'}</p>
+  return <LessonView {...props} topic={state.found.topic} unit={state.found.unit} lesson={state.found.lesson} />
+}
+
+function LessonView({ id, topic, unit, lesson, lang, progress, refresh, setTutorCtx }: PageProps & { id: string; topic: CatalogTopic; unit: Unit; lesson: Lesson }) {
+  const es = lang === 'es'
   const row = progress[id]
   // null until the learner moves: follow the saved step, which can arrive after mount (page reload).
   const [chosen, setChosen] = useState<Step | null>(null)
@@ -56,21 +69,28 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
   const step = chosen ?? resumeStep(row, interactiveDone)
 
   useEffect(() => {
-    if (found) {
-      const l = found.lesson
-      const visibleText = [
-        ...l.teach.map(x => x[lang]),
-        ...(l.keyPoints ?? []).map(k => `${k.label[lang]}: ${k.text[lang]}`),
-        ...(l.watchOut ? [l.watchOut[lang]] : []),
-        l.callout[lang],
-        exampleText(l, lang),
-      ].join('\n')
-      setTutorCtx({ topicId: found.topic.id, unitId: found.unit.id, lessonId: l.id, lessonTitle: l.title[lang], step, objective: l.objective[lang], visibleText, currentQuestion: curQ, lastAnswer: lastAns, interactiveState: istate })
-    }
-  }, [found?.lesson.id, step, lang, curQ, lastAns, istate]) // eslint-disable-line
+    const visibleText = [
+      ...lesson.teach.map(x => x[lang]),
+      ...(lesson.keyPoints ?? []).map(k => `${k.label[lang]}: ${k.text[lang]}`),
+      ...(lesson.watchOut ? [lesson.watchOut[lang]] : []),
+      lesson.callout[lang],
+      exampleText(lesson, lang),
+    ].join('\n')
+    setTutorCtx({
+      subject: findCategory(topic.category)?.title[lang],
+      topicId: topic.id,
+      unitId: unit.id,
+      lessonId: lesson.id,
+      lessonTitle: lesson.title[lang],
+      step,
+      objective: lesson.objective[lang],
+      visibleText,
+      currentQuestion: curQ,
+      lastAnswer: lastAns,
+      interactiveState: istate,
+    })
+  }, [lesson, topic.category, topic.id, unit.id, step, lang, curQ, lastAns, istate, setTutorCtx])
 
-  if (!found) return <p>{es ? 'No se encontró la lección.' : 'Lesson not found.'}</p>
-  const { lesson, unit, topic } = found
   const complete = row?.status === 'complete'
   const status = complete ? 'complete' : 'in-progress' // revisiting a finished lesson never demotes it
 
@@ -95,7 +115,7 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
   const back = STEPS[k - 1] as Step | undefined
   const next = STEPS[k + 1] as Step | undefined
 
-  const after = nextAfter(allLessons(), lesson.id)
+  const after = nextAfter([...catalogLessonList()], lesson.id)
   const resultActions = quizPassed === false
     ? <button type="button" className="btn primary" onClick={() => go('teach')}><Icon name="book" /> {es ? 'Repasar: Aprender' : 'Review: Learn'}</button>
     : after.kind === 'lesson'
@@ -107,11 +127,11 @@ export default function LessonPage({ id, lang, progress, refresh, setTutorCtx }:
   const hasHistory = !!HISTORY[lesson.id]
   const historyTitle = topic.id.startsWith('algebra')
     ? (es ? 'Historia del álgebra' : 'Algebra in history')
-    : topic.sat.track === 'math'
+    : topic.meta.track === 'math'
       ? (es ? 'Historia de las matemáticas' : 'Math in history')
-      : topic.sat.track === 'rw'
+      : topic.meta.track === 'rw'
         ? (es ? 'Historia del lenguaje y la retórica' : 'Language & rhetoric in history')
-        : (es ? 'Claves e historia del SAT' : 'SAT history & insights')
+        : (es ? 'Contexto e historia' : 'History & context')
 
   return <div className="lesson">
     <header className="lessonhead">

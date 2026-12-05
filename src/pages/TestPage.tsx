@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { findUnit } from '../data/topics'
-import type { Lang, PageProps, Question } from '../types'
+import { findCategory, loadUnit, type CatalogTopic } from '../data/catalog'
+import type { Lang, PageProps, Question, Unit } from '../types'
 import { t } from '../i18n'
 import { api } from '../api'
 import { nav } from '../nav'
@@ -16,24 +16,32 @@ type Result = {
   perLesson: { lessonId: string; skill: string; correct: number; total: number; pct: number }[]
 }
 
-export default function TestPage({ id, lang, refresh, setTutorCtx }: PageProps & { id: string }) {
-  const found = findUnit(id)
+export default function TestPage(props: PageProps & { id: string }) {
+  const { id, lang } = props
+  const [state, setState] = useState<{ id: string; found?: { topic: CatalogTopic; unit: Unit }; ready: boolean }>({ id: '', ready: false })
+  useEffect(() => {
+    let active = true
+    loadUnit(id).then(f => { if (active) setState({ id, found: f, ready: true }) })
+    return () => { active = false }
+  }, [id])
+  if (!state.ready || state.id !== id) return <p className="muted">{tr(lang, 'Loading unit test…', 'Cargando examen…')}</p>
+  if (!state.found) return <p>{tr(lang, 'Unit not found.', 'Unidad no encontrada.')}</p>
+  return <TestView {...props} topic={state.found.topic} unit={state.found.unit} />
+}
+
+function TestView({ id, topic, unit, lang, refresh, setTutorCtx }: PageProps & { id: string; topic: CatalogTopic; unit: Unit }) {
   const [phase, setPhase] = useState<'intro' | 'test' | 'result'>('intro')
   const [run, setRun] = useState(0)
   const [result, setResult] = useState<Result | null>(null)
   const headRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    if (!found) return
-    const { unit, topic } = found
     // During the test the tutor sees only the lesson goals; after it, the full review so it can explain mistakes.
     const visibleText = result
       ? result.asked.map(q => `${q.prompt[lang]} | ${tr(lang, 'learner answered', 'respondió')}: ${answerText(q, result.answers[q.id], lang)} | ${tr(lang, 'right answer', 'respuesta correcta')}: ${disp(q.choices[q.answer], lang)}`).join('\n')
       : unit.lessons.map(l => `${l.title[lang]}: ${l.objective[lang]}`).join('\n')
-    setTutorCtx({ topicId: topic.id, unitId: unit.id, step: result ? 'test-review' : 'test', visibleText })
-  }, [id, lang, result]) // eslint-disable-line react-hooks/exhaustive-deps
+    setTutorCtx({ subject: findCategory(topic.category)?.title[lang], topicId: topic.id, unitId: unit.id, step: result ? 'test-review' : 'test', visibleText })
+  }, [id, lang, result, topic.category, topic.id, unit.id, unit.lessons, setTutorCtx])
   useEffect(() => { if (phase === 'result') headRef.current?.focus() }, [phase])
-  if (!found) return <p>{tr(lang, 'Unit not found.', 'Unidad no encontrada.')}</p>
-  const { unit, topic } = found
   const n = Math.min(COUNT, unit.lessons.reduce((s, l) => s + l.quiz.length, 0))
   const start = () => { setResult(null); setRun(r => r + 1); setPhase('test') }
 

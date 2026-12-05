@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
-const { U0_2 } = await import('../src/data/part1/u0-2.ts')
+const { U0_2 } = await import('../src/data/sat/part1/u0-2.ts')
 const { allLessons } = await import('../src/data/topics.ts')
 const { mathify } = await import('../src/mathify.ts')
 const { lineConfig, machineConfig, ruleText, sameRule } = await import('../src/components/scene/lineLogic.ts')

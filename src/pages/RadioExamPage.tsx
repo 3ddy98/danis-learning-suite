@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Lang, PageProps } from '../types'
 import {
-  findRadioPool,
+  loadRadioPool,
   radioFigureSrc,
   radioSubKey,
   subelementLabel,
   type RadioChoiceKey,
-  type RadioPool,
-  type RadioQuestion,
-} from '../data/radio/index'
+} from '../data/radio/meta'
+import type { RadioPool, RadioQuestion } from '../data/radio/index'
 import {
   prepareRadioItems,
   radioPassPct,
@@ -169,19 +168,32 @@ function RadioStudyView({ pool, initialScope, lang, setTutorCtx }: {
   </div>
 }
 
-export default function RadioExamPage({
-  poolId,
+export default function RadioExamPage(props: PageProps & { poolId: string; mode: Mode; scope?: string; all?: boolean }) {
+  const { poolId, lang } = props
+  const [state, setState] = useState<{ id: string; pool?: RadioPool; ready: boolean }>({ id: '', ready: false })
+  useEffect(() => {
+    let active = true
+    loadRadioPool(poolId).then(p => { if (active) setState({ id: poolId, pool: p, ready: true }) })
+    return () => { active = false }
+  }, [poolId])
+  if (!state.ready || state.id !== poolId) return <p className="muted">{tr(lang, 'Loading question pool…', 'Cargando banco de preguntas…')}</p>
+  if (!state.pool) return <section className="card emptycard">
+    <h1>{tr(lang, 'License pool not found', 'Banco de examen no encontrado')}</h1>
+    <a className="btn primary" href="#/catalog">{t(lang, 'exploreCatalog')}</a>
+  </section>
+  return <RadioExamRunner {...props} pool={state.pool} />
+}
+
+function RadioExamRunner({
+  pool,
   mode,
   scope,
   all,
   lang,
   refresh,
   setTutorCtx,
-}: PageProps & { poolId: string; mode: Mode; scope?: string; all?: boolean }) {
-  const pool = findRadioPool(poolId)
-
+}: PageProps & { pool: RadioPool; mode: Mode; scope?: string; all?: boolean }) {
   const buildQuestions = (): RadioQuestion[] => {
-    if (!pool) return []
     if (mode === 'exam') return sampleOfficialExam(pool)
     if (mode === 'group' && scope) return sampleGroupDrill(pool, scope)
     if (mode === 'drill' && scope) return sampleSubelementDrill(pool, scope, all ? 0 : 12)

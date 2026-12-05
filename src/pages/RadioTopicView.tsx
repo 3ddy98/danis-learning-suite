@@ -1,13 +1,11 @@
 import { useState } from 'react'
-import type { Topic } from '../data/topics'
+import type { CatalogTopic } from '../data/catalog'
 import {
-  groupQuestions,
   radioSubKey,
   subelementLabel,
-  type RadioPool,
-} from '../data/radio/index'
-import { findRadioGuide } from '../data/radio/guides/index'
-import { radioTopicSummary } from '../radioLogic'
+  type RadioPoolMeta,
+} from '../data/radio/meta'
+import { radioMetaSummary } from '../modules/radioAdapter'
 import type { PageProps } from '../types'
 import { t } from '../i18n'
 import { nav } from '../nav'
@@ -16,8 +14,8 @@ import { LevelLabel, LevelMark } from '../components/dashboard/Mastery'
 import type { MasteryLevel } from '../learning'
 
 interface Props extends PageProps {
-  topic: Topic
-  pool: RadioPool
+  topic: CatalogTopic
+  pool: RadioPoolMeta
   busy: boolean
   err: string
   toggleSub: () => void
@@ -38,7 +36,7 @@ export default function RadioTopicView({
   const es = lang === 'es'
   const tr = (en: string, sp: string) => (es ? sp : en)
   const isSub = subscriptions.includes(topic.id)
-  const summary = radioTopicSummary(pool, progress, attempts)
+  const summary = radioMetaSummary(pool, progress, attempts)
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
 
   const subKeySet = new Set(pool.subelements.map(s => radioSubKey(s.id)))
@@ -228,7 +226,7 @@ export default function RadioTopicView({
           <div id={`sub-${sub.id}`} className="unitbody" hidden={!open}>
             <div className="radio-sub-actions">
               <button type="button" className="btn primary small" onClick={() => nav(`radio/${pool.id}/learn/${sub.id}`)}>
-                <Icon name="book" size={15} /> {tr(`Read Study Guide${findRadioGuide(sub.id) ? ` (~${findRadioGuide(sub.id)!.minutes} min)` : ''}`, `Leer guía de estudio${findRadioGuide(sub.id) ? ` (~${findRadioGuide(sub.id)!.minutes} min)` : ''}`)}
+                <Icon name="book" size={15} /> {tr(`Read Study Guide${sub.guideMinutes ? ` (~${sub.guideMinutes} min)` : ''}`, `Leer guía de estudio${sub.guideMinutes ? ` (~${sub.guideMinutes} min)` : ''}`)}
               </button>
               <button type="button" className="btn small" onClick={() => nav(`radio/${pool.id}/drill/${sub.id}`)}>
                 <Icon name="target" size={15} /> {tr(`Drill ${Math.min(12, sub.pool_questions)} Qs`, `Practicar ${Math.min(12, sub.pool_questions)} preg.`)}
@@ -243,14 +241,13 @@ export default function RadioTopicView({
 
             <ol className="lessonlist">
               {sub.topics.map(g => {
-                const gqs = groupQuestions(pool, g.group)
-                const figs = [...new Set(gqs.map(q => q.figure).filter((f): f is string => !!f))]
+                const figs = g.figures ?? []
                 return <li key={g.group} className="radio-grouprow">
                   <span className="radio-gbadge">{g.group}</span>
                   <div className="radio-gmain">
                     <span className="radio-gtitle">{g.title}</span>
                     <span className="radio-gmeta">
-                      <span>{gqs.length} {tr('questions (1 on exam)', 'preguntas (1 en examen)')}</span>
+                      <span>{g.count ?? 0} {tr('questions (1 on exam)', 'preguntas (1 en examen)')}</span>
                       {figs.length > 0 && <span>· <Icon name="image" size={12} /> {figs.map(f => `Fig. ${f}`).join(', ')}</span>}
                     </span>
                   </div>

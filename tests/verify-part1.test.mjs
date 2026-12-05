@@ -8,8 +8,8 @@ import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
 const { allLessons } = await import('../src/data/topics.ts')
-const { PRACTICE } = await import('../src/data/practice.ts')
-const { PRACTICE_PART1 } = await import('../src/data/part1/practice.ts')
+const { PRACTICE } = await import('../src/data/sat/practice.ts')
+const { PRACTICE_PART1 } = await import('../src/data/sat/part1/practice.ts')
 const { parseNumber } = await import('../src/assessmentLogic.ts')
 
 const LESSONS = allLessons().map(x => x.lesson).filter(l => /^[0-6]\./.test(l.id))

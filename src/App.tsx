@@ -1,26 +1,27 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Attempt, Health, Lang, Learner, PageProps, Progress, ReviewFlag, TutorContext, User } from './types'
 import { t } from './i18n'
 import { api, getToken, setToken } from './api'
 import { nav, useHashRoute } from './nav'
-import TutorPanel from './components/Tutor'
 import SelectionAsk from './components/SelectionAsk'
 import LangSwitch from './components/LangSwitch'
 import { ThemeToggle } from './components/ThemeSwitch'
 import Icon from './components/Icon'
 import Mascot from './components/Mascot'
 import { applyTheme, readThemePref, resolveTheme, systemPrefersDark, type ThemePref } from './theme'
-import Landing from './pages/Landing'
-import Dashboard from './pages/Dashboard'
-import CatalogPage from './pages/CatalogPage'
-import TopicPage from './pages/TopicPage'
-import LessonPage from './pages/LessonPage'
-import TestPage from './pages/TestPage'
-import RadioExamPage from './pages/RadioExamPage'
-import RadioLearnView from './pages/RadioLearnView'
-import ProgressPage from './pages/ProgressPage'
-import ReviewPage from './pages/ReviewPage'
-import SettingsPage from './pages/SettingsPage'
+
+const TutorPanel = lazy(() => import('./components/Tutor'))
+const Landing = lazy(() => import('./pages/Landing'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const CatalogPage = lazy(() => import('./pages/CatalogPage'))
+const TopicPage = lazy(() => import('./pages/TopicPage'))
+const LessonPage = lazy(() => import('./pages/LessonPage'))
+const TestPage = lazy(() => import('./pages/TestPage'))
+const RadioExamPage = lazy(() => import('./pages/RadioExamPage'))
+const RadioLearnView = lazy(() => import('./pages/RadioLearnView'))
+const ProgressPage = lazy(() => import('./pages/ProgressPage'))
+const ReviewPage = lazy(() => import('./pages/ReviewPage'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 
 const NAV: [path: string, key: string][] = [['', 'dashboard'], ['catalog', 'catalog'], ['progress', 'progress'], ['settings', 'settings']]
 
@@ -85,7 +86,13 @@ export default function App() {
 
   if (!authReady) return <main className="center muted"><p>{es ? 'Cargando…' : 'Loading…'}</p></main>
 
-  if (!user) return <Landing lang={lang} setLang={setLang} resolvedTheme={resolvedTheme} setTheme={setTheme} onAuth={(tok, u) => { setToken(tok); setUser(u); refresh() }} />
+  const fallback = <p className="muted">{es ? 'Cargando…' : 'Loading…'}</p>
+
+  if (!user) return (
+    <Suspense fallback={<main className="center muted">{fallback}</main>}>
+      <Landing lang={lang} setLang={setLang} resolvedTheme={resolvedTheme} setTheme={setTheme} onAuth={(tok, u) => { setToken(tok); setUser(u); refresh() }} />
+    </Suspense>
+  )
 
   // Every page receives the same props and destructures what it needs, so pages never require App changes.
   const props: PageProps = { lang, setLang, theme, resolvedTheme, setTheme, user, progress, review, attempts, learners, subscriptions, subscribeTopic, unsubscribeTopic, health, loaded, refresh, setTutorCtx }
@@ -151,9 +158,11 @@ export default function App() {
           </button>
         </div>
       </header>
-      <main className="shell main">{page}</main>
+      <main className="shell main"><Suspense fallback={fallback}>{page}</Suspense></main>
       <SelectionAsk lang={lang} />
-      <TutorPanel lang={lang} context={tutorCtx} open={tutorOpen} setOpen={setTutorOpen} />
+      <Suspense fallback={null}>
+        <TutorPanel lang={lang} context={tutorCtx} open={tutorOpen} setOpen={setTutorOpen} />
+      </Suspense>
     </div>
   )
 }

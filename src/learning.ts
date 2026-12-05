@@ -37,10 +37,32 @@ const passDays = (results: LessonResult[], lessonId: string) =>
   [...new Set(results.filter(r => r.lessonId === lessonId && r.pct >= PASS).map(r => r.day))].sort()
 
 /** 'passed' = best quiz ≥ 80; 'mastered' = passed and ≥ 80 again on another day; 'started' = any progress or result; else 'new'. */
-export function masteryLevel(lessonId: string, progress: Progress, attempts: Attempt[]): MasteryLevel {
-  const results = lessonResults(attempts)
+export function masteryLevel(lessonId: string, progress: Progress, attempts: Attempt[], precomputed?: LessonResult[]): MasteryLevel {
+  const results = precomputed ?? lessonResults(attempts)
   if ((progress[lessonId]?.quiz_best ?? 0) >= PASS) return passDays(results, lessonId).length > 1 ? 'mastered' : 'passed'
   return progress[lessonId] || results.some(r => r.lessonId === lessonId) ? 'started' : 'new'
+}
+
+/** Single-pass mastery map for many lessons (parses attempts once in O(A + L) instead of O(L × A)). */
+export function masteryMap(lessonIds: string[], progress: Progress, attempts: Attempt[], precomputed?: LessonResult[]): Record<string, MasteryLevel> {
+  const results = precomputed ?? lessonResults(attempts)
+  const byLesson = new Map<string, LessonResult[]>()
+  for (const r of results) {
+    const arr = byLesson.get(r.lessonId)
+    if (arr) arr.push(r)
+    else byLesson.set(r.lessonId, [r])
+  }
+  const out: Record<string, MasteryLevel> = {}
+  for (const id of lessonIds) {
+    const list = byLesson.get(id) ?? []
+    if ((progress[id]?.quiz_best ?? 0) >= PASS) {
+      const days = new Set(list.filter(r => r.pct >= PASS).map(r => r.day))
+      out[id] = days.size > 1 ? 'mastered' : 'passed'
+    } else {
+      out[id] = progress[id] || list.length > 0 ? 'started' : 'new'
+    }
+  }
+  return out
 }
 
 /** Consecutive days with at least one attempt, counting back from today (or from yesterday if today has none yet). */
@@ -65,9 +87,10 @@ export function weekActivity(attempts: Attempt[], today: Date): boolean[] {
 
 /** Every passed lesson with the local day its review falls due: once the days since its last result ≥ 80 exceed 1, 3, 7 or 14,
  *  by how many separate days it was passed on. Soonest (most overdue) first. */
-export function reviewSchedule(progress: Progress, attempts: Attempt[]): { lessonId: string; due: string }[] {
+export function reviewSchedule(progress: Progress, attempts: Attempt[], include?: (lessonId: string) => boolean): { lessonId: string; due: string }[] {
   const results = lessonResults(attempts)
   return Object.keys(progress)
+    .filter(id => !include || include(id))
     .flatMap(id => {
       const days = passDays(results, id)
       if ((progress[id].quiz_best ?? 0) < PASS || !days.length) return []
@@ -79,9 +102,9 @@ export function reviewSchedule(progress: Progress, attempts: Attempt[]): { lesso
 }
 
 /** Ids of passed lessons whose review day has come, in course order. */
-export function dueReviews(progress: Progress, attempts: Attempt[], today: Date): string[] {
+export function dueReviews(progress: Progress, attempts: Attempt[], today: Date, include?: (lessonId: string) => boolean): string[] {
   const now = dayKey(today)
-  return reviewSchedule(progress, attempts).filter(r => r.due <= now).map(r => r.lessonId).sort(byId)
+  return reviewSchedule(progress, attempts, include).filter(r => r.due <= now).map(r => r.lessonId).sort(byId)
 }
 
 /** The first lesson id in course order whose best quiz is below 80; undefined when every lesson is passed. */

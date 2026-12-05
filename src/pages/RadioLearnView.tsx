@@ -1,13 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { Lang, PageProps } from '../types'
 import {
-  findRadioPool,
-  groupQuestions,
+  findRadioMeta,
+  loadRadioGuide,
   radioFigureSrc,
   radioSubKey,
   subelementLabel,
-} from '../data/radio/index'
-import { findRadioGuide } from '../data/radio/guides/index'
+} from '../data/radio/meta'
+import type { RadioStudyGuide } from '../data/radio/guides/types'
 import { api } from '../api'
 import { askTutor, nav } from '../nav'
 import Icon from '../components/Icon'
@@ -21,19 +21,32 @@ export default function RadioLearnView({
   focusGroup,
   lang,
   progress,
+  loaded,
   refresh,
   setTutorCtx,
 }: PageProps & { poolId: string; subId: string; focusGroup?: string }) {
   const es = lang === 'es'
-  const pool = findRadioPool(poolId)
+  const pool = findRadioMeta(poolId)
   const subIdx = pool ? pool.subelements.findIndex(s => s.id === subId) : -1
   const sub = pool && subIdx >= 0 ? pool.subelements[subIdx] : undefined
-  const guide = sub ? findRadioGuide(sub.id) : undefined
+  const [guideState, setGuideState] = useState<{ id: string; guide?: RadioStudyGuide; ready: boolean }>({ id: '', ready: false })
   const prevSub = pool && subIdx > 0 ? pool.subelements[subIdx - 1] : undefined
   const nextSub = pool && subIdx >= 0 && subIdx + 1 < pool.subelements.length ? pool.subelements[subIdx + 1] : undefined
 
   useEffect(() => {
-    if (!pool || !sub) return
+    if (!sub) return
+    let active = true
+    loadRadioGuide(sub.id).then(g => {
+      if (active) setGuideState({ id: sub.id, guide: g, ready: true })
+    })
+    return () => { active = false }
+  }, [sub?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const guideLoading = !!sub && (!guideState.ready || guideState.id !== sub.id)
+  const guide = guideLoading ? undefined : guideState.guide
+
+  useEffect(() => {
+    if (!loaded || !pool || !sub) return
     const subKey = radioSubKey(sub.id)
     if (!progress[subKey]) {
       api.saveProgress({
@@ -46,7 +59,7 @@ export default function RadioLearnView({
         interactiveDone: false,
       }).then(() => refresh()).catch(() => { /* offline */ })
     }
-  }, [pool?.id, sub?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [loaded, pool?.id, sub?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!pool || !sub || !guide) return
@@ -59,6 +72,7 @@ export default function RadioLearnView({
       guide.callout[lang],
     ].join('\n').slice(0, 4000)
     setTutorCtx({
+      subject: 'Amateur Radio Licensing',
       topicId: pool.topicId,
       unitId: sub.id,
       lessonId: radioSubKey(sub.id),
@@ -70,13 +84,14 @@ export default function RadioLearnView({
   }, [pool, sub, guide, lang, setTutorCtx])
 
   useEffect(() => {
-    if (!focusGroup) return
+    if (!focusGroup || !guide) return
     const id = requestAnimationFrame(() => {
       document.getElementById(`sec-${focusGroup}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     })
     return () => cancelAnimationFrame(id)
-  }, [focusGroup, sub?.id])
+  }, [focusGroup, sub?.id, guide])
 
+  if (guideLoading) return <p className="muted">{tr(lang, 'Loading study guide…', 'Cargando guía de estudio…')}</p>
   if (!pool || !sub) {
     return <section className="card emptycard">
       <h1>{tr(lang, 'Study guide not found', 'Guía de estudio no encontrada')}</h1>
@@ -152,7 +167,7 @@ export default function RadioLearnView({
             const primaryGroup = sec.groups[0]
             const primaryAnchor = !seenAnchors.has(primaryGroup) ? (seenAnchors.add(primaryGroup), `sec-${primaryGroup}`) : undefined
             const extraAnchors = sec.groups.slice(1).filter(g => !seenAnchors.has(g) && (seenAnchors.add(g), true))
-            const qCount = sec.groups.reduce((sum, g) => sum + groupQuestions(pool, g).length, 0)
+            const qCount = sec.groups.reduce((sum, g) => sum + (sub.topics.find(tp => tp.group === g)?.count ?? 0), 0)
             const active = !!focusGroup && sec.groups.includes(focusGroup)
             return <section
               key={`${sec.groups.join('-')}-${sIdx}`}

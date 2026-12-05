@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
-const { UNITS_ADV_MATH_2, UNITS_PSDA, UNITS_GEO_TRIG, PRACTICE_SAT_MATH, HISTORY_SAT_MATH } = await import('../src/data/sat-math/index.ts')
+const { UNITS_ADV_MATH_2, UNITS_PSDA, UNITS_GEO_TRIG, PRACTICE_SAT_MATH, HISTORY_SAT_MATH } = await import('../src/data/sat/sat-math/index.ts')
 const { allLessons } = await import('../src/data/topics.ts')
 const { canType, parseNumber } = await import('../src/assessmentLogic.ts')
 const { partRanges } = await import('../src/components/ops/logic.ts')

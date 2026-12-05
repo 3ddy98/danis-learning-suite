@@ -5,7 +5,7 @@ import { askTutor } from '../nav'
 import MathText from './MathText'
 import Icon from './Icon'
 import { answerText, countCorrect, disp, isCorrect, needed, parseNumber, perLesson, prepare, sampleTest, scorePct, shuffle, type Answer, type Item } from '../assessmentLogic'
-import { PRACTICE } from '../data/practice'
+import { PRACTICE } from '../data/sat/practice'
 
 export const QUIZ_PASS = 80
 export const TEST_PASS = 70

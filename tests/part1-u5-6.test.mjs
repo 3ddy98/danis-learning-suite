@@ -6,8 +6,8 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
-const { U5_6 } = await import('../src/data/part1/u5-6.ts')
-const { UNITS_4_6 } = await import('../src/data/curriculum3.ts')
+const { U5_6 } = await import('../src/data/sat/part1/u5-6.ts')
+const { UNITS_4_6 } = await import('../src/data/sat/curriculum3.ts')
 const { strikes } = await import('../src/components/ops/logic.ts')
 const { graphCfg, crossAt } = await import('../src/components/scene/planeLogic.ts')
 const { fnAt, fnText } = await import('../src/components/scene/logic.ts')

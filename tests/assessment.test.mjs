@@ -6,7 +6,7 @@ import { registerHooks } from 'node:module'
 // The curriculum imports '../types' without an extension (Vite style); let Node find the .ts file.
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
 const { shuffle, parseNumber, canType, isCorrect, prepare, sampleTest, perLesson, scorePct, needed } = await import('../src/assessmentLogic.ts')
-const { PRACTICE } = await import('../src/data/practice.ts')
+const { PRACTICE } = await import('../src/data/sat/practice.ts')
 const { findUnit, allLessons } = await import('../src/data/topics.ts')
 
 // Seeded PRNG so failures reproduce.

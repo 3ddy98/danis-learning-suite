@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react'
-import { CATEGORIES, SAT_TRACKS, TOPICS, topicLessons, type CatalogCategory, type SatTrack, type Topic } from '../data/topics'
-import { findRadioPool, subelementLabel } from '../data/radio/index'
-import { radioTopicSummary } from '../radioLogic'
+import {
+  CATEGORIES,
+  CATALOG_TOPICS,
+  catalogTopicLessons,
+  type CatalogCategory,
+  type CatalogTopic,
+  type TopicTrack,
+} from '../data/catalog'
+import { formatCategoryNames, summarizeCategory, summarizeTopic } from '../modules/registry'
 import type { PageProps } from '../types'
 import { t } from '../i18n'
 import Icon from '../components/Icon'
 
-type Filter = 'all' | CatalogCategory | SatTrack | 'available' | 'subscribed'
+type Filter = 'all' | CatalogCategory | TopicTrack | 'available' | 'subscribed'
 
-export default function CatalogPage({ lang, progress, attempts, subscriptions, subscribeTopic, unsubscribeTopic, loaded, setTutorCtx }: PageProps) {
+export default function CatalogPage({ lang, progress, attempts, review, subscriptions, subscribeTopic, unsubscribeTopic, loaded, setTutorCtx }: PageProps) {
   const es = lang === 'es'
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
@@ -16,49 +22,47 @@ export default function CatalogPage({ lang, progress, attempts, subscriptions, s
   const [err, setErr] = useState('')
 
   const subSet = new Set(subscriptions)
-  const counts: Record<Filter, number> = {
-    all: TOPICS.length,
-    sat: TOPICS.filter(tp => tp.category === 'sat').length,
-    radio: TOPICS.filter(tp => tp.category === 'radio').length,
-    math: TOPICS.filter(tp => tp.sat.track === 'math').length,
-    rw: TOPICS.filter(tp => tp.sat.track === 'rw').length,
-    strategy: TOPICS.filter(tp => tp.sat.track === 'strategy').length,
-    available: TOPICS.filter(tp => tp.status === 'available').length,
-    subscribed: TOPICS.filter(tp => tp.status === 'available' && subSet.has(tp.id)).length,
+  const catIds = new Set<string>(CATEGORIES.map(c => c.id))
+  const trackIds = new Set<string>(CATEGORIES.flatMap(c => c.tracks?.map(tr => tr.id) ?? []))
+
+  const countFor = (f: Filter) => {
+    if (f === 'all') return CATALOG_TOPICS.length
+    if (f === 'available') return CATALOG_TOPICS.filter(tp => tp.status === 'available').length
+    if (f === 'subscribed') return CATALOG_TOPICS.filter(tp => tp.status === 'available' && subSet.has(tp.id)).length
+    if (catIds.has(f)) return CATALOG_TOPICS.filter(tp => tp.category === f).length
+    return CATALOG_TOPICS.filter(tp => tp.meta.track === f).length
   }
 
+  const catNames = formatCategoryNames(lang)
   useEffect(() => {
     setTutorCtx({
+      subject: catNames,
       step: 'catalog',
-      visibleText: `Topic Catalog. Categories: Digital SAT Prep (${counts.sat} topics) and FCC Amateur Radio Licensing (${counts.radio} license classes: Technician, General, Amateur Extra). Available now: ${TOPICS.filter(tp => tp.status === 'available').map(tp => tp.title[lang]).join('; ')}. Subscribed: ${subscriptions.join(', ') || 'none'}.`,
+      visibleText: `Topic Catalog. Categories: ${CATEGORIES.map(c => `${c.title[lang]} (${CATALOG_TOPICS.filter(tp => tp.category === c.id).length} topics)`).join('; ')}. Available now: ${CATALOG_TOPICS.filter(tp => tp.status === 'available').map(tp => tp.title[lang]).join('; ')}. Subscribed: ${subscriptions.join(', ') || 'none'}.`,
     })
-  }, [lang, subscriptions, counts.sat, counts.radio, setTutorCtx])
+  }, [lang, subscriptions, catNames, setTutorCtx])
 
   const q = query.trim().toLowerCase()
-  const matches = (tp: Topic) => {
-    if (filter === 'sat' || filter === 'radio') {
+  const matches = (tp: CatalogTopic) => {
+    if (catIds.has(filter)) {
       if (tp.category !== filter) return false
-    } else if (filter === 'math' || filter === 'rw' || filter === 'strategy') {
-      if (tp.sat.track !== filter) return false
+    } else if (trackIds.has(filter)) {
+      if (tp.meta.track !== filter) return false
     } else if (filter === 'available' && tp.status !== 'available') return false
     else if (filter === 'subscribed' && !(tp.status === 'available' && subSet.has(tp.id))) return false
     if (!q) return true
-    const pool = tp.radioPool ? findRadioPool(tp.radioPool) : undefined
+    const stat = summarizeTopic(tp, lang, progress, attempts, review)
     const hay = [
       tp.title.en, tp.title.es,
       tp.description.en, tp.description.es,
-      tp.sat.domain.en, tp.sat.domain.es,
-      tp.sat.weight.en, tp.sat.weight.es,
-      ...tp.sat.skills.flatMap(s => [s.en, s.es]),
-      ...tp.units.flatMap(u => [u.title.en, u.title.es]),
-      ...(pool ? [
-        pool.license_class, `element ${pool.element}`, pool.pool, 'ham radio', 'fcc', 'ncvec',
-        ...pool.subelements.flatMap(s => [s.id, s.title, ...s.topics.flatMap(g => [g.group, g.title])]),
-      ] : []),
+      tp.meta.domain.en, tp.meta.domain.es,
+      tp.meta.weight.en, tp.meta.weight.es,
+      ...tp.meta.skills.flatMap(s => [s.en, s.es]),
+      stat.searchHaystack,
     ].join(' ').toLowerCase()
     return hay.includes(q)
   }
-  const visible = TOPICS.filter(matches)
+  const visible = CATALOG_TOPICS.filter(matches)
 
   const toggle = async (topicId: string, add: boolean) => {
     setBusyId(topicId)
@@ -77,33 +81,26 @@ export default function CatalogPage({ lang, progress, attempts, subscriptions, s
 
   const FILTERS: [Filter, string][] = [
     ['all', es ? 'Todo el catálogo' : 'All topics'],
-    ['sat', es ? 'SAT Digital' : 'SAT Prep'],
-    ['radio', es ? 'Licencias de Radio' : 'Radio Licensing'],
-    ['math', es ? 'SAT Matemáticas' : 'SAT Math'],
+    ...CATEGORIES.map((c): [Filter, string] => [c.id, c.title[lang]]),
     ['available', es ? 'Disponibles ahora' : 'Available now'],
     ['subscribed', t(lang, 'myTopics')],
   ]
 
-  const renderCard = (tp: Topic) => {
+  const activeCategoryWithTracks = CATEGORIES.find(
+    c => c.tracks?.length && (filter === c.id || c.tracks.some(tr => tr.id === filter)),
+  )
+
+  const renderCard = (tp: CatalogTopic) => {
     const available = tp.status === 'available'
     const isSub = available && subSet.has(tp.id)
-    const pool = tp.radioPool ? findRadioPool(tp.radioPool) : undefined
-    const radioStat = pool ? radioTopicSummary(pool, progress, attempts) : null
-    const lessons = topicLessons(tp)
-    const passed = lessons.filter(l => (progress[l.id]?.quiz_best ?? 0) >= 80).length
-    const started = lessons.filter(l => !!progress[l.id]).length
-    const totalMin = lessons.reduce((sum, l) => sum + l.minutes, 0)
-    const hours = Math.max(1, Math.round(totalMin / 60))
+    const stat = summarizeTopic(tp, lang, progress, attempts, review)
     const busy = busyId === tp.id
-    const stepLabel = pool
-      ? (es ? `Licencia ${tp.sat.step}` : `License ${tp.sat.step}`)
-      : (es ? `Paso ${tp.sat.step}` : `Step ${tp.sat.step}`)
 
-    return <article key={tp.id} className={`card catcard${isSub ? ' sub' : ''}${!available ? ' soon' : ''}${pool ? ' radiocard' : ''}`}>
+    return <article key={tp.id} className={`card catcard${isSub ? ' sub' : ''}${!available ? ' soon' : ''}${stat.accentClass ? ` ${stat.accentClass}card` : ''}`}>
       <div className="cattop">
         <div className="cattop-left">
-          <span className={`topicicon${pool ? ' radio' : ''}`} aria-hidden="true">{tp.icon}</span>
-          <span className="stepbadge">{stepLabel}</span>
+          <span className={`topicicon${stat.accentClass ? ` ${stat.accentClass}` : ''}`} aria-hidden="true">{tp.icon}</span>
+          <span className="stepbadge">{stat.stepBadge}</span>
         </div>
         {isSub
           ? <span className="pill subpill"><Icon name="check" size={13} /> {es ? 'En tu panel' : 'On dashboard'}</span>
@@ -113,49 +110,33 @@ export default function CatalogPage({ lang, progress, attempts, subscriptions, s
       </div>
 
       <p className="satmeta">
-        <span className="satdomain">{tp.sat.domain[lang]}</span>
-        <span className="satweight">{tp.sat.weight[lang]}</span>
+        <span className="satdomain">{tp.meta.domain[lang]}</span>
+        <span className="satweight">{tp.meta.weight[lang]}</span>
       </p>
 
       <h3 className="cattitle">{tp.title[lang]}</h3>
       <p className="catdesc">{tp.description[lang]}</p>
 
-      {pool && radioStat ? <>
+      {available ? <>
         <p className="catmeta">
-          <span><Icon name="clipboard" size={14} /> {pool.pool_size} {es ? 'preguntas oficiales' : 'official Qs'} · {pool.subelements.length} {es ? 'subelementos' : 'subelements'}</span>
-          <span><Icon name="target" size={14} /> {pool.passing_score}/{pool.exam_questions} ({radioStat.passPct}%) {es ? 'para aprobar' : 'to pass'}</span>
+          {stat.metaItems.map((m, i) => <span key={i}><Icon name={m.icon} size={14} /> {m.text}</span>)}
         </p>
-        <ul className="catunits" aria-label={es ? 'Subelementos del examen' : 'Exam subelements'}>
-          {pool.subelements.map(s => <li key={s.id}>{s.id} · {subelementLabel(s)[lang]}</li>)}
+        <ul className="catunits" aria-label={stat.highlightsAriaLabel}>
+          {stat.highlights.map((h, i) => <li key={i}>{h}</li>)}
         </ul>
-        {(radioStat.startedSubs > 0 || radioStat.bestExam) && <div className="catprog">
-          <span className="pbar" aria-hidden="true"><span style={{ width: `${radioStat.pct}%` }} /></span>
-          <span className="small muted">
-            {radioStat.passedSubs} {es ? 'de' : 'of'} {radioStat.totalSubs} {es ? 'subelementos aprobados' : 'subelements passed'}
-            {radioStat.bestExam && ` · ${es ? 'Mejor examen' : 'Best exam'}: ${radioStat.bestExam.score}%`}
-          </span>
-        </div>}
-      </> : available ? <>
-        <p className="catmeta">
-          <span><Icon name="book" size={14} /> {tp.units.length} {t(lang, 'units')} · {lessons.length} {t(lang, 'lessons')}</span>
-          <span><Icon name="clock" size={14} /> ~{hours} {es ? 'h' : 'hrs'}</span>
-        </p>
-        <ul className="catunits" aria-label={es ? 'Unidades incluidas' : 'Included units'}>
-          {tp.units.map(u => <li key={u.id}>{u.title[lang]}</li>)}
-        </ul>
-        {(passed > 0 || started > 0) && <div className="catprog">
-          <span className="pbar" aria-hidden="true"><span style={{ width: `${(passed / Math.max(1, lessons.length)) * 100}%` }} /></span>
-          <span className="small muted">{passed} {es ? 'de' : 'of'} {lessons.length} {es ? 'aprobadas' : 'passed'}</span>
+        {(stat.passed > 0 || stat.started) && <div className="catprog">
+          <span className="pbar" aria-hidden="true"><span style={{ width: `${stat.pct}%` }} /></span>
+          <span className="small muted">{stat.progressLine}</span>
         </div>}
       </> : (
-        <ul className="catunits" aria-label={es ? 'Habilidades oficiales del SAT' : 'Official SAT skills'}>
-          {tp.sat.skills.map((s, i) => <li key={i}>{s[lang]}</li>)}
+        <ul className="catunits" aria-label={es ? 'Habilidades cubiertas' : 'Covered skills'}>
+          {tp.meta.skills.map((s, i) => <li key={i}>{s[lang]}</li>)}
         </ul>
       )}
 
       <div className="catfoot">
         {available ? (isSub ? <>
-          <a className="btn primary" href={`#/topic/${tp.id}`}>{pool ? (es ? 'Abrir preparación' : 'Open exam prep') : (es ? 'Abrir tema' : 'Open topic')} <Icon name="arrow-right" size={16} /></a>
+          <a className="btn primary" href={`#/topic/${tp.id}`}>{stat.openLabel} <Icon name="arrow-right" size={16} /></a>
           <button type="button" className="btn ghost small" disabled={busy} onClick={() => toggle(tp.id, false)}>
             {busy ? '…' : t(lang, 'unsubscribe')}
           </button>
@@ -163,9 +144,9 @@ export default function CatalogPage({ lang, progress, attempts, subscriptions, s
           <button type="button" className="btn primary" disabled={busy} onClick={() => toggle(tp.id, true)}>
             <Icon name="plus" size={16} /> {busy ? '…' : t(lang, 'subscribe')}
           </button>
-          <a className="btn ghost small" href={`#/topic/${tp.id}`}>{pool ? (es ? 'Explorar banco' : 'Preview pool') : (es ? 'Ver lecciones' : 'Preview lessons')}</a>
+          <a className="btn ghost small" href={`#/topic/${tp.id}`}>{stat.previewLabel}</a>
         </>) : <>
-          <a className="btn small" href={`#/topic/${tp.id}`}>{es ? 'Ver temario del SAT' : 'View SAT syllabus'} <Icon name="arrow-right" size={14} /></a>
+          <a className="btn small" href={`#/topic/${tp.id}`}>{es ? 'Ver temario' : 'View syllabus'} <Icon name="arrow-right" size={14} /></a>
           <span className="small muted">{es ? 'En desarrollo' : 'In development'}</span>
         </>}
       </div>
@@ -173,40 +154,23 @@ export default function CatalogPage({ lang, progress, attempts, subscriptions, s
   }
 
   const showGrouped = filter === 'all' && !q
-  const showSatTracks = filter === 'sat' || filter === 'math' || filter === 'rw' || filter === 'strategy'
 
   return <div className="catalogpage">
     <header className="cathead">
-      <p className="kicker">{es ? 'Catálogo de aprendizaje · SAT y Radioafición FCC' : 'Learning Catalog · Digital SAT & FCC Radio Licensing'}</p>
+      <p className="kicker">{es ? `Catálogo de aprendizaje · ${catNames}` : `Learning Catalog · ${catNames}`}</p>
       <h1>{es ? 'Explora categorías y temas' : 'Explore Categories & Topics'}</h1>
       <p className="dashlede">{es
-        ? 'Elige una categoría para empezar: prepara un SAT de 1600 puntos o aprueba tus licencias FCC de radioaficionado (Technician, General y Amateur Extra) con los bancos oficiales NCVEC.'
-        : 'Pick a category to study: build toward a 1600 Digital SAT score or pass your FCC Amateur Radio exams (Technician, General, and Amateur Extra) with official NCVEC question pools.'}</p>
+        ? `Elige una categoría para empezar (${catNames}) y suscríbete a los módulos que quieras seguir en tu panel.`
+        : `Pick a category to study (${catNames}) and subscribe to the modules you want on your dashboard.`}</p>
     </header>
 
     <section className="card satbanner" aria-label={es ? 'Categorías de estudio' : 'Study categories'}>
       <div className="catcards">
         {CATEGORIES.map(cat => {
-          const catTopics = TOPICS.filter(tp => tp.category === cat.id)
-          const avail = catTopics.filter(tp => tp.status === 'available')
-          const active = filter === cat.id || (cat.id === 'sat' && (filter === 'math' || filter === 'rw' || filter === 'strategy'))
-          let statText = ''
-          if (cat.id === 'radio') {
-            const totalQ = avail.reduce((s, tp) => s + (findRadioPool(tp.radioPool ?? '')?.pool_size ?? 0), 0)
-            const passedExams = avail.filter(tp => {
-              const p = findRadioPool(tp.radioPool ?? '')
-              return p ? radioTopicSummary(p, progress, attempts).passedExams > 0 : false
-            }).length
-            statText = es
-              ? `${avail.length} licencias listas · ${totalQ} preguntas oficiales${passedExams ? ` · ${passedExams}/${avail.length} exámenes aprobados` : ''}`
-              : `${avail.length} licenses ready · ${totalQ} official questions${passedExams ? ` · ${passedExams}/${avail.length} exams passed` : ''}`
-          } else {
-            const lessons = avail.flatMap(topicLessons)
-            const passed = lessons.filter(l => (progress[l.id]?.quiz_best ?? 0) >= 80).length
-            statText = es
-              ? `${avail.length} de ${catTopics.length} temas listos · ${passed}/${lessons.length} lecciones aprobadas`
-              : `${avail.length} of ${catTopics.length} topics ready · ${passed}/${lessons.length} lessons passed`
-          }
+          const catTopics = CATALOG_TOPICS.filter(tp => tp.category === cat.id)
+          const active = filter === cat.id || (cat.tracks?.some(tr => tr.id === filter) ?? false)
+          const statText = summarizeCategory(catTopics, lang, progress, attempts)
+          const isAccent = catTopics[0]?.module === 'radio-pool'
           return <button
             key={cat.id}
             type="button"
@@ -215,7 +179,7 @@ export default function CatalogPage({ lang, progress, attempts, subscriptions, s
             onClick={() => setFilter(filter === cat.id ? 'all' : cat.id)}
           >
             <span className="sattrack-top">
-              <span className="sattrack-title"><span className={`topicicon sm${cat.id === 'radio' ? ' radio' : ''}`} aria-hidden="true">{cat.icon}</span> {cat.title[lang]}</span>
+              <span className="sattrack-title"><span className={`topicicon sm${isAccent ? ' radio' : ''}`} aria-hidden="true">{cat.icon}</span> {cat.title[lang]}</span>
               <span className="pill">{cat.badge[lang]}</span>
             </span>
             <span className="sattrack-sub">{cat.subtitle[lang]}</span>
@@ -225,11 +189,11 @@ export default function CatalogPage({ lang, progress, attempts, subscriptions, s
         })}
       </div>
 
-      {showSatTracks && <div className="sattracks sattracks-sub" role="group" aria-label={es ? 'Secciones del SAT' : 'SAT sections'}>
-        {SAT_TRACKS.map(track => {
-          const trackTopics = TOPICS.filter(tp => tp.sat.track === track.id)
+      {activeCategoryWithTracks?.tracks && <div className="sattracks sattracks-sub" role="group" aria-label={activeCategoryWithTracks.title[lang]}>
+        {activeCategoryWithTracks.tracks.map(track => {
+          const trackTopics = CATALOG_TOPICS.filter(tp => tp.category === activeCategoryWithTracks.id && tp.meta.track === track.id)
           const avail = trackTopics.filter(tp => tp.status === 'available')
-          const lessons = avail.flatMap(topicLessons)
+          const lessons = avail.flatMap(catalogTopicLessons)
           const passed = lessons.filter(l => (progress[l.id]?.quiz_best ?? 0) >= 80).length
           const active = filter === track.id
           return <button
@@ -237,7 +201,7 @@ export default function CatalogPage({ lang, progress, attempts, subscriptions, s
             type="button"
             className={`sattrack${active ? ' on' : ''}`}
             aria-pressed={active}
-            onClick={() => setFilter(active ? 'sat' : track.id)}
+            onClick={() => setFilter(active ? activeCategoryWithTracks.id : track.id)}
           >
             <span className="sattrack-top">
               <span className="sattrack-title">{track.title[lang]}</span>
@@ -264,19 +228,19 @@ export default function CatalogPage({ lang, progress, attempts, subscriptions, s
             aria-pressed={filter === key}
             onClick={() => setFilter(key)}
           >
-            {label} <span className="fcount">{counts[key]}</span>
+            {label} <span className="fcount">{countFor(key)}</span>
           </button>
         ))}
       </div>
       <label className="catsearch">
-        <span className="sr-only">{es ? 'Buscar temas, habilidades o subelementos de radio' : 'Search topics, SAT skills, or radio subelements'}</span>
+        <span className="sr-only">{es ? 'Buscar temas o habilidades' : 'Search topics or skills'}</span>
         <Icon name="search" size={16} />
         <input
           type="search"
           className="input"
           value={query}
           onChange={e => setQuery(e.target.value)}
-          placeholder={es ? 'Buscar temas, habilidades o FCC…' : 'Search topics, skills, or FCC…'}
+          placeholder={es ? 'Buscar temas, habilidades…' : 'Search topics, skills…'}
         />
       </label>
     </div>
@@ -291,31 +255,34 @@ export default function CatalogPage({ lang, progress, attempts, subscriptions, s
       <button type="button" className="btn" onClick={() => { setFilter('all'); setQuery('') }}>{es ? 'Mostrar todo el catálogo' : 'Show full catalog'}</button>
     </section> : showGrouped ? (
       <div className="catphases">
-        <section className="catphase" aria-labelledby="cat-radio">
-          <div className="catphase-head">
-            <div>
-              <p className="kicker">{es ? 'Categoría · Licencias FCC de Radioaficionado' : 'Category · FCC Amateur Radio Licensing'}</p>
-              <h2 id="cat-radio">{es ? 'Exámenes de Licencia de Radio (NCVEC)' : 'Amateur Radio License Exams (NCVEC)'}</h2>
-              <p className="small muted">{es
-                ? 'Progresión oficial FCC: Technician (Elemento 2) → General (Elemento 3) → Amateur Extra (Elemento 4) con diagramas oficiales.'
-                : 'Official FCC license progression: Technician (Element 2) → General (Element 3) → Amateur Extra (Element 4) with official schematics.'}</p>
-            </div>
-          </div>
-          <div className="catgrid">{visible.filter(tp => tp.category === 'radio').map(renderCard)}</div>
-        </section>
-
-        {SAT_TRACKS.map((track, idx) => {
-          const group = visible.filter(tp => tp.sat.track === track.id)
-          if (!group.length) return null
-          return <section key={track.id} className="catphase" aria-labelledby={`phase-${track.id}`}>
+        {CATEGORIES.map(cat => {
+          const catTopics = visible.filter(tp => tp.category === cat.id)
+          if (!catTopics.length) return null
+          if (cat.tracks?.length) {
+            return cat.tracks.map((track, idx) => {
+              const group = catTopics.filter(tp => tp.meta.track === track.id)
+              if (!group.length) return null
+              return <section key={`${cat.id}-${track.id}`} className="catphase" aria-labelledby={`phase-${track.id}`}>
+                <div className="catphase-head">
+                  <div>
+                    <p className="kicker">{cat.title[lang]} · {es ? `Fase ${idx + 1}` : `Phase ${idx + 1}`} · {track.points[lang]}</p>
+                    <h2 id={`phase-${track.id}`}>{track.title[lang]}</h2>
+                    <p className="small muted">{track.subtitle[lang]}</p>
+                  </div>
+                </div>
+                <div className="catgrid">{group.map(renderCard)}</div>
+              </section>
+            })
+          }
+          return <section key={cat.id} className="catphase" aria-labelledby={`cat-${cat.id}`}>
             <div className="catphase-head">
               <div>
-                <p className="kicker">{es ? `SAT Digital · Fase ${idx + 1}` : `Digital SAT · Phase ${idx + 1}`} · {track.points[lang]}</p>
-                <h2 id={`phase-${track.id}`}>{track.title[lang]}</h2>
-                <p className="small muted">{track.subtitle[lang]}</p>
+                <p className="kicker">{es ? 'Categoría' : 'Category'} · {cat.badge[lang]}</p>
+                <h2 id={`cat-${cat.id}`}>{cat.title[lang]}</h2>
+                <p className="small muted">{cat.subtitle[lang]}</p>
               </div>
             </div>
-            <div className="catgrid">{group.map(renderCard)}</div>
+            <div className="catgrid">{catTopics.map(renderCard)}</div>
           </section>
         })}
       </div>

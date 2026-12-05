@@ -32,14 +32,14 @@ setTutorCtx({
 
 **Critical:** Include reactive state (such as current question, `lastAnswer`, or `interactiveState`) in the `useEffect` dependency array so the tutor never reads stale context.
 
-## 2. Never Leak Raw IDs (`src/tutorLogic.ts`)
+## 2. Never Leak Raw IDs (`src/modules/` & `src/tutorLogic.ts`)
 
-All pure tutor presentation and guardrail rules live in `src/tutorLogic.ts` (zero React imports, unit-tested in `tests/tutor.test.mjs`). When adding a new module with prefixed `lessonId` keys (e.g., `faa:AIR1`, `faa-exam:private`), update four functions:
+`src/tutorLogic.ts` delegates module-specific formatting and prompt chips to the centralized `ModuleAdapter` registry (`src/modules/registry.ts`). When adding a new module archetype with prefixed `lessonId` keys (e.g., `faa:AIR1`, `faa-exam:private`), implement three methods on its `ModuleAdapter`:
 
-1. **`tutorLocationLabel(lang, ctx)`** — returns the clean header subtitle shown under **AI tutor** (e.g., `AIR1 · Airspace Classes · Study Guide`, never raw `faa:AIR1`).
-2. **`resolveThreadTarget(lang, lessonId, fallbackTitle?)`** — returns `{ label, href }` so every row in **Notes & Threads** shows a clean title and clickable `#/...` route back to the lesson or guide.
-3. **`tutorStarterChips(ctx)` & `tutorFollowUpChips(ctx)`** — add domain-tailored bilingual prompt chips (and respect `isExamLocked(ctx)`).
-4. **`isExamLocked(ctx)`** — returns `true` whenever `ctx.step === 'test'`. Keep this invariant intact!
+1. **`resolveTutorLocation(lang, ctx)`** — returns the clean header subtitle shown under **AI tutor** (e.g., `AIR1 · Airspace Classes · Study Guide`, never raw `faa:AIR1`).
+2. **`resolveThreadTarget(lang, lessonId)`** — returns `{ label, href }` so every row in **Notes & Threads** shows a clean title and clickable `#/...` route back to the lesson or guide.
+3. **`tutorChips(ctx)`** — returns optional domain-tailored `{ starters, followUps }` (always respecting `ctx.step === 'test'`).
+4. **`isExamLocked(ctx)`** (`src/tutorLogic.ts`) — returns `true` whenever `ctx.step === 'test'`. Keep this invariant intact, and always pass `subject` in `setTutorCtx()` so the server prompt stays subject-aware without hardcoding category names!
 
 ## 3. Respect the Exam Mode Guardrail
 

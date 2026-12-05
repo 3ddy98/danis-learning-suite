@@ -1,22 +1,30 @@
-import { useEffect, useState } from 'react'
-import { SAT_TRACKS, TOPICS, findLesson, findTopic, topicLessons, unitNumber } from '../data/topics'
-import { findRadioPool } from '../data/radio/index'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import {
+  CATALOG_TOPICS,
+  catalogTopicLessons,
+  catalogUnitNumber,
+  findCatalogLesson,
+  findCatalogTopic,
+  findCategory,
+} from '../data/catalog'
+import { findRadioMeta } from '../data/radio/meta'
 import type { PageProps } from '../types'
 import { t } from '../i18n'
 import { nav } from '../nav'
 import Icon from '../components/Icon'
 import MathText from '../components/MathText'
 import { LevelLabel, LevelMark } from '../components/dashboard/Mastery'
-import { masteryLevel, nextLesson } from '../learning'
-import RadioTopicView from './RadioTopicView'
+import { masteryMap, nextLesson } from '../learning'
 
+const RadioTopicView = lazy(() => import('./RadioTopicView'))
 const STEPS = ['teach', 'examples', 'interact', 'quiz']
 
 export default function TopicPage(pageProps: PageProps & { id: string }) {
   const { id, lang, progress, review, attempts, subscriptions, subscribeTopic, unsubscribeTopic, loaded, setTutorCtx } = pageProps
   const es = lang === 'es'
-  const topic = findTopic(id)
-  const radioPool = topic?.radioPool ? findRadioPool(topic.radioPool) : undefined
+  const topic = findCatalogTopic(id)
+  const category = topic ? findCategory(topic.category) : undefined
+  const radioPool = topic?.radioPool ? findRadioMeta(topic.radioPool) : undefined
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -24,13 +32,18 @@ export default function TopicPage(pageProps: PageProps & { id: string }) {
   useEffect(() => {
     if (!topic) return
     setTutorCtx({
+      subject: category?.title[lang],
       topicId: topic.id,
       step: 'topic',
       visibleText: radioPool
         ? `FCC Amateur Radio License overview: ${topic.title[lang]}. Element ${radioPool.element} (${radioPool.pool}), ${radioPool.pool_size} official questions, ${radioPool.exam_questions}-question exam (${radioPool.passing_score} to pass). Subelements: ${radioPool.subelements.map(s => `${s.id} ${s.title}`).join(', ')}.`
-        : `Topic overview: ${topic.title[lang]}. ${topic.description[lang]}. Units: ${topic.units.map(u => u.title[lang]).join(', ')}.`,
+        : `Topic overview: ${topic.title[lang]}. ${topic.description[lang]}. Units: ${topic.unitMeta.map(u => u.title[lang]).join(', ')}.`,
     })
-  }, [topic?.id, radioPool?.id, lang, setTutorCtx]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [topic?.id, radioPool?.id, category?.id, lang, setTutorCtx]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const lessons = useMemo(() => (topic ? catalogTopicLessons(topic) : []), [topic])
+  const ids = useMemo(() => lessons.map(l => l.id), [lessons])
+  const levels = useMemo(() => masteryMap(ids, progress, attempts), [ids, progress, attempts])
 
   if (!loaded) return <p className="muted">{es ? 'Cargando…' : 'Loading…'}</p>
   if (!topic) return <section className="card emptycard">
@@ -43,15 +56,13 @@ export default function TopicPage(pageProps: PageProps & { id: string }) {
   </section>
 
   const available = topic.status === 'available'
-  const trackInfo = SAT_TRACKS.find(tr => tr.id === topic.sat.track)
+  const trackInfo = category?.tracks?.find(tr => tr.id === topic.meta.track)
   const isSub = subscriptions.includes(topic.id)
-  const lessons = topicLessons(topic)
-  const ids = lessons.map(l => l.id)
   const idSet = new Set(ids)
   const best = (lid: string) => progress[lid]?.quiz_best ?? 0
   const passedCount = ids.filter(lid => best(lid) >= 80).length
   const nextId = nextLesson(ids, progress)
-  const next = nextId ? findLesson(nextId) : undefined
+  const next = nextId ? findCatalogLesson(nextId) : undefined
   const topicFlags = review.filter(r => idSet.has(r.lesson_id))
   const row = next && progress[next.lesson.id]
   const stepIdx = row ? Math.max(0, STEPS.indexOf(row.step)) : 0
@@ -71,10 +82,14 @@ export default function TopicPage(pageProps: PageProps & { id: string }) {
   }
 
   if (radioPool) {
-    return <RadioTopicView {...pageProps} topic={topic} pool={radioPool} busy={busy} err={err} toggleSub={toggleSub} />
+    return (
+      <Suspense fallback={<p className="muted">{es ? 'Cargando…' : 'Loading…'}</p>}>
+        <RadioTopicView {...pageProps} topic={topic} pool={radioPool} busy={busy} err={err} toggleSub={toggleSub} />
+      </Suspense>
+    )
   }
 
-  const satTotal = TOPICS.filter(tp => tp.category === 'sat').length
+  const catTotal = CATALOG_TOPICS.filter(tp => tp.category === topic.category).length
 
   return <div className="dash topicpage">
     <nav className="crumbs" aria-label={es ? 'Ruta' : 'Breadcrumb'}>
@@ -88,15 +103,16 @@ export default function TopicPage(pageProps: PageProps & { id: string }) {
         <span className="topicicon lg" aria-hidden="true">{topic.icon}</span>
         <div className="topichead-copy">
           <p className="satmeta">
-            <span className="stepbadge">{es ? `Paso ${topic.sat.step} de ${satTotal}` : `Step ${topic.sat.step} of ${satTotal}`}</span>
-            {trackInfo && <span className="satdomain">{trackInfo.title[lang]} · {topic.sat.domain[lang]}</span>}
-            <span className="satweight">{topic.sat.weight[lang]}</span>
+            <span className="stepbadge">{es ? `Paso ${topic.meta.step} de ${catTotal}` : `Step ${topic.meta.step} of ${catTotal}`}</span>
+            {trackInfo && <span className="satdomain">{trackInfo.title[lang]} · {topic.meta.domain[lang]}</span>}
+            {!trackInfo && <span className="satdomain">{topic.meta.domain[lang]}</span>}
+            <span className="satweight">{topic.meta.weight[lang]}</span>
           </p>
           <h1>{topic.title[lang]}</h1>
           <p className="muted">{topic.description[lang]}</p>
           {available && <div className="topichead-prog">
             <span className="pbar" aria-hidden="true"><span style={{ width: `${(passedCount / Math.max(1, ids.length)) * 100}%` }} /></span>
-            <span className="small muted">{passedCount} {es ? 'de' : 'of'} {ids.length} {es ? 'lecciones aprobadas' : 'lessons passed'} · {topic.units.length} {t(lang, 'units')}</span>
+            <span className="small muted">{passedCount} {es ? 'de' : 'of'} {ids.length} {es ? 'lecciones aprobadas' : 'lessons passed'} · {topic.unitMeta.length} {t(lang, 'units')}</span>
           </div>}
         </div>
         <div className="topichead-act">
@@ -117,19 +133,18 @@ export default function TopicPage(pageProps: PageProps & { id: string }) {
     </header>
 
     {!available ? <section className="card syllabuscard">
-      <p className="kicker">{es ? 'Temario oficial del SAT Digital' : 'Official Digital SAT Syllabus Blueprint'}</p>
-      <h2>{es ? 'Qué cubrirá este tema en tu ruta hacia el 1600' : 'What this topic covers on your road to 1600'}</h2>
+      <p className="kicker">{category ? category.title[lang] : (es ? 'Temario del módulo' : 'Module Syllabus')}</p>
+      <h2>{es ? 'Qué cubrirá este tema' : 'What this topic covers'}</h2>
       <p className="muted">{es
-        ? 'Las lecciones interactivas de este dominio están en desarrollo. Estas son las habilidades evaluadas por College Board que dominará este módulo:'
-        : 'Interactive lessons for this domain are in development. Here are the official College Board skills this topic is designed to master:'}</p>
+        ? 'Las lecciones interactivas de este dominio están en desarrollo. Estas son las habilidades que dominará este módulo:'
+        : 'Interactive lessons for this domain are in development. Here are the core skills this topic is designed to master:'}</p>
       <ul className="syllabuslist">
-        {topic.sat.skills.map((skill, i) => (
+        {topic.meta.skills.map((skill, i) => (
           <li key={i}><Icon name="target" size={16} /> <span>{skill[lang]}</span></li>
         ))}
       </ul>
       <div className="row">
-        <a className="btn primary" href="#/catalog"><Icon name="compass" size={16} /> {es ? 'Volver al catálogo SAT' : 'Back to SAT roadmap'}</a>
-        <a className="btn" href="#/topic/algebra-1">{es ? 'Empezar con Álgebra I (disponible)' : 'Start with Algebra I (available now)'} <Icon name="arrow-right" size={16} /></a>
+        <a className="btn primary" href="#/catalog"><Icon name="compass" size={16} /> {t(lang, 'exploreCatalog')}</a>
       </div>
     </section> : <>
       {next ? <section className="card nextcard" aria-labelledby="next-title">
@@ -137,7 +152,7 @@ export default function TopicPage(pageProps: PageProps & { id: string }) {
           <p className="kicker">{isFresh ? (es ? 'Empieza aquí' : 'Start here') : row ? (es ? 'Continúa donde lo dejaste' : 'Pick up where you left off') : (es ? 'Siguiente lección' : 'Up next')}</p>
           <h2 id="next-title">{next.lesson.title[lang]}</h2>
           <p className="nextmeta">
-            <span>{es ? 'Lección' : 'Lesson'} {next.lesson.id} · {es ? 'Unidad' : 'Unit'} {unitNumber(topic, next.unit)}: {next.unit.title[lang]}</span>
+            <span>{es ? 'Lección' : 'Lesson'} {next.lesson.id} · {es ? 'Unidad' : 'Unit'} {catalogUnitNumber(topic, next.unit)}: {next.unit.title[lang]}</span>
             <span><Icon name="clock" size={15} /> {next.lesson.minutes} min</span>
           </p>
           <p className="nextobj"><MathText text={next.lesson.objective[lang]} /></p>
@@ -170,7 +185,7 @@ export default function TopicPage(pageProps: PageProps & { id: string }) {
         <h2 id="flag-title"><Icon name="alert" /> {es ? 'Merecen otro vistazo' : 'Worth another look'}</h2>
         <p className="small muted">{es ? 'Tu examen de unidad mostró que estas lecciones necesitan un poco más de práctica.' : 'Your unit test showed these lessons need a little more practice.'}</p>
         <ul className="flaglist">{topicFlags.map(r => {
-          const f = findLesson(r.lesson_id)
+          const f = findCatalogLesson(r.lesson_id)
           return f && <li key={r.lesson_id}>
             <span>{f.lesson.id} {f.lesson.title[lang]}</span>
             <button className="btn small" onClick={() => nav(`lesson/${f.lesson.id}`)}>{t(lang, 'reviewLesson')}</button>
@@ -180,8 +195,8 @@ export default function TopicPage(pageProps: PageProps & { id: string }) {
 
       <section className="coursepath" aria-labelledby="topic-units">
         <h2 id="topic-units">{es ? 'Unidades y lecciones' : 'Units & lessons'}</h2>
-        {topic.units.map(u => {
-          const n = unitNumber(topic, u)
+        {topic.unitMeta.map(u => {
+          const n = catalogUnitNumber(topic, u)
           const done = u.lessons.filter(l => best(l.id) >= 80).length
           const current = next?.unit.id === u.id
           const open = toggled[u.id] ?? current
@@ -204,7 +219,7 @@ export default function TopicPage(pageProps: PageProps & { id: string }) {
               <p className="muted small">{u.summary[lang]}</p>
               <ol className="lessonlist">
                 {u.lessons.map(l => {
-                  const level = masteryLevel(l.id, progress, attempts)
+                  const level = levels[l.id] ?? 'new'
                   const isNext = l.id === nextId
                   return <li key={l.id}>
                     <a className={`lessonrow${isNext ? ' next' : ''}`} href={`#/lesson/${l.id}`}>

@@ -2,13 +2,17 @@
 import type { Attempt, Progress } from './types'
 import { shuffle, type Rand } from './assessmentLogic'
 import {
+  radioPassPct,
   radioSubKey,
-  subelementQuestions,
-  groupQuestions,
   type RadioChoiceKey,
-  type RadioPool,
-  type RadioQuestion,
-} from './data/radio/index'
+  type RadioPoolMeta,
+} from './data/radio/meta'
+import type { RadioPool, RadioQuestion } from './data/radio/index'
+
+const subelementQuestions = (pool: RadioPool, subId: string) => pool.questions.filter(q => q.subelement === subId)
+const groupQuestions = (pool: RadioPool, groupId: string) => pool.questions.filter(q => q.group === groupId)
+
+export { radioPassPct }
 
 export const RADIO_KEYS: readonly RadioChoiceKey[] = ['A', 'B', 'C', 'D']
 
@@ -37,9 +41,6 @@ export interface RadioExamResult {
   passPct: number
   perSubelement: RadioSubResult[]
 }
-
-/** Exact integer passing percentage for an FCC element (26/35 -> 74%, 37/50 -> 74%). */
-export const radioPassPct = (pool: RadioPool) => Math.round((pool.passing_score / pool.exam_questions) * 100)
 
 export function prepareRadioItems(questions: RadioQuestion[], rand: Rand = Math.random): RadioItem[] {
   return shuffle(questions, rand).map(q => ({ q, order: shuffle(RADIO_KEYS, rand) }))
@@ -113,8 +114,8 @@ export function scoreRadioExam(
   return { correct, total, pct, passed, passingScore, passPct, perSubelement }
 }
 
-/** Summarizes a learner's mastery across one FCC radio license pool from existing SQLite progress & attempts. */
-export function radioTopicSummary(pool: RadioPool, progress: Progress, attempts: Attempt[]) {
+/** Summarizes a learner's mastery across one FCC radio license pool from progress & attempts (lightweight meta-only). */
+export function radioTopicSummary(pool: RadioPoolMeta, progress: Progress, attempts: Attempt[]) {
   const passPct = radioPassPct(pool)
   const subKeys = pool.subelements.map(s => radioSubKey(s.id))
   const passedSubs = subKeys.filter(k => (progress[k]?.quiz_best ?? 0) >= passPct).length

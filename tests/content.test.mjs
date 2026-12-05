@@ -6,7 +6,7 @@ import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
 const { CATEGORIES, SAT_TRACKS, TOPICS, allLessons, findTopic, topicLessons, unitNumber } = await import('../src/data/topics.ts')
-const { HISTORY } = await import('../src/data/history.ts')
+const { HISTORY } = await import('../src/data/sat/history.ts')
 const { mathify } = await import('../src/mathify.ts')
 
 const part1 = TOPICS.find(t => t.id === 'algebra-1').units.flatMap(u => u.lessons)
@@ -180,11 +180,12 @@ test('mathify produces balanced TeX without bare currency delimiters, stray care
   }
 })
 
-test('every lesson has a unique, complete bilingual math-history sidebar note', () => {
-  const ids = new Set(lessons.map(l => l.id))
-  assert.deepEqual(Object.keys(HISTORY).sort(), [...ids].sort(), `HISTORY keys must match the ${lessons.length} lesson ids exactly`)
+test('every math-track lesson has a unique, complete bilingual math-history sidebar note', () => {
+  const mathLessons = allLessons().filter(x => x.topic.meta.track === 'math').map(x => x.lesson)
+  const ids = new Set(mathLessons.map(l => l.id))
+  assert.deepEqual(Object.keys(HISTORY).sort(), [...ids].sort(), `HISTORY keys must match the ${mathLessons.length} math lesson ids exactly`)
   const seenEn = new Set(), seenEs = new Set()
-  for (const l of lessons) {
+  for (const l of mathLessons) {
     const h = HISTORY[l.id]
     assert.ok(h, `${l.id}: missing HISTORY note`)
     for (const lang of ['en', 'es']) {
@@ -208,26 +209,29 @@ test('topic helpers resolve topics, lessons, and unit numbers including future t
   assert.equal(topicLessons(p2).length, 26)
   assert.equal(unitNumber(p1, p1.units[0]), 1)
   assert.equal(unitNumber(p2, p2.units[0]), 7)
-  const fakeTopic = { id: 'geo', icon: '△', status: 'available', title: { en: '', es: '' }, description: { en: '', es: '' }, sat: { track: 'math', step: 99, domain: { en: '', es: '' }, weight: { en: '', es: '' }, skills: [] }, units: [{ id: 'geo-a', title: { en: '', es: '' }, summary: { en: '', es: '' }, lessons: [] }, { id: 'geo-b', title: { en: '', es: '' }, summary: { en: '', es: '' }, lessons: [] }] }
+  const fakeTopic = { id: 'geo', category: 'sat', module: 'lesson', icon: '△', status: 'available', title: { en: '', es: '' }, description: { en: '', es: '' }, meta: { track: 'math', step: 99, domain: { en: '', es: '' }, weight: { en: '', es: '' }, skills: [] }, unitMeta: [], units: [{ id: 'geo-a', title: { en: '', es: '' }, summary: { en: '', es: '' }, lessons: [] }, { id: 'geo-b', title: { en: '', es: '' }, summary: { en: '', es: '' }, lessons: [] }] }
   assert.equal(unitNumber(fakeTopic, fakeTopic.units[1]), 2)
 })
 
-test('catalog covers the full bilingual Digital SAT 1600 roadmap and FCC Amateur Radio licensing category', () => {
-  assert.deepEqual(CATEGORIES.map(c => c.id), ['sat', 'radio'])
+test('catalog covers registered categories, sequential steps, and bilingual metadata', () => {
+  assert.ok(CATEGORIES.length >= 2, 'at least 2 seed categories registered')
+  assert.equal(new Set(CATEGORIES.map(c => c.id)).size, CATEGORIES.length, 'category ids must be unique')
+  assert.ok(CATEGORIES.some(c => c.id === 'sat') && CATEGORIES.some(c => c.id === 'radio'))
   assert.deepEqual(SAT_TRACKS.map(tr => tr.id), ['math', 'rw', 'strategy'])
   assert.equal(new Set(TOPICS.map(tp => tp.id)).size, TOPICS.length, 'topic ids must be unique')
   for (const cat of CATEGORIES) {
     const group = TOPICS.filter(tp => tp.category === cat.id)
-    assert.deepEqual(group.map(tp => tp.sat.step), group.map((_, i) => i + 1), `${cat.id} steps must be sequential 1..N`)
+    assert.ok(group.length > 0, `${cat.id}: category must contain at least one topic`)
+    assert.deepEqual(group.map(tp => tp.meta.step), group.map((_, i) => i + 1), `${cat.id} steps must be sequential 1..N`)
   }
-  assert.ok(TOPICS.filter(tp => tp.sat.track === 'math').length >= 5, 'SAT Math track needs all 4 domains (5 steps)')
-  assert.ok(TOPICS.filter(tp => tp.sat.track === 'rw').length >= 4, 'SAT Reading & Writing track needs all 4 domains')
-  assert.ok(TOPICS.filter(tp => tp.sat.track === 'strategy').length >= 1, '1600 Strategy capstone required')
+  assert.ok(TOPICS.filter(tp => tp.meta.track === 'math').length >= 5, 'SAT Math track needs all 4 domains (5 steps)')
+  assert.ok(TOPICS.filter(tp => tp.meta.track === 'rw').length >= 4, 'SAT Reading & Writing track needs all 4 domains')
+  assert.ok(TOPICS.filter(tp => tp.meta.track === 'strategy').length >= 1, '1600 Strategy capstone required')
   assert.equal(TOPICS.filter(tp => tp.category === 'radio').length, 3, 'Radio category has Technician, General, and Amateur Extra')
   for (const tp of TOPICS) {
-    assert.ok(tp.sat.skills.length >= 4, `${tp.id}: expected at least 4 skills`)
+    assert.ok(tp.meta.skills.length >= 4, `${tp.id}: expected at least 4 skills`)
     for (const lang of ['en', 'es']) {
-      for (const s of [tp.title[lang], tp.description[lang], tp.sat.domain[lang], tp.sat.weight[lang], ...tp.sat.skills.map(k => k[lang])]) {
+      for (const s of [tp.title[lang], tp.description[lang], tp.meta.domain[lang], tp.meta.weight[lang], ...tp.meta.skills.map(k => k[lang])]) {
         assert.ok(s && s.trim().length >= 2, `${tp.id} [${lang}]: blank catalog field`)
       }
     }

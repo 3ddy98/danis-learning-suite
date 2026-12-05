@@ -37,17 +37,18 @@ The bundled **FCC Amateur Radio** module is the live reference implementation. R
 2. **Build pure logic first (`src/<module>Logic.ts`):**
    - Zero React imports so `node --test tests/<module>.test.mjs` runs directly.
    - Implement seeded/shuffled exam assembly (e.g., 1 question per official syllabus group), per-section breakdown (`perLesson` array with `{ lessonId: '<prefix>:<sec>', skill, correct, total, pct }`), pass calculation, and `<module>TopicSummary(pool, progress, attempts)`.
-3. **Register the module in `src/data/topics.ts`:**
-   - Follow [`../add-catalog-module/SKILL.md`](../add-catalog-module/SKILL.md) to add the `CatalogCategory`, `CATEGORIES` entry, and `Topic` entries (`units: []`, plus a typed discriminator field like `poolId` or `moduleKind` on `Topic`).
-4. **Add routes in `src/App.tsx` and dispatch in `src/pages/TopicPage.tsx`:**
-   - In `src/App.tsx`, add hash route regex matches (e.g., `/^<module>\/([^/]+)\/learn\/([^/]+)$/` and `/^<module>\/([^/]+)\/(exam|drill|study)(?:\/([^/]+))?$/`) passing `{...props}` (`PageProps`) and `key={route}`.
-   - In `src/pages/TopicPage.tsx`, dispatch early to `<Module>TopicView` when the topic carries your discriminator.
-   - Wire summary cards in `CatalogPage.tsx`, `Dashboard.tsx`, `ProgressPage.tsx`, and `ReviewPage.tsx` (so review flags for `<prefix>:<sec>` route straight back to the module's learn/drill view).
+3. **Implement a `ModuleAdapter` (`src/modules/<module>Adapter.ts`) & register in `src/modules/registry.ts`:**
+   - Implement the `ModuleAdapter` interface (`src/modules/types.ts`) using ONLY lightweight metadata from `src/data/<module>/meta.ts` (zero heavy pool JSON imports!).
+   - Register your new `ModuleKind` in `src/data/catalog.ts` and `MODULES` (`src/modules/registry.ts`). `Dashboard`, `CatalogPage`, `ProgressPage`, `ReviewPage`, and `tutorLogic` will automatically support your module with zero `if/else` page edits!
+4. **Register catalog metadata in `src/data/catalog.ts` & routes in `src/App.tsx`:**
+   - Append your `CategoryInfo` and `CatalogTopic` entries (`module: '<your-kind>'`, `unitMeta: []`) in `src/data/catalog.ts` and expose `load<Module>Pool` / `load<Module>Guide` dynamic chunk loaders in `src/data/<module>/meta.ts`.
+   - In `src/App.tsx`, add `React.lazy()` page imports and hash route regex matches passing `{...props}` (`PageProps`) and `key={route}`.
+   - In `src/pages/TopicPage.tsx`, dispatch early to your lazy `<Module>TopicView`.
 5. **Integrate with the AI Tutor & Highlight-to-Ask:**
    - Follow [`../extend-ai-tutor/SKILL.md`](../extend-ai-tutor/SKILL.md):
-     - Call `setTutorCtx({ topicId, lessonId, step, visibleText, currentQuestion })` on every view.
-     - Use `step: 'test'` during live graded exams so the server + UI **Exam Mode guardrail** locks the tutor to `Coach` (no answer reveals).
-     - Add readable labels + clickable `#/<module>/...` hrefs in `src/tutorLogic.ts` (`tutorLocationLabel`, `resolveThreadTarget`, `tutorStarterChips`).
+     - Call `setTutorCtx({ subject, topicId, lessonId, step, visibleText, currentQuestion })` on every view.
+     - Use `step: 'test'` during live graded exams so the server + UI **Exam Mode guardrail** locks the tutor to `Coach`.
+     - Implement `resolveTutorLocation`, `resolveThreadTarget`, and `tutorChips` on your `ModuleAdapter` (never leak raw prefixed IDs).
      - Register your study-guide / question card CSS classes in `STUDY_SEL` (`src/components/SelectionAsk.tsx`).
 6. **Ensure mobile & dark-mode polish:**
    - Guard all grid/flex containers holding tables or code blocks with `min-width: 0` and `grid-template-columns: minmax(0, 1fr)` to prevent horizontal overflow at `390px`.

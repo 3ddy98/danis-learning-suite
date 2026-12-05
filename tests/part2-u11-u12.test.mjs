@@ -6,8 +6,8 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
-const { U11, P11 } = await import('../src/data/part2/u11.ts')
-const { U12, P12 } = await import('../src/data/part2/u12.ts')
+const { U11, P11 } = await import('../src/data/sat/part2/u11.ts')
+const { U12, P12 } = await import('../src/data/sat/part2/u12.ts')
 const { canType, parseNumber } = await import('../src/assessmentLogic.ts')
 
 const lessons = Object.fromEntries([...U11.lessons, ...U12.lessons].map(l => [l.id, l]))

@@ -1,180 +1,122 @@
-// Pure AI Tutor sidebar logic (no React; Node-testable in tests/tutor.test.mjs).
-import { L, type Lang, type LText, type TutorContext, type TutorMessage, type TutorMode } from './types'
-import { findLesson, findTopic, findUnit } from './data/topics'
-import { findRadioPool, findRadioSub, subelementLabel } from './data/radio/index'
-import { parseUtc } from './learning'
+// Pure AI Tutor UI/domain logic (zero React imports — Node-testable in tests/tutor.test.mjs).
+import { L, type LText, type Lang, type TutorContext, type TutorMessage, type TutorMode } from './types'
 import { t } from './i18n'
+import { parseUtc } from './learning'
+import {
+  resolveTutorChips,
+  resolveTutorLocation,
+  resolveTutorThreadTarget,
+} from './modules/registry'
 
-export const TUTOR_MIN_W = 320
-export const TUTOR_MAX_W = 640
+export const TUTOR_MODE_KEY = 'dls-tutor-mode'
+export const TUTOR_WIDTH_KEY = 'dls-tutor-width'
 export const TUTOR_DEFAULT_W = 380
 export const TUTOR_WIDE_W = 540
-export const TUTOR_WIDTH_KEY = 'dls-tutor-width'
-export const TUTOR_MODE_KEY = 'dls-tutor-mode'
-
-const LESSON_STEPS = ['teach', 'examples', 'interact', 'quiz']
-
-export const clampTutorWidth = (w: number): number =>
-  Math.round(Math.min(TUTOR_MAX_W, Math.max(TUTOR_MIN_W, Number.isFinite(w) ? w : TUTOR_DEFAULT_W)))
-
-export const isExamLocked = (ctx: TutorContext): boolean => ctx.step === 'test'
-
-export const effectiveTutorMode = (mode: TutorMode, ctx: TutorContext): TutorMode =>
-  isExamLocked(ctx) ? 'coach' : mode
-
-export const isRadioContext = (ctx: TutorContext): boolean =>
-  Boolean(ctx.topicId?.startsWith('radio') || ctx.lessonId?.startsWith('radio'))
+export const TUTOR_MIN_W = 320
+export const TUTOR_MAX_W = 680
 
 export const TUTOR_MODES: { id: TutorMode; label: LText; desc: LText }[] = [
   {
     id: 'coach',
     label: L('Coach', 'Guía'),
-    desc: L('Socratic hints & guiding questions', 'Pistas y preguntas guiadas'),
+    desc: L('Hints & Socratic questions without spoiling the answer', 'Pistas y preguntas sin revelar la respuesta'),
   },
   {
     id: 'explain',
     label: L('Explain', 'Explicar'),
-    desc: L('Clear step-by-step walkthroughs', 'Explicación paso a paso clara'),
+    desc: L('Clear step-by-step walkthrough with intuition & analogies', 'Explicación clara paso a paso con analogías'),
   },
   {
     id: 'quiz',
-    label: L('Quiz me', 'Pregúntame'),
-    desc: L('1-question active recall checks', 'Preguntas rápidas de repaso'),
+    label: L('Quiz me', 'Practicar'),
+    desc: L('Asks one quick check-for-understanding question at a time', 'Hace una pregunta breve para comprobar tu dominio'),
   },
 ]
 
-const SAT_CHIPS: Record<string, LText[]> = {
-  teach: [
-    L('Explain this idea another way', 'Explícame esta idea de otra forma'),
-    L('Give me a real-life example', 'Dame un ejemplo de la vida real'),
-    L('Quiz me on the key rule', 'Hazme una pregunta sobre la regla clave'),
-  ],
-  examples: [
-    L('Why does this step work?', '¿Por qué funciona este paso?'),
-    L('Show me a similar example', 'Muéstrame un ejemplo parecido'),
-    L('What mistake do people usually make here?', '¿Qué error suele cometerse aquí?'),
-  ],
-  interact: [
-    L('Give me a hint, not the answer', 'Dame una pista, no la respuesta'),
-    L('What should I notice here?', '¿En qué debería fijarme aquí?'),
-  ],
-  quiz: [
-    L('Remind me of the key idea', 'Recuérdame la idea clave'),
-    L('How can I double-check my work?', '¿Cómo puedo comprobar mi resultado?'),
-  ],
-  test: [
-    L('Remind me of a key concept from this unit', 'Recuérdame una idea clave de esta unidad'),
-    L('How can I check an answer on my own?', '¿Cómo puedo comprobar una respuesta por mi cuenta?'),
-  ],
-  'test-review': [
-    L('Summarize what I missed and why', 'Resume en qué fallé y por qué'),
-    L('Give me a quick drill on my weak spot', 'Dame un ejercicio rápido sobre mi punto débil'),
-  ],
-  general: [
-    L('How should I plan my SAT study path?', '¿Cómo debo organizar mi estudio del SAT?'),
-    L('What is a variable?', '¿Qué es una variable?'),
-  ],
+export function clampTutorWidth(w: number): number {
+  return Math.max(TUTOR_MIN_W, Math.min(TUTOR_MAX_W, Math.round(w)))
 }
 
-const RADIO_CHIPS: Record<string, LText[]> = {
-  teach: [
-    L('Explain this FCC rule or concept simply', 'Explícame esta regla FCC o concepto de forma sencilla'),
-    L('Give me a memory hook for the exam', 'Dame un truco de memoria para el examen'),
-    L('Quiz me with 1 quick exam-style question', 'Hazme 1 pregunta rápida estilo examen'),
-  ],
-  study: [
-    L('Break down the tricky rules in this pool', 'Desglosa las reglas difíciles de este banco'),
-    L('Give me mnemonics for these numbers', 'Dame reglas mnemotécnicas para estos números'),
-  ],
-  quiz: [
-    L('Explain the concept behind this question', 'Explica el concepto detrás de esta pregunta'),
-    L('How can I tell these choices apart?', '¿Cómo distingo entre estas opciones?'),
-  ],
-  test: [
-    L('Remind me of the core rule without giving the answer', 'Recuérdame la regla base sin dar la respuesta'),
-    L('What formula or Part 97 principle applies here?', '¿Qué fórmula o principio de la Parte 97 aplica aquí?'),
-  ],
-  'test-review': [
-    L('Summarize my weakest subelements to review', 'Resume los subelementos que más debo repasar'),
-    L('Give me memory tricks for the rules I missed', 'Dame trucos de memoria para lo que fallé'),
-  ],
-  general: [
-    L('How do I pass the Technician FCC exam?', '¿Cómo apruebo el examen FCC Technician?'),
-    L('Explain Ohm’s Law and power for ham radio', 'Explica la ley de Ohm y la potencia en radioafición'),
-  ],
+export function isExamLocked(ctx: TutorContext): boolean {
+  return ctx.step === 'test'
+}
+
+export function effectiveTutorMode(preferred: TutorMode, ctx: TutorContext): TutorMode {
+  return isExamLocked(ctx) ? 'coach' : preferred
+}
+
+export function isRadioContext(ctx: TutorContext): boolean {
+  const lid = ctx.lessonId || ''
+  return lid.startsWith('radio:') || lid.startsWith('radio-exam:') || (ctx.topicId || '').startsWith('radio-')
 }
 
 export function tutorStarterChips(ctx: TutorContext): LText[] {
-  const step = ctx.step || ''
-  const radio = isRadioContext(ctx)
-  const bank = radio ? RADIO_CHIPS : SAT_CHIPS
-  if (step === 'test') return bank.test
-  if (step === 'test-review') return bank['test-review']
-  if ((step === 'quiz' || step === 'review') && ctx.lastAnswer) {
-    return [L('Why is my answer wrong?', '¿Por qué mi respuesta es incorrecta?'), ...bank.quiz]
+  const custom = resolveTutorChips(ctx)
+  if (custom?.starters?.length) return custom.starters
+
+  if (isExamLocked(ctx)) {
+    return [
+      L('Give me a conceptual hint without solving it', 'Dame una pista conceptual sin resolverlo'),
+      L('Which formula or theorem applies here?', '¿Qué fórmula o teorema aplica aquí?'),
+    ]
   }
-  if (step === 'quiz' || step === 'review') return bank.quiz
-  return bank[step] || bank.general
+  if (ctx.step === 'interact') {
+    return [
+      L('Give me a hint for my next move', 'Dame una pista para el siguiente paso'),
+      L('Why is my current move not working?', '¿Por qué no funciona mi paso actual?'),
+      L('What am I trying to build here?', '¿Qué estoy tratando de lograr aquí?'),
+    ]
+  }
+  if (ctx.step === 'quiz' || ctx.step === 'review') {
+    return [
+      ...(ctx.lastAnswer ? [L('Why is my answer wrong?', '¿Por qué está mal mi respuesta?')] : []),
+      L('Give me a hint without giving the answer', 'Dame una pista sin dar la respuesta'),
+      L('Walk me through a similar example', 'Muéstrame un ejemplo parecido'),
+    ]
+  }
+  if (ctx.step === 'examples') {
+    return [
+      L('Why does this step work?', '¿Por qué funciona este paso?'),
+      L('Show me another way to solve this', 'Muéstrame otra forma de resolverlo'),
+      L('What mistake should I watch out for?', '¿Qué error debo evitar aquí?'),
+    ]
+  }
+  if (ctx.lessonId) {
+    return [
+      L('Explain this idea another way', 'Explícamelo de otra manera'),
+      L('Give me a real-life example', 'Dame un ejemplo de la vida real'),
+      L('Quiz me on the key rule', 'Hazme una pregunta sobre la regla clave'),
+    ]
+  }
+  return [
+    L('What should I study next?', '¿Qué debería estudiar ahora?'),
+    L('How should I use this study suite?', '¿Cómo aprovecho mejor esta plataforma?'),
+  ]
 }
 
 export function tutorFollowUpChips(ctx: TutorContext): LText[] {
   if (isExamLocked(ctx)) {
     return [
-      L('Give me one more hint', 'Dame otra pista'),
-      L('Remind me of the formula or rule', 'Recuérdame la fórmula o regla'),
+      L('Another small hint', 'Otra pista pequeña'),
+      L('Explain the general rule', 'Explica la regla general'),
     ]
   }
-  if (isRadioContext(ctx)) {
-    return [
-      L('Simpler analogy', 'Analogía más simple'),
-      L('Memory hook', 'Truco de memoria'),
-      L('Quiz me on this', 'Ponme a prueba'),
-    ]
-  }
+  const custom = resolveTutorChips(ctx)
+  if (custom?.followUps?.length) return custom.followUps
   return [
     L('Simpler analogy', 'Analogía más simple'),
     L('Similar example', 'Ejemplo parecido'),
-    L('Quiz me on this', 'Ponme a prueba'),
+    L('Quiz me on this', 'Pregúntame sobre esto'),
   ]
 }
 
-/** Human-readable context subtitle for the tutor header (never leaks raw "radio:T6" IDs). */
+/** Human-readable context subtitle for the tutor header (delegates to registered ModuleAdapters). */
 export function tutorLocationLabel(lang: Lang, ctx: TutorContext): string {
   const es = lang === 'es'
-  const lid = ctx.lessonId || ''
-  if (lid) {
-    const rSub = findRadioSub(lid)
-    if (rSub) {
-      const modeTag = ctx.step === 'teach' ? (es ? ' · Guía' : ' · Guide')
-        : ctx.step === 'study' ? (es ? ' · Banco' : ' · Pool')
-          : ctx.step === 'test' ? (es ? ' · Examen' : ' · Exam')
-            : ctx.step === 'quiz' ? (es ? ' · Práctica' : ' · Drill') : ''
-      return `${rSub.sub.id} · ${subelementLabel(rSub.sub)[lang]}${modeTag}`
-    }
-    if (lid.startsWith('radio-exam:')) {
-      const p = findRadioPool(lid.slice('radio-exam:'.length))
-      if (p) return es ? `Simulacro FCC · ${p.shortTitle.es}` : `FCC Exam · ${p.shortTitle.en}`
-    }
-    if (lid.startsWith('radio:') && lid.endsWith(':study')) {
-      const p = findRadioPool(lid.slice(6, -6))
-      if (p) return es ? `${p.shortTitle.es} · Banco de estudio` : `${p.shortTitle.en} · Study Pool`
-    }
-    const satLesson = findLesson(lid)
-    const step = ctx.step && LESSON_STEPS.includes(ctx.step) ? ` · ${t(lang, ctx.step)}` : ''
-    if (satLesson) {
-      return `${ctx.step === 'review' ? (es ? 'Repaso · ' : 'Review · ') : ''}${satLesson.lesson.id} ${satLesson.lesson.title[lang]}${step}`
-    }
-    if (ctx.lessonTitle) return `${ctx.lessonTitle}${step}`
-    return `${es ? 'Lección' : 'Lesson'} ${lid}${step}`
-  }
-  if (ctx.unitId) {
-    const unit = findUnit(ctx.unitId)
-    if (unit) return `${t(lang, 'unitTest')} · ${unit.unit.title[lang]}`
-  }
-  if (ctx.topicId) {
-    const tp = findTopic(ctx.topicId)
-    if (tp) return tp.title[lang]
-  }
+  const fromAdapter = resolveTutorLocation(lang, ctx)
+  if (fromAdapter) return fromAdapter
+  if (ctx.lessonTitle) return ctx.lessonTitle
+  if (ctx.lessonId) return `${es ? 'Lección' : 'Lesson'} ${ctx.lessonId}`
   if (ctx.step === 'catalog') return es ? 'Catálogo de temas' : 'Topic catalog'
   if (ctx.step === 'dashboard') return t(lang, 'dashboard')
   if (ctx.step === 'review' || ctx.step === 'review-result') return es ? 'Repaso diario' : 'Daily review'
@@ -185,23 +127,8 @@ export function tutorLocationLabel(lang: Lang, ctx: TutorContext): string {
 export function resolveThreadTarget(lang: Lang, lessonId: string, fallbackTitle?: string): { label: string; href: string | null } {
   const es = lang === 'es'
   if (!lessonId) return { label: fallbackTitle || (es ? 'Chat general' : 'General study chat'), href: null }
-  const rSub = findRadioSub(lessonId)
-  if (rSub) {
-    return {
-      label: `${rSub.sub.id} · ${subelementLabel(rSub.sub)[lang]} (${rSub.pool.shortTitle[lang]})`,
-      href: `#/radio/${rSub.pool.id}/learn/${rSub.sub.id}`,
-    }
-  }
-  if (lessonId.startsWith('radio-exam:')) {
-    const p = findRadioPool(lessonId.slice('radio-exam:'.length))
-    if (p) return { label: es ? `Simulacro FCC · ${p.title.es}` : `FCC Practice Exam · ${p.title.en}`, href: `#/topic/${p.topicId}` }
-  }
-  if (lessonId.startsWith('radio:') && lessonId.endsWith(':study')) {
-    const p = findRadioPool(lessonId.slice(6, -6))
-    if (p) return { label: `${p.title[lang]} · ${es ? 'Banco' : 'Pool'}`, href: `#/radio/${p.id}/study` }
-  }
-  const sat = findLesson(lessonId)
-  if (sat) return { label: `${sat.lesson.id} ${sat.lesson.title[lang]}`, href: `#/lesson/${sat.lesson.id}` }
+  const hit = resolveTutorThreadTarget(lang, lessonId)
+  if (hit) return hit
   return { label: fallbackTitle || lessonId, href: null }
 }
 

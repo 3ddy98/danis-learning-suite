@@ -7,7 +7,7 @@ import { registerHooks } from 'node:module'
 
 registerHooks({ resolve: (spec, ctx, next) => { try { return next(spec, ctx) } catch (e) { if (spec.startsWith('.') && !/\.\w+$/.test(spec)) return next(spec + '.ts', ctx); throw e } } })
 const { allLessons } = await import('../src/data/topics.ts')
-const { PRACTICE_7_12 } = await import('../src/data/part2/index.ts')
+const { PRACTICE_7_12 } = await import('../src/data/sat/part2/index.ts')
 const { parseNumber } = await import('../src/assessmentLogic.ts')
 
 const LESSONS = allLessons().map(x => x.lesson).filter(l => /^(7|8|9|10|11|12)\./.test(l.id))
