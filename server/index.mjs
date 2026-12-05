@@ -73,7 +73,7 @@ async function tutor(req, res, user) {
   const guardrail = examLocked
     ? 'EXAM GUARDRAIL ACTIVE: The learner is currently taking a graded or simulated exam. Provide conceptual hints, formulas, or rule reminders ONLY — NEVER reveal, confirm, or eliminate specific answer choices for the exam question.'
     : 'Do NOT directly answer an unsubmitted graded quiz/test question the learner pastes.'
-  const quoteLine = typeof b.quote === 'string' && b.quote.trim() ? `\nHighlighted excerpt from the page: """${b.quote.trim().slice(0, 2000)}"""` : ''
+  const quoteLine = typeof b.quote === 'string' && b.quote.trim() ? `\nHighlighted excerpt from the page or saved note: """${b.quote.trim().slice(0, 6000)}"""` : ''
   const subjectLine = ctx.subject ? ` (${ctx.subject})` : ''
   const system = `FORMATTING: Your replies are rendered as Markdown and LaTeX in the chat UI. Use Markdown freely (short headings, bullet and numbered lists, bold for key terms, tables when comparing, fenced code blocks for step-by-step work) and LaTeX for mathematics: inline $...$ and display $$...$$. Wrap algebraic equations in LaTeX delimiters instead of plain text, e.g. $3x + 5 = 20$. Write currency amounts as USD 50 (not with a dollar sign) outside math delimiters so they are not parsed as math. Keep answers concise, scannable, and structured.
 
@@ -347,7 +347,7 @@ const server = createServer(async (req, res) => {
       return json(res, 200, { threads })
     }
     if (path === '/api/tutor/notes' && req.method === 'GET') {
-      const notes = await db.all('SELECT id, lesson_id AS "lessonId", topic_id AS "topicId", title, content, created_at AS "createdAt" FROM tutor_notes WHERE user_id=? ORDER BY id DESC LIMIT 200', [user.id])
+      const notes = await db.all('SELECT id, lesson_id AS "lessonId", topic_id AS "topicId", title, content, source, anchor, created_at AS "createdAt" FROM tutor_notes WHERE user_id=? ORDER BY id DESC LIMIT 200', [user.id])
       return json(res, 200, { notes })
     }
     if (path === '/api/tutor/notes' && req.method === 'POST') {
@@ -357,8 +357,17 @@ const server = createServer(async (req, res) => {
       const lessonId = typeof b.lessonId === 'string' ? b.lessonId.slice(0, 64) : ''
       const topicId = typeof b.topicId === 'string' ? b.topicId.slice(0, 64) : ''
       const title = typeof b.title === 'string' ? b.title.trim().slice(0, 140) : ''
-      const info = await db.run('INSERT INTO tutor_notes(user_id,lesson_id,topic_id,title,content) VALUES(?,?,?,?,?) RETURNING id', [user.id, lessonId, topicId, title, content])
-      const note = await db.get('SELECT id, lesson_id AS "lessonId", topic_id AS "topicId", title, content, created_at AS "createdAt" FROM tutor_notes WHERE id=?', [info.lastInsertRowid])
+      const source = b.source === 'highlight' ? 'highlight' : 'chat'
+      const anchor = typeof b.anchor === 'string' ? b.anchor.slice(0, 1800) : ''
+      if (source === 'highlight') {
+        const existing = await db.get(
+          'SELECT id, lesson_id AS "lessonId", topic_id AS "topicId", title, content, source, anchor, created_at AS "createdAt" FROM tutor_notes WHERE user_id=? AND lesson_id=? AND source=? AND content=? AND anchor=? LIMIT 1',
+          [user.id, lessonId, source, content, anchor],
+        )
+        if (existing) return json(res, 200, { note: existing, duplicate: true })
+      }
+      const info = await db.run('INSERT INTO tutor_notes(user_id,lesson_id,topic_id,title,content,source,anchor) VALUES(?,?,?,?,?,?,?) RETURNING id', [user.id, lessonId, topicId, title, content, source, anchor])
+      const note = await db.get('SELECT id, lesson_id AS "lessonId", topic_id AS "topicId", title, content, source, anchor, created_at AS "createdAt" FROM tutor_notes WHERE id=?', [info.lastInsertRowid])
       return json(res, 201, { note })
     }
     if (path.startsWith('/api/tutor/notes/') && req.method === 'DELETE') {

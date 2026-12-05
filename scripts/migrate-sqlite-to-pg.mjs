@@ -86,9 +86,9 @@ try {
   const tutorNotes = readAll('tutor_notes')
   for (const r of tutorNotes) {
     await client.query(
-      `INSERT INTO tutor_notes(id, user_id, lesson_id, topic_id, title, content, created_at)
-       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING`,
-      [r.id, r.user_id, r.lesson_id || '', r.topic_id || '', r.title || '', r.content, toTs(r.created_at)],
+      `INSERT INTO tutor_notes(id, user_id, lesson_id, topic_id, title, content, source, anchor, created_at)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (id) DO NOTHING`,
+      [r.id, r.user_id, r.lesson_id || '', r.topic_id || '', r.title || '', r.content, r.source || 'chat', r.anchor || '', toTs(r.created_at)],
     )
   }
 

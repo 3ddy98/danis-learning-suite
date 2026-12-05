@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import type { Lang, TutorContext, TutorMessage, TutorMode, TutorNote, TutorThread } from '../types'
 import { t } from '../i18n'
 import { api } from '../api'
-import { ASK_TUTOR, type AskTutorPayload } from '../nav'
+import { ASK_TUTOR, OPEN_NOTE, hoverLessonHighlight, locateLessonHighlight, type AskTutorPayload } from '../nav'
 import {
   TUTOR_DEFAULT_W,
   TUTOR_MODE_KEY,
@@ -50,7 +50,21 @@ function readSavedMode(): TutorMode {
   } catch { return 'coach' }
 }
 
-export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lang; context: TutorContext; open: boolean; setOpen: (o: boolean) => void }) {
+export default function TutorPanel({
+  lang,
+  context,
+  open,
+  setOpen,
+  notes,
+  setNotes,
+}: {
+  lang: Lang
+  context: TutorContext
+  open: boolean
+  setOpen: (o: boolean) => void
+  notes: TutorNote[]
+  setNotes: Dispatch<SetStateAction<TutorNote[]>>
+}) {
   const es = lang === 'es'
   const tr = (en: string, sp: string) => (es ? sp : en)
   const pageLessonId = context.lessonId || ''
@@ -69,10 +83,11 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
   const [failure, setFailure] = useState<'setup' | 'service' | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null)
-  const [pinnedSet, setPinnedSet] = useState<Set<string>>(() => new Set())
-  const [notes, setNotes] = useState<TutorNote[]>([])
+  const [focusedNoteId, setFocusedNoteId] = useState<number | null>(null)
   const [threads, setThreads] = useState<TutorThread[]>([])
   const [atBottom, setAtBottom] = useState(true)
+
+  const pinnedSet = new Set(notes.filter(n => n.source !== 'highlight').map(n => n.content))
 
   const thread = useRef(activeLessonId)
   const abortRef = useRef<AbortController | null>(null)
@@ -80,6 +95,7 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
   const stoppedRef = useRef(false)
   const lastQuoteRef = useRef('')
   const pendingAsk = useRef<AskTutorPayload | null>(null)
+  const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const panel = useRef<HTMLElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLTextAreaElement>(null)
@@ -133,10 +149,7 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
   }, [activeLessonId])
 
   const loadSaved = () => {
-    api.tutorNotes().then(r => {
-      setNotes(r.notes)
-      setPinnedSet(new Set(r.notes.map(n => n.content)))
-    }).catch(() => { /* offline */ })
+    api.tutorNotes().then(r => setNotes(r.notes)).catch(() => { /* offline */ })
     api.tutorThreads().then(r => setThreads(r.threads)).catch(() => { /* offline */ })
   }
 
@@ -262,18 +275,27 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
     if (pinnedSet.has(content)) return
     const title = viewLessonId !== null ? resolveThreadTarget(lang, viewLessonId).label : tutorLocationLabel(lang, context)
     try {
-      const r = await api.addTutorNote({ lessonId: activeLessonId, topicId: context.topicId || '', title, content })
+      const r = await api.addTutorNote({ lessonId: activeLessonId, topicId: context.topicId || '', title, content, source: 'chat' })
       setNotes(n => [r.note, ...n])
-      setPinnedSet(s => new Set([...s, content]))
     } catch { /* offline */ }
   }
 
-  const removeNote = async (id: number, content: string) => {
+  const removeNote = async (id: number) => {
     try {
       await api.deleteTutorNote(id)
+      hoverLessonHighlight(null)
       setNotes(n => n.filter(x => x.id !== id))
-      setPinnedSet(s => { const next = new Set(s); next.delete(content); return next })
     } catch { /* offline */ }
+  }
+
+  const injectNoteToChat = (note: TutorNote) => {
+    hoverLessonHighlight(null)
+    setQuote(note.content)
+    setTab('chat')
+    if (viewLessonId !== null && note.lessonId === pageLessonId) {
+      setViewLessonId(null)
+    }
+    requestAnimationFrame(() => box.current?.focus())
   }
 
   // Listen for askTutor(...) from any page or from SelectionAsk highlight pill.
@@ -325,6 +347,31 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
       }
     }
   })
+
+  // Clicking a highlighted passage in the lesson opens Notes & Threads directly to that saved note.
+  useEffect(() => {
+    const onOpenNote = (e: Event) => {
+      const noteId = (e as CustomEvent<number>).detail
+      setOpen(true)
+      setTab('saved')
+      setFocusedNoteId(noteId)
+      if (focusTimerRef.current) clearTimeout(focusTimerRef.current)
+      focusTimerRef.current = setTimeout(() => setFocusedNoteId(cur => (cur === noteId ? null : cur)), 2400)
+    }
+    addEventListener(OPEN_NOTE, onOpenNote)
+    return () => {
+      removeEventListener(OPEN_NOTE, onOpenNote)
+      if (focusTimerRef.current) clearTimeout(focusTimerRef.current)
+    }
+  }, [setOpen])
+
+  useEffect(() => {
+    if (!open || tab !== 'saved' || focusedNoteId === null) return
+    requestAnimationFrame(() => {
+      const card = panel.current?.querySelector(`[data-note-id="${focusedNoteId}"]`)
+      card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    })
+  }, [open, tab, focusedNoteId])
 
   // Focus restoration on open/close.
   useEffect(() => {
@@ -501,7 +548,7 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
               ))}
             </div>
             <p className="tutor-shortcut-tip">
-              {tr('Tip: highlight text on any lesson or study guide to ask about it, or press Ctrl/Cmd + / anytime.', 'Consejo: selecciona texto en cualquier lección o guía para preguntar sobre él, o pulsa Ctrl/Cmd + /.')}
+              {tr('Tip: highlight text in any lesson to ask about it or save it as a highlighted note, or press Ctrl/Cmd + / anytime.', 'Consejo: selecciona texto en cualquier lección para preguntar o guardarlo como nota resaltada, o pulsa Ctrl/Cmd + /.')}
             </p>
           </div>}
 
@@ -607,24 +654,50 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
       </> : (
         <div className="tutor-saved">
           <section className="tutor-saved-sec">
-            <h3>{tr('Pinned Study Notes', 'Notas guardadas')} <span className="tutor-tbadge">{notes.length}</span></h3>
+            <h3>{tr('Saved Notes & Highlights', 'Notas y resaltados')} <span className="tutor-tbadge">{notes.length}</span></h3>
             {notes.length === 0 ? (
-              <p className="tutor-saved-empty">{tr('Pin any helpful explanation from a chat to build your personal cheat sheet.', 'Guarda cualquier explicación útil del chat para armar tu hoja de repaso.')}</p>
+              <p className="tutor-saved-empty">{tr('Highlight text in any lesson to save a note (it stays highlighted on the page), or pin any helpful tutor reply.', 'Resalta texto en cualquier lección para guardarlo como nota (permanece resaltado en la página) o fija una respuesta del tutor.')}</p>
             ) : <>
               {currentNotes.length > 0 && <p className="tutor-subkicker">{tr('This page', 'Esta página')}</p>}
               {[...currentNotes, ...(otherNotes.length && currentNotes.length ? [{ id: -1, lessonId: '', topicId: '', title: '__DIV__', content: '', createdAt: '' }] : []), ...otherNotes].map(n => {
                 if (n.id === -1) return <p key="div" className="tutor-subkicker">{tr('Other lessons', 'Otras lecciones')}</p>
                 const target = resolveThreadTarget(lang, n.lessonId, n.title)
-                return <article key={n.id} className="tutor-notecard">
+                const isHighlight = n.source === 'highlight'
+                const onThisPage = isHighlight && n.lessonId === pageLessonId
+                const isFocused = focusedNoteId === n.id
+                return <article
+                  key={n.id}
+                  data-note-id={n.id}
+                  className={`tutor-notecard${isHighlight ? ' is-highlight' : ''}${isFocused ? ' is-focused' : ''}`}
+                  onMouseEnter={onThisPage ? () => hoverLessonHighlight(n.id) : undefined}
+                  onMouseLeave={onThisPage ? () => hoverLessonHighlight(null) : undefined}
+                >
                   <div className="tutor-notehead">
-                    {target.href
-                      ? <a className="tutor-notelink" href={target.href}>{target.label}</a>
-                      : <span className="tutor-notetitle">{target.label}</span>}
-                    <button type="button" className="tutor-ibtn sm" onClick={() => removeNote(n.id, n.content)} aria-label={tr('Delete note', 'Eliminar nota')}>
+                    <div className="tutor-notehead-l">
+                      {isHighlight && (
+                        <span className="tutor-notebadge">
+                          <Icon name="highlighter" size={11} /> {tr('Highlight', 'Resaltado')}
+                        </span>
+                      )}
+                      {target.href
+                        ? <a className="tutor-notelink" href={target.href}>{target.label}</a>
+                        : <span className="tutor-notetitle">{target.label}</span>}
+                    </div>
+                    <button type="button" className="tutor-ibtn sm" onClick={() => removeNote(n.id)} aria-label={tr('Delete note', 'Eliminar nota')}>
                       <Icon name="trash" size={13} />
                     </button>
                   </div>
                   <div className="tutor-notebody"><ChatMessage content={n.content} /></div>
+                  <div className="tutor-noteacts">
+                    <button type="button" className="tutor-noteact primary" onClick={() => injectNoteToChat(n)}>
+                      <Icon name="sparkles" size={12} /> {tr('Ask in chat', 'Hablar en chat')}
+                    </button>
+                    {onThisPage && (
+                      <button type="button" className="tutor-noteact" onClick={() => locateLessonHighlight(n.id)}>
+                        <Icon name="target" size={12} /> {tr('Show in lesson', 'Ver en lección')}
+                      </button>
+                    )}
+                  </div>
                 </article>
               })}
             </>}

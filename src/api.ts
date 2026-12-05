@@ -111,6 +111,6 @@ export const api = {
   clearTutorHistory: (lessonId: string): Promise<{ ok: boolean }> => call(`/api/tutor/history?lessonId=${encodeURIComponent(lessonId)}`, { method: 'DELETE' }),
   tutorThreads: (): Promise<{ threads: TutorThread[] }> => call('/api/tutor/threads'),
   tutorNotes: (): Promise<{ notes: TutorNote[] }> => call('/api/tutor/notes'),
-  addTutorNote: (b: { lessonId: string; topicId: string; title: string; content: string }): Promise<{ note: TutorNote }> => call('/api/tutor/notes', { method: 'POST', body: JSON.stringify(b) }),
+  addTutorNote: (b: { lessonId: string; topicId: string; title: string; content: string; source?: 'chat' | 'highlight'; anchor?: string }): Promise<{ note: TutorNote; duplicate?: boolean }> => call('/api/tutor/notes', { method: 'POST', body: JSON.stringify(b) }),
   deleteTutorNote: (id: number): Promise<{ ok: boolean }> => call(`/api/tutor/notes/${id}`, { method: 'DELETE' }),
 }

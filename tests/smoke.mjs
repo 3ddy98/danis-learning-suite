@@ -198,13 +198,18 @@ try {
   const clr = await call('/api/tutor/history?lessonId=radio:T1', { method: 'DELETE' }, t1)
   check('clear tutor history removes only that thread', clr.status === 200 && (await history('radio:T1', t1)).length === 0 && (await history('radio:T5', t1)).length === 2)
 
-  // Pinned study notes CRUD + isolation + full untruncated content (>4000 chars)
+  // Pinned study notes + persistent lesson highlight notes CRUD, dedupe, & isolation
   const longNote = 'E = I × R — ' + 'detailed explanation '.repeat(260)
   const nAdd = await call('/api/tutor/notes', { method: 'POST', body: { lessonId: 'radio:T5', topicId: 'radio-technician', title: 'T5 Electrical Principles', content: longNote } }, t1)
-  check('pin tutor note creates full untruncated note (>4000 chars)', nAdd.status === 201 && nAdd.data.note?.id > 0 && nAdd.data.note?.content.length === longNote.trim().length)
-  check('pinned notes listed for owner and isolated from learner 2', (await call('/api/tutor/notes', {}, t1)).data.notes.length === 1 && (await call('/api/tutor/notes', {}, t2)).data.notes.length === 0)
+  check('pin tutor note creates full untruncated note (>4000 chars) with default source=chat', nAdd.status === 201 && nAdd.data.note?.id > 0 && nAdd.data.note?.source === 'chat' && nAdd.data.note?.content.length === longNote.trim().length)
+  const hlAnchor = JSON.stringify({ prefix: 'In Ohm’s law,', suffix: 'for DC circuits.' })
+  const hAdd = await call('/api/tutor/notes', { method: 'POST', body: { lessonId: 'radio:T5', topicId: 'radio-technician', title: 'T5 Electrical Principles', content: 'voltage equals current times resistance', source: 'highlight', anchor: hlAnchor } }, t1)
+  const hDup = await call('/api/tutor/notes', { method: 'POST', body: { lessonId: 'radio:T5', topicId: 'radio-technician', title: 'T5 Electrical Principles', content: 'voltage equals current times resistance', source: 'highlight', anchor: hlAnchor } }, t1)
+  check('highlight note persists source+anchor and deduplicates identical highlights', hAdd.status === 201 && hAdd.data.note?.source === 'highlight' && hAdd.data.note?.anchor === hlAnchor && hDup.status === 200 && hDup.data.duplicate === true && hDup.data.note?.id === hAdd.data.note?.id)
+  check('pinned & highlight notes listed for owner and isolated from learner 2', (await call('/api/tutor/notes', {}, t1)).data.notes.length === 2 && (await call('/api/tutor/notes', {}, t2)).data.notes.length === 0)
   const nDel = await call(`/api/tutor/notes/${nAdd.data.note.id}`, { method: 'DELETE' }, t1)
-  check('delete pinned note removes it', nDel.status === 200 && (await call('/api/tutor/notes', {}, t1)).data.notes.length === 0)
+  const hDel = await call(`/api/tutor/notes/${hAdd.data.note.id}`, { method: 'DELETE' }, t1)
+  check('delete pinned & highlight notes removes them', nDel.status === 200 && hDel.status === 200 && (await call('/api/tutor/notes', {}, t1)).data.notes.length === 0)
 
   for (let i = 0; i < 30; i++) await ask(`q${i}`, '2.1', t1)
   const h2 = await history('2.1', t1)

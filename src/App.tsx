@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import type { Attempt, BambooSummary, Health, Lang, Learner, PageProps, Progress, ReviewFlag, TutorContext, User } from './types'
+import type { Attempt, BambooSummary, Health, Lang, Learner, PageProps, Progress, ReviewFlag, TutorContext, TutorNote, User } from './types'
 import { t } from './i18n'
 import { api, getToken, setToken } from './api'
 import { BAMBOO_EARNED, nav, useHashRoute, type BambooEarnedPayload } from './nav'
@@ -48,6 +48,7 @@ export default function App() {
   const [health, setHealth] = useState<Health | null>(null)
   const [learners, setLearners] = useState<Learner[]>([])
   const [loaded, setLoaded] = useState(false)
+  const [notes, setNotes] = useState<TutorNote[]>([])
   const [tutorCtx, setTutorCtx] = useState<TutorContext>({})
   // Closed by default at every width; the learner's last choice is remembered.
   const [tutorOpen, setTutorOpen] = useState(() => localStorage.getItem('dls-tutor-open') === '1')
@@ -74,6 +75,7 @@ export default function App() {
     try { setBamboo(await api.bamboo()) } catch { /* offline */ }
     try { setSubscriptions((await api.subscriptions()).subscriptions) } catch { /* offline */ }
     try { setLearners((await api.learners()).learners) } catch { /* offline */ }
+    try { setNotes((await api.tutorNotes()).notes) } catch { /* offline */ }
     setLoaded(true)
   }
   useEffect(() => {
@@ -104,7 +106,7 @@ export default function App() {
   }, [])
   useEffect(() => { if (user) refresh() }, [user?.id]) // eslint-disable-line
 
-  const logout = async () => { try { await api.logout() } catch { /* ignore */ } setToken(null); setUser(null); setProgress({}); setAttempts([]); setReview([]); setBamboo(EMPTY_BAMBOO); setSubscriptions([]); setLoaded(false); nav('') }
+  const logout = async () => { try { await api.logout() } catch { /* ignore */ } setToken(null); setUser(null); setProgress({}); setAttempts([]); setReview([]); setBamboo(EMPTY_BAMBOO); setSubscriptions([]); setNotes([]); setLoaded(false); nav('') }
 
   if (!authReady) return <main className="center muted"><p>{es ? 'Cargando…' : 'Loading…'}</p></main>
 
@@ -192,9 +194,14 @@ export default function App() {
           <span>{t(lang, 'bambooCanes')}</span>
         </div>
       )}
-      <SelectionAsk lang={lang} />
+      <SelectionAsk
+        lang={lang}
+        context={tutorCtx}
+        notes={notes}
+        onNoteAdded={note => setNotes(cur => (cur.some(n => n.id === note.id) ? cur : [note, ...cur]))}
+      />
       <Suspense fallback={null}>
-        <TutorPanel lang={lang} context={tutorCtx} open={tutorOpen} setOpen={setTutorOpen} />
+        <TutorPanel lang={lang} context={tutorCtx} open={tutorOpen} setOpen={setTutorOpen} notes={notes} setNotes={setNotes} />
       </Suspense>
     </div>
   )

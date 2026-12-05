@@ -109,6 +109,8 @@ CREATE TABLE IF NOT EXISTS tutor_notes (
   topic_id TEXT NOT NULL DEFAULT '',
   title TEXT NOT NULL DEFAULT '',
   content TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'chat',
+  anchor TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS subscriptions (
@@ -136,6 +138,8 @@ ${INDEXES}
 
 const PG_MIGRATIONS = `
 ALTER TABLE sessions ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+ALTER TABLE tutor_notes ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'chat';
+ALTER TABLE tutor_notes ADD COLUMN IF NOT EXISTS anchor TEXT NOT NULL DEFAULT '';
 DELETE FROM tutor_messages WHERE user_id IS NULL;
 DO $$
 DECLARE
@@ -162,7 +166,7 @@ CREATE TABLE IF NOT EXISTS progress(user_id INTEGER NOT NULL REFERENCES users(id
 CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, ref_type TEXT, ref_id TEXT, score INTEGER, passed INTEGER, answers_json TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS review_flags(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, lesson_id TEXT NOT NULL, skill TEXT, source TEXT, cleared INTEGER DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id, lesson_id));
 CREATE TABLE IF NOT EXISTS tutor_messages(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, lesson_id TEXT, role TEXT, content TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
-CREATE TABLE IF NOT EXISTS tutor_notes(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, lesson_id TEXT NOT NULL DEFAULT '', topic_id TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', content TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS tutor_notes(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, lesson_id TEXT NOT NULL DEFAULT '', topic_id TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', content TEXT NOT NULL, source TEXT NOT NULL DEFAULT 'chat', anchor TEXT NOT NULL DEFAULT '', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS subscriptions(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, topic_id TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id, topic_id));
 CREATE TABLE IF NOT EXISTS bamboo_ledger(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, award_key TEXT NOT NULL, kind TEXT NOT NULL, ref_id TEXT NOT NULL DEFAULT '', points INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(user_id, award_key));
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
@@ -238,6 +242,13 @@ export async function createDb(databaseUrl = process.env.DATABASE_URL) {
   const sessCols = raw.prepare('PRAGMA table_info(sessions)').all()
   if (!sessCols.some(c => c.name === 'expires_at')) {
     raw.exec('ALTER TABLE sessions ADD COLUMN expires_at TEXT')
+  }
+  const noteCols = raw.prepare('PRAGMA table_info(tutor_notes)').all()
+  if (!noteCols.some(c => c.name === 'source')) {
+    raw.exec("ALTER TABLE tutor_notes ADD COLUMN source TEXT NOT NULL DEFAULT 'chat'")
+  }
+  if (!noteCols.some(c => c.name === 'anchor')) {
+    raw.exec("ALTER TABLE tutor_notes ADD COLUMN anchor TEXT NOT NULL DEFAULT ''")
   }
   if (!raw.prepare("SELECT value FROM settings WHERE key='migrated_subscriptions_v1'").get()) {
     raw.exec(`INSERT OR IGNORE INTO subscriptions(user_id, topic_id) SELECT DISTINCT user_id, topic_id FROM progress WHERE topic_id IS NOT NULL AND topic_id != ''`)
