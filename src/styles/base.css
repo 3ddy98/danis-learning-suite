@@ -87,6 +87,28 @@ code { font-size: .9em }
   color: var(--muted); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap;
 }
 .userchip > span { overflow: hidden; text-overflow: ellipsis }
+.bamboochip {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 30px; padding: 0 10px; border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--good) 32%, var(--line));
+  background: var(--good-soft); color: var(--good);
+  font-size: var(--fs-xs); font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.bamboochip:hover { border-color: var(--good); transform: translateY(-1px) }
+.bambootoast {
+  position: fixed; left: var(--sp-4); bottom: var(--sp-4); z-index: 70;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 14px; border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line));
+  background: var(--card); color: var(--ink);
+  font-size: var(--fs-sm); box-shadow: var(--shadow-2); pointer-events: none;
+}
+.bambootoast .ico, .bambootoast strong { color: var(--good) }
+@media (prefers-reduced-motion: no-preference) {
+  .bambootoast { animation: bamboo-pop 240ms var(--ease) }
+}
+@keyframes bamboo-pop { from { opacity: 0; transform: translateY(10px) scale(.96) } }
 .hamburger {
   display: none; place-items: center; flex: none; margin-left: auto;
   width: 40px; height: 40px; padding: 0; cursor: pointer;

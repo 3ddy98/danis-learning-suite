@@ -3,6 +3,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { readFileSync, existsSync, statSync } from 'node:fs'
 import { join, extname, resolve, sep } from 'node:path'
 import { createDb, fmtUtc, isUniqueError } from './db.mjs'
+import { awardAttemptBamboo, awardProgressBamboo, readBambooSummary } from './bamboo.mjs'
 
 const PORT = process.env.PORT || 8787
 const MAX_BODY_BYTES = 512 * 1024
@@ -226,7 +227,7 @@ const server = createServer(async (req, res) => {
     if (path === '/api/auth/me') { const u = await authUser(req); return u ? json(res, 200, { user: publicUser(u) }) : json(res, 401, { error: 'Not logged in' }) }
 
     const user = await authUser(req)
-    if (path.startsWith('/api/progress') || path.startsWith('/api/attempts') || path.startsWith('/api/review') || path.startsWith('/api/tutor') || path.startsWith('/api/subscriptions') || path === '/api/learners') {
+    if (path.startsWith('/api/progress') || path.startsWith('/api/attempts') || path.startsWith('/api/review') || path.startsWith('/api/tutor') || path.startsWith('/api/subscriptions') || path.startsWith('/api/bamboo') || path === '/api/learners') {
       if (!user) return json(res, 401, { error: 'Login required' })
     }
     const listSubs = async uid => (await db.all('SELECT topic_id FROM subscriptions WHERE user_id=? ORDER BY created_at ASC, topic_id ASC', [uid])).map(r => r.topic_id)
@@ -251,21 +252,29 @@ const server = createServer(async (req, res) => {
       const b = await body(req)
       const lessonId = typeof b.lessonId === 'string' ? b.lessonId.trim() : ''
       if (!lessonId || lessonId.length > 96) return json(res, 400, { error: 'A valid lessonId is required.' })
-      await db.run(`INSERT INTO progress(user_id,lesson_id,topic_id,unit_id,step,status,quiz_best,interactive_done,updated_at) VALUES(?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
-        ON CONFLICT(user_id,lesson_id) DO UPDATE SET
-          topic_id=CASE WHEN excluded.topic_id != '' THEN excluded.topic_id ELSE progress.topic_id END,
-          unit_id=CASE WHEN excluded.unit_id != '' THEN excluded.unit_id ELSE progress.unit_id END,
-          step=excluded.step,
-          status=CASE WHEN progress.status = 'complete' THEN 'complete' ELSE excluded.status END,
-          quiz_best=CASE WHEN excluded.quiz_best > progress.quiz_best THEN excluded.quiz_best ELSE progress.quiz_best END,
-          interactive_done=CASE WHEN excluded.interactive_done > progress.interactive_done THEN excluded.interactive_done ELSE progress.interactive_done END,
-          updated_at=CURRENT_TIMESTAMP`,
-        [user.id, lessonId, typeof b.topicId === 'string' ? b.topicId.slice(0, 64) : '', typeof b.unitId === 'string' ? b.unitId.slice(0, 64) : '', b.step || 'teach', b.status || 'in-progress', Math.max(0, Math.min(100, Math.round(Number(b.quizBest) || 0))), b.interactiveDone ? 1 : 0])
-      return json(res, 200, { ok: true })
+      const step = b.step || 'teach'
+      const status = b.status || 'in-progress'
+      const interactiveDone = !!b.interactiveDone
+      const { earned, totalBamboo } = await db.transaction(async tx => {
+        await tx.run(`INSERT INTO progress(user_id,lesson_id,topic_id,unit_id,step,status,quiz_best,interactive_done,updated_at) VALUES(?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
+          ON CONFLICT(user_id,lesson_id) DO UPDATE SET
+            topic_id=CASE WHEN excluded.topic_id != '' THEN excluded.topic_id ELSE progress.topic_id END,
+            unit_id=CASE WHEN excluded.unit_id != '' THEN excluded.unit_id ELSE progress.unit_id END,
+            step=excluded.step,
+            status=CASE WHEN progress.status = 'complete' THEN 'complete' ELSE excluded.status END,
+            quiz_best=CASE WHEN excluded.quiz_best > progress.quiz_best THEN excluded.quiz_best ELSE progress.quiz_best END,
+            interactive_done=CASE WHEN excluded.interactive_done > progress.interactive_done THEN excluded.interactive_done ELSE progress.interactive_done END,
+            updated_at=CURRENT_TIMESTAMP`,
+          [user.id, lessonId, typeof b.topicId === 'string' ? b.topicId.slice(0, 64) : '', typeof b.unitId === 'string' ? b.unitId.slice(0, 64) : '', step, status, Math.max(0, Math.min(100, Math.round(Number(b.quizBest) || 0))), interactiveDone ? 1 : 0])
+        const gained = await awardProgressBamboo(tx, user.id, { lessonId, step, status, interactiveDone })
+        const sumRow = await tx.get('SELECT COALESCE(SUM(points), 0) AS total FROM bamboo_ledger WHERE user_id=?', [user.id])
+        return { earned: gained, totalBamboo: Number(sumRow?.total ?? 0) }
+      })
+      return json(res, 200, { ok: true, earned, totalBamboo })
     }
     if (path === '/api/attempts' && req.method === 'POST') {
       const b = await body(req)
-      const id = await db.transaction(async tx => {
+      const { id, earned, totalBamboo } = await db.transaction(async tx => {
         const info = await tx.run('INSERT INTO attempts(user_id,ref_type,ref_id,score,passed,answers_json) VALUES(?,?,?,?,?,?) RETURNING id', [user.id, b.refType, b.refId, Math.round(b.score || 0), b.passed ? 1 : 0, JSON.stringify(b.perLesson || [])])
         // diagnosis: flag lessons below 70% on a test
         if (b.refType === 'test') for (const p of (b.perLesson || [])) {
@@ -273,11 +282,14 @@ const server = createServer(async (req, res) => {
           else await tx.run('UPDATE review_flags SET cleared=1 WHERE user_id=? AND lesson_id=?', [user.id, p.lessonId])
         }
         if (b.refType === 'quiz' && b.passed) await tx.run('UPDATE review_flags SET cleared=1 WHERE user_id=? AND lesson_id=?', [user.id, b.refId])
-        return info.lastInsertRowid
+        const gained = await awardAttemptBamboo(tx, user.id, { attemptId: info.lastInsertRowid, refType: b.refType, refId: b.refId, score: b.score, passed: !!b.passed })
+        const sumRow = await tx.get('SELECT COALESCE(SUM(points), 0) AS total FROM bamboo_ledger WHERE user_id=?', [user.id])
+        return { id: info.lastInsertRowid, earned: gained, totalBamboo: Number(sumRow?.total ?? 0) }
       })
-      return json(res, 201, { id })
+      return json(res, 201, { id, earned, totalBamboo })
     }
     if (path === '/api/attempts' && req.method === 'GET') return json(res, 200, { attempts: await db.all('SELECT * FROM attempts WHERE user_id=? ORDER BY id DESC LIMIT 1000', [user.id]) })
+    if (path === '/api/bamboo' && req.method === 'GET') return json(res, 200, await readBambooSummary(db, user.id))
     if (path === '/api/review' && req.method === 'GET') return json(res, 200, { review: await db.all('SELECT * FROM review_flags WHERE user_id=? AND cleared=0', [user.id]) })
     if (path === '/api/tutor/chat' && req.method === 'POST') return tutor(req, res, user)
     if (path === '/api/tutor/history' && req.method === 'GET') {

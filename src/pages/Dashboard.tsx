@@ -13,8 +13,9 @@ import Icon from '../components/Icon'
 import Mascot from '../components/Mascot'
 import { WeekStrip } from '../components/dashboard/Mastery'
 import { dueReviews, streak } from '../learning'
+import { bambooTier } from '../bambooLogic'
 
-export default function Dashboard({ lang, user, progress, review, attempts, subscriptions, loaded, setTutorCtx }: PageProps) {
+export default function Dashboard({ lang, user, progress, review, attempts, bamboo, subscriptions, loaded, setTutorCtx }: PageProps) {
   const es = lang === 'es'
   const [today] = useState(() => new Date())
   const subscribedTopics = subscriptions
@@ -36,6 +37,7 @@ export default function Dashboard({ lang, user, progress, review, attempts, subs
 
   const due = dueReviews(progress, attempts, today, isReviewableItem)
   const days = streak(attempts, today)
+  const rank = bambooTier(bamboo.total)
   const firstName = user.name.split(' ')[0]
   const isNew = attempts.length === 0 && Object.keys(progress).length === 0
   const catNames = formatCategoryNames(lang)
@@ -45,10 +47,10 @@ export default function Dashboard({ lang, user, progress, review, attempts, subs
       subject: catNames,
       step: 'dashboard',
       visibleText: subscribedTopics.length
-        ? `Dashboard. Studying topics: ${subscribedTopics.map(tp => tp.title[lang]).join(', ')}. Passed ${passedCount} of ${totalCount} items.`
-        : `Dashboard. No topics subscribed yet. Available categories: ${catNames}.`,
+        ? `Dashboard. Studying topics: ${subscribedTopics.map(tp => tp.title[lang]).join(', ')}. Passed ${passedCount} of ${totalCount} items. Profile score: ${bamboo.total} Bamboo Canes (${rank.tier.title[lang]}).`
+        : `Dashboard. No topics subscribed yet. Profile score: ${bamboo.total} Bamboo Canes. Available categories: ${catNames}.`,
     })
-  }, [lang, subscriptions, passedCount, totalCount, catNames, setTutorCtx]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lang, subscriptions, passedCount, totalCount, bamboo.total, rank.tier.id, catNames, setTutorCtx]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Until progress and subscriptions arrive, avoid flashing the empty state for a returning learner.
   if (!loaded) return <p className="muted">{es ? 'Cargando…' : 'Loading…'}</p>
@@ -80,12 +82,22 @@ export default function Dashboard({ lang, user, progress, review, attempts, subs
       </a>
     </section> : <>
       <div className="stats">
+        <a className="card statcard statlink bamboocard statcard-wide" href="#/progress">
+          <span className="statlabel"><Icon name="bamboo" size={16} /> {t(lang, 'bambooCanes')}</span>
+          <span className="statvalue">{bamboo.total.toLocaleString()} <small>{rank.tier.title[lang]}</small></span>
+          <span className="pbar" aria-hidden="true"><span style={{ width: `${rank.pct}%` }} /></span>
+          <span className="statnote">
+            {rank.toNext > 0
+              ? (es ? `${rank.toNext} más para el siguiente nivel` : `${rank.toNext} more to next rank`)
+              : (es ? 'Nivel máximo alcanzado' : 'Top rank reached')}
+          </span>
+        </a>
         <div className="card statcard">
           <span className="statlabel"><Icon name="check" size={16} /> {statTitle}</span>
           <span className="statvalue">{passedCount} <small>{es ? 'de' : 'of'} {totalCount}</small></span>
           <span className="pbar" aria-hidden="true"><span style={{ width: `${(passedCount / Math.max(1, totalCount)) * 100}%` }} /></span>
         </div>
-        <div className="card statcard">
+        <div className="card statcard statcard-wide">
           <span className="statlabel"><Icon name="flame" size={16} /> {es ? 'Racha' : 'Streak'}</span>
           {days > 0
             ? <span className="statvalue">{days} <small>{es ? (days === 1 ? 'día seguido' : 'días seguidos') : (days === 1 ? 'day in a row' : 'days in a row')}</small></span>

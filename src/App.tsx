@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import type { Attempt, Health, Lang, Learner, PageProps, Progress, ReviewFlag, TutorContext, User } from './types'
+import type { Attempt, BambooSummary, Health, Lang, Learner, PageProps, Progress, ReviewFlag, TutorContext, User } from './types'
 import { t } from './i18n'
 import { api, getToken, setToken } from './api'
-import { nav, useHashRoute } from './nav'
+import { BAMBOO_EARNED, nav, useHashRoute, type BambooEarnedPayload } from './nav'
 import SelectionAsk from './components/SelectionAsk'
 import LangSwitch from './components/LangSwitch'
 import { ThemeToggle } from './components/ThemeSwitch'
@@ -23,6 +23,12 @@ const ProgressPage = lazy(() => import('./pages/ProgressPage'))
 const ReviewPage = lazy(() => import('./pages/ReviewPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 
+const EMPTY_BAMBOO: BambooSummary = {
+  total: 0,
+  byKind: { lesson: 0, explanation: 0, minigame: 0, quiz: 0, test: 0, review: 0 },
+  recent: [],
+}
+
 const NAV: [path: string, key: string][] = [['', 'dashboard'], ['catalog', 'catalog'], ['progress', 'progress'], ['settings', 'settings']]
 
 export default function App() {
@@ -36,6 +42,8 @@ export default function App() {
   const [progress, setProgress] = useState<Progress>({})
   const [review, setReview] = useState<ReviewFlag[]>([])
   const [attempts, setAttempts] = useState<Attempt[]>([])
+  const [bamboo, setBamboo] = useState<BambooSummary>(EMPTY_BAMBOO)
+  const [bambooToast, setBambooToast] = useState<{ id: number; earned: number } | null>(null)
   const [subscriptions, setSubscriptions] = useState<string[]>([])
   const [health, setHealth] = useState<Health | null>(null)
   const [learners, setLearners] = useState<Learner[]>([])
@@ -63,10 +71,24 @@ export default function App() {
     try { const p = await api.progress(); const map: Progress = {}; for (const r of p.progress) map[r.lesson_id] = r; setProgress(map) } catch { /* offline */ }
     try { setReview((await api.review()).review) } catch { /* offline */ }
     try { setAttempts((await api.attempts()).attempts) } catch { /* offline */ }
+    try { setBamboo(await api.bamboo()) } catch { /* offline */ }
     try { setSubscriptions((await api.subscriptions()).subscriptions) } catch { /* offline */ }
     try { setLearners((await api.learners()).learners) } catch { /* offline */ }
     setLoaded(true)
   }
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onEarned = (e: Event) => {
+      const { earned, total } = (e as CustomEvent<BambooEarnedPayload>).detail || {}
+      if (!earned || earned <= 0) return
+      if (typeof total === 'number') setBamboo(cur => ({ ...cur, total }))
+      setBambooToast({ id: Date.now(), earned })
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => setBambooToast(null), 3200)
+    }
+    addEventListener(BAMBOO_EARNED, onEarned)
+    return () => { removeEventListener(BAMBOO_EARNED, onEarned); if (timer) clearTimeout(timer) }
+  }, [])
   const subscribeTopic = async (topicId: string) => {
     const r = await api.subscribe(topicId)
     setSubscriptions(r.subscriptions)
@@ -82,7 +104,7 @@ export default function App() {
   }, [])
   useEffect(() => { if (user) refresh() }, [user?.id]) // eslint-disable-line
 
-  const logout = async () => { try { await api.logout() } catch { /* ignore */ } setToken(null); setUser(null); setProgress({}); setAttempts([]); setReview([]); setSubscriptions([]); setLoaded(false); nav('') }
+  const logout = async () => { try { await api.logout() } catch { /* ignore */ } setToken(null); setUser(null); setProgress({}); setAttempts([]); setReview([]); setBamboo(EMPTY_BAMBOO); setSubscriptions([]); setLoaded(false); nav('') }
 
   if (!authReady) return <main className="center muted"><p>{es ? 'Cargando…' : 'Loading…'}</p></main>
 
@@ -95,7 +117,7 @@ export default function App() {
   )
 
   // Every page receives the same props and destructures what it needs, so pages never require App changes.
-  const props: PageProps = { lang, setLang, theme, resolvedTheme, setTheme, user, progress, review, attempts, learners, subscriptions, subscribeTopic, unsubscribeTopic, health, loaded, refresh, setTutorCtx }
+  const props: PageProps = { lang, setLang, theme, resolvedTheme, setTheme, user, progress, review, attempts, bamboo, learners, subscriptions, subscribeTopic, unsubscribeTopic, health, loaded, refresh, setTutorCtx }
   const topicMatch = route.match(/^topic\/(.+)$/)
   const lessonMatch = route.match(/^lesson\/(.+)$/)
   const testMatch = route.match(/^test\/(.+)$/)
@@ -148,6 +170,10 @@ export default function App() {
             <div className="navuser">
               <ThemeToggle resolved={resolvedTheme} setTheme={setTheme} lang={lang} />
               <LangSwitch lang={lang} setLang={setLang} />
+              <a className="bamboochip" href="#/progress" onClick={closeMenu} title={`${bamboo.total} ${t(lang, 'bambooCanes')}`} aria-label={`${bamboo.total} ${t(lang, 'bambooCanes')}`}>
+                <Icon name="bamboo" size={15} />
+                <span>{bamboo.total}</span>
+              </a>
               <span className="userchip"><Icon name="user" size={16} /><span>{user.name}</span></span>
               <button className="btn ghost small" onClick={logout}>{t(lang, 'logOut')}</button>
             </div>
@@ -159,6 +185,13 @@ export default function App() {
         </div>
       </header>
       <main className="shell main"><Suspense fallback={fallback}>{page}</Suspense></main>
+      {bambooToast && (
+        <div key={bambooToast.id} className="bambootoast" role="status" aria-live="polite">
+          <Icon name="bamboo" size={16} />
+          <strong>+{bambooToast.earned}</strong>
+          <span>{t(lang, 'bambooCanes')}</span>
+        </div>
+      )}
       <SelectionAsk lang={lang} />
       <Suspense fallback={null}>
         <TutorPanel lang={lang} context={tutorCtx} open={tutorOpen} setOpen={setTutorOpen} />

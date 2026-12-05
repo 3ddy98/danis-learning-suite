@@ -40,6 +40,7 @@ const PATHS = {
   minimize: 'M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7',
   stop: 'M6 6h12v12H6z',
   sparkles: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM5 18l.8 2.2L8 21l-2.2.8L5 24l-.8-2.2L2 21l2.2-.8z',
+  bamboo: 'M12 21V3M9.5 9h5M9.5 15h5M12 11c2.5-1.4 5-1.4 7-3-1.2 2.4-3.3 4-7 4M12 17c-2.5-1.4-5-1.4-7-3 1.2 2.4 3.3 4 7 4',
 } as const
 
 export type IconName = keyof typeof PATHS

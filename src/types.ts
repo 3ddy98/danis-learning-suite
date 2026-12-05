@@ -176,6 +176,10 @@ export interface TutorThread { lessonId: string; count: number; updatedAt: strin
 export interface TutorNote { id: number; lessonId: string; topicId: string; title: string; content: string; createdAt: string }
 export interface TutorContext { subject?: string; topicId?: string; unitId?: string; lessonId?: string; lessonTitle?: string; step?: string; objective?: string; visibleText?: string; currentQuestion?: string; lastAnswer?: string; interactiveState?: unknown }
 
+export type BambooKind = 'lesson' | 'explanation' | 'minigame' | 'quiz' | 'test' | 'review'
+export interface BambooEvent { id: number; kind: BambooKind; refId: string; points: number; createdAt: string }
+export interface BambooSummary { total: number; byKind: Record<BambooKind, number>; recent: BambooEvent[] }
+
 /** Passed to every page by App; a page destructures only what it needs. */
 export interface PageProps {
   lang: Lang
@@ -187,6 +191,7 @@ export interface PageProps {
   progress: Progress
   review: ReviewFlag[]
   attempts: Attempt[]
+  bamboo: BambooSummary
   learners: Learner[]
   subscriptions: string[]
   subscribeTopic: (topicId: string) => Promise<void>

@@ -6,11 +6,22 @@ import {
   resolveAttemptLabel,
   topicMasteryGroups,
 } from '../modules/registry'
-import type { PageProps } from '../types'
+import type { BambooKind, PageProps } from '../types'
 import { t } from '../i18n'
 import Icon from '../components/Icon'
 import { LevelLabel, LevelMark, WeekStrip } from '../components/dashboard/Mastery'
 import { lessonResults, parseUtc, streak, type MasteryLevel } from '../learning'
+import { BAMBOO_KIND_LABELS, BAMBOO_POINTS, bambooTier } from '../bambooLogic'
+
+const BAMBOO_KINDS: BambooKind[] = ['lesson', 'explanation', 'minigame', 'quiz', 'test', 'review']
+const KIND_RATE: Record<BambooKind, string> = {
+  lesson: `+${BAMBOO_POINTS.lesson}`,
+  explanation: `+${BAMBOO_POINTS.explanation}`,
+  minigame: `+${BAMBOO_POINTS.minigame}`,
+  quiz: `+${BAMBOO_POINTS.quizPass}`,
+  test: `+${BAMBOO_POINTS.testPass}`,
+  review: `+${BAMBOO_POINTS.review}`,
+}
 
 const LEVELS: [MasteryLevel, string, string][] = [
   ['new', 'Not opened yet', 'Aún sin abrir'],
@@ -19,10 +30,11 @@ const LEVELS: [MasteryLevel, string, string][] = [
   ['mastered', 'Passed again on a later session', 'Aprobada de nuevo'],
 ]
 
-export default function ProgressPage({ lang, progress, review, attempts, subscriptions, loaded }: PageProps) {
+export default function ProgressPage({ lang, progress, review, attempts, bamboo, subscriptions, loaded }: PageProps) {
   const es = lang === 'es'
   const [today] = useState(() => new Date())
   const subSet = new Set(subscriptions)
+  const rank = bambooTier(bamboo.total)
 
   // Parse attempt JSON payloads ONCE per render (O(A) instead of O(L × A)).
   const parsedResults = useMemo(() => lessonResults(attempts), [attempts])
@@ -57,6 +69,13 @@ export default function ProgressPage({ lang, progress, review, attempts, subscri
 
     <section className="card psummary">
       <div>
+        <p className="statlabel"><Icon name="bamboo" size={16} /> {t(lang, 'bambooCanes')}</p>
+        <p className="statvalue">{bamboo.total.toLocaleString()} <small>{rank.tier.title[lang]}</small></p>
+        <p className="small muted">{rank.toNext > 0
+          ? (es ? `${rank.toNext} más para el siguiente nivel` : `${rank.toNext} more to next rank`)
+          : (es ? 'Nivel máximo alcanzado' : 'Top rank reached')}</p>
+      </div>
+      <div>
         <p className="statvalue">{passed} <small>{summaryUnit}</small></p>
         <p className="small muted">{es ? `${mastered} dominadas` : `${mastered} mastered`}</p>
       </div>
@@ -65,6 +84,14 @@ export default function ProgressPage({ lang, progress, review, attempts, subscri
         <WeekStrip attempts={attempts} lang={lang} today={today} />
         {days > 0 && <p className="small muted">{es ? `${days} ${days === 1 ? 'día seguido' : 'días seguidos'}` : `${days} ${days === 1 ? 'day' : 'days'} in a row`}</p>}
       </div>
+      <ul className="bamboo-breakdown" aria-label={es ? 'Desglose de Cañas de bambú' : 'Bamboo Canes breakdown'}>
+        {BAMBOO_KINDS.map(k => (
+          <li key={k}>
+            <span className="bb-lbl">{BAMBOO_KIND_LABELS[k][lang]} <small>({KIND_RATE[k]})</small></span>
+            <strong>{bamboo.byKind[k] ?? 0}</strong>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section aria-labelledby="mastery-title">

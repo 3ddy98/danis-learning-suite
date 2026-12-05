@@ -28,6 +28,7 @@ export const UI: Record<string, { en: string; es: string }> = {
   aiStatus: { en: 'AI tutor', es: 'Tutor con IA' }, configured: { en: 'Ready', es: 'Listo' }, notConfigured: { en: 'Not available yet', es: 'Todavía no disponible' },
   coreIdea: { en: '1 · Core idea', es: '1 · Idea central' }, goingDeeper: { en: '2 · Going deeper', es: '2 · Profundizando' }, keyPoints: { en: '3 · Key points', es: '3 · Puntos clave' }, watchOut: { en: 'Watch out', es: 'Cuidado' }, remember: { en: 'Remember', es: 'Recuerda' },
   goalMet: { en: 'Goal met! The quiz is unlocked.', es: '¡Meta lograda! El cuestionario está desbloqueado.' }, hint: { en: 'Hint', es: 'Pista' },
+  bambooCanes: { en: 'Bamboo Canes', es: 'Cañas de bambú' },
   switchLearner: { en: 'Each learner has separate progress, scores and review plans.', es: 'Cada estudiante tiene progreso, notas y planes de repaso separados.' },
 }
 export const t = (lang: Lang, key: string) => UI[key]?.[lang] ?? key

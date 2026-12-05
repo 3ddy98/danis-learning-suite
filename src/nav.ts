@@ -14,3 +14,11 @@ export const ASK_TUTOR = 'dls-ask-tutor'
 export const askTutor = (detail: AskTutorPayload) => {
   dispatchEvent(new CustomEvent<AskTutorPayload>(ASK_TUTOR, { detail }))
 }
+
+export interface BambooEarnedPayload { earned: number; total?: number }
+export const BAMBOO_EARNED = 'dls-bamboo-earned'
+export const notifyBambooEarned = (earned: number, total?: number) => {
+  if (earned > 0 && typeof dispatchEvent === 'function') {
+    dispatchEvent(new CustomEvent<BambooEarnedPayload>(BAMBOO_EARNED, { detail: { earned, total } }))
+  }
+}

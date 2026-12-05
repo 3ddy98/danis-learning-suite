@@ -1,4 +1,5 @@
-import type { TutorMessage, TutorNote, TutorThread } from './types'
+import type { BambooSummary, TutorMessage, TutorNote, TutorThread } from './types'
+import { notifyBambooEarned } from './nav'
 
 const TOKEN = 'dls-token'
 export const getToken = () => localStorage.getItem(TOKEN)
@@ -85,9 +86,18 @@ export const api = {
   subscribe: (topicId: string): Promise<{ ok: boolean; subscriptions: string[] }> => call('/api/subscriptions', { method: 'POST', body: JSON.stringify({ topicId }) }),
   unsubscribe: (topicId: string): Promise<{ ok: boolean; subscriptions: string[] }> => call(`/api/subscriptions/${encodeURIComponent(topicId)}`, { method: 'DELETE' }),
   progress: () => call('/api/progress'),
-  saveProgress: (b: unknown) => call('/api/progress', { method: 'POST', body: JSON.stringify(b) }),
-  attempt: (b: unknown) => call('/api/attempts', { method: 'POST', body: JSON.stringify(b) }),
+  saveProgress: async (b: unknown) => {
+    const r = await call('/api/progress', { method: 'POST', body: JSON.stringify(b) })
+    if (r.earned > 0) notifyBambooEarned(r.earned, r.totalBamboo)
+    return r
+  },
+  attempt: async (b: unknown) => {
+    const r = await call('/api/attempts', { method: 'POST', body: JSON.stringify(b) })
+    if (r.earned > 0) notifyBambooEarned(r.earned, r.totalBamboo)
+    return r
+  },
   attempts: () => call('/api/attempts'),
+  bamboo: (): Promise<BambooSummary> => call('/api/bamboo'),
   review: () => call('/api/review'),
   tutor: (b: unknown) => call('/api/tutor/chat', { method: 'POST', body: JSON.stringify(b) }),
   tutorStream,

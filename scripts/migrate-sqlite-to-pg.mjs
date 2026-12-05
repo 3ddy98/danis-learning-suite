@@ -101,6 +101,15 @@ try {
     )
   }
 
+  const bambooLedger = readAll('bamboo_ledger')
+  for (const r of bambooLedger) {
+    await client.query(
+      `INSERT INTO bamboo_ledger(id, user_id, award_key, kind, ref_id, points, created_at)
+       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (user_id, award_key) DO NOTHING`,
+      [r.id, r.user_id, r.award_key, r.kind, r.ref_id || '', r.points, toTs(r.created_at)],
+    )
+  }
+
   const settings = readAll('settings')
   for (const r of settings) {
     await client.query(
@@ -110,7 +119,7 @@ try {
   }
 
   // Advance identity sequences past the maximum migrated IDs so new inserts never collide.
-  for (const tbl of ['users', 'attempts', 'tutor_messages', 'tutor_notes']) {
+  for (const tbl of ['users', 'attempts', 'tutor_messages', 'tutor_notes', 'bamboo_ledger']) {
     await client.query(
       `SELECT setval(pg_get_serial_sequence('${tbl}', 'id'), COALESCE((SELECT MAX(id) FROM ${tbl}), 1), (SELECT COUNT(*) > 0 FROM ${tbl}))`,
     )
@@ -118,7 +127,7 @@ try {
 
   await client.query('COMMIT')
 
-  const tables = ['users', 'sessions', 'progress', 'attempts', 'review_flags', 'tutor_messages', 'tutor_notes', 'subscriptions', 'settings']
+  const tables = ['users', 'sessions', 'progress', 'attempts', 'review_flags', 'tutor_messages', 'tutor_notes', 'subscriptions', 'bamboo_ledger', 'settings']
   const report = {}
   for (const tbl of tables) {
     const srcCount = readAll(tbl).length

@@ -135,6 +135,31 @@ try {
   const dirRes = await fetch(`${BASE}/assets`)
   check('static directory path returns 200 fallback (not 500)', dirRes.status === 200, `status=${dirRes.status}`)
 
+  // Bamboo Canes profile scoring + idempotency + hierarchy (quiz > lesson) + learner isolation
+  check('unauth bamboo rejected 401', (await call('/api/bamboo')).status === 401)
+  const b1Before = (await call('/api/bamboo', {}, t1)).data
+  const b2Before = (await call('/api/bamboo', {}, t2)).data
+  check('bamboo ledger isolated per learner', b1Before.total > 0 && b2Before.total === 0, `l1=${b1Before.total} l2=${b2Before.total}`)
+  const pLearn = await call('/api/progress', { method: 'POST', body: { lessonId: '2.2', topicId: 'algebra-1', unitId: 'u2', step: 'examples', status: 'in-progress', quizBest: 0, interactiveDone: false } }, t2)
+  const pLearnRepeat = await call('/api/progress', { method: 'POST', body: { lessonId: '2.2', topicId: 'algebra-1', unitId: 'u2', step: 'examples', status: 'in-progress', quizBest: 0, interactiveDone: false } }, t2)
+  const pExplain = await call('/api/progress', { method: 'POST', body: { lessonId: '2.2', topicId: 'algebra-1', unitId: 'u2', step: 'interact', status: 'in-progress', quizBest: 0, interactiveDone: false } }, t2)
+  const pGame = await call('/api/progress', { method: 'POST', body: { lessonId: '2.2', topicId: 'algebra-1', unitId: 'u2', step: 'quiz', status: 'in-progress', quizBest: 0, interactiveDone: true } }, t2)
+  const aQuiz = await call('/api/attempts', { method: 'POST', body: { refType: 'quiz', refId: '2.2', score: 100, passed: true, perLesson: [] } }, t2)
+  const aTest = await call('/api/attempts', { method: 'POST', body: { refType: 'test', refId: 'u2', score: 88, passed: true, perLesson: [] } }, t2)
+  const b2After = (await call('/api/bamboo', {}, t2)).data
+  check(
+    'bamboo canes award lesson < explanation < minigame < quiz < test and deduplicate repeats',
+    pLearn.data.earned === 10 &&
+      pLearnRepeat.data.earned === 0 &&
+      pExplain.data.earned === 15 &&
+      pGame.data.earned === 20 &&
+      aQuiz.data.earned === 50 &&
+      aTest.data.earned === 75 &&
+      b2After.total === 170 &&
+      b2After.byKind.quiz > b2After.byKind.lesson,
+    JSON.stringify({ l: pLearn.data.earned, rep: pLearnRepeat.data.earned, e: pExplain.data.earned, g: pGame.data.earned, q: aQuiz.data.earned, t: aTest.data.earned, total: b2After.total }),
+  )
+
   const threads1 = (await call('/api/tutor/threads', {}, t1)).data.threads
   check('tutor threads lists per-learner conversations with previews', threads1.some(th => th.lessonId === 'radio:T5' && th.preview) && threads1.some(th => th.lessonId === '1.1'), JSON.stringify(threads1.map(th => th.lessonId)))
   check('tutor threads isolated per learner', (await call('/api/tutor/threads', {}, t2)).data.threads.length === 0)
