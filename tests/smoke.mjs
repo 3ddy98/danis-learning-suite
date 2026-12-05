@@ -14,7 +14,7 @@ const EXPECT_DRIVER = SMOKE_DB_URL ? 'postgres' : 'sqlite'
 const dir = mkdtempSync(join(tmpdir(), 'dls-smoke-')); mkdirSync(join(dir, 'data'))
 const start = (args = [], key = '') => spawn('node', [...args, resolve('server/index.mjs')], {
   cwd: dir,
-  env: { ...process.env, PORT, OPENROUTER_API_KEY: key, DATABASE_URL: SMOKE_DB_URL },
+  env: { ...process.env, PORT, OPENROUTER_API_KEY: key, OPENROUTER_MAX_TOKENS: '', DATABASE_URL: SMOKE_DB_URL },
   stdio: 'pipe',
 })
 let child = start()
@@ -77,10 +77,29 @@ try {
     const reqBody = JSON.parse(opts.body)
     const last = reqBody.messages.at(-1).content
     if (last === 'fail') return Response.json({ error: { message: 'down' } }, { status: 500 })
+    if (last === 'check-no-cap') {
+      const hasCap = Object.prototype.hasOwnProperty.call(reqBody, 'max_tokens')
+      return Response.json({ choices: [{ message: { content: hasCap ? 'CAPPED:' + reqBody.max_tokens : 'UNLIMITED' } }] })
+    }
+    if (last === 'empty-reply') {
+      if (reqBody.stream) {
+        const enc = new TextEncoder()
+        const stream = new ReadableStream({
+          start(ctrl) {
+            ctrl.enqueue(enc.encode('data: ' + JSON.stringify({ choices: [{ delta: { reasoning: 'thinking only...' } }] }) + '\\n\\n'))
+            ctrl.enqueue(enc.encode('data: [DONE]\\n\\n'))
+            ctrl.close()
+          },
+        })
+        return new Response(stream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } })
+      }
+      return Response.json({ choices: [{ message: { content: '' } }] })
+    }
     if (reqBody.stream) {
       const enc = new TextEncoder()
       const stream = new ReadableStream({
         start(ctrl) {
+          ctrl.enqueue(enc.encode('data: ' + JSON.stringify({ choices: [{ delta: { reasoning: 'planning...' } }] }) + '\\n\\n'))
           ctrl.enqueue(enc.encode('data: ' + JSON.stringify({ choices: [{ delta: { content: 'stream: ' } }] }) + '\\n\\n'))
           ctrl.enqueue(enc.encode('data: ' + JSON.stringify({ choices: [{ delta: { content: last } }] }) + '\\n\\n'))
           ctrl.enqueue(enc.encode('data: [DONE]\\n\\n'))
@@ -114,7 +133,20 @@ try {
     body: JSON.stringify({ lang: 'en', mode: 'explain', stream: true, messages: [{ role: 'user', content: 'Ohm law' }], context: { lessonId: 'radio:T5', step: 'teach' } }),
   })
   const sseText = await sseRes.text()
-  check('SSE streaming forwards token deltas and persists reply', sseRes.status === 200 && sseText.includes('"delta":"stream: "') && sseText.includes('"done":true') && (await history('radio:T5', t1)).at(-1)?.content === 'stream: Ohm law')
+  check('SSE streaming forwards token deltas and persists reply', sseRes.status === 200 && sseText.includes(': thinking') && sseText.includes('"delta":"stream: "') && sseText.includes('"done":true') && (await history('radio:T5', t1)).at(-1)?.content === 'stream: Ohm law')
+
+  // No default max_tokens truncation + explicit error on empty reasoning-only reply
+  const noCap = await ask('check-no-cap', 'radio:T3', t1)
+  check('tutor does not force max_tokens cap by default', noCap.status === 200 && noCap.data.reply === 'UNLIMITED', JSON.stringify(noCap.data))
+  const emptyJson = await ask('empty-reply', 'radio:T3', t1)
+  check('empty non-stream reply returns explicit 502 EMPTY_REPLY and saves nothing', emptyJson.status === 502 && emptyJson.data.code === 'EMPTY_REPLY' && (await history('radio:T3', t1)).length === 2, JSON.stringify(emptyJson.data))
+  const emptySseRes = await fetch(BASE + '/api/tutor/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', Authorization: `Bearer ${t1}` },
+    body: JSON.stringify({ lang: 'en', mode: 'explain', stream: true, messages: [{ role: 'user', content: 'empty-reply' }], context: { lessonId: 'radio:T3', step: 'teach' } }),
+  })
+  const emptySseText = await emptySseRes.text()
+  check('empty SSE reply emits EMPTY_REPLY error instead of silent done', emptySseText.includes('"code":"EMPTY_REPLY"') && !emptySseText.includes('"done":true') && (await history('radio:T3', t1)).length === 2, emptySseText)
 
   // Threads list + Clear history
   const badProg = await call('/api/progress', { method: 'POST', body: { status: 'in-progress' } }, t1)
@@ -166,9 +198,10 @@ try {
   const clr = await call('/api/tutor/history?lessonId=radio:T1', { method: 'DELETE' }, t1)
   check('clear tutor history removes only that thread', clr.status === 200 && (await history('radio:T1', t1)).length === 0 && (await history('radio:T5', t1)).length === 2)
 
-  // Pinned study notes CRUD + isolation
-  const nAdd = await call('/api/tutor/notes', { method: 'POST', body: { lessonId: 'radio:T5', topicId: 'radio-technician', title: 'T5 Electrical Principles', content: 'E = I × R and P = E × I' } }, t1)
-  check('pin tutor note creates note', nAdd.status === 201 && nAdd.data.note?.id > 0)
+  // Pinned study notes CRUD + isolation + full untruncated content (>4000 chars)
+  const longNote = 'E = I × R — ' + 'detailed explanation '.repeat(260)
+  const nAdd = await call('/api/tutor/notes', { method: 'POST', body: { lessonId: 'radio:T5', topicId: 'radio-technician', title: 'T5 Electrical Principles', content: longNote } }, t1)
+  check('pin tutor note creates full untruncated note (>4000 chars)', nAdd.status === 201 && nAdd.data.note?.id > 0 && nAdd.data.note?.content.length === longNote.trim().length)
   check('pinned notes listed for owner and isolated from learner 2', (await call('/api/tutor/notes', {}, t1)).data.notes.length === 1 && (await call('/api/tutor/notes', {}, t2)).data.notes.length === 0)
   const nDel = await call(`/api/tutor/notes/${nAdd.data.note.id}`, { method: 'DELETE' }, t1)
   check('delete pinned note removes it', nDel.status === 200 && (await call('/api/tutor/notes', {}, t1)).data.notes.length === 0)

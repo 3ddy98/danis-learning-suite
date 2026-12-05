@@ -76,6 +76,10 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
 
   const thread = useRef(activeLessonId)
   const abortRef = useRef<AbortController | null>(null)
+  const inFlightThread = useRef<string | null>(null)
+  const stoppedRef = useRef(false)
+  const lastQuoteRef = useRef('')
+  const pendingAsk = useRef<AskTutorPayload | null>(null)
   const panel = useRef<HTMLElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLTextAreaElement>(null)
@@ -115,8 +119,11 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
   }
 
   useEffect(() => {
-    abortRef.current?.abort()
-    abortRef.current = null
+    if (inFlightThread.current !== activeLessonId) {
+      abortRef.current?.abort()
+      abortRef.current = null
+      inFlightThread.current = null
+    }
     thread.current = activeLessonId
     let live = true
     api.tutorHistory(activeLessonId)
@@ -142,6 +149,7 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
     if (!content || busy) return
     const key = activeLessonId
     const usedQuote = opts.quoteOverride ?? quote
+    lastQuoteRef.current = usedQuote
     const before = opts.before ?? msgs
     const next: TutorMessage[] = [...before, { role: 'user', content, created_at: new Date().toISOString().slice(0, 19).replace('T', ' ') }]
     setTab('chat')
@@ -154,12 +162,14 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
 
     const ac = new AbortController()
     abortRef.current = ac
+    inFlightThread.current = key
+    stoppedRef.current = false
     const reqContext: TutorContext = viewLessonId !== null
       ? { lessonId: viewLessonId, lessonTitle: resolveThreadTarget(lang, viewLessonId).label, step: 'teach' }
       : context
 
+    let acc = ''
     try {
-      let acc = ''
       const done = await api.tutorStream(
         {
           lang,
@@ -178,22 +188,24 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
         },
       )
       if (thread.current === key) {
-        const finalReply = done.reply || acc
+        const finalReply = (done.reply || acc).trim()
         if (finalReply) {
-          setMsgs([...next, {
+          setMsgs(cur => [...cur, {
             id: done.messageId,
             role: 'assistant',
-            content: finalReply,
+            content: done.reply || acc,
             aborted: done.aborted,
             created_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
           }])
+        } else if (!done.aborted && !stoppedRef.current) {
+          setFailure('service')
         }
         setStreamingText('')
       }
     } catch (e) {
       if ((e as { name?: string })?.name === 'AbortError') {
-        if (thread.current === key && streamingText.trim()) {
-          setMsgs([...next, { role: 'assistant', content: streamingText, aborted: true }])
+        if (thread.current === key && acc.trim()) {
+          setMsgs(cur => [...cur, { role: 'assistant', content: acc, aborted: true }])
         }
         setStreamingText('')
       } else if (thread.current === key) {
@@ -201,19 +213,17 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
         setFailure((e as { status?: number }).status === 503 ? 'setup' : 'service')
       }
     } finally {
-      if (abortRef.current === ac) abortRef.current = null
+      if (abortRef.current === ac) { abortRef.current = null; inFlightThread.current = null }
       if (thread.current === key) setBusy(false)
     }
   }
 
   const stop = () => {
+    stoppedRef.current = true
     abortRef.current?.abort()
     abortRef.current = null
+    inFlightThread.current = null
     setBusy(false)
-    if (streamingText.trim()) {
-      setMsgs(cur => [...cur, { role: 'assistant', content: streamingText, aborted: true }])
-      setStreamingText('')
-    }
   }
 
   const submit = () => {
@@ -225,7 +235,7 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
 
   const retry = () => {
     const last = msgs[msgs.length - 1]
-    if (last?.role === 'user') send(last.content, { before: msgs.slice(0, -1) })
+    if (last?.role === 'user') send(last.content, { before: msgs.slice(0, -1), quoteOverride: lastQuoteRef.current || undefined })
   }
 
   const clearThread = async () => {
@@ -268,11 +278,7 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
 
   // Listen for askTutor(...) from any page or from SelectionAsk highlight pill.
   useEffect(() => {
-    const f = (e: Event) => {
-      const detail = (e as CustomEvent<AskTutorPayload>).detail
-      setOpen(true)
-      setTab('chat')
-      setViewLessonId(null)
+    const dispatchAsk = (detail: AskTutorPayload) => {
       if (typeof detail === 'string') {
         if (busy) setInput(detail)
         else send(detail)
@@ -287,8 +293,37 @@ export default function TutorPanel({ lang, context, open, setOpen }: { lang: Lan
         }
       }
     }
+    const f = (e: Event) => {
+      const detail = (e as CustomEvent<AskTutorPayload>).detail
+      setOpen(true)
+      setTab('chat')
+      // If learner was browsing a past thread, switch back to the current page first so the thread-change effect doesn't abort this ask.
+      if (viewLessonId !== null) {
+        pendingAsk.current = detail
+        setViewLessonId(null)
+        return
+      }
+      dispatchAsk(detail)
+    }
     addEventListener(ASK_TUTOR, f)
     return () => removeEventListener(ASK_TUTOR, f)
+  })
+
+  useEffect(() => {
+    if (viewLessonId === null && pendingAsk.current !== null) {
+      const detail = pendingAsk.current
+      pendingAsk.current = null
+      if (typeof detail === 'string') {
+        send(detail)
+      } else if (detail) {
+        if (detail.quote) setQuote(detail.quote)
+        if (detail.text && detail.send !== false) send(detail.text, { quoteOverride: detail.quote })
+        else {
+          if (detail.text) setInput(detail.text)
+          requestAnimationFrame(() => box.current?.focus())
+        }
+      }
+    }
   })
 
   // Focus restoration on open/close.

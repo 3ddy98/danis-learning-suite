@@ -21,7 +21,7 @@ export default function SelectionAsk({ lang }: { lang: Lang }) {
       const sel = window.getSelection()
       if (!sel || sel.isCollapsed || !sel.rangeCount) { setPop(null); return }
       const text = sel.toString().replace(/\s+/g, ' ').trim()
-      if (text.length < 8 || text.length > 450) { setPop(null); return }
+      if (text.length < 8 || text.length > 1500) { setPop(null); return }
       const anchor = sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode?.parentElement
       if (!anchor || anchor.closest('.tutor, input, textarea, button, a')) { setPop(null); return }
       if (!anchor.closest(STUDY_SEL)) { setPop(null); return }

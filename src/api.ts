@@ -50,27 +50,32 @@ async function tutorStream(
   let buf = ''
   let reply = ''
   let doneMeta: TutorStreamDone = { reply: '' }
+  const handleLine = (raw: string) => {
+    const line = raw.trim()
+    if (!line.startsWith('data:')) return
+    const body = line.slice(5).trim()
+    if (!body || body === '[DONE]') return
+    const parsed = JSON.parse(body) as { delta?: string; done?: boolean; reply?: string; model?: string; mode?: string; messageId?: number; aborted?: boolean; error?: string }
+    if (parsed.error) throw Object.assign(new Error(parsed.error), { status: 502 })
+    if (typeof parsed.delta === 'string' && parsed.delta) {
+      reply += parsed.delta
+      opts.onDelta?.(parsed.delta)
+    }
+    if (parsed.done) {
+      doneMeta = { reply: parsed.reply ?? reply, model: parsed.model, mode: parsed.mode, messageId: parsed.messageId, aborted: parsed.aborted }
+    }
+  }
   while (true) {
     const { value, done } = await reader.read()
     if (done) break
     buf += dec.decode(value, { stream: true })
     const lines = buf.split('\n')
     buf = lines.pop() ?? ''
-    for (const raw of lines) {
-      const line = raw.trim()
-      if (!line.startsWith('data:')) continue
-      const body = line.slice(5).trim()
-      if (!body) continue
-      const parsed = JSON.parse(body) as { delta?: string; done?: boolean; reply?: string; model?: string; mode?: string; messageId?: number; aborted?: boolean; error?: string }
-      if (parsed.error) throw Object.assign(new Error(parsed.error), { status: 502 })
-      if (typeof parsed.delta === 'string' && parsed.delta) {
-        reply += parsed.delta
-        opts.onDelta?.(parsed.delta)
-      }
-      if (parsed.done) {
-        doneMeta = { reply: parsed.reply ?? reply, model: parsed.model, mode: parsed.mode, messageId: parsed.messageId, aborted: parsed.aborted }
-      }
-    }
+    for (const raw of lines) handleLine(raw)
+  }
+  buf += dec.decode()
+  if (buf.trim()) {
+    for (const raw of buf.split('\n')) handleLine(raw)
   }
   return { ...doneMeta, reply: doneMeta.reply || reply }
 }

@@ -73,7 +73,7 @@ async function tutor(req, res, user) {
   const guardrail = examLocked
     ? 'EXAM GUARDRAIL ACTIVE: The learner is currently taking a graded or simulated exam. Provide conceptual hints, formulas, or rule reminders ONLY — NEVER reveal, confirm, or eliminate specific answer choices for the exam question.'
     : 'Do NOT directly answer an unsubmitted graded quiz/test question the learner pastes.'
-  const quoteLine = typeof b.quote === 'string' && b.quote.trim() ? `\nHighlighted excerpt from the page: """${b.quote.trim().slice(0, 600)}"""` : ''
+  const quoteLine = typeof b.quote === 'string' && b.quote.trim() ? `\nHighlighted excerpt from the page: """${b.quote.trim().slice(0, 2000)}"""` : ''
   const subjectLine = ctx.subject ? ` (${ctx.subject})` : ''
   const system = `FORMATTING: Your replies are rendered as Markdown and LaTeX in the chat UI. Use Markdown freely (short headings, bullet and numbered lists, bold for key terms, tables when comparing, fenced code blocks for step-by-step work) and LaTeX for mathematics: inline $...$ and display $$...$$. Wrap algebraic equations in LaTeX delimiters instead of plain text, e.g. $3x + 5 = 20$. Write currency amounts as USD 50 (not with a dollar sign) outside math delimiters so they are not parsed as math. Keep answers concise, scannable, and structured.
 
@@ -94,14 +94,23 @@ Current page context: topic=${ctx.topicId || ''}, unit=${ctx.unitId || ''}, less
   const wantStream = b.stream === true || String(req.headers.accept || '').includes('text/event-stream')
   const ac = new AbortController()
   let aborted = false
-  req.on('close', () => { if (!res.writableEnded) { aborted = true; ac.abort() } })
+  // Listen on `res` (not `req`, which is already destroyed after body(req) finishes reading).
+  res.on('close', () => { if (!res.writableEnded) { aborted = true; ac.abort() } })
+
+  const envMax = Number(process.env.OPENROUTER_MAX_TOKENS)
+  const payloadBody = {
+    model,
+    stream: wantStream,
+    messages: [{ role: 'system', content: system }, ...(b.messages || [])],
+    ...(Number.isInteger(envMax) && envMax > 0 ? { max_tokens: envMax } : {}),
+  }
 
   try {
     const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       signal: ac.signal,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'http://localhost', 'X-Title': 'Danis Learning Suite' },
-      body: JSON.stringify({ model, stream: wantStream, messages: [{ role: 'system', content: system }, ...(b.messages || [])], max_tokens: 900 }),
+      body: JSON.stringify(payloadBody),
     })
 
     if (!r.ok) {
@@ -112,6 +121,9 @@ Current page context: topic=${ctx.topicId || ''}, unit=${ctx.unitId || ''}, less
     if (!wantStream) {
       const data = await r.json()
       const reply = data.choices?.[0]?.message?.content || ''
+      if (!reply.trim()) {
+        return json(res, 502, { error: 'The model returned an empty response. Please try again.', code: 'EMPTY_REPLY' })
+      }
       await saveExchange(reply)
       return json(res, 200, { reply, model, mode })
     }
@@ -126,6 +138,29 @@ Current page context: topic=${ctx.topicId || ''}, unit=${ctx.unitId || ''}, less
 
     const ctype = String(r.headers?.get?.('content-type') || '')
     let reply = ''
+    let streamErr = null
+    const handleSseLine = raw => {
+      const line = raw.trim()
+      if (!line.startsWith('data:')) return
+      const payload = line.slice(5).trim()
+      if (!payload || payload === '[DONE]') return
+      try {
+        const parsed = JSON.parse(payload)
+        if (parsed.error) {
+          streamErr = parsed.error.message || 'OpenRouter streaming error'
+          return
+        }
+        const delta = parsed.choices?.[0]?.delta?.content
+        if (typeof delta === 'string' && delta) {
+          reply += delta
+          emit({ delta })
+        } else if (parsed.choices?.[0]?.delta?.reasoning || parsed.choices?.[0]?.delta?.reasoning_content) {
+          // Keep SSE connection active while reasoning models think before emitting visible content.
+          if (!res.writableEnded) res.write(': thinking\n\n')
+        }
+      } catch { /* ignore heartbeat/comment chunks */ }
+    }
+
     if (!ctype.includes('text/event-stream') || !r.body) {
       const data = await r.json()
       reply = data.choices?.[0]?.message?.content || ''
@@ -140,28 +175,23 @@ Current page context: topic=${ctx.topicId || ''}, unit=${ctx.unitId || ''}, less
         buf += dec.decode(value, { stream: true })
         const lines = buf.split('\n')
         buf = lines.pop() ?? ''
-        for (const raw of lines) {
-          const line = raw.trim()
-          if (!line.startsWith('data:')) continue
-          const payload = line.slice(5).trim()
-          if (!payload || payload === '[DONE]') continue
-          try {
-            const parsed = JSON.parse(payload)
-            const delta = parsed.choices?.[0]?.delta?.content
-            if (typeof delta === 'string' && delta) {
-              reply += delta
-              emit({ delta })
-            }
-          } catch { /* ignore heartbeat/comment chunks */ }
-        }
+        for (const raw of lines) handleSseLine(raw)
+      }
+      buf += dec.decode()
+      if (buf.trim()) {
+        for (const raw of buf.split('\n')) handleSseLine(raw)
       }
     }
 
-    if (!aborted && reply.trim()) {
+    if (streamErr && !reply.trim()) {
+      emit({ error: streamErr, code: 'OPENROUTER_ERROR' })
+    } else if (!aborted && reply.trim()) {
       const messageId = await saveExchange(reply)
       emit({ done: true, reply, model, mode, messageId })
-    } else {
+    } else if (aborted) {
       emit({ done: true, reply, model, mode, aborted: true })
+    } else {
+      emit({ error: 'The model returned an empty response. Please try again.', code: 'EMPTY_REPLY' })
     }
     if (!res.writableEnded) res.end()
     return
@@ -327,7 +357,7 @@ const server = createServer(async (req, res) => {
       const lessonId = typeof b.lessonId === 'string' ? b.lessonId.slice(0, 64) : ''
       const topicId = typeof b.topicId === 'string' ? b.topicId.slice(0, 64) : ''
       const title = typeof b.title === 'string' ? b.title.trim().slice(0, 140) : ''
-      const info = await db.run('INSERT INTO tutor_notes(user_id,lesson_id,topic_id,title,content) VALUES(?,?,?,?,?) RETURNING id', [user.id, lessonId, topicId, title, content.slice(0, 4000)])
+      const info = await db.run('INSERT INTO tutor_notes(user_id,lesson_id,topic_id,title,content) VALUES(?,?,?,?,?) RETURNING id', [user.id, lessonId, topicId, title, content])
       const note = await db.get('SELECT id, lesson_id AS "lessonId", topic_id AS "topicId", title, content, created_at AS "createdAt" FROM tutor_notes WHERE id=?', [info.lastInsertRowid])
       return json(res, 201, { note })
     }
