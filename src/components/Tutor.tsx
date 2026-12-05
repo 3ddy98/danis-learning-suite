@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import type { Lang, TutorContext, TutorMessage, TutorMode, TutorNote, TutorThread } from '../types'
+import type { UserPreferences } from '../settingsLogic'
 import { t } from '../i18n'
 import { api } from '../api'
-import { ASK_TUTOR, OPEN_NOTE, hoverLessonHighlight, locateLessonHighlight, type AskTutorPayload } from '../nav'
+import { ASK_TUTOR, OPEN_NOTE, TUTOR_CLEARED, hoverLessonHighlight, locateLessonHighlight, type AskTutorPayload } from '../nav'
 import {
   TUTOR_DEFAULT_W,
   TUTOR_MODE_KEY,
@@ -57,6 +58,7 @@ export default function TutorPanel({
   setOpen,
   notes,
   setNotes,
+  prefs,
 }: {
   lang: Lang
   context: TutorContext
@@ -64,6 +66,7 @@ export default function TutorPanel({
   setOpen: (o: boolean) => void
   notes: TutorNote[]
   setNotes: Dispatch<SetStateAction<TutorNote[]>>
+  prefs: UserPreferences
 }) {
   const es = lang === 'es'
   const tr = (en: string, sp: string) => (es ? sp : en)
@@ -77,8 +80,21 @@ export default function TutorPanel({
   const [streamingText, setStreamingText] = useState('')
   const [input, setInput] = useState('')
   const [quote, setQuote] = useState('')
-  const [mode, setMode] = useState<TutorMode>(readSavedMode)
-  const [width, setWidth] = useState<number>(readSavedWidth)
+  const [mode, setMode] = useState<TutorMode>(() => prefs.tutorDefaultMode || readSavedMode())
+  const [width, setWidth] = useState<number>(() =>
+    prefs.tutorWidthPref === 'compact' ? TUTOR_DEFAULT_W : prefs.tutorWidthPref === 'wide' ? TUTOR_WIDE_W : readSavedWidth(),
+  )
+  const [prevDefaultMode, setPrevDefaultMode] = useState(prefs.tutorDefaultMode)
+  if (prevDefaultMode !== prefs.tutorDefaultMode) {
+    setPrevDefaultMode(prefs.tutorDefaultMode)
+    setMode(prefs.tutorDefaultMode)
+  }
+  const [prevWidthPref, setPrevWidthPref] = useState(prefs.tutorWidthPref)
+  if (prevWidthPref !== prefs.tutorWidthPref) {
+    setPrevWidthPref(prefs.tutorWidthPref)
+    if (prefs.tutorWidthPref === 'compact') setWidth(TUTOR_DEFAULT_W)
+    else if (prefs.tutorWidthPref === 'wide') setWidth(TUTOR_WIDE_W)
+  }
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<'setup' | 'service' | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
@@ -372,6 +388,23 @@ export default function TutorPanel({
       card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     })
   }, [open, tab, focusedNoteId])
+
+  // Clear visible chat & thread list immediately when the learner wipes chat history from Settings.
+  useEffect(() => {
+    const onCleared = () => {
+      abortRef.current?.abort()
+      abortRef.current = null
+      inFlightThread.current = null
+      setMsgs([])
+      setThreads([])
+      setStreamingText('')
+      setFailure(null)
+      setBusy(false)
+      setViewLessonId(null)
+    }
+    addEventListener(TUTOR_CLEARED, onCleared)
+    return () => removeEventListener(TUTOR_CLEARED, onCleared)
+  }, [])
 
   // Focus restoration on open/close.
   useEffect(() => {

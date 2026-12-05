@@ -1,4 +1,5 @@
-import type { BambooSummary, TutorMessage, TutorNote, TutorThread } from './types'
+import type { BambooSummary, Lang, TutorMessage, TutorNote, TutorThread, User } from './types'
+import type { UserPreferences } from './settingsLogic'
 import { notifyBambooEarned } from './nav'
 
 const TOKEN = 'dls-token'
@@ -85,7 +86,14 @@ export const api = {
   signup: (name: string, email: string, password: string, locale: string) => call('/api/auth/signup', { method: 'POST', body: JSON.stringify({ name, email, password, locale }) }),
   login: (email: string, password: string) => call('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
   logout: () => call('/api/auth/logout', { method: 'POST' }),
-  me: () => call('/api/auth/me'),
+  logoutOtherSessions: (): Promise<{ ok: boolean; revoked: number }> => call('/api/auth/logout-other', { method: 'POST' }),
+  me: (): Promise<{ user: User }> => call('/api/auth/me'),
+  updateProfile: (b: { name?: string; email?: string; locale?: Lang }): Promise<{ user: User }> => call('/api/auth/me', { method: 'PATCH', body: JSON.stringify(b) }),
+  changePassword: (b: { currentPassword: string; newPassword: string }): Promise<{ ok: boolean }> => call('/api/auth/password', { method: 'POST', body: JSON.stringify(b) }),
+  deleteAccount: (password: string): Promise<{ ok: boolean }> => call('/api/auth/me', { method: 'DELETE', body: JSON.stringify({ password }) }),
+  updateSettings: (patch: Partial<UserPreferences>): Promise<{ preferences: UserPreferences; user: User }> => call('/api/settings', { method: 'PATCH', body: JSON.stringify(patch) }),
+  exportData: (): Promise<Record<string, unknown>> => call('/api/export'),
+  resetProgress: (b: { topicId?: string; lessonIds?: string[]; all?: boolean }): Promise<{ ok: boolean; scope: string }> => call('/api/progress/reset', { method: 'POST', body: JSON.stringify(b) }),
   learners: () => call('/api/learners'),
   subscriptions: (): Promise<{ subscriptions: string[] }> => call('/api/subscriptions'),
   subscribe: (topicId: string): Promise<{ ok: boolean; subscriptions: string[] }> => call('/api/subscriptions', { method: 'POST', body: JSON.stringify({ topicId }) }),
@@ -109,8 +117,10 @@ export const api = {
   /** The caller's saved thread for one lesson ('' = pages outside a lesson), oldest first, latest 50. */
   tutorHistory: (lessonId: string): Promise<{ messages: TutorMessage[] }> => call(`/api/tutor/history?lessonId=${encodeURIComponent(lessonId)}`),
   clearTutorHistory: (lessonId: string): Promise<{ ok: boolean }> => call(`/api/tutor/history?lessonId=${encodeURIComponent(lessonId)}`, { method: 'DELETE' }),
+  clearAllTutorHistory: (): Promise<{ ok: boolean }> => call('/api/tutor/history?all=1', { method: 'DELETE' }),
   tutorThreads: (): Promise<{ threads: TutorThread[] }> => call('/api/tutor/threads'),
   tutorNotes: (): Promise<{ notes: TutorNote[] }> => call('/api/tutor/notes'),
   addTutorNote: (b: { lessonId: string; topicId: string; title: string; content: string; source?: 'chat' | 'highlight'; anchor?: string }): Promise<{ note: TutorNote; duplicate?: boolean }> => call('/api/tutor/notes', { method: 'POST', body: JSON.stringify(b) }),
   deleteTutorNote: (id: number): Promise<{ ok: boolean }> => call(`/api/tutor/notes/${id}`, { method: 'DELETE' }),
+  clearAllTutorNotes: (): Promise<{ ok: boolean }> => call('/api/tutor/notes', { method: 'DELETE' }),
 }

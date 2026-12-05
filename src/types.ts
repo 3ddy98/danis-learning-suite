@@ -2,6 +2,7 @@ export type Lang = 'en' | 'es'
 export type LText = { en: string; es: string }
 export const L = (en: string, es: string): LText => ({ en, es })
 import type { ResolvedTheme, ThemePref } from './theme'
+import type { UserPreferences } from './settingsLogic'
 
 export interface Question {
   id: string
@@ -161,7 +162,7 @@ export interface Unit {
   lessons: Lesson[]
 }
 
-export interface User { id: number; name: string; email: string; locale: string }
+export interface User { id: number; name: string; email: string; locale: string; preferences?: UserPreferences }
 /** What the learners list exposes about other people on this device: no email. */
 export type Learner = Pick<User, 'id' | 'name'>
 export interface ProgressRow { status: string; quiz_best: number; quizBest?: number; interactive_done: number; step: string }
@@ -200,6 +201,11 @@ export interface PageProps {
   health: Health | null
   /** false until the learner's progress and attempts have arrived at least once */
   loaded: boolean
+  prefs: UserPreferences
+  updatePrefs: (patch: Partial<UserPreferences>) => Promise<void>
+  updateProfile: (patch: { name?: string; email?: string; locale?: Lang }) => Promise<void>
+  clearNotesState: () => void
+  logout: () => Promise<void>
   refresh: () => void
   setTutorCtx: (c: TutorContext) => void
 }

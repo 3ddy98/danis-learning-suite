@@ -14,6 +14,10 @@
         document.documentElement.dataset.theme = d ? 'dark' : 'light';
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', d ? '#0f1419' : '#f6f5f2');
+        var pr = JSON.parse(localStorage.getItem('dls-prefs') || '{}');
+        if (pr.textSize) document.documentElement.dataset.textSize = pr.textSize;
+        if (pr.highlightColor) document.documentElement.dataset.hlColor = pr.highlightColor;
+        if (pr.reducedMotion) document.documentElement.dataset.motion = pr.reducedMotion;
       } catch (e) {}
     </script>
   </head>

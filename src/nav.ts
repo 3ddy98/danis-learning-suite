@@ -31,6 +31,11 @@ export const hoverLessonHighlight = (noteId: number | null) => {
   dispatchEvent(new CustomEvent<number | null>(HOVER_NOTE, { detail: noteId }))
 }
 
+export const TUTOR_CLEARED = 'dls-tutor-cleared'
+export const notifyTutorCleared = () => {
+  if (typeof dispatchEvent === 'function') dispatchEvent(new CustomEvent(TUTOR_CLEARED))
+}
+
 export interface BambooEarnedPayload { earned: number; total?: number }
 export const BAMBOO_EARNED = 'dls-bamboo-earned'
 export const notifyBambooEarned = (earned: number, total?: number) => {

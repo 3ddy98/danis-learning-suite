@@ -4,6 +4,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs'
 import { join, extname, resolve, sep } from 'node:path'
 import { createDb, fmtUtc, isUniqueError } from './db.mjs'
 import { awardAttemptBamboo, awardProgressBamboo, readBambooSummary } from './bamboo.mjs'
+import { mergePreferences, parsePreferences } from './settings.mjs'
 
 const PORT = process.env.PORT || 8787
 const MAX_BODY_BYTES = 512 * 1024
@@ -11,7 +12,12 @@ const SESSION_TTL_MS = Math.max(1, Number(process.env.SESSION_TTL_DAYS || 30)) *
 const db = await createDb()
 
 const hash = (pw, salt) => scryptSync(pw, salt, 64).toString('hex')
-const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS' }); res.end(JSON.stringify(obj)) }
+const checkPass = (pw, u) => {
+  const a = Buffer.from(hash(pw || '', u.salt), 'hex')
+  const c = Buffer.from(u.pass_hash, 'hex')
+  return a.length === c.length && timingSafeEqual(a, c)
+}
+const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS' }); res.end(JSON.stringify(obj)) }
 const parseUtc = s => new Date(/(?:Z|[+-]\d\d:?\d\d)$/.test(s) ? s : s.replace(' ', 'T') + 'Z')
 const sessionExpiry = () => fmtUtc(new Date(Date.now() + SESSION_TTL_MS))
 
@@ -53,7 +59,7 @@ const authUser = async req => {
   }
   return row
 }
-const publicUser = u => u && ({ id: u.id, name: u.name, email: u.email, locale: u.locale })
+const publicUser = u => u && ({ id: u.id, name: u.name, email: u.email, locale: u.locale, preferences: parsePreferences(u.preferences_json) })
 
 const MODE_PROMPT = {
   coach: 'TEACHING MODE: Coach (Socratic). Guide with crisp hints, probing questions, and analogous examples rather than giving the full answer immediately.',
@@ -61,11 +67,18 @@ const MODE_PROMPT = {
   quiz: 'TEACHING MODE: Quiz Me. Briefly address the learner message, then ask ONE short conceptual check-for-understanding question on the current topic and wait for their reply before revealing the answer.',
 }
 
+const DEPTH_PROMPT = {
+  concise: 'RESPONSE DEPTH: Keep answers tight and scannable with short bullet points and minimal extra fluff.',
+  balanced: 'RESPONSE DEPTH: Keep answers clear, well-structured, and balanced between intuition and brevity.',
+  detailed: 'RESPONSE DEPTH: Give thorough, step-by-step explanations with intuition, worked reasoning, and helpful extra examples.',
+}
+
 async function tutor(req, res, user) {
   const b = await body(req)
   const key = process.env.OPENROUTER_API_KEY
   if (!key) return json(res, 503, { error: 'OPENROUTER_API_KEY is not configured on the server. Create a .env file (see .env.example) or set the environment variable, then restart. The rest of the app works without it.', code: 'NO_KEY' })
   const model = process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini'
+  const prefs = parsePreferences(user.preferences_json)
   const ctx = b.context || {}
   const examLocked = ctx.step === 'test'
   const rawMode = b.mode === 'explain' || b.mode === 'quiz' ? b.mode : 'coach'
@@ -75,11 +88,16 @@ async function tutor(req, res, user) {
     : 'Do NOT directly answer an unsubmitted graded quiz/test question the learner pastes.'
   const quoteLine = typeof b.quote === 'string' && b.quote.trim() ? `\nHighlighted excerpt from the page or saved note: """${b.quote.trim().slice(0, 6000)}"""` : ''
   const subjectLine = ctx.subject ? ` (${ctx.subject})` : ''
-  const system = `FORMATTING: Your replies are rendered as Markdown and LaTeX in the chat UI. Use Markdown freely (short headings, bullet and numbered lists, bold for key terms, tables when comparing, fenced code blocks for step-by-step work) and LaTeX for mathematics: inline $...$ and display $$...$$. Wrap algebraic equations in LaTeX delimiters instead of plain text, e.g. $3x + 5 = 20$. Write currency amounts as USD 50 (not with a dollar sign) outside math delimiters so they are not parsed as math. Keep answers concise, scannable, and structured.
+  const replyLang = prefs.tutorLang === 'es' ? 'Spanish' : prefs.tutorLang === 'en' ? 'English' : (b.lang === 'es' ? 'Spanish' : 'English')
+  const customLine = prefs.tutorInstructions
+    ? `\nLearner's personal study preference (follow unless it conflicts with exam guardrails): """${prefs.tutorInstructions}"""`
+    : ''
+  const system = `FORMATTING: Your replies are rendered as Markdown and LaTeX in the chat UI. Use Markdown freely (short headings, bullet and numbered lists, bold for key terms, tables when comparing, fenced code blocks for step-by-step work) and LaTeX for mathematics: inline $...$ and display $$...$$. Wrap algebraic equations in LaTeX delimiters instead of plain text, e.g. $3x + 5 = 20$. Write currency amounts as USD 50 (not with a dollar sign) outside math delimiters so they are not parsed as math.
 
-You are a patient study tutor for a learner in "Dani's Learning Suite"${subjectLine}. Answer in ${b.lang === 'es' ? 'Spanish' : 'English'} unless the learner writes otherwise.
+You are a patient study tutor for a learner in "Dani's Learning Suite"${subjectLine}. Answer in ${replyLang} unless the learner explicitly asks otherwise.
 ${MODE_PROMPT[mode]}
-${guardrail}
+${DEPTH_PROMPT[prefs.tutorDepth] || DEPTH_PROMPT.balanced}
+${guardrail}${customLine}
 Current page context: topic=${ctx.topicId || ''}, unit=${ctx.unitId || ''}, lesson=${ctx.lessonId || ''} "${ctx.lessonTitle || ''}", step=${ctx.step || ''}. Lesson objective: ${ctx.objective || ''}. Visible page content: ${(ctx.visibleText || '').slice(0, 4000)} Current question (if any): ${ctx.currentQuestion || 'none'} Learner's last answer: ${ctx.lastAnswer || 'none'} Interactive state: ${JSON.stringify(ctx.interactiveState || {})}${quoteLine}`
 
   const saveExchange = reply => db.transaction(async tx => {
@@ -247,18 +265,94 @@ const server = createServer(async (req, res) => {
       const b = await body(req)
       const u = await db.get('SELECT * FROM users WHERE email=?', [(b.email || '').trim().toLowerCase()])
       if (!u) return json(res, 401, { error: 'No account found for this email. Sign up first.' })
-      const a = Buffer.from(hash(b.password || '', u.salt), 'hex'), c = Buffer.from(u.pass_hash, 'hex')
-      if (a.length !== c.length || !timingSafeEqual(a, c)) return json(res, 401, { error: 'Incorrect password.' })
+      if (!checkPass(b.password, u)) return json(res, 401, { error: 'Incorrect password.' })
       const token = randomBytes(32).toString('hex')
       await db.run('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)', [token, u.id, sessionExpiry()])
       return json(res, 200, { token, user: publicUser(u) })
     }
     if (path === '/api/auth/logout' && req.method === 'POST') { await db.run('DELETE FROM sessions WHERE token=?', [(req.headers.authorization || '').replace('Bearer ', '')]); return json(res, 200, { ok: true }) }
-    if (path === '/api/auth/me') { const u = await authUser(req); return u ? json(res, 200, { user: publicUser(u) }) : json(res, 401, { error: 'Not logged in' }) }
+    if (path === '/api/auth/me' && req.method === 'GET') { const u = await authUser(req); return u ? json(res, 200, { user: publicUser(u) }) : json(res, 401, { error: 'Not logged in' }) }
 
     const user = await authUser(req)
-    if (path.startsWith('/api/progress') || path.startsWith('/api/attempts') || path.startsWith('/api/review') || path.startsWith('/api/tutor') || path.startsWith('/api/subscriptions') || path.startsWith('/api/bamboo') || path === '/api/learners') {
+    if (
+      path === '/api/auth/me' ||
+      path === '/api/auth/password' ||
+      path === '/api/auth/logout-other' ||
+      path === '/api/settings' ||
+      path === '/api/export' ||
+      path.startsWith('/api/progress') ||
+      path.startsWith('/api/attempts') ||
+      path.startsWith('/api/review') ||
+      path.startsWith('/api/tutor') ||
+      path.startsWith('/api/subscriptions') ||
+      path.startsWith('/api/bamboo') ||
+      path === '/api/learners'
+    ) {
       if (!user) return json(res, 401, { error: 'Login required' })
+    }
+    if (path === '/api/auth/me' && req.method === 'PATCH') {
+      const b = await body(req)
+      const name = typeof b.name === 'string' ? b.name.trim().slice(0, 80) : user.name
+      const email = typeof b.email === 'string' ? b.email.trim().toLowerCase().slice(0, 140) : user.email
+      const locale = b.locale === 'es' ? 'es' : b.locale === 'en' ? 'en' : user.locale
+      if (!name || !email.includes('@')) return json(res, 400, { error: 'A display name and valid email address are required.' })
+      try {
+        await db.run('UPDATE users SET name=?, email=?, locale=? WHERE id=?', [name, email, locale, user.id])
+      } catch (err) {
+        if (isUniqueError(err)) return json(res, 409, { error: 'That email address is already used by another account.' })
+        throw err
+      }
+      const updated = await db.get('SELECT * FROM users WHERE id=?', [user.id])
+      return json(res, 200, { user: publicUser(updated) })
+    }
+    if (path === '/api/auth/password' && req.method === 'POST') {
+      const b = await body(req)
+      if (!checkPass(b.currentPassword, user)) return json(res, 401, { error: 'Current password is incorrect.' })
+      if (typeof b.newPassword !== 'string' || b.newPassword.length < 6) return json(res, 400, { error: 'New password must be at least 6 characters.' })
+      const salt = randomBytes(16).toString('hex')
+      const passHash = hash(b.newPassword, salt)
+      await db.run('UPDATE users SET pass_hash=?, salt=? WHERE id=?', [passHash, salt, user.id])
+      return json(res, 200, { ok: true })
+    }
+    if (path === '/api/auth/logout-other' && req.method === 'POST') {
+      const currentToken = (req.headers.authorization || '').replace('Bearer ', '')
+      const info = await db.run('DELETE FROM sessions WHERE user_id=? AND token!=?', [user.id, currentToken])
+      return json(res, 200, { ok: true, revoked: info.rowCount })
+    }
+    if (path === '/api/auth/me' && req.method === 'DELETE') {
+      const b = await body(req)
+      if (!checkPass(b.password, user)) return json(res, 401, { error: 'Incorrect password.' })
+      await db.run('DELETE FROM users WHERE id=?', [user.id])
+      return json(res, 200, { ok: true })
+    }
+    if (path === '/api/settings' && req.method === 'PATCH') {
+      const b = await body(req)
+      const merged = mergePreferences(user.preferences_json, b)
+      await db.run('UPDATE users SET preferences_json=? WHERE id=?', [JSON.stringify(merged), user.id])
+      const updated = await db.get('SELECT * FROM users WHERE id=?', [user.id])
+      return json(res, 200, { preferences: merged, user: publicUser(updated) })
+    }
+    if (path === '/api/export' && req.method === 'GET') {
+      const [subscriptions, progress, attempts, reviewFlags, bamboo, notes, tutorMessages] = await Promise.all([
+        db.all('SELECT topic_id AS "topicId", created_at AS "createdAt" FROM subscriptions WHERE user_id=? ORDER BY created_at ASC', [user.id]),
+        db.all('SELECT lesson_id AS "lessonId", topic_id AS "topicId", unit_id AS "unitId", step, status, quiz_best AS "quizBest", interactive_done AS "interactiveDone", updated_at AS "updatedAt" FROM progress WHERE user_id=? ORDER BY updated_at DESC', [user.id]),
+        db.all('SELECT id, ref_type AS "refType", ref_id AS "refId", score, passed, answers_json AS "answersJson", created_at AS "createdAt" FROM attempts WHERE user_id=? ORDER BY id DESC', [user.id]),
+        db.all('SELECT lesson_id AS "lessonId", skill, source, cleared, created_at AS "createdAt" FROM review_flags WHERE user_id=? ORDER BY created_at DESC', [user.id]),
+        readBambooSummary(db, user.id),
+        db.all('SELECT id, lesson_id AS "lessonId", topic_id AS "topicId", title, content, source, anchor, created_at AS "createdAt" FROM tutor_notes WHERE user_id=? ORDER BY id DESC', [user.id]),
+        db.all('SELECT id, lesson_id AS "lessonId", role, content, created_at AS "createdAt" FROM tutor_messages WHERE user_id=? ORDER BY id ASC', [user.id]),
+      ])
+      return json(res, 200, {
+        exportedAt: new Date().toISOString(),
+        user: publicUser(user),
+        subscriptions,
+        progress,
+        attempts,
+        reviewFlags,
+        bamboo,
+        notes,
+        tutorMessages,
+      })
     }
     const listSubs = async uid => (await db.all('SELECT topic_id FROM subscriptions WHERE user_id=? ORDER BY created_at ASC, topic_id ASC', [uid])).map(r => r.topic_id)
     if (path === '/api/learners') return json(res, 200, { learners: await db.all('SELECT id,name FROM users ORDER BY created_at') })
@@ -302,6 +396,30 @@ const server = createServer(async (req, res) => {
       })
       return json(res, 200, { ok: true, earned, totalBamboo })
     }
+    if (path === '/api/progress/reset' && req.method === 'POST') {
+      const b = await body(req)
+      if (b.all === true) {
+        await db.transaction(async tx => {
+          await tx.run('DELETE FROM progress WHERE user_id=?', [user.id])
+          await tx.run('DELETE FROM attempts WHERE user_id=?', [user.id])
+          await tx.run('DELETE FROM review_flags WHERE user_id=?', [user.id])
+          await tx.run('DELETE FROM bamboo_ledger WHERE user_id=?', [user.id])
+        })
+        return json(res, 200, { ok: true, scope: 'all' })
+      }
+      const topicId = typeof b.topicId === 'string' ? b.topicId.trim().slice(0, 64) : ''
+      if (!topicId) return json(res, 400, { error: 'Specify topicId or all: true.' })
+      const extraIds = Array.isArray(b.lessonIds) ? b.lessonIds.filter(x => typeof x === 'string' && x.trim()).slice(0, 200) : []
+      await db.transaction(async tx => {
+        const rows = await tx.all('SELECT lesson_id FROM progress WHERE user_id=? AND topic_id=?', [user.id, topicId])
+        const ids = [...new Set([...rows.map(r => r.lesson_id), ...extraIds])]
+        await tx.run('DELETE FROM progress WHERE user_id=? AND topic_id=?', [user.id, topicId])
+        for (const lid of ids) {
+          await tx.run('DELETE FROM review_flags WHERE user_id=? AND lesson_id=?', [user.id, lid])
+        }
+      })
+      return json(res, 200, { ok: true, scope: topicId })
+    }
     if (path === '/api/attempts' && req.method === 'POST') {
       const b = await body(req)
       const { id, earned, totalBamboo } = await db.transaction(async tx => {
@@ -327,7 +445,11 @@ const server = createServer(async (req, res) => {
       return json(res, 200, { messages })
     }
     if (path === '/api/tutor/history' && req.method === 'DELETE') {
-      await db.run('DELETE FROM tutor_messages WHERE user_id=? AND lesson_id=?', [user.id, url.searchParams.get('lessonId') || ''])
+      if (url.searchParams.get('all') === '1') {
+        await db.run('DELETE FROM tutor_messages WHERE user_id=?', [user.id])
+      } else {
+        await db.run('DELETE FROM tutor_messages WHERE user_id=? AND lesson_id=?', [user.id, url.searchParams.get('lessonId') || ''])
+      }
       return json(res, 200, { ok: true })
     }
     if (path === '/api/tutor/threads' && req.method === 'GET') {
@@ -369,6 +491,10 @@ const server = createServer(async (req, res) => {
       const info = await db.run('INSERT INTO tutor_notes(user_id,lesson_id,topic_id,title,content,source,anchor) VALUES(?,?,?,?,?,?,?) RETURNING id', [user.id, lessonId, topicId, title, content, source, anchor])
       const note = await db.get('SELECT id, lesson_id AS "lessonId", topic_id AS "topicId", title, content, source, anchor, created_at AS "createdAt" FROM tutor_notes WHERE id=?', [info.lastInsertRowid])
       return json(res, 201, { note })
+    }
+    if (path === '/api/tutor/notes' && req.method === 'DELETE') {
+      await db.run('DELETE FROM tutor_notes WHERE user_id=?', [user.id])
+      return json(res, 200, { ok: true })
     }
     if (path.startsWith('/api/tutor/notes/') && req.method === 'DELETE') {
       const id = Number(path.slice('/api/tutor/notes/'.length))

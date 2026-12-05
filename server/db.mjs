@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS users (
   pass_hash TEXT NOT NULL,
   salt TEXT NOT NULL,
   locale TEXT DEFAULT 'en',
+  preferences_json TEXT NOT NULL DEFAULT '{}',
   created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS sessions (
@@ -137,6 +138,7 @@ ${INDEXES}
 `
 
 const PG_MIGRATIONS = `
+ALTER TABLE users ADD COLUMN IF NOT EXISTS preferences_json TEXT NOT NULL DEFAULT '{}';
 ALTER TABLE sessions ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
 ALTER TABLE tutor_notes ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'chat';
 ALTER TABLE tutor_notes ADD COLUMN IF NOT EXISTS anchor TEXT NOT NULL DEFAULT '';
@@ -160,7 +162,7 @@ END $$;
 
 const SQLITE_SCHEMA = `
 PRAGMA foreign_keys = ON;
-CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, pass_hash TEXT NOT NULL, salt TEXT NOT NULL, locale TEXT DEFAULT 'en', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, pass_hash TEXT NOT NULL, salt TEXT NOT NULL, locale TEXT DEFAULT 'en', preferences_json TEXT NOT NULL DEFAULT '{}', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TEXT DEFAULT CURRENT_TIMESTAMP, expires_at TEXT);
 CREATE TABLE IF NOT EXISTS progress(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, lesson_id TEXT NOT NULL, topic_id TEXT, unit_id TEXT, step TEXT DEFAULT 'teach', status TEXT DEFAULT 'not-started', quiz_best INTEGER DEFAULT 0, interactive_done INTEGER DEFAULT 0, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id, lesson_id));
 CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, ref_type TEXT, ref_id TEXT, score INTEGER, passed INTEGER, answers_json TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -239,6 +241,10 @@ export async function createDb(databaseUrl = process.env.DATABASE_URL) {
   mkdirSync(join(process.cwd(), 'data'), { recursive: true })
   const raw = new DatabaseSync(sqlitePath)
   raw.exec(SQLITE_SCHEMA)
+  const userCols = raw.prepare('PRAGMA table_info(users)').all()
+  if (!userCols.some(c => c.name === 'preferences_json')) {
+    raw.exec("ALTER TABLE users ADD COLUMN preferences_json TEXT NOT NULL DEFAULT '{}'")
+  }
   const sessCols = raw.prepare('PRAGMA table_info(sessions)').all()
   if (!sessCols.some(c => c.name === 'expires_at')) {
     raw.exec('ALTER TABLE sessions ADD COLUMN expires_at TEXT')

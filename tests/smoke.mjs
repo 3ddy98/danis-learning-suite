@@ -81,6 +81,9 @@ try {
       const hasCap = Object.prototype.hasOwnProperty.call(reqBody, 'max_tokens')
       return Response.json({ choices: [{ message: { content: hasCap ? 'CAPPED:' + reqBody.max_tokens : 'UNLIMITED' } }] })
     }
+    if (last === 'check-system') {
+      return Response.json({ choices: [{ message: { content: reqBody.messages[0].content } }] })
+    }
     if (last === 'empty-reply') {
       if (reqBody.stream) {
         const enc = new TextEncoder()
@@ -214,6 +217,49 @@ try {
   for (let i = 0; i < 30; i++) await ask(`q${i}`, '2.1', t1)
   const h2 = await history('2.1', t1)
   check('history capped at the latest 50', h2.length === 50 && h2[0].content === 'q5' && h2.at(-1).content === 'echo: q29', `len=${h2.length} first=${h2[0]?.content} last=${h2.at(-1)?.content}`)
+
+  // Settings, profile, password, sessions, export, bulk clear, reset, and account deletion
+  check('unauth settings/export/reset rejected 401', (await call('/api/settings', { method: 'PATCH', body: { textSize: 'large' } })).status === 401 && (await call('/api/export')).status === 401 && (await call('/api/progress/reset', { method: 'POST', body: { all: true } })).status === 401)
+  const setRes = await call('/api/settings', { method: 'PATCH', body: { textSize: 'large', highlightColor: 'sky', tutorLang: 'es', tutorDepth: 'detailed', tutorInstructions: 'Use water analogies', reviewSize: 15, bambooToast: false, textSizeBad: 'ignored' } }, t1)
+  const meAfterSet = await call('/api/auth/me', {}, t1)
+  check('settings persist per learner and return inside /api/auth/me', setRes.status === 200 && meAfterSet.data.user.preferences.textSize === 'large' && meAfterSet.data.user.preferences.highlightColor === 'sky' && meAfterSet.data.user.preferences.reviewSize === 15 && meAfterSet.data.user.preferences.bambooToast === false)
+  const sysCheck = await ask('check-system', '1.1', t1)
+  check('tutor prompt applies saved tutorLang, tutorDepth, and custom instructions', sysCheck.status === 200 && sysCheck.data.reply.includes('Answer in Spanish') && sysCheck.data.reply.includes('thorough, step-by-step') && sysCheck.data.reply.includes('Use water analogies'))
+
+  // Profile edit + duplicate email 409 + password change + revoke other sessions
+  const dupEmail = await call('/api/auth/me', { method: 'PATCH', body: { email: `ben${stamp}@test.local` } }, t1)
+  check('profile update rejects duplicate email with 409', dupEmail.status === 409)
+  const profUp = await call('/api/auth/me', { method: 'PATCH', body: { name: 'Ana Updated', locale: 'en' } }, t1)
+  check('profile update persists name and locale', profUp.status === 200 && profUp.data.user.name === 'Ana Updated' && profUp.data.user.locale === 'en')
+  const secondLogin = await call('/api/auth/login', { method: 'POST', body: { email: `ana${stamp}@test.local`, password: 'secret1' } })
+  const t1Other = secondLogin.data.token
+  const revSess = await call('/api/auth/logout-other', { method: 'POST' }, t1)
+  check('logout-other revokes other sessions while keeping current session valid', revSess.status === 200 && revSess.data.revoked >= 1 && (await call('/api/auth/me', {}, t1)).status === 200 && (await call('/api/auth/me', {}, t1Other)).status === 401)
+  const badPw = await call('/api/auth/password', { method: 'POST', body: { currentPassword: 'wrong', newPassword: 'newpassword1' } }, t1)
+  const okPw = await call('/api/auth/password', { method: 'POST', body: { currentPassword: 'secret1', newPassword: 'newpassword1' } }, t1)
+  const newLogin = await call('/api/auth/login', { method: 'POST', body: { email: `ana${stamp}@test.local`, password: 'newpassword1' } })
+  check('password change validates old password and works for new logins', badPw.status === 401 && okPw.status === 200 && newLogin.status === 200)
+
+  // Data export (no password hashes/salts)
+  const exp = await call('/api/export', {}, t1)
+  check('data export returns user study data without password secrets', exp.status === 200 && exp.data.user?.name === 'Ana Updated' && !exp.data.user.pass_hash && !exp.data.user.salt && Array.isArray(exp.data.progress) && Array.isArray(exp.data.tutorMessages))
+
+  // Bulk clear notes + chats + reset progress (isolated from learner 2)
+  await call('/api/tutor/notes', { method: 'POST', body: { lessonId: '1.1', title: '1.1', content: 'to clear', source: 'highlight' } }, t1)
+  const clrNotes = await call('/api/tutor/notes', { method: 'DELETE' }, t1)
+  const clrChats = await call('/api/tutor/history?all=1', { method: 'DELETE' }, t1)
+  check('bulk clear notes and chats empties learner 1 only', clrNotes.status === 200 && clrChats.status === 200 && (await call('/api/tutor/notes', {}, t1)).data.notes.length === 0 && (await call('/api/tutor/threads', {}, t1)).data.threads.length === 0)
+  const resetTopic = await call('/api/progress/reset', { method: 'POST', body: { topicId: 'algebra-1' } }, t1)
+  check('single-topic progress reset clears topic progress without wiping learner 2', resetTopic.status === 200 && (await call('/api/progress', {}, t1)).data.progress.length === 0 && (await call('/api/progress', {}, t2)).data.progress.length === 1)
+  const resetAll = await call('/api/progress/reset', { method: 'POST', body: { all: true } }, t1)
+  check('reset all clears attempts and bamboo ledger for learner 1 only', resetAll.status === 200 && (await call('/api/bamboo', {}, t1)).data.total === 0 && (await call('/api/bamboo', {}, t2)).data.total === 170)
+
+  // Delete throwaway learner account cleanly with cascade
+  const s3 = await call('/api/auth/signup', { method: 'POST', body: { name: 'Temp Delete', email: `del${stamp}@test.local`, password: 'delete123', locale: 'en' } })
+  const t3 = s3.data.token
+  const delBad = await call('/api/auth/me', { method: 'DELETE', body: { password: 'wrong' } }, t3)
+  const delOk = await call('/api/auth/me', { method: 'DELETE', body: { password: 'delete123' } }, t3)
+  check('delete account requires password and cascades sessions cleanly', delBad.status === 401 && delOk.status === 200 && (await call('/api/auth/me', {}, t3)).status === 401)
 } finally { child.kill() }
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL SMOKE TESTS PASSED')
 process.exit(failures ? 1 : 0)

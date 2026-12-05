@@ -144,11 +144,15 @@ export default function SelectionAsk({
   lang,
   context,
   notes,
+  selectionEnabled = true,
+  showHighlights = true,
   onNoteAdded,
 }: {
   lang: Lang
   context: TutorContext
   notes: TutorNote[]
+  selectionEnabled?: boolean
+  showHighlights?: boolean
   onNoteAdded: (note: TutorNote) => void
 }) {
   const [pop, setPop] = useState<Pop | null>(null)
@@ -162,8 +166,8 @@ export default function SelectionAsk({
 
   // Filter saved notes that are persistent highlights on the current lesson/page.
   const pageHighlights = useMemo(
-    () => notes.filter(n => n.source === 'highlight' && n.lessonId === pageLessonId),
-    [notes, pageLessonId],
+    () => (showHighlights ? notes.filter(n => n.source === 'highlight' && n.lessonId === pageLessonId) : []),
+    [notes, pageLessonId, showHighlights],
   )
 
   // Paint & auto-sync persistent highlights onto `main.main` without mutating React DOM nodes.
@@ -320,6 +324,7 @@ export default function SelectionAsk({
 
   // Floating selection toolbar detection anywhere inside `main.main`.
   useEffect(() => {
+    if (!selectionEnabled) return
     const check = () => {
       const sel = window.getSelection()
       if (!sel || sel.isCollapsed || !sel.rangeCount) { setPop(null); return }
@@ -347,9 +352,9 @@ export default function SelectionAsk({
       document.removeEventListener('keyup', check)
       window.removeEventListener('scroll', clear)
     }
-  }, [])
+  }, [selectionEnabled])
 
-  if (!pop) return null
+  if (!pop || !selectionEnabled) return null
 
   const existing = pageHighlights.find(n => n.content === pop.text && (n.anchor || '') === pop.anchor)
 

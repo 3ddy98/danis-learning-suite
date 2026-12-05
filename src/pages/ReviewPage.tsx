@@ -11,19 +11,18 @@ import { answerText, disp, isCorrect, perLesson, sampleTest, type Answer } from 
 import { dayKey, daysBetween, reviewSchedule } from '../learning'
 import '../styles/review.css'
 
-// About six questions, at least two per lesson, so a session covers at most three lessons.
-const SIZE = 6
-
 type Kind = 'daily' | 'extra' // also the attempt's ref_id; learning.ts ignores 'extra' for the schedule
 type Session = { kind: Kind; lessons: Lesson[]; questions: Question[]; more: number }
 type Done = { answers: Record<string, Answer>; results: ReturnType<typeof perLesson>; score: number; at: string }
 
 const lessonMetaOf = (id: string) => findCatalogLesson(id)?.lesson
-const questionCount = (lessons: LessonMeta[]) => Math.min(SIZE, lessons.length * 5)
 
-export default function ReviewPage({ lang, progress, attempts, loaded, refresh, setTutorCtx }: PageProps) {
+export default function ReviewPage({ lang, progress, attempts, loaded, prefs, refresh, setTutorCtx }: PageProps) {
   const es = lang === 'es'
   const tr = (en: string, sp: string) => (es ? sp : en)
+  const size = prefs.reviewSize || 10
+  const maxLessons = Math.max(1, Math.ceil(size / 2))
+  const questionCount = (lessons: LessonMeta[]) => Math.min(size, lessons.length * 5)
   const [today] = useState(() => new Date())
   const [session, setSession] = useState<Session | null>(null)
   const [starting, setStarting] = useState(false)
@@ -61,13 +60,13 @@ export default function ReviewPage({ lang, progress, attempts, loaded, refresh, 
   if (!loaded) return <p className="muted">{tr('Loading…', 'Cargando…')}</p>
 
   const start = async (kind: Kind, lessons: LessonMeta[]) => {
-    const pickedMeta = lessons.slice(0, SIZE / 2) // most overdue first; the rest wait for the next session
+    const pickedMeta = lessons.slice(0, maxLessons) // most overdue first; the rest wait for the next session
     setStarting(true)
     try {
       const fullMap = await loadLessonsByIds(pickedMeta.map(l => l.id))
       const picked = pickedMeta.flatMap(m => { const hit = fullMap.get(m.id); return hit ? [hit.lesson] : [] })
       if (!picked.length) return
-      setSession({ kind, lessons: picked, questions: sampleTest(picked, SIZE), more: kind === 'daily' ? lessons.length - pickedMeta.length : 0 })
+      setSession({ kind, lessons: picked, questions: sampleTest(picked, size), more: kind === 'daily' ? lessons.length - pickedMeta.length : 0 })
       setCurrent(null); setDone(null); setSaveFailed(false); scrollTo(0, 0)
     } finally {
       setStarting(false)
@@ -145,7 +144,7 @@ export default function ReviewPage({ lang, progress, attempts, loaded, refresh, 
   </div>
 
   if (due.length) {
-    const picked = due.slice(0, SIZE / 2), n = questionCount(picked), more = due.length - picked.length
+    const picked = due.slice(0, maxLessons), n = questionCount(picked), more = due.length - picked.length
     return <div className="rv"><section className="card" aria-labelledby="rv-title">
       <p className="eyebrow">{tr('Daily review', 'Repaso diario')}</p>
       <h1 id="rv-title">{due.length === 1 ? tr('1 lesson is ready for review', 'Tienes 1 lección lista para repasar') : tr(`${due.length} lessons are ready for review`, `Tienes ${due.length} lecciones listas para repasar`)}</h1>
@@ -169,7 +168,7 @@ export default function ReviewPage({ lang, progress, attempts, loaded, refresh, 
     const next = schedule[0]?.due
     // Soonest due first; a passed lesson whose results aged out of the history still counts.
     const pool = [...new Set([...schedule.map(s => s.lessonId), ...passed])].flatMap(id => lessonMetaOf(id) ?? [])
-    const n = questionCount(pool.slice(0, SIZE / 2))
+    const n = questionCount(pool.slice(0, maxLessons))
     return <div className="rv">
       <section className="card" aria-labelledby="rv-title">
         <p className="eyebrow">{tr('Daily review', 'Repaso diario')}</p>

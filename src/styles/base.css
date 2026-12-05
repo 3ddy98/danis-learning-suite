@@ -39,6 +39,12 @@ code { font-size: .9em }
     scroll-behavior: auto !important;
   }
 }
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after {
+  transition-duration: .01ms !important;
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
 
 /* ---------- Shell ---------- */
 .layout { min-height: 100vh; transition: padding-right var(--dur) var(--ease) }

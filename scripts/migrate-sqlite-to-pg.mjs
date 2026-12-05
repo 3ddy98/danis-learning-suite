@@ -31,9 +31,9 @@ try {
   const users = readAll('users')
   for (const r of users) {
     await client.query(
-      `INSERT INTO users(id, name, email, pass_hash, salt, locale, created_at)
-       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING`,
-      [r.id, r.name, r.email, r.pass_hash, r.salt, r.locale || 'en', toTs(r.created_at)],
+      `INSERT INTO users(id, name, email, pass_hash, salt, locale, preferences_json, created_at)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING`,
+      [r.id, r.name, r.email, r.pass_hash, r.salt, r.locale || 'en', r.preferences_json || '{}', toTs(r.created_at)],
     )
   }
 

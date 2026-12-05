@@ -51,3 +51,9 @@
 @media (max-width:1099px){
   :root{--tutor-w:min(400px, 92vw)}
 }
+:root[data-text-size="compact"]{--fs-sm:13px; --fs-md:15px; --fs-lg:17px}
+:root[data-text-size="large"]{--fs-sm:15.5px; --fs-md:18px; --fs-lg:20px}
+:root{--t-hl:#f5b942; --t-hl-soft:rgba(245,185,66,.16); --t-hl-ink:#f7c966}
+:root[data-hl-color="mint"]{--t-hl:#34d399; --t-hl-soft:rgba(52,211,153,.16); --t-hl-ink:#6ee7b7}
+:root[data-hl-color="sky"]{--t-hl:#38bdf8; --t-hl-soft:rgba(56,189,248,.16); --t-hl-ink:#7dd3fc}
+:root[data-hl-color="rose"]{--t-hl:#fb7185; --t-hl-soft:rgba(251,113,133,.16); --t-hl-ink:#fda4af}

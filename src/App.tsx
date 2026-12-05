@@ -9,6 +9,7 @@ import { ThemeToggle } from './components/ThemeSwitch'
 import Icon from './components/Icon'
 import Mascot from './components/Mascot'
 import { applyTheme, readThemePref, resolveTheme, systemPrefersDark, type ThemePref } from './theme'
+import { applyPreferencesToDom, DEFAULT_PREFS, normalizePreferences, readCachedPreferences, type UserPreferences } from './settingsLogic'
 
 const TutorPanel = lazy(() => import('./components/Tutor'))
 const Landing = lazy(() => import('./pages/Landing'))
@@ -49,6 +50,7 @@ export default function App() {
   const [learners, setLearners] = useState<Learner[]>([])
   const [loaded, setLoaded] = useState(false)
   const [notes, setNotes] = useState<TutorNote[]>([])
+  const [prefs, setPrefs] = useState<UserPreferences>(() => readCachedPreferences())
   const [tutorCtx, setTutorCtx] = useState<TutorContext>({})
   // Closed by default at every width; the learner's last choice is remembered.
   const [tutorOpen, setTutorOpen] = useState(() => localStorage.getItem('dls-tutor-open') === '1')
@@ -59,6 +61,13 @@ export default function App() {
     localStorage.setItem('dls-lang', lang)
     document.documentElement.lang = lang
   }, [lang])
+  useEffect(() => { applyPreferencesToDom(prefs) }, [prefs])
+  const changeLang = (next: Lang) => {
+    setLang(next)
+    if (user && user.locale !== next) {
+      api.updateProfile({ locale: next }).then(r => setUser(r.user)).catch(() => { /* offline */ })
+    }
+  }
   useEffect(() => {
     applyTheme(theme)
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
@@ -99,14 +108,35 @@ export default function App() {
     const r = await api.unsubscribe(topicId)
     setSubscriptions(r.subscriptions)
   }
+  const updatePrefs = async (patch: Partial<UserPreferences>) => {
+    setPrefs(cur => normalizePreferences(patch, cur))
+    try {
+      const r = await api.updateSettings(patch)
+      setPrefs(normalizePreferences(r.preferences))
+      setUser(r.user)
+    } catch { /* offline: keep local optimistic value */ }
+  }
+  const updateProfile = async (patch: { name?: string; email?: string; locale?: Lang }) => {
+    const r = await api.updateProfile(patch)
+    setUser(r.user)
+    if (patch.locale) setLang(patch.locale)
+    try { setLearners((await api.learners()).learners) } catch { /* offline */ }
+  }
+  const clearNotesState = () => setNotes([])
   useEffect(() => {
     if (!getToken()) return
-    api.me().then(r => { setUser(r.user); setLang(r.user.locale === 'es' ? 'es' : ((localStorage.getItem('dls-lang') as Lang) || 'en')); setAuthReady(true); refresh() }).catch(() => { setToken(null); setAuthReady(true) })
+    api.me().then(r => {
+      setUser(r.user)
+      setLang(r.user.locale === 'es' ? 'es' : 'en')
+      setPrefs(normalizePreferences(r.user.preferences))
+      setAuthReady(true)
+      refresh()
+    }).catch(() => { setToken(null); setAuthReady(true) })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => { if (user) refresh() }, [user?.id]) // eslint-disable-line
 
-  const logout = async () => { try { await api.logout() } catch { /* ignore */ } setToken(null); setUser(null); setProgress({}); setAttempts([]); setReview([]); setBamboo(EMPTY_BAMBOO); setSubscriptions([]); setNotes([]); setLoaded(false); nav('') }
+  const logout = async () => { try { await api.logout() } catch { /* ignore */ } setToken(null); setUser(null); setProgress({}); setAttempts([]); setReview([]); setBamboo(EMPTY_BAMBOO); setSubscriptions([]); setNotes([]); setPrefs({ ...DEFAULT_PREFS }); setLoaded(false); nav('') }
 
   if (!authReady) return <main className="center muted"><p>{es ? 'Cargando…' : 'Loading…'}</p></main>
 
@@ -114,12 +144,12 @@ export default function App() {
 
   if (!user) return (
     <Suspense fallback={<main className="center muted">{fallback}</main>}>
-      <Landing lang={lang} setLang={setLang} resolvedTheme={resolvedTheme} setTheme={setTheme} onAuth={(tok, u) => { setToken(tok); setUser(u); refresh() }} />
+      <Landing lang={lang} setLang={changeLang} resolvedTheme={resolvedTheme} setTheme={setTheme} onAuth={(tok, u) => { setToken(tok); setUser(u); setLang(u.locale === 'es' ? 'es' : 'en'); setPrefs(normalizePreferences(u.preferences)); refresh() }} />
     </Suspense>
   )
 
   // Every page receives the same props and destructures what it needs, so pages never require App changes.
-  const props: PageProps = { lang, setLang, theme, resolvedTheme, setTheme, user, progress, review, attempts, bamboo, learners, subscriptions, subscribeTopic, unsubscribeTopic, health, loaded, refresh, setTutorCtx }
+  const props: PageProps = { lang, setLang: changeLang, theme, resolvedTheme, setTheme, user, progress, review, attempts, bamboo, learners, subscriptions, subscribeTopic, unsubscribeTopic, health, loaded, prefs, updatePrefs, updateProfile, clearNotesState, logout, refresh, setTutorCtx }
   const topicMatch = route.match(/^topic\/(.+)$/)
   const lessonMatch = route.match(/^lesson\/(.+)$/)
   const testMatch = route.match(/^test\/(.+)$/)
@@ -171,11 +201,13 @@ export default function App() {
             </div>
             <div className="navuser">
               <ThemeToggle resolved={resolvedTheme} setTheme={setTheme} lang={lang} />
-              <LangSwitch lang={lang} setLang={setLang} />
-              <a className="bamboochip" href="#/progress" onClick={closeMenu} title={`${bamboo.total} ${t(lang, 'bambooCanes')}`} aria-label={`${bamboo.total} ${t(lang, 'bambooCanes')}`}>
-                <Icon name="bamboo" size={15} />
-                <span>{bamboo.total}</span>
-              </a>
+              <LangSwitch lang={lang} setLang={changeLang} />
+              {prefs.bambooChip && (
+                <a className="bamboochip" href="#/progress" onClick={closeMenu} title={`${bamboo.total} ${t(lang, 'bambooCanes')}`} aria-label={`${bamboo.total} ${t(lang, 'bambooCanes')}`}>
+                  <Icon name="bamboo" size={15} />
+                  <span>{bamboo.total}</span>
+                </a>
+              )}
               <span className="userchip"><Icon name="user" size={16} /><span>{user.name}</span></span>
               <button className="btn ghost small" onClick={logout}>{t(lang, 'logOut')}</button>
             </div>
@@ -187,7 +219,7 @@ export default function App() {
         </div>
       </header>
       <main className="shell main"><Suspense fallback={fallback}>{page}</Suspense></main>
-      {bambooToast && (
+      {prefs.bambooToast && bambooToast && (
         <div key={bambooToast.id} className="bambootoast" role="status" aria-live="polite">
           <Icon name="bamboo" size={16} />
           <strong>+{bambooToast.earned}</strong>
@@ -198,10 +230,12 @@ export default function App() {
         lang={lang}
         context={tutorCtx}
         notes={notes}
+        selectionEnabled={prefs.selectionToolbar}
+        showHighlights={prefs.showHighlights}
         onNoteAdded={note => setNotes(cur => (cur.some(n => n.id === note.id) ? cur : [note, ...cur]))}
       />
       <Suspense fallback={null}>
-        <TutorPanel lang={lang} context={tutorCtx} open={tutorOpen} setOpen={setTutorOpen} notes={notes} setNotes={setNotes} />
+        <TutorPanel lang={lang} context={tutorCtx} open={tutorOpen} setOpen={setTutorOpen} notes={notes} setNotes={setNotes} prefs={prefs} />
       </Suspense>
     </div>
   )

@@ -53,7 +53,7 @@ export default function LessonPage(props: PageProps & { id: string }) {
   return <LessonView {...props} topic={state.found.topic} unit={state.found.unit} lesson={state.found.lesson} />
 }
 
-function LessonView({ id, topic, unit, lesson, lang, progress, refresh, setTutorCtx }: PageProps & { id: string; topic: CatalogTopic; unit: Unit; lesson: Lesson }) {
+function LessonView({ id, topic, unit, lesson, lang, progress, prefs, refresh, setTutorCtx }: PageProps & { id: string; topic: CatalogTopic; unit: Unit; lesson: Lesson }) {
   const es = lang === 'es'
   const row = progress[id]
   // null until the learner moves: follow the saved step, which can arrive after mount (page reload).
@@ -110,7 +110,7 @@ function LessonView({ id, topic, unit, lesson, lang, progress, refresh, setTutor
   const reached = Math.max(furthest, STEPS.indexOf(step), STEPS.indexOf((row?.step ?? 'teach') as Step), interactiveDone ? 2 : 0, complete ? 3 : 0)
   const done = (s: Step) => s === 'quiz' ? complete || !!quizPassed : s === 'interact' ? interactiveDone : STEPS.indexOf(s) < reached
   const locked = (s: Step) => s === 'quiz' && !interactiveDone
-  const refOpen = refChoice ?? step === 'teach'
+  const refOpen = refChoice ?? (prefs.historyDrawer === 'expanded' ? true : prefs.historyDrawer === 'collapsed' ? false : step === 'teach')
   const k = STEPS.indexOf(step)
   const back = STEPS[k - 1] as Step | undefined
   const next = STEPS[k + 1] as Step | undefined
