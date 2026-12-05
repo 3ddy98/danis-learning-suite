@@ -16,9 +16,9 @@ Never commit or redeploy without running the full verification gate. Always prot
 npm run build && npm run lint && npm test
 ```
 
-- `npm run build` — `tsc -b && vite build` (must exit 0 with zero TypeScript errors).
+- `npm run build` — `tsc -b && vite build` (must exit 0 with zero TypeScript errors). **Check chunk sizes:** `dist/assets/index-*.js` should stay lean (~250 KB, not regressing into a multi-MB eager bundle).
 - `npm run lint` — `oxlint` across all `src/` files (0 errors).
-- `npm test` — all `tests/*.test.mjs` unit/content/authoring/lab suites + `tests/smoke.mjs` against a temporary isolated SQLite database.
+- `npm test` — all `tests/*.test.mjs` unit, authoring, lab, module-parity (`tests/modules.test.mjs`), Bamboo Canes (`tests/bamboo.test.mjs`), and tutor suites + `tests/smoke.mjs` (44+ API checks) against a temporary isolated SQLite database.
 
 ## 2. PostgreSQL End-to-End Smoke Test (Required for Backend/DB Changes)
 

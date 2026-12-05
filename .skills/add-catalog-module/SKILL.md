@@ -10,7 +10,7 @@ description: >-
 
 Dani's Learning Suite splits **lightweight catalog metadata & lazy loaders** (`src/data/catalog.ts`) from **full curriculum content** (`src/data/<module>/`), and routes all UI shell pages (`Dashboard`, `CatalogPage`, `TopicPage`, `ProgressPage`, `ReviewPage`, `Tutor`) through the centralized **`ModuleAdapter` registry** (`src/modules/registry.ts`).
 
-Any subject structured as **Topics → Units → Lessons** uses the built-in `lessonAdapter` (`module: 'lesson'`) — **zero edits to `Dashboard`, `CatalogPage`, `ProgressPage`, or `tutorLogic` are needed!**
+Any subject structured as **Topics → Units → Lessons** uses the built-in `lessonAdapter` (`module: 'lesson'`) — **zero edits to `Dashboard`, `CatalogPage`, `ProgressPage`, or `tutorLogic` are needed**, and learners automatically earn **Bamboo Canes** for Learn (`+10`), Examples (`+15`), Play & Explore (`+20`), Quizzes (`+40` / `+50` perfect), Unit Tests (`+75` / `+90` perfect), and Daily Reviews (`+25`)!
 
 > If the new subject is an **exam pool / certification bank** with custom study or exam UX instead of 4-step lessons, use [`../add-exam-pool-module/SKILL.md`](../add-exam-pool-module/SKILL.md).
 

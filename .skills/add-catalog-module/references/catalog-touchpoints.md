@@ -15,9 +15,10 @@ Thanks to `src/data/catalog.ts` and the `ModuleAdapter` registry (`src/modules/r
 
 - **`Dashboard.tsx`** — reads `CATALOG_TOPICS`, calls `summarizeTopic()`, `resolveFlagItem()`, `isReviewableItem()`, and `formatCategoryNames(lang)`.
 - **`CatalogPage.tsx`** — builds category cards, filter chips, counts, search haystacks, sub-track filters (`cat.tracks`), and grouped category sections dynamically from `CATEGORIES` + `ModuleAdapter`.
-- **`ProgressPage.tsx`** — uses single-pass `lessonResults(attempts)` + `hasTopicActivity()`, `topicMasteryGroups()`, and `resolveAttemptLabel()`.
-- **`TopicPage.tsx`**, **`LessonPage.tsx`**, **`TestPage.tsx`**, **`ReviewPage.tsx`** — use `catalog.ts` (`O(1)` Maps + lazy `loadLesson`/`loadUnit`/`loadLessonsByIds`) and compute step counts dynamically per category.
+- **`ProgressPage.tsx`** — uses single-pass `lessonResults(attempts)` + `hasTopicActivity()`, `topicMasteryGroups()`, `resolveAttemptLabel()`, and displays the 6-category **Bamboo Canes** breakdown automatically.
+- **`TopicPage.tsx`**, **`LessonPage.tsx`**, **`TestPage.tsx`**, **`ReviewPage.tsx`** — use `catalog.ts` (`O(1)` Maps + lazy `loadLesson`/`loadUnit`/`loadLessonsByIds`), compute step counts dynamically per category, and award **Bamboo Canes** + trigger the floating earn toast automatically via `api.saveProgress` / `api.attempt`.
 - **`tutorLogic.ts`** — delegates context headers, thread routes, and domain chips to `src/modules/registry.ts`.
+- **`tests/modules.test.mjs`** — automatically enforces 1:1 parity between `unitMeta` in `catalog.ts` and hydrated `SYNC_UNITS` in `topics.ts`.
 
 ## 3. Optional Hooks
 
